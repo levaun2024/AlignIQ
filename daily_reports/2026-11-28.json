@@ -1,6 +1,6 @@
 {
   "date": "2026-11-28",
-  "generated_at": "2026-11-28T13:58:52.015826+00:00",
+  "generated_at": "2026-11-28T17:31:24.355604+00:00",
   "algo_version": "phase5-baseline",
   "active_weights": {
     "gem": 10,
@@ -13,29 +13,29 @@
   },
   "investor_audit_score": 75,
   "plain_english_brief": {
-    "headline": "The model is in strong form\u2014hitting 78.5% across 186 verified games over the last 60 days.",
-    "what_worked": "Our strongest edge lately is Market Fair Odds (85.0% WR, +6.5% vs avg).",
-    "watch_out": "Heads up: Pattern Signals (Gematria) (53.3% WR, -25.2% vs avg) has been over-confident on losses.",
+    "headline": "The model is in strong form\u2014hitting 78.2% across 188 verified games over the last 60 days.",
+    "what_worked": "Our strongest edge lately is Market Fair Odds (84.6% WR, +6.4% vs avg).",
+    "watch_out": "Heads up: Pattern Signals (Gematria) (53.3% WR, -24.9% vs avg) has been over-confident on losses.",
     "next_step": "You have 2 suggestion(s) in Approvals\u2014auto-updates apply in 45s, and manual code ideas archive to your Dev Queue."
   },
   "data_integrity": {
-    "verified_games_60d": 186,
-    "pregame_locked_games": 0,
+    "verified_games_60d": 188,
+    "pregame_locked_games": 2,
     "gematria_logged_games": 28,
     "quarantined_fallbacks": 231,
     "moneylines_logged": 0
   },
   "execution_summary": {
     "agent1_status": "SUCCESS",
-    "agent1_ran_at": "2026-11-28T13:58:47.000165+00:00",
+    "agent1_ran_at": "2026-11-28T17:31:20.824102+00:00",
     "agent2_status": "SUCCESS",
     "newly_executed_approvals": []
   },
   "performance_analysis": {
-    "completed_games_analyzed": 186,
-    "newly_analyzed_games": 0,
-    "win_rate_60d": 78.5,
-    "record_60d": "146-40",
+    "completed_games_analyzed": 188,
+    "newly_analyzed_games": 2,
+    "win_rate_60d": 78.2,
+    "record_60d": "147-41",
     "roi_pct_60d": null,
     "net_units_60d": null,
     "factor_attribution": {
@@ -48,36 +48,36 @@
         "misled_losses": 7,
         "win_rate": 53.3,
         "solo_win_rate": 37.0,
-        "lift_vs_avg": -25.2
+        "lift_vs_avg": -24.9
       },
       "h2h": {
         "label": "Market Fair Odds",
-        "agree_w": 136,
-        "agree_n": 160,
-        "solo_w": 141,
-        "solo_n": 166,
-        "misled_losses": 24,
-        "win_rate": 85.0,
-        "solo_win_rate": 84.9,
-        "lift_vs_avg": 6.5
+        "agree_w": 137,
+        "agree_n": 162,
+        "solo_w": 142,
+        "solo_n": 168,
+        "misled_losses": 25,
+        "win_rate": 84.6,
+        "solo_win_rate": 84.5,
+        "lift_vs_avg": 6.4
       },
       "ros": {
         "label": "Form, Rest & Health",
-        "agree_w": 120,
-        "agree_n": 157,
-        "solo_w": 127,
-        "solo_n": 182,
-        "misled_losses": 37,
-        "win_rate": 76.4,
-        "solo_win_rate": 69.8,
+        "agree_w": 121,
+        "agree_n": 159,
+        "solo_w": 128,
+        "solo_n": 184,
+        "misled_losses": 38,
+        "win_rate": 76.1,
+        "solo_win_rate": 69.6,
         "lift_vs_avg": -2.1
       }
     },
     "overvalued_factors": [
-      "Pattern Signals (Gematria) (53.3% WR, -25.2% vs avg)"
+      "Pattern Signals (Gematria) (53.3% WR, -24.9% vs avg)"
     ],
     "undervalued_factors": [
-      "Market Fair Odds (85.0% WR, +6.5% vs avg)"
+      "Market Fair Odds (84.6% WR, +6.4% vs avg)"
     ],
     "recurring_weaknesses": [],
     "calibration": {
@@ -87,14 +87,14 @@
         "win_rate": 70.8
       },
       "60-69%": {
-        "wins": 52,
-        "total": 60,
-        "win_rate": 86.7
+        "wins": 53,
+        "total": 61,
+        "win_rate": 86.9
       },
       "70%+": {
         "wins": 19,
-        "total": 20,
-        "win_rate": 95.0
+        "total": 21,
+        "win_rate": 90.5
       }
     },
     "biggest_successes": [
@@ -149,6 +149,14 @@
         "score": ""
       },
       {
+        "date": "2026-11-28",
+        "league": "EPL",
+        "matchup": "Coventry @ Leeds",
+        "pick": "away",
+        "confidence": 72.8,
+        "score": "0-3"
+      },
+      {
         "date": "2026-11-21",
         "league": "NBA",
         "matchup": "401909308",
@@ -171,14 +179,6 @@
         "pick": "away",
         "confidence": 64.6,
         "score": ""
-      },
-      {
-        "date": "2026-11-21",
-        "league": "NCAAF",
-        "matchup": "401858304",
-        "pick": "home",
-        "confidence": 63.1,
-        "score": ""
       }
     ]
   },
@@ -189,8 +189,8 @@
       "title": "Add Fractional Kelly Unit Sizer in Best Odds Tab",
       "applied_at": "2026-11-28T06:24:53.329813+00:00",
       "baseline_wr": 66.7,
-      "current_wr": 78.5,
-      "impact": "+11.8% (Improved)"
+      "current_wr": 78.2,
+      "impact": "+11.5% (Improved)"
     },
     {
       "proposal_id": "prop_edge_badge_v1",
@@ -198,8 +198,8 @@
       "title": "Turn On '+EDGE' Badges on Feed Cards",
       "applied_at": "2026-11-28T08:05:45.183328+00:00",
       "baseline_wr": 78.5,
-      "current_wr": 78.5,
-      "impact": "+0.0% (Neutral)"
+      "current_wr": 78.2,
+      "impact": "-0.3% (Reduced)"
     }
   ],
   "implemented_adjustments": [
@@ -254,13 +254,13 @@
       }
     ]
   },
-  "chief_auditor_critique": "The model is in strong form\u2014hitting 78.5% across 186 verified games over the last 60 days. You have 2 suggestion(s) in Approvals\u2014auto-updates apply in 45s, and manual code ideas archive to your Dev Queue.",
+  "chief_auditor_critique": "The model is in strong form\u2014hitting 78.2% across 188 verified games over the last 60 days. You have 2 suggestion(s) in Approvals\u2014auto-updates apply in 45s, and manual code ideas archive to your Dev Queue.",
   "app_health_audit": {
     "status": "ATTENTION NEEDED",
     "passed": [
       "Active config loaded (phase5-baseline)",
-      "Clean verified dataset: 186 games (231 fallbacks quarantined)",
-      "Pre-game locked games: 0 \u00b7 Real Gematria games: 28/30"
+      "Clean verified dataset: 188 games (231 fallbacks quarantined)",
+      "Pre-game locked games: 2 \u00b7 Real Gematria games: 28/30"
     ],
     "issues": [
       "Only 0/50 verified games have logged moneylines for ROI-first tuning.",
