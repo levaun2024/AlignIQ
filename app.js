@@ -1,5 +1,5 @@
-// app.js — AlignIQ Live Multi-Sport Intelligence Engine (v12.0)
-// Consumes canonical window.AlignIQScoring (scoring_engine.js) and v2.0 Council reports.
+// app.js — AlignIQ Live Multi-Sport Intelligence Engine (v13.0)
+// Consumes canonical window.AlignIQScoring (scoring_engine.js), v12 styles.css, and v2.0 Council reports.
 (function (global) {
   'use strict';
 
@@ -7,17 +7,17 @@
 
   const LEAGUES = [
     { key: 'ALL', label: 'All Sports' },
-    { key: 'NBA', label: 'NBA', sport: 'basketball', espn: 'nba', oddsKey: 'basketball_nba', path: 'nba/game/_/gameId/{id}', box: 'nba/boxscore/_/gameId/{id}' },
-    { key: 'NFL', label: 'NFL', sport: 'football', espn: 'nfl', oddsKey: 'americanfootball_nfl', path: 'nfl/game/_/gameId/{id}', box: 'nfl/boxscore/_/gameId/{id}' },
-    { key: 'NHL', label: 'NHL', sport: 'hockey', espn: 'nhl', oddsKey: 'icehockey_nhl', path: 'nhl/game/_/gameId/{id}', box: 'nhl/boxscore/_/gameId/{id}' },
-    { key: 'NCAAF', label: 'NCAAF', sport: 'football', espn: 'college-football', oddsKey: 'americanfootball_ncaaf', path: 'college-football/game/_/gameId/{id}', box: 'college-football/boxscore/_/gameId/{id}', groups: '80' },
-    { key: 'NCAAB', label: 'NCAAB', sport: 'basketball', espn: 'mens-college-basketball', oddsKey: 'basketball_ncaab', path: 'mens-college-basketball/game/_/gameId/{id}', box: 'mens-college-basketball/boxscore/_/gameId/{id}', groups: '50' },
-    { key: 'NCAAW', label: 'NCAAW', sport: 'basketball', espn: 'womens-college-basketball', oddsKey: 'basketball_wncaab', path: 'womens-college-basketball/game/_/gameId/{id}', box: 'womens-college-basketball/boxscore/_/gameId/{id}', groups: '50' },
-    { key: 'MLB', label: 'MLB', sport: 'baseball', espn: 'mlb', oddsKey: 'baseball_mlb', path: 'mlb/game/_/gameId/{id}', box: 'mlb/boxscore/_/gameId/{id}' },
-    { key: 'WNBA', label: 'WNBA', sport: 'basketball', espn: 'wnba', oddsKey: 'basketball_wnba', path: 'wnba/game/_/gameId/{id}', box: 'wnba/boxscore/_/gameId/{id}' },
-    { key: 'EPL', label: 'EPL', sport: 'soccer', espn: 'eng.1', oddsKey: 'soccer_epl', path: 'soccer/match/_/gameId/{id}', box: 'soccer/matchstats/_/gameId/{id}' },
-    { key: 'MLS', label: 'MLS', sport: 'soccer', espn: 'usa.1', oddsKey: 'soccer_usa_mls', path: 'soccer/match/_/gameId/{id}', box: 'soccer/matchstats/_/gameId/{id}' },
-    { key: 'UFC', label: 'UFC', sport: 'mma', espn: 'ufc', oddsKey: 'mma_mixed_martial_arts', path: 'mma/fightcenter/_/id/{id}', box: 'mma/fightcenter/_/id/{id}' }
+    { key: 'NBA', label: 'NBA', sport: 'basketball', espn: 'nba', oddsKey: 'basketball_nba', path: 'nba/game/_/gameId/{id}', box: 'nba/boxscore/_/gameId/{id}', inj: 'https://www.espn.com/nba/injuries', stand: 'https://www.espn.com/nba/standings' },
+    { key: 'NFL', label: 'NFL', sport: 'football', espn: 'nfl', oddsKey: 'americanfootball_nfl', path: 'nfl/game/_/gameId/{id}', box: 'nfl/boxscore/_/gameId/{id}', inj: 'https://www.espn.com/nfl/injuries', stand: 'https://www.espn.com/nfl/standings' },
+    { key: 'NHL', label: 'NHL', sport: 'hockey', espn: 'nhl', oddsKey: 'icehockey_nhl', path: 'nhl/game/_/gameId/{id}', box: 'nhl/boxscore/_/gameId/{id}', inj: 'https://www.espn.com/nhl/injuries', stand: 'https://www.espn.com/nhl/standings' },
+    { key: 'NCAAF', label: 'NCAAF', sport: 'football', espn: 'college-football', oddsKey: 'americanfootball_ncaaf', path: 'college-football/game/_/gameId/{id}', box: 'college-football/boxscore/_/gameId/{id}', groups: '80', inj: 'https://www.espn.com/college-football/injuries', stand: 'https://www.espn.com/college-football/standings' },
+    { key: 'NCAAB', label: 'NCAAB', sport: 'basketball', espn: 'mens-college-basketball', oddsKey: 'basketball_ncaab', path: 'mens-college-basketball/game/_/gameId/{id}', box: 'mens-college-basketball/boxscore/_/gameId/{id}', groups: '50', inj: 'https://www.espn.com/mens-college-basketball/injuries', stand: 'https://www.espn.com/mens-college-basketball/standings' },
+    { key: 'NCAAW', label: 'NCAAW', sport: 'basketball', espn: 'womens-college-basketball', oddsKey: 'basketball_wncaab', path: 'womens-college-basketball/game/_/gameId/{id}', box: 'womens-college-basketball/boxscore/_/gameId/{id}', groups: '50', inj: 'https://www.espn.com/womens-college-basketball/injuries', stand: 'https://www.espn.com/womens-college-basketball/standings' },
+    { key: 'MLB', label: 'MLB', sport: 'baseball', espn: 'mlb', oddsKey: 'baseball_mlb', path: 'mlb/game/_/gameId/{id}', box: 'mlb/boxscore/_/gameId/{id}', inj: 'https://www.espn.com/mlb/injuries', stand: 'https://www.espn.com/mlb/standings' },
+    { key: 'WNBA', label: 'WNBA', sport: 'basketball', espn: 'wnba', oddsKey: 'basketball_wnba', path: 'wnba/game/_/gameId/{id}', box: 'wnba/boxscore/_/gameId/{id}', inj: 'https://www.espn.com/wnba/injuries', stand: 'https://www.espn.com/wnba/standings' },
+    { key: 'EPL', label: 'EPL', sport: 'soccer', espn: 'eng.1', oddsKey: 'soccer_epl', path: 'soccer/match/_/gameId/{id}', box: 'soccer/matchstats/_/gameId/{id}', inj: 'https://www.espn.com/soccer/league/_/name/eng.1', stand: 'https://www.espn.com/soccer/table/_/league/eng.1' },
+    { key: 'MLS', label: 'MLS', sport: 'soccer', espn: 'usa.1', oddsKey: 'soccer_usa_mls', path: 'soccer/match/_/gameId/{id}', box: 'soccer/matchstats/_/gameId/{id}', inj: 'https://www.espn.com/soccer/league/_/name/usa.1', stand: 'https://www.espn.com/soccer/table/_/league/usa.1' },
+    { key: 'UFC', label: 'UFC', sport: 'mma', espn: 'ufc', oddsKey: 'mma_mixed_martial_arts', path: 'mma/fightcenter/_/id/{id}', box: 'mma/fightcenter/_/id/{id}', inj: 'https://www.espn.com/mma/', stand: 'https://www.espn.com/mma/rankings' }
   ];
 
   const BOOKS = [
@@ -27,20 +27,33 @@
     { key: 'caesars', name: 'Caesars', type: 'Sportsbook' },
     { key: 'espnbet', name: 'ESPN BET', type: 'Sportsbook' },
     { key: 'kalshi', name: 'Kalshi', type: 'Prediction Exchange' },
-    { key: 'novig', name: 'Novig', type: 'Peer Exchange' }
+    { key: 'novig', name: 'Novig', type: 'Peer Exchange' },
+    { key: 'polymarket', name: 'Polymarket (US)', type: 'Prediction Exchange' },
+    { key: 'betopenly', name: 'BetOpenly', type: 'Peer Exchange' }
+  ];
+
+  const BODY_ZONES = [
+    { id: 'head', label: 'Head / Neck', cx: 70, cy: 26, re: /head|concuss|neck|eye|face|nose|jaw|ear|illness|migraine|flu/i },
+    { id: 'shoulder', label: 'Shoulder / Arm', cx: 46, cy: 58, re: /shoulder|arm|elbow|bicep|tricep|wrist|hand|finger|thumb|collarbone|clavicle/i },
+    { id: 'torso', label: 'Chest / Back / Core', cx: 70, cy: 76, re: /back|rib|chest|core|abdom|oblique|pectoral|torso|spine|lumbar/i },
+    { id: 'hip', label: 'Hip / Groin', cx: 70, cy: 112, re: /hip|groin|pelvis|glute|adductor/i },
+    { id: 'knee', label: 'Knee / Thigh / Leg', cx: 58, cy: 148, re: /knee|hamstring|quad|thigh|calf|shin|leg|acl|mcl|meniscus|patella/i },
+    { id: 'ankle', label: 'Ankle / Foot', cx: 82, cy: 184, re: /ankle|foot|toe|heel|achilles|plantar/i }
   ];
 
   const state = {
     selectedDate: getTodayEtStr(),
     selectedLeague: 'ALL',
-    filterMode: 'all', // 'all' | 'high' | 'live' | 'upcoming' | 'gem'
+    filterMode: 'all',
     games: [],
     yesterdayTeamIds: new Set(),
     oddsByLeague: {},
+    summaryCache: {},
     propsCache: {},
-    newsCache: {},
     selectedGameId: null,
     activeDetailTab: 'odds',
+    healthTeamFilter: 'ALL',
+    healthZoneFilter: 'ALL',
     activeToolsTab: 'slip',
     activeSettingsTab: 'theme',
     slip: loadSlip(),
@@ -49,6 +62,7 @@
     customWeights: null,
     agentReport: null,
     algoConfig: null,
+    detailCharts: {},
     loading: false
   };
 
@@ -66,6 +80,19 @@
   function safeUrl(u) {
     const s = String(u || '').trim();
     return /^https?:\/\//i.test(s) ? s : '';
+  }
+
+  function cleanTeamTitle(name) {
+    return String(name || '').replace(/\s*\bB2B\b\s*$/i, '').trim();
+  }
+
+  function destroyDetailCharts() {
+    Object.keys(state.detailCharts).forEach((k) => {
+      try {
+        state.detailCharts[k].destroy();
+      } catch {}
+      delete state.detailCharts[k];
+    });
   }
 
   function getTodayEtStr(offsetDays = 0) {
@@ -106,6 +133,12 @@
     if (!Number.isFinite(n) || n === 0) return '—';
     const iv = Math.round(n);
     return iv > 0 ? `+${iv}` : `${iv}`;
+  }
+
+  function fmtSigned(n, suffix = '') {
+    const num = Number(n);
+    if (!Number.isFinite(num)) return '—';
+    return `${num > 0 ? '+' : ''}${num}${suffix}`;
   }
 
   function normalizeTeamKey(name) {
@@ -220,15 +253,18 @@
     const dm = computeDateNumerology(isoDate);
     const targetSet = new Set(dm.targets);
     const matches = [];
+    const hitCiphers = new Set();
     let score = 18;
 
     Object.entries(ciphers).forEach(([cipher, val]) => {
       const red = reduceDigit(val);
       if (targetSet.has(val)) {
         score += 24;
+        hitCiphers.add(cipher);
         matches.push({ cipher, value: val, type: 'Exact Date Target' });
       } else if (targetSet.has(red)) {
         score += 11;
+        hitCiphers.add(cipher);
         matches.push({ cipher, value: val, reduced: red, type: 'Reduced Target' });
       }
     });
@@ -238,6 +274,7 @@
       Object.entries(ciphers).forEach(([cipher, val]) => {
         if (val > 0 && val === vCiphers[cipher]) {
           score += 10;
+          hitCiphers.add(cipher);
           matches.push({ cipher, value: val, type: 'Venue Mirror' });
         }
       });
@@ -247,6 +284,7 @@
       score: Math.min(100, Math.round(score * 10) / 10),
       ciphers,
       matches,
+      hitCiphers,
       targets: dm.targets
     };
   }
@@ -294,7 +332,7 @@
     pctEl.textContent = `${wr}%`;
     if (subEl) {
       subEl.textContent = bt.sample_size
-        ? `Backtest (${bt.sample_size} games): ${bt.win_rate_pct}% WR · Tap for boardroom dossiers`
+        ? `500+ Backtest (${bt.sample_size} games): ${bt.win_rate_pct}% WR · Tap for boardroom dossiers`
         : 'Tap to inspect boardroom dossiers, boxscores & locked odds';
     }
   }
@@ -344,8 +382,7 @@
 
   window.toggleTuner = function () {
     const panel = document.getElementById('tuner-panel');
-    if (!panel) return;
-    panel.classList.toggle('open');
+    if (panel) panel.classList.toggle('open');
   };
 
   window.onWeightChange = function () {
@@ -399,6 +436,20 @@
     }
   }
 
+  async function fetchGameSummary(g) {
+    if (state.summaryCache[g.id]) return state.summaryCache[g.id];
+    const url = `https://site.api.espn.com/apis/site/v2/sports/${g.sport}/${g.espnLeague}/summary?event=${g.espnEventId}`;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const data = await res.json();
+      state.summaryCache[g.id] = data;
+      return data;
+    } catch {
+      return null;
+    }
+  }
+
   function parseRecordPct(recStr) {
     const m = String(recStr || '').match(/^(\d+)-(\d+)(?:-(\d+))?/);
     if (!m) return null;
@@ -412,8 +463,8 @@
   function extractCompetitorInfo(compTeam, isMma) {
     if (isMma) {
       const ath = compTeam.athlete || {};
-      const name = String(ath.fullName || ath.displayName || '').trim();
-      const short = String(ath.shortName || name).trim();
+      const name = cleanTeamTitle(ath.fullName || ath.displayName || '');
+      const short = cleanTeamTitle(ath.shortName || name);
       const abbr = name
         .split(/\s+/)
         .map((w) => w[0])
@@ -438,8 +489,8 @@
     }
 
     const team = compTeam.team || {};
-    const name = String(team.displayName || team.name || '').trim();
-    const short = String(team.shortDisplayName || team.name || name).trim();
+    const name = cleanTeamTitle(team.displayName || team.name || '');
+    const short = cleanTeamTitle(team.shortDisplayName || team.name || name);
     const abbr = String(team.abbreviation || '').toUpperCase();
     const logo = team.logo || (team.logos && team.logos[0] && team.logos[0].href) || '';
     const ha = String(compTeam.homeAway || '').toLowerCase();
@@ -473,12 +524,8 @@
   function matchOddsEvent(oddsList, homeName, awayName) {
     if (!Array.isArray(oddsList) || !oddsList.length) return null;
     for (const ev of oddsList) {
-      if (teamsMatch(ev.home_team, homeName) && teamsMatch(ev.away_team, awayName)) {
-        return ev;
-      }
-      if (teamsMatch(ev.home_team, awayName) && teamsMatch(ev.away_team, homeName)) {
-        return ev;
-      }
+      if (teamsMatch(ev.home_team, homeName) && teamsMatch(ev.away_team, awayName)) return ev;
+      if (teamsMatch(ev.home_team, awayName) && teamsMatch(ev.away_team, homeName)) return ev;
     }
     return null;
   }
@@ -488,7 +535,6 @@
     const seenKeys = new Set();
 
     if (oddsEv && Array.isArray(oddsEv.bookmakers)) {
-      const reversed = teamsMatch(oddsEv.home_team, away.name) && teamsMatch(oddsEv.away_team, home.name);
       for (const bm of oddsEv.bookmakers) {
         const bKey = String(bm.key || '').toLowerCase();
         const bookMeta = BOOKS.find((b) => b.key === bKey) || {
@@ -504,10 +550,8 @@
         let awayMl = null;
         if (h2hMkt && Array.isArray(h2hMkt.outcomes)) {
           for (const out of h2hMkt.outcomes) {
-            if (!reversed && teamsMatch(out.name, home.name)) homeMl = out.price;
-            else if (!reversed && teamsMatch(out.name, away.name)) awayMl = out.price;
-            else if (reversed && teamsMatch(out.name, home.name)) homeMl = out.price;
-            else if (reversed && teamsMatch(out.name, away.name)) awayMl = out.price;
+            if (teamsMatch(out.name, home.name)) homeMl = out.price;
+            else if (teamsMatch(out.name, away.name)) awayMl = out.price;
           }
         }
 
@@ -543,7 +587,6 @@
       }
     }
 
-    // Include ESPN consensus fallback if no bookmaker offers matched
     const espnOdds = (espnComp.odds && espnComp.odds[0]) || null;
     if (espnOdds && !seenKeys.has('espnbet')) {
       const hMl = Number(espnOdds.homeTeamOdds?.moneyLine ?? espnOdds.moneyline?.home?.close?.odds ?? NaN);
@@ -602,13 +645,12 @@
       awayH2H = Math.max(38, Math.min(66, 52 - diff));
     }
 
-    // Live score margin nudge if game is currently in-progress
     let liveShift = 0;
     if (game.statusState === 'in') {
       const hPts = Number(game.home.score || 0);
       const aPts = Number(game.away.score || 0);
       const diff = hPts - aPts;
-      const scale = game.league === 'NHL' || game.league === 'MLB' || game.league === 'EPL' || game.league === 'MLS' ? 4.5 : 1.1;
+      const scale = ['NHL', 'MLB', 'EPL', 'MLS'].includes(game.league) ? 4.5 : 1.1;
       liveShift = Math.max(-18, Math.min(18, diff * scale));
     }
 
@@ -632,12 +674,13 @@
       : scored.pregameConfidence / 100;
 
     const evPct = bestOffer ? Scoring.computeEvPct(scored.pregameConfidence / 100, bestOffer.ml) : 0;
-    const kelly = bestOffer ? Scoring.computeQuarterKelly(scored.pregameConfidence / 100, bestOffer.ml) : { units: 0 };
+    const kelly = bestOffer ? Scoring.computeQuarterKelly(scored.pregameConfidence / 100, bestOffer.ml) : { units: 0, dollars: 0 };
 
     game.scored = scored;
     game.bestPickOffer = bestOffer;
     game.evPct = evPct;
     game.kellyUnits = kelly.units;
+    game.kellyDollars = kelly.dollars || 0;
     game.fairPickProb = fairProb;
   }
 
@@ -662,7 +705,6 @@
     const activeLeagues = LEAGUES.filter((l) => l.key !== 'ALL');
     const yesterdayIso = shiftIsoDate(state.selectedDate, -1);
 
-    // Fetch yesterday's scoreboards for B2B fatigue detection alongside selected date's scoreboards
     const [todayBoards, yesterdayBoards] = await Promise.all([
       Promise.all(activeLeagues.map((lg) => fetchEspnScoreboard(lg, state.selectedDate))),
       Promise.all(
@@ -688,7 +730,6 @@
     });
     state.yesterdayTeamIds = yestIds;
 
-    // Fetch live odds for leagues that actually have games on the selected date
     const leaguesWithGames = activeLeagues.filter((_, idx) => (todayBoards[idx]?.events || []).length > 0);
     const bypassCache = !silent && Boolean(global.ALIGNIQ_IS_OWNER);
 
@@ -727,7 +768,7 @@
           if (!home.name || !away.name) return;
 
           const stType = comp.status?.type || {};
-          const statusState = String(stType.state || 'pre').toLowerCase(); // 'pre' | 'in' | 'post'
+          const statusState = String(stType.state || 'pre').toLowerCase();
           const statusDetail = String(stType.shortDetail || stType.detail || formatTipoff(comp.date) || '');
           const venue = String(comp.venue?.fullName || '');
 
@@ -743,11 +784,14 @@
           const uniqueId = isMma ? `ufc-${evId}-${comp.id}` : evId;
           const gamecastUrl = `https://www.espn.com/${lg.path.replace('{id}', evId)}`;
           const boxscoreUrl = `https://www.espn.com/${lg.box.replace('{id}', evId)}`;
+          const consensusSpread = offers.find((o) => o.spread)?.spread || '';
+          const consensusTotal = offers.find((o) => o.total)?.total || '';
 
           const gameObj = {
             id: uniqueId,
             espnEventId: evId,
             league: lg.key,
+            leagueMeta: lg,
             sport: lg.sport,
             espnLeague: lg.espn,
             oddsKey: lg.oddsKey,
@@ -766,6 +810,8 @@
             bestHome,
             bestAway,
             noVig,
+            consensusSpread,
+            consensusTotal,
             homeSignals,
             awaySignals,
             homeLineMove: 0,
@@ -780,7 +826,6 @@
       });
     });
 
-    // Sort: Live first, then highest model confidence
     assembled.sort((a, b) => {
       const rank = (g) => (g.statusState === 'in' ? 0 : g.statusState === 'pre' ? 1 : 2);
       if (rank(a) !== rank(b)) return rank(a) - rank(b);
@@ -818,7 +863,7 @@
     bar.innerHTML = LEAGUES.map((lg) => {
       const cnt = counts[lg.key] || 0;
       const active = state.selectedLeague === lg.key ? 'active' : '';
-      return `<button class="sport-pill ${active}" onclick="selectLeague('${lg.key}')">${esc(lg.label)} <span style="opacity:0.65;">${cnt}</span></button>`;
+      return `<button class="sport-pill ${active}" onclick="selectLeague('${lg.key}')">${esc(lg.label)} <span style="opacity:0.7;">${cnt}</span></button>`;
     }).join('');
   }
 
@@ -866,7 +911,7 @@
     }
   }
 
-  // --- MAIN FEED RENDERER ---
+  // --- MAIN FEED RENDERER (SIGNATURE HIGHLIGHTED CARD SYSTEM) ---
 
   window.renderFeed = function () {
     const feed = document.getElementById('games-feed');
@@ -899,6 +944,7 @@
     const pickedTeam = sc.pick === 'home' ? g.home : g.away;
     const isLive = g.statusState === 'in';
     const isFinal = g.statusState === 'post';
+    const isHigh = sc.confidence >= 70;
     const inSlip = state.slip.some((s) => s.id === g.id);
 
     const statusTag = isLive
@@ -907,7 +953,6 @@
         ? `<span class="final-tag">FINAL</span>`
         : `<span>${esc(g.statusDetail)}</span>`;
 
-    const confClass = sc.confidence >= 70 ? 'high' : sc.confidence >= 60 ? 'mid' : '';
     const evBadge =
       g.evPct > 0
         ? `<span class="edge-chip pos">+${esc(g.evPct)}% EV</span>`
@@ -929,12 +974,17 @@
       const isPick = sc.pick === side;
       const bestOff = side === 'home' ? g.bestHome : g.bestAway;
       const showScore = isLive || isFinal;
+      const cleanName = cleanTeamTitle(team.name);
+
       return `
         <div class="team-row ${isPick ? 'picked' : ''}">
           <div class="team-left">
             ${team.logo ? `<img class="team-logo" src="${esc(team.logo)}" alt="" loading="lazy" />` : `<div class="team-logo placeholder">${esc(team.abbr.slice(0, 3))}</div>`}
-            <div>
-              <div class="team-name">${esc(team.name)} ${isB2b ? '<span class="b2b-tag">B2B</span>' : ''}</div>
+            <div class="team-meta">
+              <div class="team-name-line">
+                <span class="team-name">${esc(cleanName)}</span>
+                ${isB2b ? '<span class="b2b-badge">B2B</span>' : ''}
+              </div>
               <div class="team-rec">${esc(team.record)}${team.split ? ' · ' + esc(team.split) : ''}</div>
             </div>
           </div>
@@ -946,42 +996,77 @@
       `;
     };
 
+    const metaLeft = [g.venue, g.broadcast].filter(Boolean).join(' · ');
+    const metaRight = [g.consensusSpread, g.consensusTotal].filter(Boolean).join(' · ');
+
     return `
       <article class="game-card" onclick="openGameDetail('${esc(g.id)}')">
         <div class="card-top">
-          <div class="league-badge">${esc(g.league)} · ${statusTag}</div>
+          <div class="league-meta">
+            <span class="league-pill">${esc(g.league)}</span>
+            ${statusTag}
+          </div>
           <div class="card-badges">
             ${dogChip}
             ${evBadge}
-            <span class="conf-badge ${confClass}">${esc(sc.confidence)}% CONF</span>
           </div>
         </div>
 
-        <div class="teams-stack">
-          ${teamRow(g.away, 'away', g.awayB2b)}
-          ${teamRow(g.home, 'home', g.homeB2b)}
+        <div class="card-main">
+          <div class="teams-stack">
+            ${teamRow(g.away, 'away', g.awayB2b)}
+            ${teamRow(g.home, 'home', g.homeB2b)}
+          </div>
+          <div class="conf-box ${isHigh ? 'high' : ''}">
+            <span class="conf-num">${esc(sc.confidence)}%</span>
+            <span class="conf-lbl">CONF</span>
+          </div>
         </div>
 
-        <div class="card-footer">
-          <div class="pick-summary">
-            Pick: <strong>${esc(pickedTeam.short || pickedTeam.name)}</strong> · ${bestLineText}
+        ${
+          metaLeft || metaRight
+            ? `<div class="card-meta-strip">
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(metaLeft)}</span>
+                <span style="flex-shrink:0;font-weight:700;color:var(--text-muted);">${esc(metaRight)}</span>
+              </div>`
+            : ''
+        }
+
+        <div class="pick-highlight-box">
+          <div class="pick-row-top">
+            <div class="pick-summary ${isHigh ? 'high' : ''}">
+              Pick: <strong>${esc(pickedTeam.short || pickedTeam.name)}</strong> · ${bestLineText}
+            </div>
+            <span class="decode-link">+EV, Body Map &amp; Sources →</span>
           </div>
-          <div class="card-actions" onclick="event.stopPropagation()">
+          <div class="pick-progress-track">
+            <div class="pick-progress-fill ${isHigh ? 'high' : ''}" style="width:${Math.max(12, Math.min(100, sc.confidence))}%;"></div>
+          </div>
+        </div>
+
+        <div class="card-footer" onclick="event.stopPropagation()">
+          <div class="card-actions">
             <button type="button" class="mini-btn" onclick="openSourceBox('${esc(g.id)}')">Sources</button>
             <button type="button" class="mini-btn ${inSlip ? 'saved' : ''}" onclick="toggleSlipLeg('${esc(g.id)}')">${inSlip ? '★ Saved' : '☆ Slip'}</button>
           </div>
+          <span style="font-size:10.5px;color:var(--text-muted);font-weight:700;">
+            ${g.kellyUnits > 0 ? `1/4 Kelly: ${esc(g.kellyUnits)}u` : `${esc(sc.confidenceTier)} Tier`}
+          </span>
         </div>
       </article>
     `;
   }
 
-  // --- GAME DETAIL MODAL ---
+  // --- BOARDROOM-GRADE GAME DETAIL MODAL ---
 
   window.openGameDetail = function (gameId) {
     const g = state.games.find((item) => item.id === gameId);
     if (!g) return;
+    destroyDetailCharts();
     state.selectedGameId = gameId;
     state.activeDetailTab = 'odds';
+    state.healthTeamFilter = 'ALL';
+    state.healthZoneFilter = 'ALL';
 
     const titleEl = document.getElementById('detail-title');
     if (titleEl) {
@@ -997,10 +1082,14 @@
 
     const modal = document.getElementById('detail-modal');
     if (modal) modal.classList.add('open');
+
+    // Warm ESPN summary in background for Health, Model Edge, Props, and News tabs
+    fetchGameSummary(g).catch(() => {});
     renderDetailTab();
   };
 
   window.switchTab = function (tabName, btnEl) {
+    destroyDetailCharts();
     state.activeDetailTab = tabName;
     document.querySelectorAll('#detail-tabs .tab-btn').forEach((b) => b.classList.remove('active'));
     if (btnEl) btnEl.classList.add('active');
@@ -1012,70 +1101,146 @@
     const g = state.games.find((item) => item.id === state.selectedGameId);
     if (!body || !g) return;
 
+    destroyDetailCharts();
     const tab = state.activeDetailTab;
     if (tab === 'odds') {
-      renderOddsTab(body, g);
+      await renderOddsTab(body, g);
     } else if (tab === 'props') {
       await renderPropsTab(body, g);
     } else if (tab === 'trends') {
-      renderModelEdgeTab(body, g);
+      await renderModelEdgeTab(body, g);
     } else if (tab === 'gem') {
       renderSignalsTab(body, g);
     } else if (tab === 'ros') {
-      renderHealthTab(body, g);
+      await renderHealthTab(body, g);
     } else if (tab === 'news') {
       await renderNewsTab(body, g);
     }
   }
 
-  function renderOddsTab(body, g) {
+  function extractEspnPredictor(summary, g) {
+    const pred = summary?.predictor;
+    if (!pred) return null;
+    const hPct = Number(pred.homeTeam?.gameProjection ?? NaN);
+    const aPct = Number(pred.awayTeam?.gameProjection ?? NaN);
+    if (!Number.isFinite(hPct) || !Number.isFinite(aPct)) return null;
+    return { homePct: Math.round(hPct * 10) / 10, awayPct: Math.round(aPct * 10) / 10 };
+  }
+
+  // --- TAB 1: BEST ODDS (BOARDROOM CHART + ARB SCANNER + FULL EXCHANGE TABLE) ---
+
+  async function renderOddsTab(body, g) {
+    const summary = await fetchGameSummary(g);
+    const pred = extractEspnPredictor(summary, g);
     const sc = g.scored;
     const pickedTeam = sc.pick === 'home' ? g.home : g.away;
-    const nvHomePct = g.noVig.valid ? `${(g.noVig.homeProb * 100).toFixed(1)}%` : '—';
-    const nvAwayPct = g.noVig.valid ? `${(g.noVig.awayProb * 100).toFixed(1)}%` : '—';
+
+    // Arbitrage / hold check across best Away and best Home offers
+    let arbBanner = '';
+    if (g.bestHome && g.bestAway) {
+      const decH = Scoring.americanToDecimal(g.bestHome.ml);
+      const decA = Scoring.americanToDecimal(g.bestAway.ml);
+      const invSum = 1 / decH + 1 / decA;
+      const holdPct = ((invSum - 1) * 100).toFixed(2);
+      if (invSum < 1) {
+        const arbRoi = ((1 / invSum - 1) * 100).toFixed(2);
+        arbBanner = `
+          <div class="dossier-card" style="border-color:var(--accent-border);background:var(--accent-soft);">
+            <div class="dossier-card-title" style="color:var(--accent);">⚡ Live Arbitrage Window (+${arbRoi}% Guaranteed)</div>
+            <div style="font-size:11.5px;">Best Away: <strong>${fmtMl(g.bestAway.ml)} (${esc(g.bestAway.book)})</strong> vs Best Home: <strong>${fmtMl(g.bestHome.ml)} (${esc(g.bestHome.book)})</strong></div>
+          </div>
+        `;
+      } else {
+        arbBanner = `
+          <div style="font-size:11px;color:var(--text-muted);padding:0 2px;">
+            Best-Line Synthetic Hold: <strong>${holdPct}%</strong> · No-Vig Fair:
+            ${esc(g.away.abbr)} <strong>${g.noVig.valid ? (g.noVig.awayProb * 100).toFixed(1) + '%' : '—'}</strong> vs
+            ${esc(g.home.abbr)} <strong>${g.noVig.valid ? (g.noVig.homeProb * 100).toFixed(1) + '%' : '—'}</strong>
+          </div>
+        `;
+      }
+    }
+
+    const bestBookImp = g.bestPickOffer ? Math.round(Scoring.americanToImplied(g.bestPickOffer.ml) * 1000) / 10 : null;
+    const espnPickPct = pred ? (sc.pick === 'home' ? pred.homePct : pred.awayPct) : null;
 
     body.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:12px;font-size:12px;">
-        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <div style="font-size:10.5px;color:var(--text-muted);font-weight:700;">MODEL PROJECTION (${esc(sc.confidenceTier)})</div>
-              <div style="font-size:15px;font-weight:800;color:var(--accent);margin-top:2px;">${esc(pickedTeam.name)} (${esc(sc.confidence)}%)</div>
-            </div>
-            <div style="text-align:right;font-size:11px;">
-              <div>+EV: <strong>${g.evPct > 0 ? '+' + g.evPct + '%' : g.evPct + '%'}</strong></div>
-              <div>1/4 Kelly: <strong>${esc(g.kellyUnits)}u</strong></div>
-            </div>
+      <div style="display:flex;flex-direction:column;gap:11px;font-size:12px;">
+        <div class="metric-grid-4">
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">Model Pick</div>
+            <div class="metric-tile-val" style="color:var(--accent);">${esc(sc.confidence)}%</div>
+            <div class="metric-tile-sub">${esc(pickedTeam.short || pickedTeam.name)} · ${esc(sc.confidenceTier)}</div>
           </div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">
-            No-Vig Fair Odds: ${esc(g.away.abbr)} <strong>${nvAwayPct}</strong> · ${esc(g.home.abbr)} <strong>${nvHomePct}</strong>
-            ${g.noVig.valid ? ` (Book Vig ${g.noVig.vigPct}%)` : ''}
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">Best Price</div>
+            <div class="metric-tile-val">${g.bestPickOffer ? fmtMl(g.bestPickOffer.ml) : '—'}</div>
+            <div class="metric-tile-sub">${esc(g.bestPickOffer?.book || 'Pending')}</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">Expected Value</div>
+            <div class="metric-tile-val" style="color:${g.evPct > 0 ? 'var(--accent)' : 'var(--text)'};">${fmtSigned(g.evPct, '%')}</div>
+            <div class="metric-tile-sub">Edge ${sc.edgePct !== null ? fmtSigned(sc.edgePct, '%') : '—'}</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">1/4 Kelly Size</div>
+            <div class="metric-tile-val" style="color:var(--blue);">${esc(g.kellyUnits)}u</div>
+            <div class="metric-tile-sub">$${esc(g.kellyDollars)} / $1k BR</div>
           </div>
         </div>
 
-        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;overflow-x:auto;">
-          <div style="font-size:11px;font-weight:800;margin-bottom:6px;">US Sportsbooks &amp; Prediction Exchanges</div>
+        ${arbBanner}
+
+        <div class="chart-panel">
+          <div class="dossier-card-title" style="margin-bottom:6px;">
+            <span>Probability Pricing Benchmark (${esc(pickedTeam.short || pickedTeam.name)})</span>
+            <span style="font-size:10px;color:var(--text-muted);">Model vs Market</span>
+          </div>
+          <div class="chart-canvas-wrap"><canvas id="detail-odds-chart"></canvas></div>
+        </div>
+
+        <div class="dossier-card" style="overflow-x:auto;">
+          <div class="dossier-card-title">
+            <span>US Sportsbooks &amp; Prediction Exchanges (${g.offers.length})</span>
+            <span style="font-size:10px;color:var(--text-muted);">¢ = Implied Contract</span>
+          </div>
           ${
             g.offers.length
-              ? `<table style="width:100%;border-collapse:collapse;font-size:11.5px;">
+              ? `<table class="data-table">
                   <thead>
-                    <tr style="border-bottom:1px solid var(--border);color:var(--text-muted);">
-                      <th style="text-align:left;padding:5px;">Book / Exchange</th>
-                      <th style="text-align:right;padding:5px;">${esc(g.away.abbr)}</th>
-                      <th style="text-align:right;padding:5px;">${esc(g.home.abbr)}</th>
-                      <th style="text-align:right;padding:5px;">Line</th>
+                    <tr>
+                      <th>Book / Exchange</th>
+                      <th style="text-align:right;">${esc(g.away.abbr)}</th>
+                      <th style="text-align:right;">${esc(g.home.abbr)}</th>
+                      <th style="text-align:right;">Spread / O-U</th>
                     </tr>
                   </thead>
                   <tbody>
                     ${g.offers
-                      .map(
-                        (o) => `<tr style="border-bottom:1px solid var(--border);">
-                          <td style="padding:6px 5px;font-weight:700;">${esc(o.name)} <span style="font-size:9.5px;color:var(--text-dim);">${esc(o.type)}</span></td>
-                          <td style="padding:6px 5px;text-align:right;font-weight:700;">${fmtMl(o.awayMl)}</td>
-                          <td style="padding:6px 5px;text-align:right;font-weight:700;">${fmtMl(o.homeMl)}</td>
-                          <td style="padding:6px 5px;text-align:right;color:var(--text-muted);">${esc(o.spread || o.total || '—')}</td>
-                        </tr>`
-                      )
+                      .map((o) => {
+                        const isBestA = g.bestAway && o.awayMl === g.bestAway.ml;
+                        const isBestH = g.bestHome && o.homeMl === g.bestHome.ml;
+                        const cA = o.awayMl ? `${Scoring.americanToCents(o.awayMl)}¢` : '';
+                        const cH = o.homeMl ? `${Scoring.americanToCents(o.homeMl)}¢` : '';
+                        return `<tr>
+                          <td>
+                            <strong>${esc(o.name)}</strong>
+                            <div style="font-size:9.5px;color:var(--text-dim);">${esc(o.type)}</div>
+                          </td>
+                          <td style="text-align:right;font-weight:800;color:${isBestA ? 'var(--accent)' : 'var(--text)'};">
+                            ${fmtMl(o.awayMl)}
+                            ${cA ? `<div style="font-size:9.5px;color:var(--text-dim);font-weight:600;">${cA}</div>` : ''}
+                          </td>
+                          <td style="text-align:right;font-weight:800;color:${isBestH ? 'var(--accent)' : 'var(--text)'};">
+                            ${fmtMl(o.homeMl)}
+                            ${cH ? `<div style="font-size:9.5px;color:var(--text-dim);font-weight:600;">${cH}</div>` : ''}
+                          </td>
+                          <td style="text-align:right;color:var(--text-muted);font-size:10.5px;">
+                            ${esc(o.spread || '—')}
+                            ${o.total ? `<div>${esc(o.total)}</div>` : ''}
+                          </td>
+                        </tr>`;
+                      })
                       .join('')}
                   </tbody>
                 </table>`
@@ -1084,227 +1249,741 @@
         </div>
       </div>
     `;
+
+    if (typeof Chart !== 'undefined') {
+      const ctx = document.getElementById('detail-odds-chart');
+      if (ctx) {
+        const labels = ['AlignIQ Model'];
+        const values = [sc.pregameConfidence];
+        const colors = ['#00d285'];
+        if (sc.fairPickProbPct !== null && sc.fairPickProbPct !== undefined) {
+          labels.push('No-Vig Fair');
+          values.push(sc.fairPickProbPct);
+          colors.push('#38bdf8');
+        }
+        if (bestBookImp !== null) {
+          labels.push('Best Book Imp.');
+          values.push(bestBookImp);
+          colors.push('#f59e0b');
+        }
+        if (espnPickPct !== null) {
+          labels.push('ESPN Predictor');
+          values.push(espnPickPct);
+          colors.push('#a78bfa');
+        }
+        state.detailCharts.oddsProb = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{ label: '% Probability', data: values, backgroundColor: colors, borderRadius: 6 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { min: 0, max: 100 } },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+    }
   }
 
+  // --- TAB 2: PROPS + ESPN TEAM LEADERS ---
+
   async function renderPropsTab(body, g) {
+    body.innerHTML = '<div class="empty-card">Loading player props, DFS lines &amp; team statistical leaders...</div>';
+
+    const summary = await fetchGameSummary(g);
+    const leadersHtml = renderEspnLeadersHtml(summary, g);
+
     if (g.isMma) {
-      body.innerHTML = `<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:12px;">Fight props and method-of-victory markets appear here when posted by US books.</div>`;
+      body.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+          <div class="dossier-card">
+            <div class="dossier-card-title">Fight Props &amp; Method Markets</div>
+            <div style="color:var(--text-muted);">Round totals and method-of-victory props appear automatically when US sportsbooks post alternate fight markets.</div>
+          </div>
+          ${leadersHtml}
+        </div>
+      `;
       return;
     }
 
     if (state.propsCache[g.id]) {
-      body.innerHTML = state.propsCache[g.id];
+      body.innerHTML = state.propsCache[g.id] + leadersHtml;
       return;
     }
 
-    body.innerHTML = '<p style="font-size:12px;color:var(--text-muted);">Loading player props &amp; DFS lines...</p>';
-
+    let propsHtml = '';
     try {
       const eventsUrl = `https://api.the-odds-api.com/v4/sports/${g.oddsKey}/events`;
       const evRes = await fetch(eventsUrl);
       const evList = evRes.ok ? await evRes.json() : [];
       const matched = matchOddsEvent(evList, g.home.name, g.away.name);
 
-      if (!matched) {
-        const emptyHtml = `<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:12px;color:var(--text-muted);">Player props are not open yet for this game.</div>`;
-        state.propsCache[g.id] = emptyHtml;
-        body.innerHTML = emptyHtml;
-        return;
+      if (matched) {
+        const markets =
+          g.sport === 'basketball'
+            ? 'player_points,player_rebounds,player_assists,player_threes'
+            : g.sport === 'football'
+              ? 'player_pass_yds,player_rush_yds,player_reception_yds,player_anytime_td'
+              : g.sport === 'hockey'
+                ? 'player_points,player_shots_on_goal'
+                : 'batter_hits,pitcher_strikeouts';
+
+        const propUrl = `https://api.the-odds-api.com/v4/sports/${g.oddsKey}/events/${matched.id}/odds?regions=us&markets=${markets}&oddsFormat=american`;
+        const pRes = await fetch(propUrl);
+        const pData = pRes.ok ? await pRes.json() : null;
+        const bm = pData?.bookmakers?.[0];
+
+        if (bm && Array.isArray(bm.markets) && bm.markets.length) {
+          propsHtml = `
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;margin-bottom:10px;">
+              <div style="font-size:11px;color:var(--text-muted);">Live Player Props Source: <strong>${esc(bm.title || bm.key)}</strong></div>
+              ${bm.markets
+                .map((mkt) => {
+                  const label = String(mkt.key || '').replace(/^player_/, '').replace(/_/g, ' ').toUpperCase();
+                  const byPlayer = {};
+                  (mkt.outcomes || []).forEach((o) => {
+                    const pName = o.description || o.name || 'Player';
+                    if (!byPlayer[pName]) byPlayer[pName] = { point: o.point, over: null, under: null };
+                    if (String(o.name).toLowerCase() === 'over') byPlayer[pName].over = o.price;
+                    else if (String(o.name).toLowerCase() === 'under') byPlayer[pName].under = o.price;
+                    else byPlayer[pName].over = o.price;
+                  });
+                  const rows = Object.entries(byPlayer).slice(0, 10);
+                  return `
+                    <div class="dossier-card">
+                      <div class="dossier-card-title" style="color:var(--blue);">${esc(label)}</div>
+                      <table class="data-table">
+                        <thead>
+                          <tr>
+                            <th>Player</th>
+                            <th style="text-align:right;">Line</th>
+                            <th style="text-align:right;">Over</th>
+                            <th style="text-align:right;">Under</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          ${rows
+                            .map(
+                              ([pName, v]) => `<tr>
+                                <td><strong>${esc(pName)}</strong></td>
+                                <td style="text-align:right;">${esc(v.point ?? 'Yes')}</td>
+                                <td style="text-align:right;color:var(--accent);font-weight:700;">${fmtMl(v.over)}</td>
+                                <td style="text-align:right;color:var(--text-muted);">${fmtMl(v.under)}</td>
+                              </tr>`
+                            )
+                            .join('')}
+                        </tbody>
+                      </table>
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+          `;
+        }
       }
+    } catch {}
 
-      const markets =
-        g.sport === 'basketball'
-          ? 'player_points,player_rebounds,player_assists,player_threes'
-          : g.sport === 'football'
-            ? 'player_pass_yds,player_rush_yds,player_reception_yds,player_anytime_td'
-            : g.sport === 'hockey'
-              ? 'player_points,player_shots_on_goal'
-              : 'batter_hits,pitcher_strikeouts';
+    if (!propsHtml) {
+      propsHtml = `
+        <div class="dossier-card" style="margin-bottom:10px;">
+          <div class="dossier-card-title">Player Props &amp; DFS Lines</div>
+          <div style="font-size:11.5px;color:var(--text-muted);">Live player prop markets have not posted yet for this matchup. Season statistical leaders are loaded below for prop research.</div>
+        </div>
+      `;
+    }
 
-      const propUrl = `https://api.the-odds-api.com/v4/sports/${g.oddsKey}/events/${matched.id}/odds?regions=us&markets=${markets}&oddsFormat=american`;
-      const pRes = await fetch(propUrl);
-      const pData = pRes.ok ? await pRes.json() : null;
-      const bm = pData?.bookmakers?.[0];
+    state.propsCache[g.id] = propsHtml;
+    body.innerHTML = propsHtml + leadersHtml;
+  }
 
-      if (!bm || !Array.isArray(bm.markets) || !bm.markets.length) {
-        const emptyHtml = `<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:12px;color:var(--text-muted);">No player prop lines posted yet.</div>`;
-        state.propsCache[g.id] = emptyHtml;
-        body.innerHTML = emptyHtml;
-        return;
-      }
+  function renderEspnLeadersHtml(summary, g) {
+    const leaders = Array.isArray(summary?.leaders) ? summary.leaders : [];
+    if (!leaders.length) return '';
 
-      const html = `
-        <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
-          <div style="font-size:11px;color:var(--text-muted);">Source: <strong>${esc(bm.title || bm.key)}</strong></div>
-          ${bm.markets
-            .map((mkt) => {
-              const label = String(mkt.key || '').replace(/^player_/, '').replace(/_/g, ' ').toUpperCase();
-              const overs = (mkt.outcomes || []).filter((o) => String(o.name).toLowerCase() === 'over').slice(0, 8);
+    return `
+      <div class="dossier-card" style="font-size:12px;">
+        <div class="dossier-card-title">
+          <span>ESPN Team Statistical Leaders</span>
+          <span style="font-size:10px;color:var(--text-muted);">Live Season Averages</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;">
+          ${leaders
+            .map((teamBlock) => {
+              const tName = teamBlock.team?.shortDisplayName || teamBlock.team?.displayName || 'Team';
+              const cats = (teamBlock.leaders || []).slice(0, 3);
               return `
-                <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;">
-                  <div style="font-weight:800;font-size:11px;color:var(--blue);margin-bottom:6px;">${esc(label)}</div>
-                  ${overs
-                    .map(
-                      (o) => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);">
-                        <span>${esc(o.description || 'Player')}</span>
-                        <strong>Over ${esc(o.point)} (${fmtMl(o.price)})</strong>
-                      </div>`
-                    )
+                <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:9px;">
+                  <div style="font-weight:800;margin-bottom:6px;color:var(--blue);">${esc(tName)}</div>
+                  ${cats
+                    .map((cat) => {
+                      const top = cat.leaders && cat.leaders[0];
+                      if (!top) return '';
+                      const pName = top.athlete?.displayName || top.athlete?.shortName || '';
+                      const pos = top.athlete?.position?.abbreviation || '';
+                      return `<div style="display:flex;justify-content:space-between;gap:6px;padding:3px 0;font-size:11px;border-bottom:1px solid rgba(34,50,79,0.4);">
+                        <span>${esc(pName)} ${pos ? `<span style="color:var(--text-dim);">(${esc(pos)})</span>` : ''}</span>
+                        <strong>${esc(top.displayValue || '')} ${esc(cat.shortDisplayName || '')}</strong>
+                      </div>`;
+                    })
                     .join('')}
                 </div>
               `;
             })
             .join('')}
         </div>
-      `;
-      state.propsCache[g.id] = html;
-      body.innerHTML = html;
-    } catch {
-      body.innerHTML = `<div style="font-size:12px;color:var(--text-muted);">Unable to load player props right now.</div>`;
-    }
+      </div>
+    `;
   }
 
-  function renderModelEdgeTab(body, g) {
+  // --- TAB 3: MODEL EDGE (BOARDROOM CHARTS + THESIS + L5 FORM + PILLAR TABLE) ---
+
+  async function renderModelEdgeTab(body, g) {
+    const summary = await fetchGameSummary(g);
+    const pred = extractEspnPredictor(summary, g);
     const sc = g.scored;
     const p = sc.pillars;
     const w = sc.weightsUsed;
+    const pickedTeam = sc.pick === 'home' ? g.home : g.away;
 
-    const barRow = (label, aVal, hVal) => `
-      <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:9px;">
-        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:5px;">
-          <span>${esc(g.away.abbr)}: ${esc(aVal)}</span>
-          <span style="color:var(--text-muted);">${esc(label)}</span>
-          <span>${esc(g.home.abbr)}: ${esc(hVal)}</span>
+    // Extract L5 recent form from ESPN summary if available
+    const l5Blocks = Array.isArray(summary?.lastFiveGames) ? summary.lastFiveGames : [];
+    const l5Html = l5Blocks.length
+      ? `
+        <div class="dossier-card">
+          <div class="dossier-card-title">Recent L5 Form (ESPN Verified)</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;">
+            ${l5Blocks
+              .map((blk) => {
+                const tName = blk.team?.shortDisplayName || blk.team?.abbreviation || 'Team';
+                const evs = (blk.events || []).slice(0, 5);
+                const badges = evs
+                  .map((ev) => {
+                    const res = String(ev.gameResult || '').toUpperCase();
+                    const isW = res === 'W';
+                    return `<span class="status-tag ${isW ? 'ok' : 'out'}" title="${esc(ev.score || '')}">${esc(res || '—')}</span>`;
+                  })
+                  .join(' ');
+                return `<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px;">
+                  <div style="font-weight:800;font-size:11.5px;margin-bottom:5px;">${esc(tName)}</div>
+                  <div style="display:flex;gap:4px;flex-wrap:wrap;">${badges || '<span style="color:var(--text-dim);">No recent results</span>'}</div>
+                </div>`;
+              })
+              .join('')}
+          </div>
         </div>
-        <div style="display:flex;height:7px;border-radius:999px;overflow:hidden;background:var(--surface-2);">
-          <div style="width:${Math.max(5, Math.min(95, (aVal / Math.max(1, aVal + hVal)) * 100))}%;background:#38bdf8;"></div>
-          <div style="flex:1;background:#00d285;"></div>
+      `
+      : '';
+
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:11px;font-size:12px;">
+        <div class="dossier-card" style="border-left:3px solid var(--accent);">
+          <div class="dossier-card-title">
+            <span>Quantitative Verdict: ${esc(pickedTeam.name)} (${esc(sc.confidence)}%)</span>
+            <span class="edge-chip pos">${esc(sc.confidenceTier)}</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
+            Composite Score: <strong>${esc(g.away.abbr)} ${esc(sc.awayScore)}</strong> vs <strong>${esc(g.home.abbr)} ${esc(sc.homeScore)}</strong> (Margin ${esc(sc.scoreMargin)} pts).
+            ${esc(sc.dogGateReason)}
+          </div>
+          ${
+            pred
+              ? `<div style="font-size:11px;color:var(--blue);">ESPN Matchup Predictor: <strong>${esc(g.away.abbr)} ${pred.awayPct}%</strong> vs <strong>${esc(g.home.abbr)} ${pred.homePct}%</strong></div>`
+              : ''
+          }
         </div>
+
+        <div class="chart-panel">
+          <div class="dossier-card-title" style="margin-bottom:6px;">
+            <span>Weighted Pillar Attribution (${esc(w.gem)}/${esc(w.h2h)}/${esc(w.ros)})</span>
+            <span style="font-size:10px;color:var(--text-muted);">Boardroom Breakdown</span>
+          </div>
+          <div class="chart-canvas-wrap"><canvas id="detail-pillar-chart"></canvas></div>
+        </div>
+
+        <div class="dossier-card">
+          <div class="dossier-card-title">Factor-by-Factor Model Ledger</div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Pillar (Weight)</th>
+                <th style="text-align:right;">${esc(g.away.abbr)}</th>
+                <th style="text-align:right;">${esc(g.home.abbr)}</th>
+                <th style="text-align:right;">Lean</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Market Odds</strong> <span style="color:var(--text-dim);">(${esc(w.h2h)}%)</span></td>
+                <td style="text-align:right;">${esc(p.away.normH2H)} <span style="color:var(--text-dim);">(${esc(p.awayWeighted.h2h)} pts)</span></td>
+                <td style="text-align:right;">${esc(p.home.normH2H)} <span style="color:var(--text-dim);">(${esc(p.homeWeighted.h2h)} pts)</span></td>
+                <td style="text-align:right;font-weight:800;color:var(--accent);">${esc(sc.pillarLeans.h2h === 'home' ? g.home.abbr : sc.pillarLeans.h2h === 'away' ? g.away.abbr : 'EVEN')}</td>
+              </tr>
+              <tr>
+                <td><strong>Form &amp; Rest</strong> <span style="color:var(--text-dim);">(${esc(w.ros)}%)</span></td>
+                <td style="text-align:right;">${esc(p.away.rawRos)} <span style="color:var(--text-dim);">(${esc(p.awayWeighted.ros)} pts)</span></td>
+                <td style="text-align:right;">${esc(p.home.rawRos)} <span style="color:var(--text-dim);">(${esc(p.homeWeighted.ros)} pts)</span></td>
+                <td style="text-align:right;font-weight:800;color:var(--accent);">${esc(sc.pillarLeans.ros === 'home' ? g.home.abbr : sc.pillarLeans.ros === 'away' ? g.away.abbr : 'EVEN')}</td>
+              </tr>
+              <tr>
+                <td><strong>Pattern Signals</strong> <span style="color:var(--text-dim);">(${esc(w.gem)}%)</span></td>
+                <td style="text-align:right;">${esc(p.away.scaledGem)} <span style="color:var(--text-dim);">(${esc(p.awayWeighted.gem)} pts)</span></td>
+                <td style="text-align:right;">${esc(p.home.scaledGem)} <span style="color:var(--text-dim);">(${esc(p.homeWeighted.gem)} pts)</span></td>
+                <td style="text-align:right;font-weight:800;color:var(--accent);">${esc(sc.pillarLeans.gem === 'home' ? g.home.abbr : sc.pillarLeans.gem === 'away' ? g.away.abbr : 'EVEN')}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        ${l5Html}
       </div>
     `;
 
-    body.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
-        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;">
-          <div style="display:flex;justify-content:space-between;font-weight:800;">
-            <span>${esc(g.away.abbr)} Composite: ${esc(sc.awayScore)}</span>
-            <span>${esc(g.home.abbr)} Composite: ${esc(sc.homeScore)}</span>
+    if (typeof Chart !== 'undefined') {
+      const ctx = document.getElementById('detail-pillar-chart');
+      if (ctx) {
+        state.detailCharts.edgePillars = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: [`Market Odds (${w.h2h}%)`, `Form & Rest (${w.ros}%)`, `Signals (${w.gem}%)`],
+            datasets: [
+              {
+                label: g.away.short || g.away.abbr,
+                data: [p.awayWeighted.h2h, p.awayWeighted.ros, p.awayWeighted.gem],
+                backgroundColor: '#38bdf8',
+                borderRadius: 5
+              },
+              {
+                label: g.home.short || g.home.abbr,
+                data: [p.homeWeighted.h2h, p.homeWeighted.ros, p.homeWeighted.gem],
+                backgroundColor: '#00d285',
+                borderRadius: 5
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { boxWidth: 10, font: { size: 11 } } } }
+          }
+        });
+      }
+    }
+  }
+
+  // --- TAB 4: SIGNALS (4-CIPHER MATRIX + VENUE MIRROR + CHART) ---
+
+  function renderSignalsTab(body, g) {
+    const dm = computeDateNumerology(g.date);
+    const vCiphers = g.venue ? computeGematria(g.venue) : null;
+
+    const renderTeamCipherCard = (team, sig) => {
+      const cells = [
+        { key: 'ordinal', label: 'Ordinal', val: sig.ciphers.ordinal },
+        { key: 'reduction', label: 'Reduction', val: sig.ciphers.reduction },
+        { key: 'reverseOrdinal', label: 'Rev Ord', val: sig.ciphers.reverseOrdinal },
+        { key: 'reverseReduction', label: 'Rev Red', val: sig.ciphers.reverseReduction }
+      ];
+      return `
+        <div class="dossier-card">
+          <div class="dossier-card-title">
+            <span>${esc(team.name)}</span>
+            <span class="edge-chip ${sig.score >= 55 ? 'pos' : ''}">Signal ${esc(sig.score)} / 100</span>
           </div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:5px;">${esc(sc.dogGateReason)}</div>
+          <div class="cipher-grid">
+            ${cells
+              .map(
+                (c) => `<div class="cipher-cell ${sig.hitCiphers.has(c.key) ? 'hit' : ''}">
+                  <strong>${c.val}</strong>
+                  <span>${c.label} (${reduceDigit(c.val)})</span>
+                </div>`
+              )
+              .join('')}
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);">
+            ${
+              sig.matches.length
+                ? sig.matches
+                    .map(
+                      (m) =>
+                        `<span class="edge-chip pos" style="margin-right:4px;display:inline-block;margin-top:3px;">${esc(m.type)}: ${esc(m.cipher)} = ${esc(m.value)}</span>`
+                    )
+                    .join('')
+                : 'No direct date-target or venue-mirror cipher hits.'
+            }
+          </div>
+        </div>
+      `;
+    };
+
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:11px;font-size:12px;">
+        <div class="dossier-card">
+          <div class="dossier-card-title">
+            <span>Daily Numerology Targets (${esc(dm.date)})</span>
+            <span style="font-size:10px;color:var(--blue);">Day ${dm.dayOfYear} / ${dm.daysLeft} Left</span>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <span class="mini-pill">Full ${dm.fullSum}</span>
+            <span class="mini-pill">Short ${dm.shortSum}</span>
+            <span class="mini-pill">Reduced ${dm.reducedSum}</span>
+            <span class="mini-pill">Life Path ${dm.lifePath}</span>
+            <span class="mini-pill">DOY ${dm.dayOfYear}</span>
+            <span class="mini-pill">Left ${dm.daysLeft}</span>
+          </div>
         </div>
 
-        ${barRow(`Market Odds & Line (${w.h2h}% wt)`, p.away.normH2H, p.home.normH2H)}
-        ${barRow(`Form, Rest & Split (${w.ros}% wt)`, p.away.rawRos, p.home.rawRos)}
-        ${barRow(`Pattern Signals (${w.gem}% wt)`, p.away.scaledGem, p.home.scaledGem)}
+        <div class="chart-panel">
+          <div class="dossier-card-title" style="margin-bottom:6px;">4-Cipher Signal Alignment Comparison</div>
+          <div style="height:125px;position:relative;"><canvas id="detail-signals-chart"></canvas></div>
+        </div>
+
+        ${renderTeamCipherCard(g.away, g.awaySignals)}
+        ${renderTeamCipherCard(g.home, g.homeSignals)}
+
+        ${
+          vCiphers
+            ? `<div class="dossier-card">
+                <div class="dossier-card-title">
+                  <span>Venue Mirror Check: ${esc(g.venue)}</span>
+                </div>
+                <div class="cipher-grid">
+                  <div class="cipher-cell"><strong>${vCiphers.ordinal}</strong><span>Ordinal</span></div>
+                  <div class="cipher-cell"><strong>${vCiphers.reduction}</strong><span>Reduction</span></div>
+                  <div class="cipher-cell"><strong>${vCiphers.reverseOrdinal}</strong><span>Rev Ord</span></div>
+                  <div class="cipher-cell"><strong>${vCiphers.reverseReduction}</strong><span>Rev Red</span></div>
+                </div>
+              </div>`
+            : ''
+        }
       </div>
+    `;
+
+    if (typeof Chart !== 'undefined') {
+      const ctx = document.getElementById('detail-signals-chart');
+      if (ctx) {
+        state.detailCharts.signals = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: [g.away.short || g.away.abbr, g.home.short || g.home.abbr],
+            datasets: [
+              {
+                label: 'Signal Score',
+                data: [g.awaySignals.score, g.homeSignals.score],
+                backgroundColor: ['#38bdf8', '#00d285'],
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { x: { min: 0, max: 100 } },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+    }
+  }
+
+  // --- TAB 5: HEALTH (INTERACTIVE SVG BODY WEAK-POINT MAP + LIVE ESPN INJURIES + REST/SPLITS) ---
+
+  function extractEspnInjuries(summary, g) {
+    const rawGroups = Array.isArray(summary?.injuries) ? summary.injuries : [];
+    const list = [];
+
+    rawGroups.forEach((grp) => {
+      const tObj = grp.team || {};
+      const tid = String(tObj.id || '');
+      const tabbr = String(tObj.abbreviation || '').toUpperCase();
+      const side =
+        tid === g.home.id || tabbr === g.home.abbr
+          ? 'home'
+          : tid === g.away.id || tabbr === g.away.abbr
+            ? 'away'
+            : 'other';
+      const teamLabel = side === 'home' ? g.home.short : side === 'away' ? g.away.short : tObj.displayName || '';
+
+      (grp.injuries || []).forEach((inj) => {
+        const ath = inj.athlete || {};
+        const name = ath.displayName || ath.shortName || 'Player';
+        const pos = ath.position?.abbreviation || '';
+        const status = String(inj.status || inj.type?.description || 'Questionable').trim();
+        const detail = String(
+          inj.shortComment || inj.longComment || inj.details?.detail || inj.details?.type || 'Injury status'
+        ).trim();
+        const combined = `${detail} ${inj.details?.type || ''} ${inj.details?.location || ''}`;
+        const matchedZone = BODY_ZONES.find((z) => z.re.test(combined)) || BODY_ZONES[2];
+
+        list.push({
+          side,
+          teamLabel,
+          name,
+          pos,
+          status,
+          detail,
+          zoneId: matchedZone.id,
+          zoneLabel: matchedZone.label
+        });
+      });
+    });
+
+    return list;
+  }
+
+  function renderBodyMapSvg(injuries) {
+    const zoneCounts = {};
+    injuries.forEach((inj) => {
+      zoneCounts[inj.zoneId] = (zoneCounts[inj.zoneId] || 0) + 1;
+    });
+
+    const markers = BODY_ZONES.map((z) => {
+      const cnt = zoneCounts[z.id] || 0;
+      const isActive = state.healthZoneFilter === z.id;
+      const fill = cnt > 0 ? (isActive ? '#00d285' : '#ef4444') : '#334155';
+      const r = cnt > 0 ? 8 : 5;
+      return `
+        <g style="cursor:pointer;" onclick="setHealthZoneFilter('${z.id}')">
+          ${cnt > 0 ? `<circle cx="${z.cx}" cy="${z.cy}" r="${r + 5}" fill="${fill}" opacity="0.26" />` : ''}
+          <circle cx="${z.cx}" cy="${z.cy}" r="${r}" fill="${fill}" stroke="#ffffff" stroke-width="1.4" />
+          ${cnt > 0 ? `<text x="${z.cx}" y="${z.cy + 3.5}" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="900">${cnt}</text>` : ''}
+        </g>
+      `;
+    }).join('');
+
+    return `
+      <svg viewBox="0 0 140 210" style="width:128px;height:192px;flex-shrink:0;" aria-label="Interactive Injury Body Map">
+        <g fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.5" stroke-linejoin="round">
+          <circle cx="70" cy="24" r="14" />
+          <path d="M52,44 L88,44 L96,102 L86,106 L82,66 L82,118 L58,118 L58,66 L54,106 L44,102 Z" />
+          <path d="M58,118 L68,118 L65,194 L53,194 Z" />
+          <path d="M72,118 L82,118 L87,194 L75,194 Z" />
+        </g>
+        ${markers}
+      </svg>
     `;
   }
 
-  function renderSignalsTab(body, g) {
-    const renderTeamCipherBox = (team, sig) => `
-      <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <strong>${esc(team.name)}</strong>
-          <span style="font-weight:800;color:var(--accent);">Signal Score: ${esc(sig.score)}</span>
+  window.setHealthTeamFilter = function (side) {
+    state.healthTeamFilter = side;
+    renderDetailTab();
+  };
+
+  window.setHealthZoneFilter = function (zoneId) {
+    state.healthZoneFilter = state.healthZoneFilter === zoneId ? 'ALL' : zoneId;
+    renderDetailTab();
+  };
+
+  async function renderHealthTab(body, g) {
+    if (g.isMma) {
+      const aRisk = g.awaySignals.score >= 55 ? 'Elevated Cut Watch' : 'Standard Camp Weight';
+      const hRisk = g.homeSignals.score >= 55 ? 'Elevated Cut Watch' : 'Standard Camp Weight';
+      body.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:11px;font-size:12px;">
+          <div class="dossier-card">
+            <div class="dossier-card-title">Fighter Weight-Cut &amp; Readiness Gauge</div>
+            <div class="injury-row">
+              <div><strong>${esc(g.away.name)}</strong><div style="font-size:10.5px;color:var(--text-muted);">Record: ${esc(g.away.record)}</div></div>
+              <span class="status-tag ${g.awaySignals.score >= 55 ? 'q' : 'ok'}">${esc(aRisk)}</span>
+            </div>
+            <div class="injury-row">
+              <div><strong>${esc(g.home.name)}</strong><div style="font-size:10.5px;color:var(--text-muted);">Record: ${esc(g.home.record)}</div></div>
+              <span class="status-tag ${g.homeSignals.score >= 55 ? 'q' : 'ok'}">${esc(hRisk)}</span>
+            </div>
+          </div>
+          <div class="dossier-card">
+            <div class="dossier-card-title">Official Fight Center &amp; Weigh-In Resources</div>
+            <div class="resource-grid">
+              <a class="resource-link" href="${esc(safeUrl(g.gamecastUrl))}" target="_blank" rel="noopener noreferrer">ESPN Fight Center ↗</a>
+              <a class="resource-link" href="${esc(safeUrl(g.leagueMeta.stand))}" target="_blank" rel="noopener noreferrer">UFC Rankings ↗</a>
+            </div>
+          </div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:11px;">
-          <div style="background:var(--bg);padding:6px;border-radius:8px;"><strong>${sig.ciphers.ordinal}</strong><div style="font-size:9.5px;color:var(--text-muted);">Ordinal</div></div>
-          <div style="background:var(--bg);padding:6px;border-radius:8px;"><strong>${sig.ciphers.reduction}</strong><div style="font-size:9.5px;color:var(--text-muted);">Reduction</div></div>
-          <div style="background:var(--bg);padding:6px;border-radius:8px;"><strong>${sig.ciphers.reverseOrdinal}</strong><div style="font-size:9.5px;color:var(--text-muted);">Rev Ord</div></div>
-          <div style="background:var(--bg);padding:6px;border-radius:8px;"><strong>${sig.ciphers.reverseReduction}</strong><div style="font-size:9.5px;color:var(--text-muted);">Rev Red</div></div>
+      `;
+      return;
+    }
+
+    body.innerHTML = '<div class="empty-card">Loading live ESPN injury reports &amp; Body Weak-Point Map...</div>';
+    const summary = await fetchGameSummary(g);
+    const allInjuries = extractEspnInjuries(summary, g);
+
+    const teamFiltered =
+      state.healthTeamFilter === 'ALL'
+        ? allInjuries
+        : allInjuries.filter((i) => i.side === state.healthTeamFilter);
+
+    const visibleInjuries =
+      state.healthZoneFilter === 'ALL'
+        ? teamFiltered
+        : teamFiltered.filter((i) => i.zoneId === state.healthZoneFilter);
+
+    const statusClass = (st) => {
+      const s = st.toLowerCase();
+      if (/out|ir|suspend|doubt/.test(s)) return 'out';
+      if (/quest|day-to-day|gtd/.test(s)) return 'q';
+      return 'ok';
+    };
+
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:11px;font-size:12px;">
+        <div class="dossier-card">
+          <div class="dossier-card-title">
+            <span>Rest, B2B Fatigue &amp; Split Matrix</span>
+          </div>
+          <div class="metric-grid-4" style="grid-template-columns:1fr 1fr;">
+            <div class="metric-tile">
+              <div class="metric-tile-lbl">${esc(g.away.abbr)} (Away)</div>
+              <div class="metric-tile-val" style="font-size:13px;">${esc(g.away.record)}</div>
+              <div class="metric-tile-sub">${esc(g.away.split || 'Road Split')} · ${g.awayB2b ? 'B2B Fatigue (-6.5)' : 'Normal Rest'}</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-tile-lbl">${esc(g.home.abbr)} (Home)</div>
+              <div class="metric-tile-val" style="font-size:13px;">${esc(g.home.record)}</div>
+              <div class="metric-tile-sub">${esc(g.home.split || 'Home Split')} · ${g.homeB2b ? 'B2B Fatigue (-6.5)' : 'Normal Rest (+3)'}</div>
+            </div>
+          </div>
         </div>
-        <div style="margin-top:6px;font-size:11px;color:var(--text-muted);">
+
+        <div class="dossier-card">
+          <div class="dossier-card-title">
+            <span>Interactive Body Weak-Point Map (${teamFiltered.length} Reported)</span>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="mini-btn ${state.healthTeamFilter === 'ALL' ? 'saved' : ''}" style="height:24px;font-size:10px;" onclick="setHealthTeamFilter('ALL')">Both</button>
+              <button type="button" class="mini-btn ${state.healthTeamFilter === 'away' ? 'saved' : ''}" style="height:24px;font-size:10px;" onclick="setHealthTeamFilter('away')">${esc(g.away.abbr)}</button>
+              <button type="button" class="mini-btn ${state.healthTeamFilter === 'home' ? 'saved' : ''}" style="height:24px;font-size:10px;" onclick="setHealthTeamFilter('home')">${esc(g.home.abbr)}</button>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            ${renderBodyMapSvg(teamFiltered)}
+            <div style="flex:1;min-width:170px;display:flex;flex-direction:column;gap:6px;">
+              <div style="font-size:11px;color:var(--text-muted);">Tap any highlighted body zone to filter affected players.</div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button type="button" class="mini-btn ${state.healthZoneFilter === 'ALL' ? 'saved' : ''}" style="height:24px;font-size:10px;" onclick="setHealthZoneFilter('ALL')">All Zones</button>
+                ${BODY_ZONES.map((z) => {
+                  const cnt = teamFiltered.filter((i) => i.zoneId === z.id).length;
+                  if (!cnt) return '';
+                  return `<button type="button" class="mini-btn ${state.healthZoneFilter === z.id ? 'saved' : ''}" style="height:24px;font-size:10px;" onclick="setHealthZoneFilter('${z.id}')">${esc(z.label)} (${cnt})</button>`;
+                }).join('')}
+              </div>
+              <a class="resource-link" href="${esc(safeUrl(g.leagueMeta.inj))}" target="_blank" rel="noopener noreferrer" style="margin-top:4px;">Official ${esc(g.league)} Injury Wire ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="dossier-card">
+          <div class="dossier-card-title">Live ESPN Injury Roster (${visibleInjuries.length})</div>
           ${
-            sig.matches.length
-              ? 'Aligned hits: ' + sig.matches.map((m) => `${m.cipher} (${m.value})`).join(', ')
-              : 'No direct date-target cipher hits.'
+            visibleInjuries.length
+              ? visibleInjuries
+                  .slice(0, 14)
+                  .map(
+                    (inj) => `<div class="injury-row">
+                      <div>
+                        <strong>${esc(inj.name)}</strong>
+                        <span style="font-size:10px;color:var(--blue);font-weight:700;"> · ${esc(inj.teamLabel)} ${inj.pos ? '(' + esc(inj.pos) + ')' : ''}</span>
+                        <div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">${esc(inj.zoneLabel)} — ${esc(inj.detail)}</div>
+                      </div>
+                      <span class="status-tag ${statusClass(inj.status)}">${esc(inj.status)}</span>
+                    </div>`
+                  )
+                  .join('')
+              : `<div style="font-size:11.5px;color:var(--text-muted);">No active injuries reported in ESPN's live feed for this filter. Check the Official ${esc(g.league)} Injury Wire link above for late game-time scratches.</div>`
           }
         </div>
       </div>
     `;
-
-    body.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
-        ${renderTeamCipherBox(g.away, g.awaySignals)}
-        ${renderTeamCipherBox(g.home, g.homeSignals)}
-      </div>
-    `;
   }
 
-  function renderHealthTab(body, g) {
-    if (g.isMma) {
-      const aCut = g.awaySignals.score >= 55 ? 'Watch Late Cut' : 'On Target';
-      const hCut = g.homeSignals.score >= 55 ? 'Watch Late Cut' : 'On Target';
-      body.innerHTML = `
-        <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
-          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;">
-            <strong>Fighter Weigh-In &amp; Readiness Gauge</strong>
-            <div style="margin-top:8px;display:flex;justify-content:space-between;"><span>${esc(g.away.name)} (${esc(g.away.record)})</span><strong>${esc(aCut)}</strong></div>
-            <div style="margin-top:6px;display:flex;justify-content:space-between;"><span>${esc(g.home.name)} (${esc(g.home.record)})</span><strong>${esc(hCut)}</strong></div>
-          </div>
-        </div>
-      `;
-      return;
-    }
-
-    body.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
-        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;">
-          <strong>Rest, Travel &amp; Home/Road Splits</strong>
-          <div style="margin-top:8px;padding-bottom:8px;border-bottom:1px solid var(--border);">
-            <div style="font-weight:700;">${esc(g.away.name)}</div>
-            <div style="color:var(--text-muted);font-size:11px;">Overall: ${esc(g.away.record)} · ${esc(g.away.split || 'Road Split')} · Rest: <strong>${g.awayB2b ? 'Back-to-Back (-6.5)' : 'Normal Rest'}</strong></div>
-          </div>
-          <div style="margin-top:8px;">
-            <div style="font-weight:700;">${esc(g.home.name)}</div>
-            <div style="color:var(--text-muted);font-size:11px;">Overall: ${esc(g.home.record)} · ${esc(g.home.split || 'Home Split')} · Rest: <strong>${g.homeB2b ? 'Back-to-Back (-6.5)' : 'Normal Rest (+3 Home)'}</strong></div>
-          </div>
-        </div>
-      </div>
-    `;
-  }
+  // --- TAB 6: NEWS & MULTI-SOURCE RESEARCH HUB ---
 
   async function renderNewsTab(body, g) {
-    if (state.newsCache[g.id]) {
-      body.innerHTML = state.newsCache[g.id];
-      return;
+    body.innerHTML = '<div class="empty-card">Loading live ESPN wire stories, game conditions &amp; verified sources...</div>';
+    const summary = await fetchGameSummary(g);
+
+    const articles = [];
+    if (summary?.article?.headline) {
+      articles.push({
+        headline: summary.article.headline,
+        description: summary.article.description || '',
+        url: summary.article.links?.web?.href || g.gamecastUrl
+      });
     }
-
-    body.innerHTML = '<p style="font-size:12px;color:var(--text-muted);">Loading official ESPN matchup notes &amp; links...</p>';
-    const summaryUrl = `https://site.api.espn.com/apis/site/v2/sports/${g.sport}/${g.espnLeague}/summary?event=${g.espnEventId}`;
-    let headline = '';
-    let desc = '';
-
-    try {
-      const res = await fetch(summaryUrl);
-      if (res.ok) {
-        const data = await res.json();
-        headline = data.article?.headline || data.news?.articles?.[0]?.headline || '';
-        desc = data.article?.description || data.news?.articles?.[0]?.description || '';
+    const newsArr = Array.isArray(summary?.news?.articles) ? summary.news.articles : [];
+    newsArr.slice(0, 5).forEach((art) => {
+      if (art?.headline && !articles.some((a) => a.headline === art.headline)) {
+        articles.push({
+          headline: art.headline,
+          description: art.description || '',
+          url: art.links?.web?.href || g.gamecastUrl
+        });
       }
-    } catch {}
+    });
 
-    const html = `
-      <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
-        ${
-          headline
-            ? `<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;">
-                <strong>${esc(headline)}</strong>
-                ${desc ? `<p style="margin:6px 0 0;color:var(--text-muted);font-size:11.5px;line-height:1.45;">${esc(desc)}</p>` : ''}
-              </div>`
-            : `<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;color:var(--text-muted);">No breaking wire recap posted yet. Use the official ESPN links below for live injury reports and boxscores.</div>`
-        }
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <a href="${esc(safeUrl(g.gamecastUrl))}" target="_blank" rel="noopener noreferrer" class="icon-btn accent" style="text-decoration:none;">ESPN Gamecast ↗</a>
-          <a href="${esc(safeUrl(g.boxscoreUrl))}" target="_blank" rel="noopener noreferrer" class="icon-btn" style="text-decoration:none;">Official Boxscore ↗</a>
+    const gameInfo = summary?.gameInfo || {};
+    const officials = Array.isArray(gameInfo.officials)
+      ? gameInfo.officials.map((o) => o.displayName || o.fullName).filter(Boolean).slice(0, 4).join(', ')
+      : '';
+    const weather = gameInfo.weather?.displayValue || '';
+    const qNews = encodeURIComponent(`${g.away.name} vs ${g.home.name} ${g.league} preview injury report`);
+    const qVid = encodeURIComponent(`${g.away.name} vs ${g.home.name} ${g.league} highlights press conference`);
+
+    const hasDossier = Array.isArray(state.agentReport?.dossiers)
+      ? state.agentReport.dossiers.some((d) => d.event_id === g.id || d.event_id === g.espnEventId)
+      : false;
+
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:11px;font-size:12px;">
+        <div class="dossier-card">
+          <div class="dossier-card-title">Game Environment &amp; Logistics</div>
+          <div style="display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--text-muted);">
+            <div><strong>Venue:</strong> ${esc(g.venue || gameInfo.venue?.fullName || 'TBD')}</div>
+            ${g.broadcast ? `<div><strong>Broadcast:</strong> ${esc(g.broadcast)}</div>` : ''}
+            ${weather ? `<div><strong>Weather:</strong> ${esc(weather)}</div>` : ''}
+            ${officials ? `<div><strong>Officials:</strong> ${esc(officials)}</div>` : ''}
+          </div>
+        </div>
+
+        <div class="dossier-card">
+          <div class="dossier-card-title">ESPN Wire &amp; Matchup Coverage (${articles.length})</div>
+          ${
+            articles.length
+              ? articles
+                  .map(
+                    (a) => `<a href="${esc(safeUrl(a.url) || g.gamecastUrl)}" target="_blank" rel="noopener noreferrer" style="display:block;text-decoration:none;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:9px;color:var(--text);">
+                      <div style="font-weight:800;font-size:12px;color:var(--blue);">${esc(a.headline)} ↗</div>
+                      ${a.description ? `<div style="font-size:11px;color:var(--text-muted);margin-top:4px;line-height:1.4;">${esc(a.description)}</div>` : ''}
+                    </a>`
+                  )
+                  .join('')
+              : `<div style="font-size:11.5px;color:var(--text-muted);">No ESPN preview article published yet. Use the live wire links below for beat-writer updates and starting lineups.</div>`
+          }
+        </div>
+
+        <div class="dossier-card">
+          <div class="dossier-card-title">Verified Research &amp; Resource Hub</div>
+          <div class="resource-grid">
+            <a class="resource-link" href="${esc(safeUrl(g.gamecastUrl))}" target="_blank" rel="noopener noreferrer">ESPN Gamecast ↗</a>
+            <a class="resource-link" href="${esc(safeUrl(g.boxscoreUrl))}" target="_blank" rel="noopener noreferrer">Official Boxscore ↗</a>
+            <a class="resource-link" href="${esc(safeUrl(g.leagueMeta.inj))}" target="_blank" rel="noopener noreferrer">Injury Wire ↗</a>
+            <a class="resource-link" href="${esc(safeUrl(g.leagueMeta.stand))}" target="_blank" rel="noopener noreferrer">Standings &amp; Splits ↗</a>
+            <a class="resource-link" href="https://news.google.com/search?q=${qNews}" target="_blank" rel="noopener noreferrer">Beat Writer News ↗</a>
+            <a class="resource-link" href="https://www.youtube.com/results?search_query=${qVid}" target="_blank" rel="noopener noreferrer">Highlights / Pressers ↗</a>
+          </div>
+          ${
+            hasDossier
+              ? `<button type="button" class="primary-btn" style="margin-top:4px;height:36px;" onclick="closeModal('detail-modal'); openGradedAuditModal('${esc(g.id)}')">Open Boardroom Audit Dossier</button>`
+              : ''
+          }
         </div>
       </div>
     `;
-    state.newsCache[g.id] = html;
-    body.innerHTML = html;
   }
 
-  // --- VERIFIED SOURCES POPOVER & SHARE ---
+  // --- FLOATING MULTI-SOURCE POPOVER & SHARE ---
 
   window.openSourceBox = function (gameId) {
     const g = state.games.find((item) => item.id === gameId);
@@ -1313,11 +1992,15 @@
     const list = document.getElementById('source-box-list');
     if (!g || !pop || !list) return;
 
-    if (title) title.textContent = `${g.away.abbr} @ ${g.home.abbr} · Sources`;
+    const qNews = encodeURIComponent(`${g.away.name} vs ${g.home.name} ${g.league} injury lineup`);
+    if (title) title.textContent = `${g.away.abbr} @ ${g.home.abbr} · Verified Sources`;
     list.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:8px;padding:10px;font-size:12px;">
+      <div style="display:flex;flex-direction:column;gap:8px;padding:12px;font-size:12px;">
         <a href="${esc(safeUrl(g.gamecastUrl))}" target="_blank" rel="noopener noreferrer" class="drawer-item" style="text-decoration:none;">🏟️ ESPN Official Gamecast ↗</a>
         <a href="${esc(safeUrl(g.boxscoreUrl))}" target="_blank" rel="noopener noreferrer" class="drawer-item" style="text-decoration:none;">📊 ESPN Official Boxscore ↗</a>
+        <a href="${esc(safeUrl(g.leagueMeta.inj))}" target="_blank" rel="noopener noreferrer" class="drawer-item" style="text-decoration:none;">🩺 ${esc(g.league)} Official Injury Wire ↗</a>
+        <a href="https://news.google.com/search?q=${qNews}" target="_blank" rel="noopener noreferrer" class="drawer-item" style="text-decoration:none;">📰 Beat Writer News &amp; Lineups ↗</a>
+        <button type="button" class="drawer-item accent" onclick="closeSourceBox(); openGameDetail('${esc(g.id)}')">🔍 Open Full Matchup Breakdown</button>
       </div>
     `;
     pop.classList.add('open');
@@ -1360,7 +2043,7 @@
         matchup: `${g.away.abbr} @ ${g.home.abbr}`,
         pick: picked.name,
         ml: g.bestPickOffer?.ml ?? -110,
-        book: g.bestPickOffer?.name || 'Consensus',
+        book: g.bestPickOffer?.book || 'Consensus',
         conf: g.scored.confidence
       });
     }
@@ -1392,7 +2075,7 @@
 
     if (state.activeToolsTab === 'slip') {
       if (!state.slip.length) {
-        body.innerHTML = '<div style="padding:14px;font-size:12px;color:var(--text-muted);">Tap <strong>☆ Slip</strong> on any matchup card to build a multi-leg parlay.</div>';
+        body.innerHTML = '<div class="empty-card">Tap <strong>☆ Slip</strong> on any matchup card to build a multi-leg parlay.</div>';
         return;
       }
       const combinedDec = state.slip.reduce((acc, leg) => acc * Scoring.americanToDecimal(leg.ml), 1);
@@ -1401,16 +2084,16 @@
         <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
           ${state.slip
             .map(
-              (leg, i) => `<div style="display:flex;justify-content:space-between;align-items:center;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px;">
+              (leg, i) => `<div class="injury-row">
                 <div>
-                  <strong>${esc(leg.pick)}</strong> <span style="color:var(--accent);">(${fmtMl(leg.ml)})</span>
-                  <div style="font-size:10.5px;color:var(--text-muted);">${esc(leg.league)} · ${esc(leg.matchup)} · ${esc(leg.conf)}% CONF</div>
+                  <strong>${esc(leg.pick)}</strong> <span style="color:var(--accent);font-weight:800;">(${fmtMl(leg.ml)})</span>
+                  <div style="font-size:10.5px;color:var(--text-muted);">${esc(leg.league)} · ${esc(leg.matchup)} · ${esc(leg.conf)}% CONF · ${esc(leg.book)}</div>
                 </div>
                 <button type="button" class="icon-btn" onclick="removeSlipIndex(${i})" style="height:26px;">×</button>
               </div>`
             )
             .join('')}
-          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;display:flex;justify-content:space-between;align-items:center;">
+          <div class="dossier-card" style="flex-direction:row;justify-content:space-between;align-items:center;">
             <div>Parlay Odds (${state.slip.length} Legs): <strong style="color:var(--accent);">${fmtMl(combinedAm)}</strong></div>
             <button type="button" class="icon-btn" onclick="clearSlip()" style="height:28px;font-size:11px;">Clear All</button>
           </div>
@@ -1422,22 +2105,22 @@
     if (state.activeToolsTab === 'calc') {
       body.innerHTML = `
         <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
-          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;">
-            <strong>+EV &amp; Quarter-Kelly Calculator</strong>
-            <div class="form-grid" style="margin-top:8px;">
+          <div class="dossier-card">
+            <div class="dossier-card-title">+EV &amp; Quarter-Kelly Calculator</div>
+            <div class="form-grid">
               <div class="form-group"><label>Model Win Prob %</label><input id="calc-prob" class="form-input" type="number" value="58" oninput="runEvCalc()" /></div>
               <div class="form-group"><label>American Odds</label><input id="calc-odds" class="form-input" type="number" value="-110" oninput="runEvCalc()" /></div>
             </div>
-            <div id="calc-ev-out" style="font-size:12px;color:var(--accent);font-weight:700;"></div>
+            <div id="calc-ev-out" style="font-size:12px;color:var(--accent);font-weight:800;"></div>
           </div>
 
-          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;">
-            <strong>2-Way Arbitrage Calculator ($100 Total Stake)</strong>
-            <div class="form-grid" style="margin-top:8px;">
+          <div class="dossier-card">
+            <div class="dossier-card-title">2-Way Arbitrage Calculator ($100 Total Stake)</div>
+            <div class="form-grid">
               <div class="form-group"><label>Side A Odds</label><input id="arb-a" class="form-input" type="number" value="+115" oninput="runArbCalc()" /></div>
               <div class="form-group"><label>Side B Odds</label><input id="arb-b" class="form-input" type="number" value="-105" oninput="runArbCalc()" /></div>
             </div>
-            <div id="calc-arb-out" style="font-size:12px;font-weight:700;"></div>
+            <div id="calc-arb-out" style="font-size:12px;font-weight:800;"></div>
           </div>
         </div>
       `;
@@ -1447,9 +2130,9 @@
     }
 
     body.innerHTML = `
-      <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;font-size:12px;">
-        <strong>American Odds ↔ Prediction Market Cents (Kalshi / Novig)</strong>
-        <div class="form-grid" style="margin-top:8px;">
+      <div class="dossier-card" style="font-size:12px;">
+        <div class="dossier-card-title">American Odds ↔ Prediction Market Cents (Kalshi / Novig)</div>
+        <div class="form-grid">
           <div class="form-group"><label>American Odds</label><input id="conv-am" class="form-input" type="number" value="-150" oninput="syncFromAmerican()" /></div>
           <div class="form-group"><label>Contract Price (¢)</label><input id="conv-cents" class="form-input" type="number" value="60" oninput="syncFromCents()" /></div>
         </div>
@@ -1480,7 +2163,7 @@
     if (!out) return;
     const ev = Scoring.computeEvPct(prob, odds);
     const kelly = Scoring.computeQuarterKelly(prob, odds);
-    out.textContent = `Expected Value: ${ev > 0 ? '+' + ev : ev}% · Recommended 1/4 Kelly: ${kelly.units}u`;
+    out.textContent = `Expected Value: ${fmtSigned(ev, '%')} · Recommended 1/4 Kelly: ${kelly.units}u ($${kelly.dollars} / $1k)`;
   };
 
   window.runArbCalc = function () {
@@ -1538,15 +2221,15 @@
     const dm = computeDateNumerology(state.selectedDate);
     body.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
-        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;">
-          <strong>Numerology Matrix · ${esc(dm.date)}</strong>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;">
-            <div>Full Sum: <strong>${dm.fullSum}</strong></div>
-            <div>Short Sum: <strong>${dm.shortSum}</strong></div>
-            <div>Life Path: <strong>${dm.lifePath}</strong></div>
-            <div>Day of Year: <strong>${dm.dayOfYear}</strong></div>
-            <div>Days Left: <strong>${dm.daysLeft}</strong></div>
-            <div>Reduced: <strong>${dm.reducedSum}</strong></div>
+        <div class="dossier-card">
+          <div class="dossier-card-title">Numerology Matrix · ${esc(dm.date)}</div>
+          <div class="metric-grid-3">
+            <div class="metric-tile"><div class="metric-tile-lbl">Full Sum</div><div class="metric-tile-val">${dm.fullSum}</div></div>
+            <div class="metric-tile"><div class="metric-tile-lbl">Short Sum</div><div class="metric-tile-val">${dm.shortSum}</div></div>
+            <div class="metric-tile"><div class="metric-tile-lbl">Life Path</div><div class="metric-tile-val" style="color:var(--accent);">${dm.lifePath}</div></div>
+            <div class="metric-tile"><div class="metric-tile-lbl">Day of Year</div><div class="metric-tile-val">${dm.dayOfYear}</div></div>
+            <div class="metric-tile"><div class="metric-tile-lbl">Days Left</div><div class="metric-tile-val">${dm.daysLeft}</div></div>
+            <div class="metric-tile"><div class="metric-tile-lbl">Reduced</div><div class="metric-tile-val">${dm.reducedSum}</div></div>
           </div>
         </div>
         <div style="font-size:11.5px;color:var(--text-muted);">Active Date Targets: <strong>${dm.targets.join(', ')}</strong></div>
@@ -1589,11 +2272,11 @@
     const out = document.getElementById('scan-result');
     if (out) {
       out.innerHTML = `
-        <div style="background:var(--surface-2);border:1px solid var(--accent);border-radius:12px;padding:11px;font-size:12px;">
-          <div style="font-weight:800;color:var(--accent);">Projected Edge: ${esc(winner)} (${esc(scored.pregameConfidence)}% CONF)</div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">
-            ${esc(away)} Signals: ${aSig.score} (${aSig.ciphers.ordinal}/${aSig.ciphers.reduction}) ·
-            ${esc(home)} Signals: ${hSig.score} (${hSig.ciphers.ordinal}/${hSig.ciphers.reduction})
+        <div class="dossier-card" style="border-color:var(--accent-border);">
+          <div class="dossier-card-title" style="color:var(--accent);">Projected Edge: ${esc(winner)} (${esc(scored.pregameConfidence)}% CONF)</div>
+          <div style="font-size:11px;color:var(--text-muted);">
+            ${esc(away)} Signals: <strong>${aSig.score}</strong> (${aSig.ciphers.ordinal}/${aSig.ciphers.reduction}/${aSig.ciphers.reverseOrdinal}/${aSig.ciphers.reverseReduction}) ·
+            ${esc(home)} Signals: <strong>${hSig.score}</strong> (${hSig.ciphers.ordinal}/${hSig.ciphers.reduction}/${hSig.ciphers.reverseOrdinal}/${hSig.ciphers.reverseReduction})
           </div>
         </div>
       `;
@@ -1624,7 +2307,7 @@
     const saved = localStorage.getItem('aligniq_theme') || 'dark';
     document.documentElement.setAttribute('data-theme', saved);
     const meta = document.getElementById('meta-theme-color');
-    if (meta) meta.setAttribute('content', saved === 'light' ? '#f8fafc' : '#06090f');
+    if (meta) meta.setAttribute('content', saved === 'light' ? '#f1f5f9' : '#06090f');
   }
 
   window.setAppTheme = function (theme) {
@@ -1644,10 +2327,13 @@
     if (/underdog|gate|dog/.test(text)) {
       return 'The Underdog Agreement Gate blocks low-probability longshots unless the underdog is in a close market (44+ H2H) and backed by dual-pillar agreement, a >=22 form edge, or >=3% sharp line steam.';
     }
+    if (/body|injur|health|map/.test(text)) {
+      return 'Tap any matchup card and open the Health tab to view the interactive Body Weak-Point Map plotted live from ESPN injury reports, plus B2B fatigue and home/road split comparisons.';
+    }
     if (/dossier|audit|grade|record/.test(text)) {
       return 'Tap the Graded Picks banner at the top of the feed to inspect Boardroom Audit Dossiers with Chart.js pillar attribution, official ESPN boxscores, and locked pre-game odds.';
     }
-    return 'Ask me about confidence tiers, +EV & Quarter-Kelly sizing, the Underdog Agreement Gate, or Boardroom Audit Dossiers.';
+    return 'Ask me about confidence tiers, +EV & Quarter-Kelly sizing, the Body Weak-Point Map, Underdog Agreement Gate, or Boardroom Audit Dossiers.';
   };
 
   function renderSettingsTab() {
@@ -1658,8 +2344,8 @@
       const cur = localStorage.getItem('aligniq_theme') || 'dark';
       body.innerHTML = `
         <div style="display:flex;gap:8px;font-size:12px;">
-          <button type="button" class="icon-btn ${cur === 'dark' ? 'accent' : ''}" onclick="setAppTheme('dark')" style="flex:1;height:38px;">🌙 Dark Mode</button>
-          <button type="button" class="icon-btn ${cur === 'light' ? 'accent' : ''}" onclick="setAppTheme('light')" style="flex:1;height:38px;">☀️ Light Mode</button>
+          <button type="button" class="icon-btn ${cur === 'dark' ? 'accent' : ''}" onclick="setAppTheme('dark')" style="flex:1;height:40px;">🌙 Dark Mode</button>
+          <button type="button" class="icon-btn ${cur === 'light' ? 'accent' : ''}" onclick="setAppTheme('light')" style="flex:1;height:40px;">☀️ Light Mode</button>
         </div>
       `;
       return;
@@ -1668,10 +2354,10 @@
     body.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;">
         <div style="display:flex;gap:6px;">
-          <input id="help-q-input" class="form-input" placeholder="Ask about CONF %, +EV, Underdog Gate, or Dossiers..." />
+          <input id="help-q-input" class="form-input" placeholder="Ask about CONF %, +EV, Body Map, or Dossiers..." />
           <button type="button" class="primary-btn" style="width:auto;padding:0 14px;" onclick="askHelpBox()">Ask</button>
         </div>
-        <div id="help-a-box" style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;line-height:1.45;color:var(--text-muted);">
+        <div id="help-a-box" class="dossier-card" style="line-height:1.45;color:var(--text-muted);">
           ${esc(window.getHelpAnswer(''))}
         </div>
       </div>
@@ -1685,6 +2371,7 @@
   };
 
   window.closeModal = function (id) {
+    if (id === 'detail-modal') destroyDetailCharts();
     const el = document.getElementById(id);
     if (el) el.classList.remove('open');
   };
