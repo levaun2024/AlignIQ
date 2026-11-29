@@ -1,10 +1,9 @@
 # council/quants.py — Dr. Priya Nair (LEAD QUANT)
-# 60-day live calibration, factor attribution, +EV/ROI tracking, CEO-gated
-# walk-forward weight tuning, and the 500+ game ESPN historical backtest engine.
+# 60-day live calibration, factor attribution, +EV/ROI & Quarter-Kelly tracking,
+# CEO-gated walk-forward weight tuning, and the 500+ game ESPN historical backtest engine.
 from __future__ import annotations
 
 import math
-from datetime import timedelta
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 import scoring_engine as se
@@ -156,6 +155,24 @@ def apply_ceo_weight_approvals(algo_config: Dict[str, Any]) -> Tuple[Dict[str, A
 # --- CORE QUANTITATIVE EVALUATION ENGINE ---
 
 
+def _derive_effective_ml(
+    picked_ml: Optional[int],
+    fair_pick_prob: Optional[float],
+) -> Tuple[int, str]:
+    """
+    Resolve effective pricing odds for +EV and Quarter-Kelly sizing:
+      1. Real posted closing moneyline if available
+      2. Vig-adjusted sportsbook moneyline derived from spread/fair probability (~4.5% hold)
+      3. Standard -110 line fallback (matching flat 1u pricing)
+    """
+    if picked_ml is not None and picked_ml != 0:
+        return int(picked_ml), "closing_ml"
+    if fair_pick_prob is not None and 0.05 <= fair_pick_prob <= 0.95:
+        vig_prob = min(0.96, max(0.04, fair_pick_prob * 1.0225))
+        return int(se.decimal_to_american(1.0 / vig_prob)), "spread_derived_ml"
+    return -110, "standard_110"
+
+
 def _unit_profit_for_result(result: str, american_ml: Optional[float]) -> float:
     """Return profit in units for a 1-unit risk wager (uses locked ML or -110 standard line)."""
     if result == "PUSH":
@@ -194,8 +211,8 @@ def evaluate_dataset(
     priced_wins = priced_losses = 0
     kelly_profit_units = 0.0
     kelly_staked_units = 0.0
+    kelly_bets = 0
 
-    # Confidence tier calibration buckets
     tiers: Dict[str, Dict[str, Any]] = {
         "LEAN":     {"range": "50-59%", "wins": 0, "losses": 0, "conf_sum": 0.0, "profit": 0.0},
         "MODERATE": {"range": "60-69%", "wins": 0, "losses": 0, "conf_sum": 0.0, "profit": 0.0},
@@ -203,7 +220,6 @@ def evaluate_dataset(
         "ELITE":    {"range": "75%+",   "wins": 0, "losses": 0, "conf_sum": 0.0, "profit": 0.0},
     }
 
-    # Pillar standalone attribution
     pillars_perf: Dict[str, Dict[str, int]] = {
         "gem": {"wins": 0, "losses": 0, "even": 0},
         "h2h": {"wins": 0, "losses": 0, "even": 0},
@@ -212,20 +228,16 @@ def evaluate_dataset(
     consensus_all_agree = {"wins": 0, "losses": 0}
     consensus_split = {"wins": 0, "losses": 0}
 
-    # +EV cohort tracking
     ev_positive = {"wins": 0, "losses": 0, "profit": 0.0, "staked": 0.0}
     ev_negative = {"wins": 0, "losses": 0, "profit": 0.0, "staked": 0.0}
 
-    # Underdog & Gate diagnostics
     underdog_picks = {"wins": 0, "losses": 0, "profit": 0.0}
     favorite_picks = {"wins": 0, "losses": 0, "profit": 0.0}
     dog_gate = {"triggered": 0, "saved_losses": 0, "missed_upsets": 0}
 
-    # League & Daily accumulators
     by_league: Dict[str, Dict[str, Any]] = {}
     by_date: Dict[str, Dict[str, Any]] = {}
 
-    # Process chronologically so equity curves accumulate cleanly in date order
     chronological = sorted(
         graded,
         key=lambda g: (str(g.get("date") or ""), str(g.get("tipoff_utc") or ""), str(g.get("event_id") or "")),
@@ -254,9 +266,11 @@ def evaluate_dataset(
 
         odds_snap = rec.get("odds_snapshot") if isinstance(rec.get("odds_snapshot"), dict) else {}
         picked_ml = se.to_num(odds_snap.get("picked_ml"), None)
+        effective_ml = se.to_num(odds_snap.get("effective_ml"), None)
         has_real_ml = picked_ml is not None and picked_ml != 0.0
+        pricing_ml = picked_ml if has_real_ml else (effective_ml if (effective_ml and effective_ml != 0.0) else -110.0)
 
-        profit_1u = _unit_profit_for_result(res, picked_ml)
+        profit_1u = _unit_profit_for_result(res, pricing_ml)
         flat_profit_units += profit_1u
         flat_staked_units += 1.0
 
@@ -268,8 +282,14 @@ def evaluate_dataset(
             else:
                 priced_losses += 1
 
-        q_units = float(se.to_num(odds_snap.get("quarter_kelly_units"), 0.0) or 0.0)
+        raw_q_units = odds_snap.get("quarter_kelly_units")
+        if raw_q_units is None:
+            q_units = se.compute_quarter_kelly(prob, pricing_ml)["units"]
+        else:
+            q_units = float(se.to_num(raw_q_units, 0.0) or 0.0)
+
         if q_units > 0.0:
+            kelly_bets += 1
             kelly_staked_units += q_units
             kelly_profit_units += profit_1u * q_units
 
@@ -281,7 +301,7 @@ def evaluate_dataset(
         tiers[tier_key]["conf_sum"] += conf
         tiers[tier_key]["profit"] += profit_1u
 
-        # Pillar attribution against actual winner side
+        # Pillar attribution
         final_score = rec.get("final_score") if isinstance(rec.get("final_score"), dict) else {}
         winner_side = str(final_score.get("winner_side") or "").lower()
         if winner_side not in ("home", "away"):
@@ -301,7 +321,9 @@ def evaluate_dataset(
             else:
                 pillars_perf[p_key]["even"] += 1
 
-        if len(directional_sides) == 1 and all(str(leans.get(k) or "even").lower() in ("home", "away") for k in ("gem", "h2h", "ros")):
+        if len(directional_sides) == 1 and all(
+            str(leans.get(k) or "even").lower() in ("home", "away") for k in ("gem", "h2h", "ros")
+        ):
             consensus_all_agree["wins" if is_win else "losses"] += 1
         else:
             consensus_split["wins" if is_win else "losses"] += 1
@@ -309,7 +331,7 @@ def evaluate_dataset(
         # +EV / Edge cohort
         ev_val = se.to_num(odds_snap.get("ev_pct"), None)
         edge_val = se.to_num(odds_snap.get("edge_pct"), None)
-        signal_edge = ev_val if (ev_val is not None and has_real_ml) else edge_val
+        signal_edge = ev_val if ev_val is not None else edge_val
         if signal_edge is not None:
             bucket = ev_positive if signal_edge > 0 else ev_negative
             bucket["wins" if is_win else "losses"] += 1
@@ -354,7 +376,6 @@ def evaluate_dataset(
     priced_roi = round((priced_profit_units / priced_staked_units) * 100.0, 2) if priced_staked_units > 0 else 0.0
     kelly_roi = round((kelly_profit_units / kelly_staked_units) * 100.0, 2) if kelly_staked_units > 0 else 0.0
 
-    # Format confidence tier calibration table
     calibration_tiers: List[Dict[str, Any]] = []
     for t_name in ("LEAN", "MODERATE", "HIGH", "ELITE"):
         tb = tiers[t_name]
@@ -376,7 +397,6 @@ def evaluate_dataset(
             }
         )
 
-    # Format factor attribution
     pillar_labels = {
         "gem": "Pattern Signals (4-Cipher Gematria)",
         "h2h": "Market Odds & Consensus Line",
@@ -394,7 +414,6 @@ def evaluate_dataset(
             "accuracy_pct": round((p_stats["wins"] / p_decided) * 100.0, 2) if p_decided > 0 else 0.0,
         }
 
-    # Format league breakdown sorted by volume
     league_breakdown: List[Dict[str, Any]] = []
     for lg, ls in sorted(by_league.items(), key=lambda kv: kv[1]["wins"] + kv[1]["losses"], reverse=True):
         n = ls["wins"] + ls["losses"]
@@ -411,7 +430,6 @@ def evaluate_dataset(
             }
         )
 
-    # Build cumulative daily equity curve for Chart.js
     daily_trend: List[Dict[str, Any]] = []
     cum_units = 0.0
     cum_wins = 0
@@ -470,6 +488,7 @@ def evaluate_dataset(
             "roi_pct": priced_roi,
         },
         "quarter_kelly": {
+            "bets_sized": kelly_bets,
             "staked_units": round(kelly_staked_units, 2),
             "profit_units": round(kelly_profit_units, 2),
             "roi_pct": kelly_roi,
@@ -581,7 +600,6 @@ def generate_walk_forward_proposals(
     proposals: List[Dict[str, Any]] = []
     period_tag = now_et().strftime("%Y-%m")
 
-    # Combine unique graded games (prefer live locked records over backtest duplicates)
     merged_by_id: Dict[str, Dict[str, Any]] = {}
     for g in backtest_games:
         eid = str(g.get("event_id") or "")
@@ -601,7 +619,6 @@ def generate_walk_forward_proposals(
     league_weights = algo_config.get("league_weights") or {}
 
     for lg, lg_games in sorted(by_league.items()):
-        # Require statistically meaningful sample (>= 40 decided games)
         chron = sorted(lg_games, key=lambda x: (str(x.get("date") or ""), str(x.get("event_id") or "")))
         if len(chron) < 40:
             continue
@@ -616,7 +633,6 @@ def generate_walk_forward_proposals(
         base_train = _rescore_subset(train_set, lg, cur_w)
         base_holdout = _rescore_subset(holdout_set, lg, cur_w)
 
-        # Build bounded candidate grid within +/-10% of current weights (step 2%)
         best_cand = None
         best_train_brier = base_train["brier"]
 
@@ -643,10 +659,9 @@ def generate_walk_forward_proposals(
         if not best_cand:
             continue
 
-        cand_w, cand_train = best_cand
+        cand_w, _ = best_cand
         cand_holdout = _rescore_subset(holdout_set, lg, cand_w)
 
-        # Strict out-of-sample gate: candidate must beat baseline on BOTH Brier score AND holdout win/ROI
         brier_gain = round(base_holdout["brier"] - cand_holdout["brier"], 5)
         roi_gain = round(cand_holdout["roi"] - base_holdout["roi"], 2)
         wr_gain = round(cand_holdout["win_rate"] - base_holdout["win_rate"], 2)
@@ -698,6 +713,10 @@ def _should_refresh_backtest(existing: Any, force: bool) -> bool:
     sample = int(se.to_num(existing.get("summary", {}).get("sample_size"), 0) or 0)
     if sample < MIN_BACKTEST_REQUIRED_GAMES:
         return True
+    # Refresh automatically if Quarter-Kelly staked_units was unpopulated on an older schema
+    kelly_staked = float(se.to_num(existing.get("summary", {}).get("quarter_kelly", {}).get("staked_units"), 0.0) or 0.0)
+    if kelly_staked <= 0.0:
+        return True
     gen_at = parse_iso_date(str(existing.get("generated_at") or ""))
     if not gen_at:
         return True
@@ -725,7 +744,6 @@ def run_historical_backtest(
     league_weights = algo_config.get("league_weights") or {}
     global_weights = algo_config.get("weights") or None
 
-    # In-memory scoreboard cache keyed by (league, YYYY-MM-DD) so B2B lookbacks cost zero extra HTTP calls
     sb_cache: Dict[Tuple[str, str], Optional[Dict[str, Any]]] = {}
     http_requests = 0
     max_http_requests = 160
@@ -765,8 +783,8 @@ def run_historical_backtest(
     records: List[Dict[str, Any]] = []
     seen_ids: Set[str] = set()
     dates_scanned: List[str] = []
+    pricing_mode_counts: Dict[str, int] = {"closing_ml": 0, "spread_derived_ml": 0, "standard_110": 0}
 
-    # Sweep backwards starting from yesterday across all priority leagues simultaneously for multi-sport balance
     for offset in range(1, max_lookback_days + 1):
         if len(records) >= target_games or http_requests >= max_http_requests:
             break
@@ -849,6 +867,15 @@ def run_historical_backtest(
                 opp_team = away_id if picked_side == "home" else home_id
                 picked_ml = odds["home_ml"] if picked_side == "home" else odds["away_ml"]
 
+                fair_home = odds.get("fair_home_prob")
+                fair_pick_prob = (
+                    (fair_home if picked_side == "home" else (1.0 - fair_home))
+                    if fair_home is not None
+                    else None
+                )
+                effective_ml, pricing_mode = _derive_effective_ml(picked_ml, fair_pick_prob)
+                pricing_mode_counts[pricing_mode] = pricing_mode_counts.get(pricing_mode, 0) + 1
+
                 winner_side = "tie" if h_pts == a_pts else ("home" if h_pts > a_pts else "away")
                 winner_name = (
                     "Draw"
@@ -863,8 +890,8 @@ def run_historical_backtest(
                     result = "LOSS"
 
                 model_prob_01 = scored["pregame_confidence"] / 100.0
-                ev_pct = se.compute_ev_pct(model_prob_01, picked_ml) if picked_ml else 0.0
-                kelly = se.compute_quarter_kelly(model_prob_01, picked_ml) if picked_ml else {"units": 0.0}
+                ev_pct = se.compute_ev_pct(model_prob_01, effective_ml)
+                kelly = se.compute_quarter_kelly(model_prob_01, effective_ml)
                 urls = espn_urls_for_game(league, ev_id)
 
                 seen_ids.add(ev_id)
@@ -896,6 +923,8 @@ def run_historical_backtest(
                             "home_ml": odds["home_ml"],
                             "away_ml": odds["away_ml"],
                             "picked_ml": picked_ml,
+                            "effective_ml": effective_ml,
+                            "pricing_mode": pricing_mode,
                             "fair_home_prob": odds["fair_home_prob"],
                             "fair_pick_prob_pct": scored["fair_pick_prob_pct"],
                             "edge_pct": scored["edge_pct"],
@@ -922,11 +951,10 @@ def run_historical_backtest(
     date_min = min((r["date"] for r in records), default="")
     date_max = max((r["date"] for r in records), default="")
 
-    # Keep a curated 80-game recent sample in the JSON for UI inspection without bloating repo size
     recent_sample = sorted(records, key=lambda r: (r["date"], r["event_id"]), reverse=True)[:80]
 
     backtest_report = {
-        "schema_version": "2.0.0",
+        "schema_version": "2.1.0",
         "engine_version": se.ENGINE_VERSION,
         "generated_at": iso_utc(),
         "agent": {
@@ -943,6 +971,7 @@ def run_historical_backtest(
             "http_requests": http_requests,
             "target_min_games": MIN_BACKTEST_REQUIRED_GAMES,
             "met_500_threshold": summary["sample_size"] >= MIN_BACKTEST_REQUIRED_GAMES,
+            "pricing_basis": pricing_mode_counts,
             "isolation_note": "Strictly isolated from live pre-game history.json archive.",
         },
         "summary": summary,
@@ -990,17 +1019,19 @@ def run_quant_layer(
     if live_eval["sample_size"] > 0:
         highlights.append(
             f"Live pre-game archive: {live_eval['record']} ({live_eval['win_rate_pct']}% win rate, "
-            f"Brier {live_eval['brier_score']}, Flat ROI {live_eval['flat_1u']['roi_pct']:+.2f}%)."
+            f"Brier {live_eval['brier_score']}, Flat ROI {live_eval['flat_1u']['roi_pct']:+.2f}%, "
+            f"1/4 Kelly ROI {live_eval['quarter_kelly']['roi_pct']:+.2f}%)."
         )
     else:
         highlights.append(
-            "Live pre-game archive reset cleanly (legacy Nov 23-26 purged); new locked picks will grade automatically as games go final."
+            "Live pre-game archive reset cleanly (legacy Nov 23-26 purged); new locked picks grade automatically as games go final."
         )
 
     highlights.append(
         f"500+ Game Historical Backtest: {bt_summary.get('sample_size', 0)} matches tested "
         f"({bt_summary.get('record', '0-0')}, {bt_summary.get('win_rate_pct', 0)}% win rate, "
-        f"Brier {bt_summary.get('brier_score')}, Flat ROI {bt_summary.get('flat_1u', {}).get('roi_pct', 0):+.2f}%) at 0 Odds API credits."
+        f"Brier {bt_summary.get('brier_score')}, Flat ROI {bt_summary.get('flat_1u', {}).get('roi_pct', 0):+.2f}%, "
+        f"1/4 Kelly ROI {bt_summary.get('quarter_kelly', {}).get('roi_pct', 0):+.2f}%) at 0 Odds API credits."
     )
 
     if applied_approvals:
