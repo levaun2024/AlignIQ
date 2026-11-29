@@ -1,4 +1,4 @@
-/* styles.css — AlignIQ Unified Commercial Design System (v12.0) */
+/* styles.css — AlignIQ Unified Commercial Design System (v13.0) */
 :root {
   --bg: #06090f;
   --bg-elev: #0b111e;
@@ -474,7 +474,7 @@ button {
   font-weight: 800;
 }
 
-/* === MODEL TUNER PANEL === */
+/* === READ-ONLY COUNCIL MODEL WEIGHTS PANEL === */
 #tuner-panel {
   display: none;
   margin: 12px 14px 0;
@@ -492,12 +492,27 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   margin-bottom: 10px;
 }
 .tuner-header h3 {
   margin: 0;
   font-size: 14px;
   font-weight: 800;
+}
+
+.council-lock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
 }
 
 .agent-box {
@@ -515,21 +530,42 @@ button {
   color: var(--text);
 }
 
-.slider-row {
-  margin-bottom: 10px;
+.weight-bar-row {
+  margin-bottom: 11px;
 }
 .slider-label {
   display: flex;
   justify-content: space-between;
   font-size: 12px;
-  margin-bottom: 4px;
+  margin-bottom: 5px;
 }
 .slider-label strong {
   color: var(--accent);
+  font-weight: 800;
 }
-.slider-row input[type="range"] {
+
+.weight-bar-track {
   width: 100%;
-  accent-color: var(--accent);
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.weight-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent) 0%, #34d399 100%);
+  transition: width 0.3s ease;
+}
+
+.weight-lock-note {
+  font-size: 10.5px;
+  color: var(--text-dim);
+  line-height: 1.4;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
 }
 
 /* === GRADED PICKS BANNER === */
@@ -573,7 +609,7 @@ button {
   flex-shrink: 0;
 }
 
-/* === FEED HEADER & GAME CARDS (REFERENCE IMAGE 1 UNIFORM STYLE) === */
+/* === FEED HEADER & GAME CARDS === */
 .feed-wrap {
   padding: 12px 14px 18px;
   display: flex;
@@ -712,7 +748,6 @@ button {
   color: var(--amber);
 }
 
-/* MIDDLE BODY: TEAMS LEFT + HIGHLIGHTED CONF BOX RIGHT */
 .card-main {
   display: flex;
   align-items: stretch;
@@ -842,7 +877,6 @@ button {
   color: var(--accent);
 }
 
-/* SIGNATURE HIGHLIGHTED CONFIDENCE BOX (REFERENCE IMAGE 1) */
 .conf-box {
   width: 66px;
   flex-shrink: 0;
@@ -877,7 +911,6 @@ button {
   margin-top: 2px;
 }
 
-/* VENUE & LINE META STRIP */
 .card-meta-strip {
   display: flex;
   justify-content: space-between;
@@ -888,7 +921,6 @@ button {
   padding: 0 2px;
 }
 
-/* HIGHLIGHTED PICK BAR WITH PROGRESS ACCENT (REFERENCE IMAGE 1 + 2) */
 .pick-highlight-box {
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -1118,7 +1150,7 @@ button {
   color: var(--blue);
 }
 
-/* === MODALS & SHARED CONTROLS === */
+/* === MODALS & NON-CRUSHING TAB BAR === */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1149,13 +1181,20 @@ button {
   border-radius: 20px;
   padding: 16px 15px calc(18px + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
+/* Prevent vertical flex crushing on headers, tab bars, and scrollable bodies */
+.modal-sheet > * {
+  flex-shrink: 0;
+}
+
 .modal-head {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1211,23 +1250,40 @@ button {
 }
 
 .tabs-row {
+  flex-shrink: 0;
   display: flex;
-  gap: 6px;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 7px;
   overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  padding-bottom: 2px;
+  min-height: 44px;
+  padding: 4px 0 8px;
+  border-bottom: 1px solid var(--border);
 }
 .tabs-row::-webkit-scrollbar { display: none; }
 
 .tab-btn {
   flex-shrink: 0;
-  padding: 7px 12px;
+  white-space: nowrap;
+  min-height: 32px;
+  padding: 6px 13px;
   border-radius: 999px;
   background: var(--surface-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   color: var(--text-muted);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+.tab-btn:hover {
+  color: var(--text);
+  border-color: var(--blue-border);
 }
 .tab-btn.active {
   background: var(--accent-soft);

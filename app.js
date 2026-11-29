@@ -1,5 +1,6 @@
-// app.js — AlignIQ Live Multi-Sport Intelligence Engine (v13.0)
-// Consumes canonical window.AlignIQScoring (scoring_engine.js), v12 styles.css, and v2.0 Council reports.
+// app.js — AlignIQ Live Multi-Sport Intelligence Engine (v14.0)
+// Consumes canonical window.AlignIQScoring (scoring_engine.js), v13 styles.css, and v2.1 Council reports.
+// Weights are strictly read-only and governed exclusively by the 12-Agent Council + CEO Gate.
 (function (global) {
   'use strict';
 
@@ -57,9 +58,8 @@
     activeToolsTab: 'slip',
     activeSettingsTab: 'theme',
     slip: loadSlip(),
-    councilWeights: { gem: 10, h2h: 60, ros: 30 },
+    councilWeights: Object.freeze({ gem: 10, h2h: 60, ros: 30 }),
     councilLeagueWeights: {},
-    customWeights: null,
     agentReport: null,
     algoConfig: null,
     detailCharts: {},
@@ -289,7 +289,7 @@
     };
   }
 
-  // --- COUNCIL REPORT & WEIGHT SYNC ---
+  // --- COUNCIL REPORT & READ-ONLY WEIGHT SYNC ---
 
   async function syncCouncilMetadata() {
     try {
@@ -305,15 +305,19 @@
     const cfg = state.algoConfig || {};
 
     if (cfg.weights || rep.weights) {
-      state.councilWeights = { ...(rep.weights || {}), ...(cfg.weights || {}) };
+      state.councilWeights = Object.freeze({
+        gem: Number((cfg.weights || rep.weights).gem ?? 10),
+        h2h: Number((cfg.weights || rep.weights).h2h ?? 60),
+        ros: Number((cfg.weights || rep.weights).ros ?? 30)
+      });
     }
     if (cfg.league_weights || rep.league_weights) {
-      state.councilLeagueWeights = { ...(rep.league_weights || {}), ...(cfg.league_weights || {}) };
+      state.councilLeagueWeights = Object.freeze({ ...(rep.league_weights || {}), ...(cfg.league_weights || {}) });
     }
 
     updateAccuracyBanner();
     updateAgentStatusBox();
-    syncSlidersToActiveWeights();
+    syncReadOnlyWeights();
   }
 
   function updateAccuracyBanner() {
@@ -344,7 +348,7 @@
     const rep = state.agentReport || {};
     const bt = rep.backtest_500plus_summary || {};
     const health = rep.platform_health || {};
-    const w = state.customWeights || state.councilWeights;
+    const w = state.councilWeights;
 
     const healthBadge = health.score ? ` · Council Health ${health.score}/100 (${health.grade})` : '';
     const btLine = bt.sample_size
@@ -355,53 +359,35 @@
       <strong>12-Agent Council Active${esc(healthBadge)}</strong>
       <div style="margin-top:3px;font-size:11px;line-height:1.4;">
         ${btLine}60d Live: <strong>${esc(rep.record || '0-0')}</strong> (${esc(rep.win_rate ?? 0)}%) ·
-        Active Weights: <strong>${esc(w.gem)}% Sig / ${esc(w.h2h)}% Odds / ${esc(w.ros)}% Form</strong>
+        Certified Weights: <strong>${esc(w.gem)}% Sig / ${esc(w.h2h)}% Odds / ${esc(w.ros)}% Form</strong>
       </div>
     `;
   }
 
-  function syncSlidersToActiveWeights() {
-    const w = state.customWeights || state.councilWeights;
-    const gEl = document.getElementById('w-gem');
-    const hEl = document.getElementById('w-h2h');
-    const rEl = document.getElementById('w-ros');
-    if (gEl) gEl.value = w.gem;
-    if (hEl) hEl.value = w.h2h;
-    if (rEl) rEl.value = w.ros;
+  function syncReadOnlyWeights() {
+    const w = state.councilWeights;
     const gv = document.getElementById('w-gem-val');
     const hv = document.getElementById('w-h2h-val');
     const rv = document.getElementById('w-ros-val');
+    const gb = document.getElementById('w-gem-bar');
+    const hb = document.getElementById('w-h2h-bar');
+    const rb = document.getElementById('w-ros-bar');
     if (gv) gv.textContent = `${w.gem}%`;
     if (hv) hv.textContent = `${w.h2h}%`;
     if (rv) rv.textContent = `${w.ros}%`;
+    if (gb) gb.style.width = `${Math.max(0, Math.min(100, w.gem))}%`;
+    if (hb) hb.style.width = `${Math.max(0, Math.min(100, w.h2h))}%`;
+    if (rb) rb.style.width = `${Math.max(0, Math.min(100, w.ros))}%`;
   }
 
   window.syncOwnerAlgoLock = function () {
     updateAgentStatusBox();
+    syncReadOnlyWeights();
   };
 
   window.toggleTuner = function () {
     const panel = document.getElementById('tuner-panel');
     if (panel) panel.classList.toggle('open');
-  };
-
-  window.onWeightChange = function () {
-    const gem = Number(document.getElementById('w-gem')?.value ?? 10);
-    const h2h = Number(document.getElementById('w-h2h')?.value ?? 60);
-    const ros = Number(document.getElementById('w-ros')?.value ?? 30);
-    state.customWeights = { gem, h2h, ros };
-    syncSlidersToActiveWeights();
-    updateAgentStatusBox();
-    recomputeAllGameScores();
-    renderFeed();
-  };
-
-  window.resetToAgentWeights = function () {
-    state.customWeights = null;
-    syncSlidersToActiveWeights();
-    updateAgentStatusBox();
-    recomputeAllGameScores();
-    renderFeed();
   };
 
   // --- ESPN & ODDS API INGESTION ---
@@ -618,7 +604,8 @@
   }
 
   function computeGameScore(game) {
-    const activeWeights = state.customWeights || state.councilLeagueWeights[game.league] || state.councilWeights;
+    // Strictly enforce council-certified weights (no client overrides)
+    const activeWeights = state.councilLeagueWeights[game.league] || state.councilWeights;
 
     const calcRos = (team, isHome, isB2b) => {
       const base = team.overallPct !== null ? team.overallPct : 0.5;
@@ -682,10 +669,6 @@
     game.kellyUnits = kelly.units;
     game.kellyDollars = kelly.dollars || 0;
     game.fairPickProb = fairProb;
-  }
-
-  function recomputeAllGameScores() {
-    state.games.forEach(computeGameScore);
   }
 
   // --- MAIN SLATE LOADER ---
@@ -911,7 +894,7 @@
     }
   }
 
-  // --- MAIN FEED RENDERER (SIGNATURE HIGHLIGHTED CARD SYSTEM) ---
+  // --- MAIN FEED RENDERER ---
 
   window.renderFeed = function () {
     const feed = document.getElementById('games-feed');
@@ -1083,7 +1066,6 @@
     const modal = document.getElementById('detail-modal');
     if (modal) modal.classList.add('open');
 
-    // Warm ESPN summary in background for Health, Model Edge, Props, and News tabs
     fetchGameSummary(g).catch(() => {});
     renderDetailTab();
   };
@@ -1118,7 +1100,7 @@
     }
   }
 
-  function extractEspnPredictor(summary, g) {
+  function extractEspnPredictor(summary) {
     const pred = summary?.predictor;
     if (!pred) return null;
     const hPct = Number(pred.homeTeam?.gameProjection ?? NaN);
@@ -1127,15 +1109,14 @@
     return { homePct: Math.round(hPct * 10) / 10, awayPct: Math.round(aPct * 10) / 10 };
   }
 
-  // --- TAB 1: BEST ODDS (BOARDROOM CHART + ARB SCANNER + FULL EXCHANGE TABLE) ---
+  // --- TAB 1: BEST ODDS ---
 
   async function renderOddsTab(body, g) {
     const summary = await fetchGameSummary(g);
-    const pred = extractEspnPredictor(summary, g);
+    const pred = extractEspnPredictor(summary);
     const sc = g.scored;
     const pickedTeam = sc.pick === 'home' ? g.home : g.away;
 
-    // Arbitrage / hold check across best Away and best Home offers
     let arbBanner = '';
     if (g.bestHome && g.bestAway) {
       const decH = Scoring.americanToDecimal(g.bestHome.ml);
@@ -1294,7 +1275,7 @@
     body.innerHTML = '<div class="empty-card">Loading player props, DFS lines &amp; team statistical leaders...</div>';
 
     const summary = await fetchGameSummary(g);
-    const leadersHtml = renderEspnLeadersHtml(summary, g);
+    const leadersHtml = renderEspnLeadersHtml(summary);
 
     if (g.isMma) {
       body.innerHTML = `
@@ -1400,7 +1381,7 @@
     body.innerHTML = propsHtml + leadersHtml;
   }
 
-  function renderEspnLeadersHtml(summary, g) {
+  function renderEspnLeadersHtml(summary) {
     const leaders = Array.isArray(summary?.leaders) ? summary.leaders : [];
     if (!leaders.length) return '';
 
@@ -1439,17 +1420,16 @@
     `;
   }
 
-  // --- TAB 3: MODEL EDGE (BOARDROOM CHARTS + THESIS + L5 FORM + PILLAR TABLE) ---
+  // --- TAB 3: MODEL EDGE ---
 
   async function renderModelEdgeTab(body, g) {
     const summary = await fetchGameSummary(g);
-    const pred = extractEspnPredictor(summary, g);
+    const pred = extractEspnPredictor(summary);
     const sc = g.scored;
     const p = sc.pillars;
     const w = sc.weightsUsed;
     const pickedTeam = sc.pick === 'home' ? g.home : g.away;
 
-    // Extract L5 recent form from ESPN summary if available
     const l5Blocks = Array.isArray(summary?.lastFiveGames) ? summary.lastFiveGames : [];
     const l5Html = l5Blocks.length
       ? `
@@ -1574,7 +1554,7 @@
     }
   }
 
-  // --- TAB 4: SIGNALS (4-CIPHER MATRIX + VENUE MIRROR + CHART) ---
+  // --- TAB 4: SIGNALS ---
 
   function renderSignalsTab(body, g) {
     const dm = computeDateNumerology(g.date);
@@ -1690,7 +1670,7 @@
     }
   }
 
-  // --- TAB 5: HEALTH (INTERACTIVE SVG BODY WEAK-POINT MAP + LIVE ESPN INJURIES + REST/SPLITS) ---
+  // --- TAB 5: HEALTH (SVG BODY WEAK-POINT MAP + LIVE ESPN INJURIES + REST/SPLITS) ---
 
   function extractEspnInjuries(summary, g) {
     const rawGroups = Array.isArray(summary?.injuries) ? summary.injuries : [];
@@ -2265,7 +2245,7 @@
     const scored = Scoring.scoreMatchup(
       { gem: hSig.score, h2h: 50 + (hPct - aPct) * 16, ros: 25 + hPct * 55 },
       { gem: aSig.score, h2h: 50 + (aPct - hPct) * 16, ros: 25 + aPct * 55 },
-      { weights: state.customWeights || state.councilWeights }
+      { weights: state.councilWeights }
     );
 
     const winner = scored.pick === 'home' ? home : away;
@@ -2321,6 +2301,9 @@
     if (/conf|confidence|tier|lock/.test(text)) {
       return 'Confidence scores range from 50% to 96% pre-game using canonical weighted Market Odds, Form/Rest splits, and 4-cipher Pattern Signals. Picks at 70%+ appear in Top Locks.';
     }
+    if (/weight|slider|council/.test(text)) {
+      return 'Model weights are locked by the 12-Agent Council to preserve calibration integrity. Updates occur only when Dr. Priya Nair validates a walk-forward improvement and it passes the CEO Approval Gate.';
+    }
     if (/ev|expected|kelly|vig/.test(text)) {
       return '+EV compares our model win probability against the best available US sportsbook or prediction market price (Kalshi/Novig) after stripping bookmaker vig. Quarter-Kelly caps stake sizing at 5% max.';
     }
@@ -2333,7 +2316,7 @@
     if (/dossier|audit|grade|record/.test(text)) {
       return 'Tap the Graded Picks banner at the top of the feed to inspect Boardroom Audit Dossiers with Chart.js pillar attribution, official ESPN boxscores, and locked pre-game odds.';
     }
-    return 'Ask me about confidence tiers, +EV & Quarter-Kelly sizing, the Body Weak-Point Map, Underdog Agreement Gate, or Boardroom Audit Dossiers.';
+    return 'Ask me about confidence tiers, council-locked weights, +EV & Quarter-Kelly sizing, the Body Weak-Point Map, Underdog Agreement Gate, or Boardroom Audit Dossiers.';
   };
 
   function renderSettingsTab() {
@@ -2386,6 +2369,7 @@
   applySavedTheme();
   saveSlip();
   syncDateControls();
+  syncReadOnlyWeights();
   renderNumerologyPills();
 
   if (document.readyState === 'loading') {

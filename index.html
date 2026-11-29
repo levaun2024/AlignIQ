@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon.png" />
   <link rel="icon" type="image/png" href="icon.png" />
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=13" />
 </head>
 <body>
   <div id="app">
@@ -104,27 +104,30 @@
         </div>
       </div>
 
-      <!-- MODEL WEIGHTS PANEL -->
+      <!-- READ-ONLY COUNCIL MODEL WEIGHTS PANEL (AGENT-GOVERNED ONLY) -->
       <div id="tuner-panel">
         <div class="tuner-header">
           <h3>Model Weights</h3>
-          <button class="icon-btn" style="height:26px;font-size:11px;" onclick="resetToAgentWeights()">Reset to Council</button>
+          <span class="council-lock-badge">🔒 Locked by Council</span>
         </div>
         <div id="agent-status-box" class="agent-box">
           <strong>Connecting to AlignIQ Council...</strong>
           Loading 60-day record, 500+ game backtest &amp; active league weights.
         </div>
-        <div class="slider-row">
+        <div class="weight-bar-row">
           <div class="slider-label"><span>Pattern Signals</span><strong id="w-gem-val">10%</strong></div>
-          <input type="range" id="w-gem" min="0" max="100" value="10" oninput="onWeightChange()" />
+          <div class="weight-bar-track"><div class="weight-bar-fill" id="w-gem-bar" style="width:10%;"></div></div>
         </div>
-        <div class="slider-row">
+        <div class="weight-bar-row">
           <div class="slider-label"><span>Market Odds &amp; Line Move</span><strong id="w-h2h-val">60%</strong></div>
-          <input type="range" id="w-h2h" min="0" max="100" value="60" oninput="onWeightChange()" />
+          <div class="weight-bar-track"><div class="weight-bar-fill" id="w-h2h-bar" style="width:60%;"></div></div>
         </div>
-        <div class="slider-row">
+        <div class="weight-bar-row">
           <div class="slider-label"><span>Form, Rest &amp; Health</span><strong id="w-ros-val">30%</strong></div>
-          <input type="range" id="w-ros" min="0" max="100" value="30" oninput="onWeightChange()" />
+          <div class="weight-bar-track"><div class="weight-bar-fill" id="w-ros-bar" style="width:30%;"></div></div>
+        </div>
+        <div class="weight-lock-note">
+          Agent-governed allocation. Weights update exclusively via Dr. Priya Nair's walk-forward proposals and CEO Gate sign-off.
         </div>
         <div class="form-group owner-only" style="display:none;margin-top:10px;margin-bottom:0;">
           <label>Owner Edge Proxy <span id="credits-badge" style="color:var(--blue);font-weight:800;"></span></label>
@@ -194,7 +197,7 @@
       <div class="drawer-section">
         <div class="drawer-label">TOOLS &amp; RESEARCH</div>
         <button class="drawer-item" onclick="closeDrawer(); toggleTuner()">
-          <span>⚖️</span> Model Weights
+          <span>⚖️</span> Council Model Weights
         </button>
         <button class="drawer-item" onclick="closeDrawer(); openGradedAuditModal()">
           <span>📋</span> Boardroom Audit Dossiers
@@ -392,12 +395,12 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="scoring_engine.js?v=2"></script>
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=14"></script>
   <script type="module" src="security.js?v=5"></script>
   <script src="audit_analytics.js?v=5"></script>
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=9');
+      navigator.serviceWorker.register('./sw.js?v=10');
     }
   </script>
 </body>
