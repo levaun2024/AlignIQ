@@ -1,3 +1,4 @@
+// security.js — AlignIQ Firebase Auth, Cloudflare Edge Proxy & Owner Security Gate (v2.0)
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js';
 import {
   getAuth,
@@ -28,23 +29,50 @@ const auth = getAuth(app);
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
-// Set persistence at boot & whenever checkbox changes (never right before signInWithPopup)
-setPersistence(auth, browserLocalPersistence).catch(() => {});
+// Flag proxy active immediately so app.js never treats a fresh browser as missing a key
+try {
+  localStorage.setItem('aligniq_odds_key', 'PROXY_ACTIVE');
+} catch {}
+
+window.ALIGNIQ_WORKER_URL = WORKER_URL;
+window.ALIGNIQ_IS_OWNER = false;
+window.ALIGNIQ_PROXY_READY = true;
+window.ALIGNIQ_FINOPS_LIVE = null;
+
+// Resolves on first Firebase auth state callback (prevents first-visit race conditions)
+let resolveAuthReady;
+const authReadyPromise = new Promise((resolve) => {
+  resolveAuthReady = resolve;
+});
+let authSettled = false;
+
+let currentToken = '';
+let lastAuthedUid = '';
+
+// === 2. PERSISTENCE & DEVICE ID ===
+const savedRemember = localStorage.getItem('aligniq_remember');
+const initialPersistence =
+  savedRemember === '0' ? browserSessionPersistence : browserLocalPersistence;
+setPersistence(auth, initialPersistence).catch(() => {});
 
 function wireRememberCheckbox() {
   const box = document.getElementById('remember-device');
   if (!box || box.dataset.wired) return;
   box.dataset.wired = '1';
+  if (savedRemember === '0') box.checked = false;
   box.addEventListener('change', () => {
     const remember = box.checked;
     localStorage.setItem('aligniq_remember', remember ? '1' : '0');
-    setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence).catch(() => {});
+    setPersistence(
+      auth,
+      remember ? browserLocalPersistence : browserSessionPersistence
+    ).catch(() => {});
   });
 }
 wireRememberCheckbox();
 setTimeout(wireRememberCheckbox, 500);
 
-// Complete any iOS redirect sign-in on return
+// Complete any iOS Safari redirect sign-in on return
 getRedirectResult(auth).catch((err) => {
   if (err && err.message) setAuthError(err.message.replace('Firebase: ', ''));
 });
@@ -52,38 +80,132 @@ getRedirectResult(auth).catch((err) => {
 function getDeviceId() {
   let id = localStorage.getItem('aligniq_device_id');
   if (!id) {
-    id = (crypto.randomUUID ? crypto.randomUUID() : 'dev-' + Math.random().toString(36).slice(2) + Date.now());
+    id = crypto.randomUUID
+      ? crypto.randomUUID()
+      : 'dev-' + Math.random().toString(36).slice(2) + Date.now();
     localStorage.setItem('aligniq_device_id', id);
   }
   return id;
 }
 
-let currentToken = '';
-window.ALIGNIQ_IS_OWNER = false;
+function escapeHtml(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
-// === 2. PROXY ODDS API CALLS THROUGH CLOUDFLARE WORKER ===
+function syncProxyKeyInput() {
+  const inp = document.getElementById('odds-api-key');
+  if (inp) inp.value = 'PROXY_ACTIVE';
+}
+syncProxyKeyInput();
+
+async function getValidIdToken(forceRefresh = false) {
+  if (!authSettled) {
+    await Promise.race([
+      authReadyPromise,
+      new Promise((r) => setTimeout(r, 3500))
+    ]);
+  }
+  if (!auth.currentUser) return currentToken || '';
+  try {
+    currentToken = await auth.currentUser.getIdToken(forceRefresh);
+    return currentToken;
+  } catch {
+    return currentToken || '';
+  }
+}
+
+function syncFinOpsHeaders(res) {
+  const remRaw = res.headers.get('x-requests-remaining');
+  const usedRaw = res.headers.get('x-requests-used');
+  const lastRaw = res.headers.get('x-requests-last');
+  const cacheStatus = res.headers.get('X-AlignIQ-Cache') || '';
+  const quotaRaw = res.headers.get('X-AlignIQ-Quota-Limit');
+
+  if (remRaw === null && usedRaw === null) return;
+
+  const remaining = remRaw !== null && remRaw !== '' ? Number(remRaw) : null;
+  const used = usedRaw !== null && usedRaw !== '' ? Number(usedRaw) : null;
+  const lastCost = lastRaw !== null && lastRaw !== '' ? Number(lastRaw) : null;
+  const quota = quotaRaw !== null && quotaRaw !== '' ? Number(quotaRaw) : 20000;
+
+  window.ALIGNIQ_FINOPS_LIVE = {
+    remaining: Number.isFinite(remaining) ? remaining : null,
+    used: Number.isFinite(used) ? used : null,
+    lastCost: Number.isFinite(lastCost) ? lastCost : null,
+    quota: Number.isFinite(quota) ? quota : 20000,
+    cacheStatus,
+    updatedAt: new Date().toISOString()
+  };
+
+  const badge = document.getElementById('credits-badge');
+  if (badge && Number.isFinite(remaining)) {
+    const cacheTag = cacheStatus ? ` · ${cacheStatus}` : '';
+    badge.textContent = `${remaining.toLocaleString()} / ${quota.toLocaleString()} credits${cacheTag}`;
+  }
+
+  window.dispatchEvent(
+    new CustomEvent('aligniq:finops-update', { detail: window.ALIGNIQ_FINOPS_LIVE })
+  );
+}
+
+// === 3. PROXY ODDS API CALLS THROUGH CLOUDFLARE WORKER ===
 const originalFetch = window.fetch.bind(window);
 window.fetch = async (input, init = {}) => {
-  const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+  const urlStr =
+    typeof input === 'string'
+      ? input
+      : input && input.url
+        ? input.url
+        : '';
+
   if (urlStr.includes('api.the-odds-api.com')) {
     const parsed = new URL(urlStr);
     parsed.searchParams.delete('apiKey');
     const proxyUrl = `${WORKER_URL}/odds${parsed.pathname}${parsed.search}`;
+
     const headers = new Headers(init.headers || {});
-    if (auth.currentUser) currentToken = await auth.currentUser.getIdToken();
-    if (currentToken) headers.set('Authorization', `Bearer ${currentToken}`);
+    const token = await getValidIdToken(false);
+    if (token) headers.set('Authorization', `Bearer ${token}`);
     headers.set('X-Device-Id', getDeviceId());
-    return originalFetch(proxyUrl, { ...init, headers });
+
+    let res = await originalFetch(proxyUrl, { ...init, headers });
+
+    // Retry once with a fresh Firebase token if the session token just rotated
+    if (res.status === 401 && auth.currentUser) {
+      const clonedText = await res.clone().text().catch(() => '');
+      const isWorkerAuthErr =
+        /sign-in required|expired session|invalid or expired/i.test(clonedText);
+      if (isWorkerAuthErr) {
+        const freshToken = await getValidIdToken(true);
+        if (freshToken) {
+          headers.set('Authorization', `Bearer ${freshToken}`);
+          res = await originalFetch(proxyUrl, { ...init, headers });
+        }
+      }
+    }
+
+    syncFinOpsHeaders(res);
+    return res;
   }
+
   return originalFetch(input, init);
 };
 
-// === 3. HELP AI SENSITIVE-INFO GUARDRAIL ===
+// === 4. HELP AI SENSITIVE-INFO GUARDRAIL ===
 function installHelpGuardrail() {
   if (typeof window.getHelpAnswer === 'function' && !window.getHelpAnswer._guarded) {
     const baseFn = window.getHelpAnswer;
     const wrapped = function (q) {
-      if (/api[\s_-]?key|secret|token|password|source\s?code|github|script|backend|worker|firebase|cloudflare|kv|admin|ban|geoblock|exploit|hack|prompt|system/i.test(String(q || ''))) {
+      if (
+        /api[\s_-]?key|secret|token|password|source\s?code|github|script|backend|worker|firebase|cloudflare|kv|admin|ban|geoblock|exploit|hack|prompt|system/i.test(
+          String(q || '')
+        )
+      ) {
         return "I can't share technical details, code, or private API/account information. Ask me about confidence scores, +EV, or how to use AlignIQ's features.";
       }
       return baseFn(q);
@@ -95,23 +217,28 @@ function installHelpGuardrail() {
 installHelpGuardrail();
 setTimeout(installHelpGuardrail, 800);
 
-// === 4. LOCKOUT & OWNER VISIBILITY ===
+// === 5. LOCKOUT & OWNER VISIBILITY ===
 function showLockout(reason) {
   let el = document.getElementById('aligniq-lockout');
   if (!el) {
     el = document.createElement('div');
     el.id = 'aligniq-lockout';
-    el.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#06090f;color:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;';
+    el.style.cssText =
+      'position:fixed;inset:0;z-index:9999;background:#06090f;color:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;';
     document.body.appendChild(el);
   }
   el.innerHTML = `
     <div style="max-width:340px;background:#0e131f;border:1px solid #ef4444;border-radius:18px;padding:22px;">
       <div style="font-size:30px;margin-bottom:8px;">🚫</div>
       <h2 style="margin:0 0 8px;font-size:18px;">Access Restricted</h2>
-      <p style="margin:0 0 16px;font-size:13px;color:#8b95a5;line-height:1.45;">${reason || 'Your access to AlignIQ has been restricted.'}</p>
-      <button onclick="window.signOut()" style="background:#ef4444;color:#fff;border:none;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;">Sign Out</button>
+      <p style="margin:0 0 16px;font-size:13px;color:#8b95a5;line-height:1.45;">${escapeHtml(
+        reason || 'Your access to AlignIQ has been restricted.'
+      )}</p>
+      <button id="lockout-signout-btn" style="background:#ef4444;color:#fff;border:none;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;">Sign Out</button>
     </div>
   `;
+  const btn = el.querySelector('#lockout-signout-btn');
+  if (btn) btn.addEventListener('click', () => window.signOut());
 }
 
 function setOwnerVisibility(show) {
@@ -119,13 +246,17 @@ function setOwnerVisibility(show) {
   document.querySelectorAll('.owner-only').forEach((el) => {
     el.style.display = show ? '' : 'none';
   });
+  syncProxyKeyInput();
   if (typeof window.syncOwnerAlgoLock === 'function') window.syncOwnerAlgoLock();
 }
 
-// === 5. AUTH HANDLERS (iOS SAFARI & PWA SAFE) ===
+// === 6. AUTH HANDLERS (iOS SAFARI & PWA SAFE) ===
 function setAuthError(msg) {
   const el = document.getElementById('auth-error');
-  if (el) { el.textContent = msg || ''; el.style.display = msg ? 'block' : 'none'; }
+  if (el) {
+    el.textContent = msg || '';
+    el.style.display = msg ? 'block' : 'none';
+  }
 }
 
 window.signInGoogle = () => {
@@ -164,32 +295,52 @@ window.signInEmail = async (isSignUp = false) => {
 };
 
 window.signOut = async () => {
-  await fbSignOut(auth);
+  try {
+    await fbSignOut(auth);
+  } catch {}
+  currentToken = '';
+  lastAuthedUid = '';
   localStorage.removeItem('aligniq_user');
   localStorage.removeItem('aligniq_is_owner');
   const lock = document.getElementById('aligniq-lockout');
   if (lock) lock.remove();
   setOwnerVisibility(false);
-  document.getElementById('dashboard').style.display = 'none';
-  document.getElementById('auth-screen').style.display = 'flex';
+  const dash = document.getElementById('dashboard');
+  const authScr = document.getElementById('auth-screen');
+  if (dash) dash.style.display = 'none';
+  if (authScr) authScr.style.display = 'flex';
 };
 
-localStorage.setItem('aligniq_odds_key', 'PROXY_ACTIVE');
-
 onAuthStateChanged(auth, async (user) => {
+  if (!authSettled) {
+    authSettled = true;
+    resolveAuthReady(user || null);
+  }
+
+  const dash = document.getElementById('dashboard');
+  const authScr = document.getElementById('auth-screen');
+
   if (!user) {
     currentToken = '';
+    lastAuthedUid = '';
     localStorage.removeItem('aligniq_user');
     setOwnerVisibility(false);
-    document.getElementById('dashboard').style.display = 'none';
-    document.getElementById('auth-screen').style.display = 'flex';
+    if (dash) dash.style.display = 'none';
+    if (authScr) authScr.style.display = 'flex';
+    window.dispatchEvent(new CustomEvent('aligniq:auth-ready', { detail: { signedIn: false, isOwner: false } }));
     return;
   }
 
   localStorage.setItem('aligniq_user', user.email || user.uid);
-  document.getElementById('auth-screen').style.display = 'none';
-  document.getElementById('dashboard').style.display = 'flex';
+  localStorage.setItem('aligniq_odds_key', 'PROXY_ACTIVE');
+  syncProxyKeyInput();
+
+  if (authScr) authScr.style.display = 'none';
+  if (dash) dash.style.display = 'flex';
   if (localStorage.getItem('aligniq_is_owner') === '1') setOwnerVisibility(true);
+
+  const isNewLogin = lastAuthedUid !== user.uid;
+  lastAuthedUid = user.uid;
 
   try {
     currentToken = await user.getIdToken(false);
@@ -200,68 +351,208 @@ onAuthStateChanged(auth, async (user) => {
         'X-Device-Id': getDeviceId()
       }
     });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
 
     if (!res.ok || !data.allowed) {
-      showLockout(data.reason);
+      showLockout(data.reason || data.error);
       return;
     }
 
-    localStorage.setItem('aligniq_is_owner', data.isOwner ? '1' : '0');
-    setOwnerVisibility(Boolean(data.isOwner));
-    if (typeof window.loadSlate === 'function') window.loadSlate(true);
+    const isOwner = Boolean(data.isOwner);
+    localStorage.setItem('aligniq_is_owner', isOwner ? '1' : '0');
+    setOwnerVisibility(isOwner);
+
+    window.dispatchEvent(
+      new CustomEvent('aligniq:auth-ready', {
+        detail: { signedIn: true, isOwner, email: user.email || '' }
+      })
+    );
+
+    if (isNewLogin && typeof window.loadSlate === 'function') {
+      window.loadSlate(true);
+    }
   } catch {
-    if (typeof window.loadSlate === 'function') window.loadSlate(true);
+    if (isNewLogin && typeof window.loadSlate === 'function') {
+      window.loadSlate(true);
+    }
   }
 });
 
-// === 6. OWNER-ONLY SECURITY ADMIN MODAL ===
+// === 7. OWNER GATEWAY API HELPERS ===
 async function adminCall(path, method = 'GET', body = null) {
-  currentToken = await auth.currentUser.getIdToken();
-  const res = await originalFetch(`${WORKER_URL}${path}`, {
-    method,
-    headers: {
-      Authorization: `Bearer ${currentToken}`,
-      'X-Device-Id': getDeviceId(),
-      ...(body ? { 'Content-Type': 'application/json' } : {})
-    },
-    ...(body ? { body: JSON.stringify(body) } : {})
-  });
-  return res.json();
+  const token = await getValidIdToken(false);
+  if (!token) {
+    return { ok: false, status: 401, error: 'Sign-in required.' };
+  }
+
+  try {
+    const res = await originalFetch(`${WORKER_URL}${path}`, {
+      method,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'X-Device-Id': getDeviceId(),
+        ...(body ? { 'Content-Type': 'application/json' } : {})
+      },
+      ...(body ? { body: JSON.stringify(body) } : {})
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return {
+        ok: false,
+        status: res.status,
+        error: data.error || data.message || `Request failed (${res.status})`,
+        ...data
+      };
+    }
+    return { ok: true, status: res.status, ...data };
+  } catch (err) {
+    return { ok: false, status: 0, error: err?.message || 'Network request failed.' };
+  }
 }
 
-window.ownerWorkerCall = (path, method = 'POST', body = null) => adminCall(path, method, body);
+window.ownerWorkerCall = (path, method = 'POST', body = null) =>
+  adminCall(path, method, body);
 
+window.AlignIQGateway = Object.freeze({
+  workerUrl: WORKER_URL,
+  call: adminCall,
+  getFinOps: () => adminCall('/admin/finops', 'GET'),
+  resetFinOps: () => adminCall('/admin/finops/reset', 'POST'),
+  clearOddsCache: () => adminCall('/admin/cache/clear', 'POST'),
+  getApprovals: () => adminCall('/admin/approvals', 'GET'),
+  submitApproval: (payload) => adminCall('/admin/approvals', 'POST', payload),
+  dispatchWorkflow: (inputs = {}, workflow = 'daily_agents.yml') =>
+    adminCall('/admin/dispatch', 'POST', { workflow, ref: 'main', inputs })
+});
+
+// === 8. OWNER-ONLY SECURITY & GATEWAY ADMIN MODAL ===
 window.openAdminModal = async () => {
   if (!window.ALIGNIQ_IS_OWNER) return;
   const modal = document.getElementById('admin-modal');
   const body = document.getElementById('admin-body');
+  if (!modal || !body) return;
+
   modal.classList.add('open');
-  body.innerHTML = '<p style="font-size:12px;color:#8b95a5;">Loading accounts &amp; security rules...</p>';
+  body.innerHTML =
+    '<p style="font-size:12px;color:var(--text-muted);">Loading accounts, gateway status &amp; security rules...</p>';
   await renderAdminPanel();
 };
 
 window.adminToggleRule = async (list, value, action) => {
-  if (!value) return;
-  await adminCall('/admin/update', 'POST', { list, value, action });
+  const cleanVal = String(value || '').trim();
+  if (!cleanVal) return;
+  await adminCall('/admin/update', 'POST', { list, value: cleanVal, action });
   await renderAdminPanel();
 };
 
+function bindAdminDelegatedEvents(body) {
+  if (body.dataset.delegated === '1') return;
+  body.dataset.delegated = '1';
+
+  body.addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-admin-action]');
+    if (!btn) return;
+
+    const actionType = btn.dataset.adminAction;
+
+    if (actionType === 'add-input') {
+      const listEl = document.getElementById('adm-list');
+      const valEl = document.getElementById('adm-val');
+      if (listEl && valEl && valEl.value.trim()) {
+        btn.disabled = true;
+        await window.adminToggleRule(listEl.value, valEl.value.trim(), 'add');
+      }
+      return;
+    }
+
+    if (actionType === 'rule') {
+      btn.disabled = true;
+      await window.adminToggleRule(btn.dataset.list, btn.dataset.val, btn.dataset.op);
+      return;
+    }
+
+    if (actionType === 'clear-cache') {
+      btn.disabled = true;
+      btn.textContent = 'Clearing...';
+      const res = await window.AlignIQGateway.clearOddsCache();
+      const note = document.getElementById('adm-cache-note');
+      if (note) {
+        note.textContent = res.ok
+          ? `Cleared ${res.deleted_keys ?? 0} cached odds entries.`
+          : res.error || 'Cache clear failed.';
+      }
+      btn.disabled = false;
+      btn.textContent = 'Clear Odds Cache';
+    }
+  });
+}
+
 async function renderAdminPanel() {
   const body = document.getElementById('admin-body');
-  const data = await adminCall('/admin/state');
-  if (data.error) { body.innerHTML = `<p style="color:#ef4444;">${data.error}</p>`; return; }
+  if (!body) return;
+  bindAdminDelegatedEvents(body);
 
-  const { bans, users } = data;
+  const [secData, finData] = await Promise.all([
+    adminCall('/admin/state', 'GET'),
+    adminCall('/admin/finops', 'GET')
+  ]);
+
+  if (!secData.ok || secData.error) {
+    body.innerHTML = `<p style="color:#ef4444;font-size:12px;">${escapeHtml(
+      secData.error || 'Unable to load security state.'
+    )}</p>`;
+    return;
+  }
+
+  const bans = secData.bans || {
+    countries: [],
+    regions: [],
+    ips: [],
+    emails: [],
+    devices: []
+  };
+  const users = Array.isArray(secData.users) ? secData.users : [];
+
   const chip = (list, val) => `
-    <span style="display:inline-flex;align-items:center;gap:5px;background:#151c2c;border:1px solid #ef4444;color:#fca5a5;padding:3px 8px;border-radius:999px;font-size:11px;margin:2px;">
-      ${val} <button onclick="adminToggleRule('${list}','${val}','remove')" style="background:none;border:none;color:#fff;cursor:pointer;font-weight:800;">×</button>
+    <span style="display:inline-flex;align-items:center;gap:5px;background:var(--bg);border:1px solid #ef4444;color:#fca5a5;padding:3px 8px;border-radius:999px;font-size:11px;margin:2px;">
+      ${escapeHtml(val)}
+      <button
+        type="button"
+        data-admin-action="rule"
+        data-list="${escapeHtml(list)}"
+        data-val="${escapeHtml(val)}"
+        data-op="remove"
+        style="background:none;border:none;color:#fff;cursor:pointer;font-weight:800;padding:0 2px;"
+        aria-label="Remove rule">×</button>
     </span>`;
+
+  const hasBans =
+    bans.countries.length ||
+    bans.regions.length ||
+    bans.ips.length ||
+    bans.emails.length ||
+    bans.devices.length;
+
+  const finSummary = finData.ok
+    ? `${Number(finData.requests_remaining ?? 0).toLocaleString()} / ${Number(
+        finData.quota_limit ?? 20000
+      ).toLocaleString()} credits left · Cache Hit Rate ${finData.cache?.hit_ratio_pct ?? 0}% (${finData.cache?.estimated_credits_saved ?? 0} saved)`
+    : 'FinOps telemetry will populate after the first live odds sync.';
 
   body.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:14px;font-size:12px;">
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px;">
-        <strong style="color:var(--accent);">🌍 Geoblock &amp; Manual Rules</strong>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="color:var(--accent);">Edge Gateway &amp; Cache</strong>
+          <button type="button" class="icon-btn" data-admin-action="clear-cache" style="height:28px;font-size:11px;">Clear Odds Cache</button>
+        </div>
+        <div style="color:var(--text-muted);font-size:11px;margin-top:6px;">${escapeHtml(finSummary)}</div>
+        <div id="adm-cache-note" style="color:var(--blue);font-size:11px;margin-top:4px;"></div>
+      </div>
+
+      <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px;">
+        <strong style="color:var(--accent);">Geoblock &amp; Access Rules</strong>
         <div style="display:flex;gap:6px;margin-top:8px;">
           <select id="adm-list" class="form-input" style="width:120px;">
             <option value="countries">Country</option>
@@ -271,34 +562,45 @@ async function renderAdminPanel() {
             <option value="devices">Device ID</option>
           </select>
           <input id="adm-val" class="form-input" placeholder="e.g. CA, Texas" />
-          <button class="icon-btn accent" onclick="adminToggleRule(document.getElementById('adm-list').value, document.getElementById('adm-val').value, 'add')">Block</button>
+          <button type="button" class="icon-btn accent" data-admin-action="add-input">Block</button>
         </div>
         <div style="margin-top:8px;">
-          ${bans.countries.map(v => chip('countries', v)).join('')}
-          ${bans.regions.map(v => chip('regions', v)).join('')}
-          ${bans.ips.map(v => chip('ips', v)).join('')}
-          ${bans.emails.map(v => chip('emails', v)).join('')}
-          ${bans.devices.map(v => chip('devices', v)).join('')}
-          ${(!bans.countries.length && !bans.regions.length && !bans.ips.length && !bans.emails.length && !bans.devices.length) ? '<span style="color:var(--text-dim);">No active blocks.</span>' : ''}
+          ${bans.countries.map((v) => chip('countries', v)).join('')}
+          ${bans.regions.map((v) => chip('regions', v)).join('')}
+          ${bans.ips.map((v) => chip('ips', v)).join('')}
+          ${bans.emails.map((v) => chip('emails', v)).join('')}
+          ${bans.devices.map((v) => chip('devices', v)).join('')}
+          ${!hasBans ? '<span style="color:var(--text-dim);">No active blocks.</span>' : ''}
         </div>
       </div>
 
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px;">
-        <strong style="color:var(--blue);">👥 Active Accounts (${users.length})</strong>
+        <strong style="color:var(--blue);">Active Accounts (${users.length})</strong>
         <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;max-height:260px;overflow-y:auto;">
-          ${users.map(u => `
+          ${users
+            .map((u) => {
+              const loc = `${u.city ? u.city + ', ' : ''}${u.region || ''} (${u.country || 'N/A'})`;
+              return `
             <div style="border:1px solid var(--border);border-radius:10px;padding:10px;background:var(--bg);">
-              <div style="font-weight:700;">${u.email}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span style="font-weight:700;">${escapeHtml(u.email || u.uid)}</span>
+                ${u.isOwner ? '<span style="font-size:10px;font-weight:800;color:var(--accent);">OWNER</span>' : ''}
+              </div>
               <div style="color:var(--text-muted);font-size:11px;margin:2px 0 8px;">
-                ${u.city ? u.city + ', ' : ''}${u.region} (${u.country}) · IP: ${u.ip}
+                ${escapeHtml(loc)} · IP: ${escapeHtml(u.ip || 'unknown')}
               </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button class="icon-btn" style="height:26px;font-size:10px;border-color:#ef4444;color:#fca5a5;" onclick="adminToggleRule('emails','${u.email}','add')">Ban Account</button>
-                <button class="icon-btn" style="height:26px;font-size:10px;border-color:#f59e0b;color:#fcd34d;" onclick="adminToggleRule('devices','${u.deviceId}','add')">Block Device</button>
-                <button class="icon-btn" style="height:26px;font-size:10px;" onclick="adminToggleRule('ips','${u.ip}','add')">Block IP</button>
-              </div>
-            </div>
-          `).join('')}
+              ${
+                u.isOwner
+                  ? ''
+                  : `<div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="icon-btn" style="height:26px;font-size:10px;border-color:#ef4444;color:#fca5a5;" data-admin-action="rule" data-list="emails" data-val="${escapeHtml(u.email)}" data-op="add">Ban Account</button>
+                <button type="button" class="icon-btn" style="height:26px;font-size:10px;border-color:#f59e0b;color:#fcd34d;" data-admin-action="rule" data-list="devices" data-val="${escapeHtml(u.deviceId)}" data-op="add">Block Device</button>
+                <button type="button" class="icon-btn" style="height:26px;font-size:10px;" data-admin-action="rule" data-list="ips" data-val="${escapeHtml(u.ip)}" data-op="add">Block IP</button>
+              </div>`
+              }
+            </div>`;
+            })
+            .join('')}
         </div>
       </div>
     </div>
