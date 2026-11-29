@@ -1,55 +1,178 @@
 {
-  "schema_version": "2.0.0",
+  "schema_version": "2.1.0",
   "date": "2026-11-29",
-  "run_id": "run-20261129-054517-gh12",
-  "generated_at": "2026-11-29T05:45:23Z",
+  "run_id": "run-20261129-094451-gh13",
+  "generated_at": "2026-11-29T09:45:04Z",
   "signed_off_by": {
     "id": "vp_analytics",
     "name": "Elena Rostova",
     "badge": "VP ANALYTICS"
   },
   "platform_health": {
-    "score": 93,
-    "grade": "A",
+    "score": 100,
+    "grade": "A+",
     "status": "OPTIMAL",
-    "deductions": [
-      "-5: Pending engineering cleanup ticket(s)",
-      "-2: Product & UX score at 84/100"
-    ]
+    "deductions": []
   },
   "qa_status": "PASS",
   "live_60d": {
+    "sample_size": 0,
     "record": "0-0",
     "win_rate_pct": 0.0,
     "brier_score": null,
-    "flat_roi_pct": 0.0
+    "flat_roi_pct": 0.0,
+    "flat_profit_units": 0.0,
+    "quarter_kelly_roi_pct": 0.0,
+    "quarter_kelly_profit_units": 0.0
   },
   "backtest_500plus": {
-    "sample_size": 548,
-    "record": "440-108-2",
-    "win_rate_pct": 80.29,
-    "brier_score": 0.1859,
-    "flat_roi_pct": 53.29
+    "sample_size": 547,
+    "record": "437-110-3",
+    "win_rate_pct": 79.89,
+    "brier_score": 0.1863,
+    "flat_roi_pct": 52.52,
+    "flat_profit_units": 287.28,
+    "quarter_kelly_roi_pct": 73.83,
+    "quarter_kelly_profit_units": 1129.07,
+    "by_league": [
+      {
+        "league": "NCAAB",
+        "games": 221,
+        "wins": 181,
+        "losses": 40,
+        "win_rate_pct": 81.9,
+        "profit_units": 124.55,
+        "roi_pct": 56.36,
+        "brier_score": 0.1862
+      },
+      {
+        "league": "NCAAW",
+        "games": 178,
+        "wins": 152,
+        "losses": 26,
+        "win_rate_pct": 85.39,
+        "profit_units": 112.18,
+        "roi_pct": 63.02,
+        "brier_score": 0.1676
+      },
+      {
+        "league": "NCAAF",
+        "games": 67,
+        "wins": 53,
+        "losses": 14,
+        "win_rate_pct": 79.1,
+        "profit_units": 34.18,
+        "roi_pct": 51.02,
+        "brier_score": 0.1834
+      },
+      {
+        "league": "NHL",
+        "games": 42,
+        "wins": 25,
+        "losses": 17,
+        "win_rate_pct": 59.52,
+        "profit_units": 5.73,
+        "roi_pct": 13.64,
+        "brier_score": 0.2419
+      },
+      {
+        "league": "NBA",
+        "games": 25,
+        "wins": 18,
+        "losses": 7,
+        "win_rate_pct": 72.0,
+        "profit_units": 9.36,
+        "roi_pct": 37.46,
+        "brier_score": 0.2051
+      },
+      {
+        "league": "MLS",
+        "games": 7,
+        "wins": 6,
+        "losses": 1,
+        "win_rate_pct": 85.71,
+        "profit_units": 4.45,
+        "roi_pct": 63.64,
+        "brier_score": 0.2335
+      },
+      {
+        "league": "NFL",
+        "games": 4,
+        "wins": 1,
+        "losses": 3,
+        "win_rate_pct": 25.0,
+        "profit_units": -2.09,
+        "roi_pct": -52.27,
+        "brier_score": 0.2406
+      },
+      {
+        "league": "EPL",
+        "games": 3,
+        "wins": 1,
+        "losses": 2,
+        "win_rate_pct": 33.33,
+        "profit_units": -1.09,
+        "roi_pct": -36.36,
+        "brier_score": 0.2574
+      }
+    ],
+    "underdog_gate_audit": {
+      "triggered": 11,
+      "saved_losses": 9,
+      "missed_upsets": 2,
+      "save_rate_pct": 81.8
+    },
+    "factor_attribution": {
+      "gem": {
+        "label": "Pattern Signals (4-Cipher Gematria)",
+        "directional_games": 161,
+        "even_games": 386,
+        "wins": 79,
+        "losses": 82,
+        "accuracy_pct": 49.07
+      },
+      "h2h": {
+        "label": "Market Odds & Consensus Line",
+        "directional_games": 519,
+        "even_games": 28,
+        "wins": 424,
+        "losses": 95,
+        "accuracy_pct": 81.7
+      },
+      "ros": {
+        "label": "Form, Rest & Venue Splits",
+        "directional_games": 520,
+        "even_games": 27,
+        "wins": 415,
+        "losses": 105,
+        "accuracy_pct": 79.81
+      }
+    }
   },
-  "pending_ceo_approvals": 3,
+  "finops_summary": {
+    "backend_run_credits": 0,
+    "monthly_quota": 20000,
+    "days_remaining": 1
+  },
+  "pending_ceo_approvals": 0,
   "highlights": [
-    "Live pre-game archive reset cleanly (legacy Nov 23-26 purged); new locked picks will grade automatically as games go final.",
-    "500+ Game Historical Backtest: 548 matches tested (440-108-2, 80.29% win rate, Brier 0.1859, Flat ROI +53.29%) at 0 Odds API credits."
+    "Live pre-game archive reset cleanly (legacy Nov 23-26 purged); new locked picks grade automatically as games go final.",
+    "500+ Game Historical Backtest: 547 matches tested (437-110-3, 79.89% win rate, Brier 0.1863, Flat ROI +52.52%, 1/4 Kelly ROI +73.83%) at 0 Odds API credits."
   ],
   "council_statuses": [
     {
       "id": "ceo_gate",
       "name": "You",
       "badge": "CEO · GATE",
-      "status": "ACTION_REQUIRED",
-      "summary": "3 proposal(s) awaiting CEO sign-off."
+      "status": "CLEAR",
+      "summary": "0 proposal(s) awaiting CEO sign-off."
     },
     {
       "id": "chief_of_staff",
       "name": "Marcus Vance",
       "badge": "CHIEF OF STAFF",
       "status": "PASS",
-      "summary": "Orchestrated DAG run run-20261129-054517-gh12 across all 12 council roles."
+      "summary": "Orchestrated DAG run run-20261129-094451-gh13 across all 12 council roles."
     },
     {
       "id": "vp_analytics",
@@ -70,14 +193,14 @@
       "name": "Dr. Priya Nair",
       "badge": "LEAD QUANT",
       "status": "PASS",
-      "summary": "Live pre-game archive reset cleanly (legacy Nov 23-26 purged); new locked picks will grade automatically as games go final."
+      "summary": "Live pre-game archive reset cleanly (legacy Nov 23-26 purged); new locked picks grade automatically as games go final."
     },
     {
       "id": "staff_engineer",
       "name": "Devon Brooks",
       "badge": "STAFF ENGINEER",
-      "status": "WARN",
-      "summary": "JS/PY engine parity: OK; 2 ticket(s)."
+      "status": "PASS",
+      "summary": "JS/PY engine parity: OK; 0 ticket(s)."
     },
     {
       "id": "devops_sre",
@@ -90,8 +213,8 @@
       "id": "product_ux",
       "name": "Sora Takahashi",
       "badge": "PRODUCT & UX",
-      "status": "WARN",
-      "summary": "Commercial UX score 84/100; 0 raw-ID violations."
+      "status": "PASS",
+      "summary": "Commercial UX score 100/100; 0 raw-ID violations."
     },
     {
       "id": "qa_critic",
@@ -119,8 +242,9 @@
       "name": "Sam Reyes",
       "badge": "DATA WORKER",
       "status": "PASS",
-      "summary": "Locked 148 today / 54 tomorrow; graded 0."
+      "summary": "Locked 0 today / 0 tomorrow; graded 0."
     }
   ],
-  "graded_today": []
+  "graded_today": [],
+  "recent_graded": []
 }

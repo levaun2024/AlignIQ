@@ -1,9 +1,9 @@
 {
-  "schema_version": "2.0.0",
+  "schema_version": "2.1.0",
   "council_version": "2.0.0",
   "engine_version": "aligniq-v2.0",
-  "run_id": "run-20261129-054517-gh12",
-  "generated_at": "2026-11-29T05:45:23Z",
+  "run_id": "run-20261129-094451-gh13",
+  "generated_at": "2026-11-29T09:45:04Z",
   "report_date": "2026-11-29",
   "executive_summary": {
     "signed_off_by": {
@@ -12,13 +12,10 @@
       "badge": "VP ANALYTICS"
     },
     "platform_health": {
-      "score": 93,
-      "grade": "A",
+      "score": 100,
+      "grade": "A+",
       "status": "OPTIMAL",
-      "deductions": [
-        "-5: Pending engineering cleanup ticket(s)",
-        "-2: Product & UX score at 84/100"
-      ]
+      "deductions": []
     },
     "qa_status": "PASS",
     "publish_approved": true,
@@ -26,15 +23,17 @@
       "live_60d_record": "0-0",
       "live_60d_win_rate_pct": 0.0,
       "live_60d_roi_pct": 0.0,
-      "backtest_sample_size": 548,
-      "backtest_win_rate_pct": 80.29,
-      "backtest_brier_score": 0.1859,
-      "backtest_roi_pct": 53.29,
-      "pending_ceo_approvals": 3
+      "live_60d_kelly_roi_pct": 0.0,
+      "backtest_sample_size": 547,
+      "backtest_win_rate_pct": 79.89,
+      "backtest_brier_score": 0.1863,
+      "backtest_roi_pct": 52.52,
+      "backtest_kelly_roi_pct": 73.83,
+      "pending_ceo_approvals": 0
     },
     "highlights": [
-      "Live pre-game archive reset cleanly (legacy Nov 23-26 purged); new locked picks will grade automatically as games go final.",
-      "500+ Game Historical Backtest: 548 matches tested (440-108-2, 80.29% win rate, Brier 0.1859, Flat ROI +53.29%) at 0 Odds API credits."
+      "Live pre-game archive reset cleanly (legacy Nov 23-26 purged); new locked picks grade automatically as games go final.",
+      "500+ Game Historical Backtest: 547 matches tested (437-110-3, 79.89% win rate, Brier 0.1863, Flat ROI +52.52%, 1/4 Kelly ROI +73.83%) at 0 Odds API credits."
     ]
   },
   "council_roster": [
@@ -55,8 +54,8 @@
       "owned_artifacts": [
         "owner_approvals.json"
       ],
-      "status": "ACTION_REQUIRED",
-      "last_run_summary": "3 proposal(s) awaiting CEO sign-off."
+      "status": "CLEAR",
+      "last_run_summary": "0 proposal(s) awaiting CEO sign-off."
     },
     {
       "id": "chief_of_staff",
@@ -77,7 +76,7 @@
         "audit_trail.json"
       ],
       "status": "PASS",
-      "last_run_summary": "Orchestrated DAG run run-20261129-054517-gh12 across all 12 council roles."
+      "last_run_summary": "Orchestrated DAG run run-20261129-094451-gh13 across all 12 council roles."
     },
     {
       "id": "vp_analytics",
@@ -141,7 +140,7 @@
         "algo_config.json (proposals)"
       ],
       "status": "PASS",
-      "last_run_summary": "Live pre-game archive reset cleanly (legacy Nov 23-26 purged); new locked picks will grade automatically as games go final."
+      "last_run_summary": "Live pre-game archive reset cleanly (legacy Nov 23-26 purged); new locked picks grade automatically as games go final."
     },
     {
       "id": "staff_engineer",
@@ -161,8 +160,8 @@
       "owned_artifacts": [
         "analysis_report.json (engineering_queue)"
       ],
-      "status": "WARN",
-      "last_run_summary": "JS/PY engine parity: OK; 2 ticket(s)."
+      "status": "PASS",
+      "last_run_summary": "JS/PY engine parity: OK; 0 ticket(s)."
     },
     {
       "id": "devops_sre",
@@ -203,8 +202,8 @@
       "owned_artifacts": [
         "analysis_report.json (ux_audit)"
       ],
-      "status": "WARN",
-      "last_run_summary": "Commercial UX score 84/100; 0 raw-ID violations."
+      "status": "PASS",
+      "last_run_summary": "Commercial UX score 100/100; 0 raw-ID violations."
     },
     {
       "id": "qa_critic",
@@ -285,89 +284,15 @@
         "history.json (raw_ingest)"
       ],
       "status": "PASS",
-      "last_run_summary": "Locked 148 today / 54 tomorrow; graded 0."
+      "last_run_summary": "Locked 0 today / 0 tomorrow; graded 0."
     }
   ],
   "ceo_gate": {
-    "pending_count": 3,
-    "total_count": 3,
+    "pending_count": 0,
+    "total_count": 0,
     "agent_auto": [],
-    "owner_code": [
-      {
-        "proposal_id": "eng-index-load-scoring-engine",
-        "category": "ENGINEERING",
-        "execution_type": "OWNER_CODE",
-        "owner_agent": "Devon Brooks (STAFF ENGINEER)",
-        "severity": "MEDIUM",
-        "title": "Load scoring_engine.js before app.js in index.html",
-        "rationale": "index.html does not yet import scoring_engine.js ahead of app.js (scheduled for Step 5 frontend delivery).",
-        "ceo_decision": "PENDING",
-        "ceo_note": "",
-        "decided_at": null
-      },
-      {
-        "proposal_id": "eng-index-mobile-meta",
-        "category": "ENGINEERING",
-        "execution_type": "OWNER_CODE",
-        "owner_agent": "Devon Brooks (STAFF ENGINEER)",
-        "severity": "LOW",
-        "title": "Add mobile-web-app-capable meta tag to index.html",
-        "rationale": "Eliminates deprecated apple-mobile-web-app-capable console warning in modern browsers.",
-        "ceo_decision": "PENDING",
-        "ceo_note": "",
-        "decided_at": null
-      },
-      {
-        "proposal_id": "ux-strip-clutter-badges",
-        "category": "PRODUCT_UX",
-        "execution_type": "OWNER_CODE",
-        "owner_agent": "Sora Takahashi (PRODUCT & UX)",
-        "severity": "MEDIUM",
-        "title": "Remove 2 banned clutter/legacy pattern(s) in app.js, audit_analytics.js",
-        "rationale": "app.js: Banned '-ai verified-' / 'AI Verified' clutter badge; audit_analytics.js: Raw 'Game #' placeholder pattern",
-        "ceo_decision": "PENDING",
-        "ceo_note": "",
-        "decided_at": null
-      }
-    ],
-    "all_proposals": [
-      {
-        "proposal_id": "eng-index-load-scoring-engine",
-        "category": "ENGINEERING",
-        "execution_type": "OWNER_CODE",
-        "owner_agent": "Devon Brooks (STAFF ENGINEER)",
-        "severity": "MEDIUM",
-        "title": "Load scoring_engine.js before app.js in index.html",
-        "rationale": "index.html does not yet import scoring_engine.js ahead of app.js (scheduled for Step 5 frontend delivery).",
-        "ceo_decision": "PENDING",
-        "ceo_note": "",
-        "decided_at": null
-      },
-      {
-        "proposal_id": "eng-index-mobile-meta",
-        "category": "ENGINEERING",
-        "execution_type": "OWNER_CODE",
-        "owner_agent": "Devon Brooks (STAFF ENGINEER)",
-        "severity": "LOW",
-        "title": "Add mobile-web-app-capable meta tag to index.html",
-        "rationale": "Eliminates deprecated apple-mobile-web-app-capable console warning in modern browsers.",
-        "ceo_decision": "PENDING",
-        "ceo_note": "",
-        "decided_at": null
-      },
-      {
-        "proposal_id": "ux-strip-clutter-badges",
-        "category": "PRODUCT_UX",
-        "execution_type": "OWNER_CODE",
-        "owner_agent": "Sora Takahashi (PRODUCT & UX)",
-        "severity": "MEDIUM",
-        "title": "Remove 2 banned clutter/legacy pattern(s) in app.js, audit_analytics.js",
-        "rationale": "app.js: Banned '-ai verified-' / 'AI Verified' clutter badge; audit_analytics.js: Raw 'Game #' placeholder pattern",
-        "ceo_decision": "PENDING",
-        "ceo_note": "",
-        "decided_at": null
-      }
-    ]
+    "owner_code": [],
+    "all_proposals": []
   },
   "departments": {
     "data_worker": {
@@ -377,13 +302,13 @@
         "badge": "DATA WORKER"
       },
       "status": "PASS",
-      "executed_at": "2026-11-29T05:45:19Z",
+      "executed_at": "2026-11-29T09:44:57Z",
       "metrics": {
         "purged_legacy_rows": 0,
         "pruned_expired_rows": 0,
         "hydrated_identities": 0,
-        "locked_today": 148,
-        "locked_tomorrow": 54,
+        "locked_today": 0,
+        "locked_tomorrow": 0,
         "graded_this_run": 0,
         "boxscores_fetched": 0,
         "total_archive_games": 202,
@@ -404,7 +329,7 @@
         "badge": "DATA SUPERVISOR"
       },
       "status": "PASS",
-      "checked_at": "2026-11-29T05:45:19Z",
+      "checked_at": "2026-11-29T09:44:57Z",
       "validated_games": 202,
       "quarantined_this_run": 0,
       "duplicates_removed": 0,
@@ -423,7 +348,7 @@
         "badge": "LEAD QUANT"
       },
       "status": "PASS",
-      "executed_at": "2026-11-29T05:45:22Z",
+      "executed_at": "2026-11-29T09:45:03Z",
       "engine_version": "aligniq-v2.0",
       "live_60d": {
         "dataset": "live_60d_pregame_locked",
@@ -447,6 +372,7 @@
           "roi_pct": 0.0
         },
         "quarter_kelly": {
+          "bets_sized": 0,
           "staked_units": 0.0,
           "profit_units": 0.0,
           "roi_pct": 0.0
@@ -591,7 +517,7 @@
         "daily_trend": []
       },
       "backtest_500plus": {
-        "generated_at": "2026-11-29T05:45:22Z",
+        "generated_at": "2026-11-29T09:45:03Z",
         "methodology": {
           "source": "ESPN Historical Scoreboards & Consensus Lines",
           "odds_api_credits_used": 0,
@@ -613,22 +539,27 @@
           "http_requests": 32,
           "target_min_games": 500,
           "met_500_threshold": true,
+          "pricing_basis": {
+            "closing_ml": 0,
+            "spread_derived_ml": 0,
+            "standard_110": 550
+          },
           "isolation_note": "Strictly isolated from live pre-game history.json archive."
         },
         "summary": {
           "dataset": "historical_backtest_500plus",
-          "sample_size": 548,
-          "record": "440-108-2",
-          "wins": 440,
-          "losses": 108,
-          "pushes": 2,
-          "win_rate_pct": 80.29,
-          "brier_score": 0.1859,
-          "log_loss": 0.5594,
+          "sample_size": 547,
+          "record": "437-110-3",
+          "wins": 437,
+          "losses": 110,
+          "pushes": 3,
+          "win_rate_pct": 79.89,
+          "brier_score": 0.1863,
+          "log_loss": 0.5604,
           "flat_1u": {
-            "staked_units": 548.0,
-            "profit_units": 292.0,
-            "roi_pct": 53.29
+            "staked_units": 547.0,
+            "profit_units": 287.28,
+            "roi_pct": 52.52
           },
           "priced_ml_only": {
             "games": 0,
@@ -637,45 +568,46 @@
             "roi_pct": 0.0
           },
           "quarter_kelly": {
-            "staked_units": 0.0,
-            "profit_units": 0.0,
-            "roi_pct": 0.0
+            "bets_sized": 460,
+            "staked_units": 1529.22,
+            "profit_units": 1129.07,
+            "roi_pct": 73.83
           },
           "calibration_tiers": [
             {
               "tier": "LEAN",
               "range": "50-59%",
-              "games": 308,
-              "wins": 213,
-              "losses": 95,
-              "win_rate_pct": 69.2,
+              "games": 309,
+              "wins": 212,
+              "losses": 97,
+              "win_rate_pct": 68.6,
               "avg_predicted_conf_pct": 54.3,
-              "calibration_error_pct": 14.9,
-              "profit_units": 98.64,
-              "roi_pct": 32.03
+              "calibration_error_pct": 14.3,
+              "profit_units": 95.73,
+              "roi_pct": 30.98
             },
             {
               "tier": "MODERATE",
               "range": "60-69%",
-              "games": 178,
-              "wins": 165,
+              "games": 177,
+              "wins": 164,
               "losses": 13,
               "win_rate_pct": 92.7,
               "avg_predicted_conf_pct": 63.8,
               "calibration_error_pct": 28.9,
-              "profit_units": 137.0,
-              "roi_pct": 76.97
+              "profit_units": 136.09,
+              "roi_pct": 76.89
             },
             {
               "tier": "HIGH",
               "range": "70-74%",
-              "games": 35,
-              "wins": 35,
+              "games": 34,
+              "wins": 34,
               "losses": 0,
               "win_rate_pct": 100.0,
               "avg_predicted_conf_pct": 71.2,
               "calibration_error_pct": 28.8,
-              "profit_units": 31.82,
+              "profit_units": 30.91,
               "roi_pct": 90.91
             },
             {
@@ -695,26 +627,26 @@
             "gem": {
               "label": "Pattern Signals (4-Cipher Gematria)",
               "directional_games": 161,
-              "even_games": 387,
+              "even_games": 386,
               "wins": 79,
               "losses": 82,
               "accuracy_pct": 49.07
             },
             "h2h": {
               "label": "Market Odds & Consensus Line",
-              "directional_games": 521,
-              "even_games": 27,
-              "wins": 427,
-              "losses": 94,
-              "accuracy_pct": 81.96
+              "directional_games": 519,
+              "even_games": 28,
+              "wins": 424,
+              "losses": 95,
+              "accuracy_pct": 81.7
             },
             "ros": {
               "label": "Form, Rest & Venue Splits",
-              "directional_games": 521,
+              "directional_games": 520,
               "even_games": 27,
-              "wins": 417,
-              "losses": 104,
-              "accuracy_pct": 80.04
+              "wins": 415,
+              "losses": 105,
+              "accuracy_pct": 79.81
             }
           },
           "pillar_consensus": {
@@ -727,40 +659,40 @@
               "roi_pct": 0.0
             },
             "split_pillars": {
-              "games": 479,
-              "wins": 382,
-              "losses": 97,
-              "win_rate_pct": 79.75,
+              "games": 478,
+              "wins": 379,
+              "losses": 99,
+              "win_rate_pct": 79.29,
               "profit_units": 0.0,
               "roi_pct": 0.0
             }
           },
           "ev_cohorts": {
             "positive_edge": {
-              "games": 0,
-              "wins": 0,
-              "losses": 0,
-              "win_rate_pct": 0.0,
-              "profit_units": 0.0,
-              "roi_pct": 0.0
+              "games": 460,
+              "wins": 389,
+              "losses": 71,
+              "win_rate_pct": 84.57,
+              "profit_units": 282.64,
+              "roi_pct": 61.44
             },
             "non_positive_edge": {
-              "games": 0,
-              "wins": 0,
-              "losses": 0,
-              "win_rate_pct": 0.0,
-              "profit_units": 0.0,
-              "roi_pct": 0.0
+              "games": 87,
+              "wins": 48,
+              "losses": 39,
+              "win_rate_pct": 55.17,
+              "profit_units": 4.64,
+              "roi_pct": 5.33
             }
           },
           "market_role_split": {
             "favorites": {
-              "games": 541,
-              "wins": 436,
-              "losses": 105,
-              "win_rate_pct": 80.59,
-              "profit_units": 291.37,
-              "roi_pct": 53.86
+              "games": 540,
+              "wins": 433,
+              "losses": 107,
+              "win_rate_pct": 80.19,
+              "profit_units": 286.64,
+              "roi_pct": 53.08
             },
             "underdogs": {
               "games": 7,
@@ -790,23 +722,23 @@
             },
             {
               "league": "NCAAW",
-              "games": 184,
-              "wins": 158,
+              "games": 178,
+              "wins": 152,
               "losses": 26,
-              "win_rate_pct": 85.87,
-              "profit_units": 117.64,
-              "roi_pct": 63.93,
-              "brier_score": 0.167
+              "win_rate_pct": 85.39,
+              "profit_units": 112.18,
+              "roi_pct": 63.02,
+              "brier_score": 0.1676
             },
             {
               "league": "NCAAF",
-              "games": 62,
-              "wins": 50,
-              "losses": 12,
-              "win_rate_pct": 80.65,
-              "profit_units": 33.45,
-              "roi_pct": 53.96,
-              "brier_score": 0.1826
+              "games": 67,
+              "wins": 53,
+              "losses": 14,
+              "win_rate_pct": 79.1,
+              "profit_units": 34.18,
+              "roi_pct": 51.02,
+              "brier_score": 0.1834
             },
             {
               "league": "NHL",
@@ -862,12 +794,12 @@
           "daily_trend": [
             {
               "date": "2026-11-25",
-              "games": 103,
-              "wins": 84,
+              "games": 97,
+              "wins": 78,
               "losses": 19,
-              "daily_profit_units": 57.36,
-              "cumulative_profit_units": 57.36,
-              "cumulative_win_rate_pct": 81.55
+              "daily_profit_units": 51.91,
+              "cumulative_profit_units": 51.91,
+              "cumulative_win_rate_pct": 80.41
             },
             {
               "date": "2026-11-26",
@@ -875,8 +807,8 @@
               "wins": 38,
               "losses": 5,
               "daily_profit_units": 29.55,
-              "cumulative_profit_units": 86.91,
-              "cumulative_win_rate_pct": 83.56
+              "cumulative_profit_units": 81.46,
+              "cumulative_win_rate_pct": 82.86
             },
             {
               "date": "2026-11-27",
@@ -884,17 +816,17 @@
               "wins": 132,
               "losses": 44,
               "daily_profit_units": 76.0,
-              "cumulative_profit_units": 162.91,
-              "cumulative_win_rate_pct": 78.88
+              "cumulative_profit_units": 157.46,
+              "cumulative_win_rate_pct": 78.48
             },
             {
               "date": "2026-11-28",
-              "games": 226,
-              "wins": 186,
-              "losses": 40,
-              "daily_profit_units": 129.09,
-              "cumulative_profit_units": 292.0,
-              "cumulative_win_rate_pct": 80.29
+              "games": 231,
+              "wins": 189,
+              "losses": 42,
+              "daily_profit_units": 129.82,
+              "cumulative_profit_units": 287.28,
+              "cumulative_win_rate_pct": 79.89
             }
           ]
         }
@@ -981,8 +913,8 @@
       "applied_ceo_approvals": [],
       "proposals": [],
       "highlights": [
-        "Live pre-game archive reset cleanly (legacy Nov 23-26 purged); new locked picks will grade automatically as games go final.",
-        "500+ Game Historical Backtest: 548 matches tested (440-108-2, 80.29% win rate, Brier 0.1859, Flat ROI +53.29%) at 0 Odds API credits."
+        "Live pre-game archive reset cleanly (legacy Nov 23-26 purged); new locked picks grade automatically as games go final.",
+        "500+ Game Historical Backtest: 547 matches tested (437-110-3, 79.89% win rate, Brier 0.1863, Flat ROI +52.52%, 1/4 Kelly ROI +73.83%) at 0 Odds API credits."
       ],
       "handoff_to": [
         "Claire Mercer (QA CRITIC)",
@@ -996,7 +928,7 @@
         "badge": "FINOPS LEAD"
       },
       "status": "PASS",
-      "executed_at": "2026-11-29T05:45:23Z",
+      "executed_at": "2026-11-29T09:45:04Z",
       "plan": {
         "provider": "The Odds API",
         "tier": "Paid 20K Monthly",
@@ -1032,7 +964,7 @@
         "badge": "DEVOPS / SRE"
       },
       "status": "PASS",
-      "executed_at": "2026-11-29T05:45:23Z",
+      "executed_at": "2026-11-29T09:45:04Z",
       "espn_uptime": {
         "probes": 28,
         "healthy": 28,
@@ -1042,7 +974,7 @@
       "edge_gateway": {
         "ok": true,
         "url": "https://alighiq-gate.levaun2024.workers.dev/health",
-        "latency_ms": 274,
+        "latency_ms": 318,
         "worker_version": "2.0.0",
         "error": null
       },
@@ -1055,43 +987,43 @@
       "artifacts": {
         "history.json": {
           "exists": true,
-          "bytes": 898868,
+          "bytes": 844727,
           "valid_json": true
         },
         "backtest_report.json": {
-          "exists": false,
-          "bytes": 0,
-          "valid_json": false
+          "exists": true,
+          "bytes": 228357,
+          "valid_json": true
         },
         "algo_config.json": {
           "exists": true,
-          "bytes": 1742,
+          "bytes": 1254,
           "valid_json": true
         },
         "owner_approvals.json": {
           "exists": true,
-          "bytes": 808,
+          "bytes": 706,
           "valid_json": true
         },
         "agent_report.json": {
           "exists": true,
-          "bytes": 3227,
+          "bytes": 751518,
           "valid_json": true
         },
         "analysis_report.json": {
           "exists": true,
-          "bytes": 4867,
+          "bytes": 201942,
           "valid_json": true
         },
         "council_state.json": {
-          "exists": false,
-          "bytes": 0,
-          "valid_json": false
+          "exists": true,
+          "bytes": 5359,
+          "valid_json": true
         },
         "audit_trail.json": {
-          "exists": false,
-          "bytes": 0,
-          "valid_json": false
+          "exists": true,
+          "bytes": 979,
+          "valid_json": true
         }
       },
       "incidents": [],
@@ -1106,37 +1038,18 @@
         "name": "Devon Brooks",
         "badge": "STAFF ENGINEER"
       },
-      "status": "WARN",
-      "executed_at": "2026-11-29T05:45:23Z",
+      "status": "PASS",
+      "executed_at": "2026-11-29T09:45:04Z",
       "checks": {
         "python_scoring_self_test": true,
         "js_py_version_parity": true,
         "python_engine_version": "aligniq-v2.0",
         "js_engine_version": "aligniq-v2.0",
-        "scoring_engine_loaded_in_html": false,
-        "mobile_meta_present": false,
+        "scoring_engine_loaded_in_html": true,
+        "mobile_meta_present": true,
         "leftover_retired_files": []
       },
-      "engineering_queue": [
-        {
-          "proposal_id": "eng-index-load-scoring-engine",
-          "category": "ENGINEERING",
-          "execution_type": "OWNER_CODE",
-          "owner_agent": "Devon Brooks (STAFF ENGINEER)",
-          "severity": "MEDIUM",
-          "title": "Load scoring_engine.js before app.js in index.html",
-          "rationale": "index.html does not yet import scoring_engine.js ahead of app.js (scheduled for Step 5 frontend delivery)."
-        },
-        {
-          "proposal_id": "eng-index-mobile-meta",
-          "category": "ENGINEERING",
-          "execution_type": "OWNER_CODE",
-          "owner_agent": "Devon Brooks (STAFF ENGINEER)",
-          "severity": "LOW",
-          "title": "Add mobile-web-app-capable meta tag to index.html",
-          "rationale": "Eliminates deprecated apple-mobile-web-app-capable console warning in modern browsers."
-        }
-      ],
+      "engineering_queue": [],
       "handoff_to": [
         "Claire Mercer (QA CRITIC)",
         "CEO Gate (You)"
@@ -1148,9 +1061,9 @@
         "name": "Sora Takahashi",
         "badge": "PRODUCT & UX"
       },
-      "status": "WARN",
-      "executed_at": "2026-11-29T05:45:23Z",
-      "ux_score": 84,
+      "status": "PASS",
+      "executed_at": "2026-11-29T09:45:04Z",
+      "ux_score": 100,
       "data_ux_checks": {
         "total_archive_games": 202,
         "raw_id_violations": 0,
@@ -1159,27 +1072,8 @@
         "missing_source_links": 0,
         "graded_boxscore_coverage_pct": 100.0
       },
-      "frontend_clutter_findings": [
-        {
-          "file": "app.js",
-          "issue": "Banned '-ai verified-' / 'AI Verified' clutter badge"
-        },
-        {
-          "file": "audit_analytics.js",
-          "issue": "Raw 'Game #' placeholder pattern"
-        }
-      ],
-      "ux_tickets": [
-        {
-          "proposal_id": "ux-strip-clutter-badges",
-          "category": "PRODUCT_UX",
-          "execution_type": "OWNER_CODE",
-          "owner_agent": "Sora Takahashi (PRODUCT & UX)",
-          "severity": "MEDIUM",
-          "title": "Remove 2 banned clutter/legacy pattern(s) in app.js, audit_analytics.js",
-          "rationale": "app.js: Banned '-ai verified-' / 'AI Verified' clutter badge; audit_analytics.js: Raw 'Game #' placeholder pattern"
-        }
-      ],
+      "frontend_clutter_findings": [],
+      "ux_tickets": [],
       "handoff_to": [
         "Claire Mercer (QA CRITIC)",
         "Devon Brooks (STAFF ENGINEER)"
@@ -1192,7 +1086,7 @@
         "badge": "SECURITY & GOV"
       },
       "status": "PASS",
-      "executed_at": "2026-11-29T05:45:23Z",
+      "executed_at": "2026-11-29T09:45:04Z",
       "checks": {
         "zero_secret_leaks": true,
         "locked_pick_immutability": true,
@@ -1212,7 +1106,7 @@
       },
       "status": "PASS",
       "publish_approved": true,
-      "executed_at": "2026-11-29T05:45:23Z",
+      "executed_at": "2026-11-29T09:45:04Z",
       "critic_refiner_passes": 1,
       "metrics": {
         "input_games": 202,
