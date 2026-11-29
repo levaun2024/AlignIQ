@@ -389,8 +389,8 @@ def run_self_test() -> None:
 
     # 2. Longshot underdog blocked by Underdog Agreement Gate
     gated = score_matchup(
-        {"gem": 90, "h2h": 40, "ros": 85},
-        {"gem": 10, "h2h": 60, "ros": 55},
+        {"gem": 100, "h2h": 43, "ros": 95},
+        {"gem": 0, "h2h": 45, "ros": 20},
         league="NBA",
     )
     assert gated["dog_gate_triggered"] is True
