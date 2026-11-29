@@ -1,36 +1,96 @@
-name: AlignIQ Daily Multi-Agent Council
+name: AlignIQ 12-Agent Council Pipeline
 
 on:
   schedule:
-    - cron: '0 13 * * *'
-    - cron: '0 17 * * *'
+    # 05:00 UTC (12:00 AM EST): Grade East Coast evening finals & hydrate ESPN boxscores
+    - cron: '0 5 * * *'
+    # 12:00 UTC (7:00 AM EST): Grade late West Coast finals, lock today/tomorrow slates & run daily executive brief
+    - cron: '0 12 * * *'
+    # 20:00 UTC (3:00 PM EST): Capture afternoon odds/injury updates & lock newly posted pre-game slates
+    - cron: '0 20 * * *'
   workflow_dispatch:
+    inputs:
+      force_backtest:
+        description: 'Force fresh 500+ game ESPN historical backtest (true/false)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+      dry_run:
+        description: 'Run full council audit without committing JSON changes (true/false)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
 
 permissions:
   contents: write
 
-jobs:
-  run-agents:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+concurrency:
+  group: aligniq-council-pipeline
+  cancel-in-progress: false
 
-      - name: Set up Python
+jobs:
+  run-council:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout AlignIQ repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Run Learning & Pre-Game Locking Agent
-        run: python agent.py
+      - name: Verify Canonical Scoring Engine Parity Self-Test
+        run: python scoring_engine.py
 
-      - name: Run Owner Audit & Optimization Council
-        run: python owner_agents.py
-
-      - name: Commit & Push Agent Reports
+      - name: Execute 12-Agent Council Orchestrator (Marcus Vance)
+        id: council
+        continue-on-error: true
+        env:
+          FORCE_BACKTEST: ${{ github.event.inputs.force_backtest || 'false' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+          LOCK_TOMORROW: 'true'
         run: |
-          git config user.name "AlignIQ Agent"
-          git config user.email "agent@aligniq.local"
-          git add history.json agent_report.json algo_config.json analysis_report.json owner_approvals.json daily_reports/
-          git diff --staged --quiet || git commit -m "Daily Multi-Agent Audit, Pre-Game Lock & Post-Game Learning"
-          git push
+          python -m council.orchestrator
+          echo "exit_code=0" >> "$GITHUB_OUTPUT"
+
+      - name: Commit Certified Council Reports & Durable Audit Trail
+        if: ${{ (github.event.inputs.dry_run || 'false') != 'true' }}
+        run: |
+          git config user.name "AlignIQ Council"
+          git config user.email "council@aligniq.local"
+
+          # Stage only council-owned data artifacts (never overwrites owner_approvals.json)
+          git add -A \
+            history.json \
+            agent_report.json \
+            analysis_report.json \
+            algo_config.json \
+            backtest_report.json \
+            council_state.json \
+            audit_trail.json \
+            daily_reports/
+
+          if git diff --staged --quiet; then
+            echo "No council state changes to commit."
+            exit 0
+          fi
+
+          git commit -m "chore(council): daily 12-agent audit, dossiers & quant state"
+          git pull --rebase --autostash origin main
+          git push origin main
+
+      - name: Enforce Council Gate Exit Status
+        if: steps.council.outcome != 'success'
+        run: |
+          echo "Council orchestrator exited with failure or QA/Governance block. Check logs and council_state.json."
+          exit 1
