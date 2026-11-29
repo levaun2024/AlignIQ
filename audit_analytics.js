@@ -1,4 +1,4 @@
-// audit_analytics.js — AlignIQ 12-Agent Council, FinOps, Backtest & Boardroom Dossier UI (v4.0)
+// audit_analytics.js — AlignIQ 12-Agent Council, FinOps, Backtest, Daily Brief & Boardroom Dossiers (v5.0)
 (function (global) {
   'use strict';
 
@@ -142,9 +142,12 @@
     analysisReport: null,
     backtestReport: null,
     councilState: null,
+    dailyIndex: null,
+    dailyCache: {},
+    selectedBriefDate: null,
     finopsLive: null,
     ownerTab: 'council', // 'council' | 'backtest' | 'ceo' | 'daily'
-    auditFilter: 'ALL', // 'ALL' | 'WIN' | 'LOSS' | 'LOCKED'
+    auditFilter: 'ALL',  // 'ALL' | 'WIN' | 'LOSS' | 'LOCKED'
     auditLeague: 'ALL',
     selectedDossierId: null,
     charts: {}
@@ -169,6 +172,21 @@
     if (!Number.isFinite(num)) return 'N/A';
     const sign = num > 0 ? '+' : '';
     return `${sign}${num}${suffix}`;
+  }
+
+  function statusTagClass(st) {
+    const u = String(st || '').toUpperCase();
+    if (['FAIL', 'BLOCKED', 'CRITICAL', 'LOSS', 'ERROR'].includes(u)) return 'out';
+    if (['WARN', 'ACTION_REQUIRED', 'DEGRADED', 'WATCH', 'PENDING', 'DEFERRED'].includes(u)) return 'q';
+    return 'ok';
+  }
+
+  function chartAxisColors() {
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    return {
+      tick: isLight ? '#475569' : '#94a3b8',
+      grid: isLight ? 'rgba(148,163,184,0.22)' : 'rgba(51,65,85,0.38)'
+    };
   }
 
   function destroyChart(key) {
@@ -196,16 +214,18 @@
 
   async function loadIntelligenceData(force = false) {
     if (!force && state.agentReport && state.analysisReport) return;
-    const [ag, an, bt, cs] = await Promise.all([
+    const [ag, an, bt, cs, di] = await Promise.all([
       fetchJsonQuiet('./agent_report.json'),
       fetchJsonQuiet('./analysis_report.json'),
       fetchJsonQuiet('./backtest_report.json'),
-      fetchJsonQuiet('./council_state.json')
+      fetchJsonQuiet('./council_state.json'),
+      fetchJsonQuiet('./daily_reports/index.json')
     ]);
     if (ag) state.agentReport = ag;
     if (an) state.analysisReport = an;
     if (bt) state.backtestReport = bt;
     if (cs) state.councilState = cs;
+    if (di) state.dailyIndex = di;
   }
 
   function getCouncilRoster() {
@@ -241,16 +261,16 @@
       <div style="display:flex;flex-direction:column;gap:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <span style="font-size:11px;font-weight:700;color:var(--text-muted);">Layer: ${esc(agent.layer || 'Council')}</span>
-          <span style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);color:var(--accent);">${esc(agent.status || 'ACTIVE')}</span>
+          <span class="status-tag ${statusTagClass(agent.status)}">${esc(agent.status || 'ACTIVE')}</span>
         </div>
         <div>
-          <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:3px;">Role &amp; Responsibilities</div>
+          <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:3px;">Role &amp; Responsibilities</div>
           <div>${esc(agent.responsibilities)}</div>
         </div>
-        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px;display:flex;flex-direction:column;gap:5px;font-size:11.5px;">
+        <div class="dossier-card" style="padding:9px;gap:5px;font-size:11.5px;">
           <div><strong style="color:var(--blue);">Receives From:</strong> ${esc(recv)}</div>
           <div><strong style="color:var(--accent);">Hands Off To:</strong> ${esc(next)}</div>
-          ${arts ? `<div><strong style="color:var(--text-muted);">Artifacts:</strong> ${esc(arts)}</div>` : ''}
+          ${arts ? `<div><strong style="color:var(--text-muted);">Owned Artifacts:</strong> ${esc(arts)}</div>` : ''}
         </div>
         ${
           agent.last_run_summary
@@ -273,7 +293,7 @@
 
     destroyAllCharts();
     modal.classList.add('open');
-    body.innerHTML = '<p style="font-size:12px;color:var(--text-muted);">Loading 12-Agent Council, FinOps &amp; 500+ backtest intelligence...</p>';
+    body.innerHTML = '<div class="empty-card">Loading 12-Agent Council, FinOps, Daily Brief &amp; 500+ backtest intelligence...</div>';
 
     await loadIntelligenceData(true);
     if (window.AlignIQGateway?.getFinOps) {
@@ -347,10 +367,6 @@
       state.backtestReport?.summary ||
       an.departments?.lead_quant?.backtest_500plus?.summary ||
       {};
-    const btMethod =
-      state.backtestReport?.methodology ||
-      an.departments?.lead_quant?.backtest_500plus?.methodology ||
-      {};
 
     const finTone =
       fin.forecastStatus === 'CRITICAL' ? '#ef4444' : fin.forecastStatus === 'WATCH' ? '#f59e0b' : 'var(--accent)';
@@ -358,40 +374,43 @@
     body.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:12px;font-size:12px;">
         <!-- TOP EXECUTIVE STRIP -->
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
-          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;">
-            <div style="font-size:10px;color:var(--text-muted);font-weight:700;">COUNCIL HEALTH</div>
-            <div style="font-size:18px;font-weight:900;color:var(--accent);margin-top:2px;">${esc(health.score)}/100 <span style="font-size:12px;">(${esc(health.grade)})</span></div>
-            <div style="font-size:10px;color:var(--text-muted);">QA: ${esc(execSum.qa_status || 'PASS')}</div>
+        <div class="metric-grid-4">
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">Council Health</div>
+            <div class="metric-tile-val" style="color:var(--accent);">${esc(health.score)}/100 <span style="font-size:11px;">(${esc(health.grade)})</span></div>
+            <div class="metric-tile-sub">QA: ${esc(execSum.qa_status || 'PASS')}</div>
           </div>
-          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;">
-            <div style="font-size:10px;color:var(--text-muted);font-weight:700;">LIVE 60D ARCHIVE</div>
-            <div style="font-size:18px;font-weight:900;margin-top:2px;">${esc(head.live_60d_record || '0-0')}</div>
-            <div style="font-size:10px;color:var(--text-muted);">${esc(head.live_60d_win_rate_pct ?? 0)}% WR · ROI ${esc(fmtSigned(head.live_60d_roi_pct ?? 0, '%'))}</div>
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">Live 60d Archive</div>
+            <div class="metric-tile-val">${esc(head.live_60d_record || '0-0')}</div>
+            <div class="metric-tile-sub">${esc(head.live_60d_win_rate_pct ?? 0)}% WR · ${esc(fmtSigned(head.live_60d_roi_pct ?? 0, '%'))}</div>
           </div>
-          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;">
-            <div style="font-size:10px;color:var(--text-muted);font-weight:700;">500+ BACKTEST</div>
-            <div style="font-size:18px;font-weight:900;color:var(--blue);margin-top:2px;">${esc(btSummary.sample_size || head.backtest_sample_size || 0)}</div>
-            <div style="font-size:10px;color:var(--text-muted);">${esc(btSummary.win_rate_pct ?? 0)}% WR · Brier ${esc(btSummary.brier_score ?? 'N/A')}</div>
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">500+ Backtest</div>
+            <div class="metric-tile-val" style="color:var(--blue);">${esc(btSummary.sample_size || head.backtest_sample_size || 0)}</div>
+            <div class="metric-tile-sub">${esc(btSummary.win_rate_pct ?? 0)}% WR · Brier ${esc(btSummary.brier_score ?? 'N/A')}</div>
           </div>
-          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;">
-            <div style="font-size:10px;color:var(--text-muted);font-weight:700;">QUOTA LEFT</div>
-            <div style="font-size:18px;font-weight:900;color:${finTone};margin-top:2px;">${Number(fin.remaining).toLocaleString()}</div>
-            <div style="font-size:10px;color:var(--text-muted);">of ${Number(fin.quota).toLocaleString()} · ${fin.daysRemaining}d left</div>
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">Quota Left</div>
+            <div class="metric-tile-val" style="color:${finTone};">${Number(fin.remaining).toLocaleString()}</div>
+            <div class="metric-tile-sub">of ${Number(fin.quota).toLocaleString()} · ${fin.daysRemaining}d left</div>
           </div>
         </div>
 
         <!-- NADIA OKAFOR FINOPS & QUICK ACTION BAR -->
-        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <div style="font-size:11px;line-height:1.45;">
-            <strong>Nadia Okafor · FINOPS LEAD:</strong>
-            Cache Hit Ratio <strong>${fin.hitRatioPct}%</strong> (${fin.hits} hits / ${fin.misses} misses · ~${fin.creditsSaved} credits saved) ·
-            Proj. Month-End: <strong>${Number(fin.projectedMonthEnd).toLocaleString()}</strong> (${esc(fin.forecastStatus)}) ·
-            Backend Run Cost: <strong>${fin.backendRunCredits} credits</strong>
+        <div class="dossier-card" style="border-left:3px solid var(--blue);">
+          <div class="dossier-card-title">
+            <span>Nadia Okafor · FINOPS LEAD</span>
+            <span class="status-tag ${statusTagClass(fin.forecastStatus)}">${esc(fin.forecastStatus)}</span>
           </div>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="icon-btn" id="owner-btn-backtest-run" style="height:28px;font-size:11px;">Run 500+ Backtest</button>
-            <button type="button" class="icon-btn accent" id="owner-btn-council-run" style="height:28px;font-size:11px;">Run Council Now</button>
+          <div style="font-size:11px;color:var(--text-muted);line-height:1.45;">
+            Cache Hit Ratio <strong style="color:var(--text);">${fin.hitRatioPct}%</strong> (${fin.hits} hits / ${fin.misses} misses · ~${fin.creditsSaved} credits saved) ·
+            Proj. Month-End: <strong style="color:var(--text);">${Number(fin.projectedMonthEnd).toLocaleString()}</strong> ·
+            Backend Run Cost: <strong style="color:var(--accent);">${fin.backendRunCredits} credits</strong>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
+            <button type="button" class="icon-btn" id="owner-btn-backtest-run" style="height:29px;font-size:11px;">Run 500+ Backtest</button>
+            <button type="button" class="icon-btn accent" id="owner-btn-council-run" style="height:29px;font-size:11px;">Run Council Now</button>
           </div>
         </div>
         <div id="owner-dispatch-status" style="font-size:11px;color:var(--blue);display:none;"></div>
@@ -399,9 +418,9 @@
         <!-- SUB-NAVIGATION TABS -->
         <div class="tabs-row" id="owner-subtabs">
           <button type="button" class="tab-btn ${state.ownerTab === 'council' ? 'active' : ''}" data-otab="council">12-Agent Council (${roster.length})</button>
+          <button type="button" class="tab-btn ${state.ownerTab === 'daily' ? 'active' : ''}" data-otab="daily">Daily Brief</button>
           <button type="button" class="tab-btn ${state.ownerTab === 'backtest' ? 'active' : ''}" data-otab="backtest">500+ Backtest &amp; ROI</button>
           <button type="button" class="tab-btn ${state.ownerTab === 'ceo' ? 'active' : ''}" data-otab="ceo">CEO Gate (${ceoGate.pending_count || 0})</button>
-          <button type="button" class="tab-btn ${state.ownerTab === 'daily' ? 'active' : ''}" data-otab="daily">Daily Brief</button>
         </div>
 
         <div id="owner-subtab-content"></div>
@@ -423,14 +442,22 @@
     const runCouncilBtn = body.querySelector('#owner-btn-council-run');
     if (runCouncilBtn) {
       runCouncilBtn.addEventListener('click', async () => {
-        await triggerWorkflowFromOwner({ force_backtest: 'false', dry_run: 'false' }, runCouncilBtn, 'Council pipeline dispatched.');
+        await triggerWorkflowFromOwner(
+          { force_backtest: 'false', dry_run: 'false' },
+          runCouncilBtn,
+          'Council pipeline dispatched.'
+        );
       });
     }
 
     const runBtBtn = body.querySelector('#owner-btn-backtest-run');
     if (runBtBtn) {
       runBtBtn.addEventListener('click', async () => {
-        await triggerWorkflowFromOwner({ force_backtest: 'true', dry_run: 'false' }, runBtBtn, '500+ game backtest & council run dispatched.');
+        await triggerWorkflowFromOwner(
+          { force_backtest: 'true', dry_run: 'false' },
+          runBtBtn,
+          '500+ game backtest & council run dispatched.'
+        );
       });
     }
   }
@@ -478,35 +505,29 @@
   function renderCouncilRosterView(container) {
     const roster = getCouncilRoster();
     container.innerHTML = `
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:8px;">
         ${roster
           .map((ag) => {
             const st = String(ag.status || 'PASS').toUpperCase();
-            const badgeColor =
-              st === 'FAIL' || st === 'BLOCKED' || st === 'CRITICAL'
-                ? '#ef4444'
-                : st === 'WARN' || st === 'ACTION_REQUIRED' || st === 'DEGRADED'
-                  ? '#f59e0b'
-                  : 'var(--accent)';
             return `
-              <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:5px;">
+              <div class="dossier-card" style="padding:10px;gap:6px;">
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
                   <div>
                     <div style="font-weight:800;font-size:12.5px;">${esc(ag.name)}</div>
                     <div style="font-size:10px;font-weight:800;letter-spacing:0.4px;color:var(--blue);">${esc(ag.badge)}</div>
                   </div>
                   <div style="display:flex;align-items:center;gap:5px;">
-                    <span style="font-size:9.5px;font-weight:800;color:${badgeColor};">${esc(st)}</span>
+                    <span class="status-tag ${statusTagClass(st)}">${esc(st)}</span>
                     <button
                       type="button"
                       class="agent-info-trigger"
                       data-agent-id="${esc(ag.id)}"
                       title="Role responsibilities &amp; handoffs"
                       aria-label="Info for ${esc(ag.name)}"
-                      style="width:20px;height:20px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:11px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">ⓘ</button>
+                      style="width:21px;height:21px;border-radius:50%;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:11px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">ⓘ</button>
                   </div>
                 </div>
-                <div style="font-size:11px;color:var(--text-muted);line-height:1.35;">${esc(ag.last_run_summary || '')}</div>
+                <div style="font-size:11px;color:var(--text-muted);line-height:1.4;">${esc(ag.last_run_summary || '')}</div>
               </div>
             `;
           })
@@ -521,6 +542,320 @@
     });
   }
 
+  // --- UPGRADED BOARDROOM EXECUTIVE DAILY BRIEF ---
+  async function renderDailyBriefView(container) {
+    container.innerHTML = '<div class="empty-card">Loading Elena Rostova\'s executive daily brief...</div>';
+
+    const idx = state.dailyIndex || (await fetchJsonQuiet('./daily_reports/index.json'));
+    state.dailyIndex = idx;
+    const reports = Array.isArray(idx?.reports) ? idx.reports : [];
+
+    if (!reports.length) {
+      container.innerHTML = `<div class="dossier-card" style="color:var(--text-muted);">No daily snapshots published yet. Click <strong>Run Council Now</strong> above to generate today's executive brief in <code>daily_reports/</code>.</div>`;
+      return;
+    }
+
+    const activeEntry =
+      reports.find((r) => r.date === state.selectedBriefDate) || reports[0];
+    state.selectedBriefDate = activeEntry.date;
+
+    let snap = state.dailyCache[activeEntry.date];
+    if (!snap) {
+      snap = await fetchJsonQuiet(`./${activeEntry.file}`);
+      if (snap) state.dailyCache[activeEntry.date] = snap;
+    }
+    snap = snap || {};
+
+    const health = snap.platform_health || state.analysisReport?.executive_summary?.platform_health || { score: 100, grade: 'A+', status: 'OPTIMAL', deductions: [] };
+    const live = snap.live_60d || {};
+    const bt = snap.backtest_500plus || {};
+    const liveKellyRoi = live.quarter_kelly_roi_pct ?? state.analysisReport?.departments?.lead_quant?.live_60d?.quarter_kelly?.roi_pct ?? 0;
+    const btKellyRoi = bt.quarter_kelly_roi_pct ?? state.backtestReport?.summary?.quarter_kelly?.roi_pct ?? 0;
+    const leagueRows = Array.isArray(bt.by_league) && bt.by_league.length
+      ? bt.by_league
+      : (state.backtestReport?.summary?.by_league || []).slice(0, 6);
+
+    const highlights = Array.isArray(snap.highlights) ? snap.highlights : [];
+    const deductions = Array.isArray(health.deductions) ? health.deductions : [];
+    const councilStatuses = Array.isArray(snap.council_statuses) ? snap.council_statuses : [];
+    const gradedToday = Array.isArray(snap.graded_today) ? snap.graded_today : [];
+    const recentFallback = !gradedToday.length
+      ? (state.analysisReport?.recent_graded_dossiers || []).slice(0, 8)
+      : gradedToday;
+
+    const generatedTime = snap.generated_at
+      ? new Date(snap.generated_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+      : activeEntry.date;
+
+    container.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:11px;">
+        <!-- EXECUTIVE HEADER + HISTORICAL DATE SELECTOR -->
+        <div class="dossier-card" style="border-left:3px solid var(--accent);">
+          <div class="dossier-card-title" style="flex-wrap:wrap;">
+            <div>
+              <div style="font-size:13px;font-weight:900;">Elena Rostova · Executive Daily Brief</div>
+              <div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">
+                VP ANALYTICS Sign-Off · ${esc(generatedTime)} · QA Gate: <strong style="color:var(--accent);">${esc(snap.qa_status || 'PASS')}</strong>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <select id="brief-date-sel" class="form-input" style="width:auto;height:28px;padding:0 8px;font-size:11px;">
+                ${reports
+                  .map(
+                    (r) => `<option value="${esc(r.date)}" ${r.date === activeEntry.date ? 'selected' : ''}>${esc(r.date)} (${esc(r.health_grade || 'A')})</option>`
+                  )
+                  .join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="metric-grid-4">
+            <div class="metric-tile">
+              <div class="metric-tile-lbl">Platform Health</div>
+              <div class="metric-tile-val" style="color:var(--accent);">${esc(health.score ?? 100)}/100</div>
+              <div class="metric-tile-sub">Grade ${esc(health.grade || 'A+')} · ${esc(health.status || 'OPTIMAL')}</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-tile-lbl">Live 60d Locked</div>
+              <div class="metric-tile-val">${esc(live.record || '0-0')}</div>
+              <div class="metric-tile-sub">${esc(live.win_rate_pct ?? 0)}% WR · 1u ${esc(fmtSigned(live.flat_roi_pct ?? 0, '%'))}</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-tile-lbl">Backtest (${esc(bt.sample_size || 0)})</div>
+              <div class="metric-tile-val" style="color:var(--blue);">${esc(bt.win_rate_pct ?? 0)}%</div>
+              <div class="metric-tile-sub">1u ${esc(fmtSigned(bt.flat_roi_pct ?? 0, '%'))} · 1/4K ${esc(fmtSigned(btKellyRoi, '%'))}</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-tile-lbl">CEO Gate Queue</div>
+              <div class="metric-tile-val" style="color:${(snap.pending_ceo_approvals || 0) > 0 ? 'var(--amber)' : 'var(--accent)'};">${esc(snap.pending_ceo_approvals ?? 0)}</div>
+              <div class="metric-tile-sub">${(snap.pending_ceo_approvals || 0) > 0 ? 'Proposals Pending' : 'All Clear'}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOARDROOM EXECUTIVE BRIEFING NOTES -->
+        <div class="dossier-card">
+          <div class="dossier-card-title">
+            <span>Executive Intelligence Summary</span>
+            <span class="edge-chip pos">Brier ${esc(bt.brier_score ?? live.brier_score ?? 'N/A')}</span>
+          </div>
+          ${
+            highlights.length
+              ? `<ul style="margin:0;padding-left:16px;display:flex;flex-direction:column;gap:5px;font-size:11.5px;line-height:1.45;">
+                  ${highlights.map((h) => `<li>${esc(h)}</li>`).join('')}
+                </ul>`
+              : '<div style="font-size:11.5px;color:var(--text-muted);">All automated pipelines operated within normal thresholds.</div>'
+          }
+          ${
+            deductions.length
+              ? `<div style="margin-top:4px;padding:8px 10px;border-radius:9px;background:var(--amber-soft);border:1px solid var(--amber-border);font-size:11px;color:var(--amber);">
+                  <strong>Health Watch Items:</strong> ${deductions.map((d) => esc(d)).join(' · ')}
+                </div>`
+              : `<div style="font-size:11px;color:var(--accent);font-weight:700;">✓ Zero platform health deductions logged on ${esc(activeEntry.date)}.</div>`
+          }
+        </div>
+
+        <!-- VISUAL BENCHMARK CHARTS -->
+        ${
+          leagueRows.length
+            ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;">
+                <div class="chart-panel">
+                  <div class="dossier-card-title" style="margin-bottom:6px;">Top Leagues · Win Rate (%)</div>
+                  <div class="chart-canvas-wrap" style="height:165px;"><canvas id="brief-league-chart"></canvas></div>
+                </div>
+                <div class="chart-panel">
+                  <div class="dossier-card-title" style="margin-bottom:6px;">ROI Comparison (Flat 1u vs 1/4 Kelly)</div>
+                  <div class="chart-canvas-wrap" style="height:165px;"><canvas id="brief-roi-chart"></canvas></div>
+                </div>
+              </div>`
+            : ''
+        }
+
+        <!-- GRADED PICK TAKEAWAYS (WITH ONE-TAP DOSSIER JUMP) -->
+        <div class="dossier-card">
+          <div class="dossier-card-title">
+            <span>${gradedToday.length ? `Graded on ${esc(activeEntry.date)} (${gradedToday.length})` : `Latest Certified Dossiers (${recentFallback.length})`}</span>
+            <button type="button" class="mini-btn" id="brief-open-all-dossiers" style="height:24px;font-size:10px;">All Dossiers →</button>
+          </div>
+          ${
+            recentFallback.length
+              ? `<div style="display:flex;flex-direction:column;gap:6px;">
+                  ${recentFallback
+                    .slice(0, 8)
+                    .map((d) => {
+                      const res = String(d.result || d.status || 'LOCKED').toUpperCase();
+                      const vh = d.verdict_header || {};
+                      return `
+                        <div class="injury-row">
+                          <div style="min-width:0;">
+                            <div style="font-weight:800;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                              <span style="color:var(--blue);">${esc(d.league)}</span> · ${esc(d.matchup)}
+                            </div>
+                            <div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">
+                              Pick: <strong>${esc(vh.picked_team_name || '')}</strong> (${esc(vh.confidence_pct ?? '')}%)
+                              ${d.final_score?.display ? ` · Final ${esc(d.final_score.display)}` : ''}
+                            </div>
+                          </div>
+                          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                            <span class="status-tag ${statusTagClass(res)}">${esc(res)}</span>
+                            <button type="button" class="mini-btn brief-jump-dossier" data-eid="${esc(d.event_id)}" style="height:25px;font-size:10px;">Dossier →</button>
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join('')}
+                </div>`
+              : '<div style="font-size:11.5px;color:var(--text-muted);">No graded matchups settled on this snapshot date yet.</div>'
+          }
+        </div>
+
+        <!-- 12-AGENT SIGN-OFF MATRIX -->
+        ${
+          councilStatuses.length
+            ? `<div class="dossier-card">
+                <div class="dossier-card-title">Department Sign-Off Matrix (${councilStatuses.length} Roles)</div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:6px;">
+                  ${councilStatuses
+                    .map(
+                      (c) => `<div style="background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:7px 9px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                        <div style="min-width:0;">
+                          <div style="font-weight:800;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</div>
+                          <div style="font-size:9.5px;color:var(--text-muted);">${esc(c.badge)}</div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+                          <span class="status-tag ${statusTagClass(c.status)}">${esc(c.status)}</span>
+                          <button type="button" class="brief-agent-info" data-aid="${esc(c.id)}" style="width:19px;height:19px;border-radius:50%;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:10px;font-weight:800;cursor:pointer;">ⓘ</button>
+                        </div>
+                      </div>`
+                    )
+                    .join('')}
+                </div>
+              </div>`
+            : ''
+        }
+
+        <!-- ARCHIVE INDEX -->
+        <div class="dossier-card">
+          <div class="dossier-card-title">Executive Snapshot History (${reports.length} Days)</div>
+          <div style="display:flex;flex-direction:column;gap:5px;font-size:11px;">
+            ${reports
+              .slice(0, 10)
+              .map(
+                (r) => `<button type="button" class="injury-row brief-hist-pick" data-bdate="${esc(r.date)}" style="width:100%;text-align:left;cursor:pointer;border-color:${r.date === activeEntry.date ? 'var(--accent-border)' : 'var(--border)'};">
+                  <strong>${esc(r.date)}</strong>
+                  <span style="color:var(--text-muted);">Health ${esc(r.health_score ?? 'N/A')} (${esc(r.health_grade || 'A')}) · Live ${esc(r.live_record || '0-0')} · QA ${esc(r.qa_status || 'PASS')}</span>
+                </button>`
+              )
+              .join('')}
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Bind Daily Brief controls
+    const dateSel = container.querySelector('#brief-date-sel');
+    if (dateSel) {
+      dateSel.addEventListener('change', () => {
+        state.selectedBriefDate = dateSel.value;
+        renderDailyBriefView(container);
+      });
+    }
+
+    container.querySelectorAll('.brief-hist-pick').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.selectedBriefDate = btn.dataset.bdate;
+        renderDailyBriefView(container);
+      });
+    });
+
+    container.querySelectorAll('.brief-agent-info').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        window.openAgentInfoPopover(btn.dataset.aid);
+      });
+    });
+
+    const openAllBtn = container.querySelector('#brief-open-all-dossiers');
+    if (openAllBtn) {
+      openAllBtn.addEventListener('click', () => {
+        if (typeof window.closeModal === 'function') window.closeModal('owner-analytics-modal');
+        window.openGradedAuditModal();
+      });
+    }
+
+    container.querySelectorAll('.brief-jump-dossier').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const eid = btn.dataset.eid;
+        if (typeof window.closeModal === 'function') window.closeModal('owner-analytics-modal');
+        window.openGradedAuditModal(eid);
+      });
+    });
+
+    // Render Daily Brief Charts
+    if (typeof Chart !== 'undefined' && leagueRows.length) {
+      const colors = chartAxisColors();
+      const lgCtx = document.getElementById('brief-league-chart');
+      if (lgCtx) {
+        state.charts.briefLeagues = new Chart(lgCtx, {
+          type: 'bar',
+          data: {
+            labels: leagueRows.map((r) => `${r.league} (${r.games})`),
+            datasets: [
+              {
+                label: 'Win %',
+                data: leagueRows.map((r) => r.win_rate_pct),
+                backgroundColor: '#00d285',
+                borderRadius: 5
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { min: 0, max: 100, ticks: { color: colors.tick }, grid: { color: colors.grid } },
+              x: { ticks: { color: colors.tick, font: { size: 10 } }, grid: { display: false } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      const roiCtx = document.getElementById('brief-roi-chart');
+      if (roiCtx) {
+        state.charts.briefRoi = new Chart(roiCtx, {
+          type: 'bar',
+          data: {
+            labels: ['Live 60d', '500+ Backtest'],
+            datasets: [
+              {
+                label: 'Flat 1u ROI %',
+                data: [Number(live.flat_roi_pct ?? 0), Number(bt.flat_roi_pct ?? 0)],
+                backgroundColor: '#38bdf8',
+                borderRadius: 5
+              },
+              {
+                label: '1/4 Kelly ROI %',
+                data: [Number(liveKellyRoi ?? 0), Number(btKellyRoi ?? 0)],
+                backgroundColor: '#00d285',
+                borderRadius: 5
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { ticks: { color: colors.tick }, grid: { color: colors.grid } },
+              x: { ticks: { color: colors.tick }, grid: { display: false } }
+            },
+            plugins: { legend: { labels: { color: colors.tick, boxWidth: 10, font: { size: 10 } } } }
+          }
+        });
+      }
+    }
+  }
+
+  // --- 500+ GAME BACKTEST & ROI ANALYTICS VIEW ---
   function renderBacktestAnalyticsView(container) {
     const bt = state.backtestReport || {};
     const sum = bt.summary || state.analysisReport?.departments?.lead_quant?.backtest_500plus?.summary || {};
@@ -531,46 +866,64 @@
     const trend = Array.isArray(sum.daily_trend) ? sum.daily_trend : [];
     const flat1u = sum.flat_1u || {};
     const qKelly = sum.quarter_kelly || {};
+    const gate = sum.underdog_gate_audit || {};
 
     container.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:12px;">
-        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <div class="dossier-card" style="border-left:3px solid var(--blue);">
+          <div class="dossier-card-title" style="flex-wrap:wrap;">
             <strong>Dr. Priya Nair · 500+ Game Historical Backtest (0 Odds API Credits)</strong>
-            <span style="font-size:11px;color:var(--accent);font-weight:700;">
-              ${esc(meth.date_range?.start || '')} → ${esc(meth.date_range?.end || '')} (${esc(sum.sample_size || 0)} games)
-            </span>
+            <span class="edge-chip pos">${esc(meth.date_range?.start || '')} → ${esc(meth.date_range?.end || '')} (${esc(sum.sample_size || 0)} games)</span>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px;font-size:11px;">
-            <div><span style="color:var(--text-muted);">Record:</span> <strong>${esc(sum.record || '0-0')}</strong></div>
-            <div><span style="color:var(--text-muted);">Brier Score:</span> <strong>${esc(sum.brier_score ?? 'N/A')}</strong></div>
-            <div><span style="color:var(--text-muted);">Flat 1u ROI:</span> <strong>${esc(fmtSigned(flat1u.roi_pct ?? 0, '%'))} (${esc(fmtSigned(flat1u.profit_units ?? 0, 'u'))})</strong></div>
-            <div><span style="color:var(--text-muted);">1/4 Kelly ROI:</span> <strong>${esc(fmtSigned(qKelly.roi_pct ?? 0, '%'))}</strong></div>
+          <div class="metric-grid-4">
+            <div class="metric-tile">
+              <div class="metric-tile-lbl">Record</div>
+              <div class="metric-tile-val">${esc(sum.record || '0-0')}</div>
+              <div class="metric-tile-sub">${esc(sum.win_rate_pct ?? 0)}% Win Rate</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-tile-lbl">Brier Score</div>
+              <div class="metric-tile-val">${esc(sum.brier_score ?? 'N/A')}</div>
+              <div class="metric-tile-sub">Log Loss ${esc(sum.log_loss ?? 'N/A')}</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-tile-lbl">Flat 1u ROI</div>
+              <div class="metric-tile-val" style="color:var(--accent);">${esc(fmtSigned(flat1u.roi_pct ?? 0, '%'))}</div>
+              <div class="metric-tile-sub">${esc(fmtSigned(flat1u.profit_units ?? 0, 'u'))} profit</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-tile-lbl">1/4 Kelly ROI</div>
+              <div class="metric-tile-val" style="color:var(--blue);">${esc(fmtSigned(qKelly.roi_pct ?? 0, '%'))}</div>
+              <div class="metric-tile-sub">${esc(fmtSigned(qKelly.profit_units ?? 0, 'u'))} (${esc(qKelly.staked_units ?? 0)}u staked)</div>
+            </div>
           </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">
-          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;">
-            <div style="font-size:11px;font-weight:800;margin-bottom:6px;">Confidence Tier Calibration vs Actual Win %</div>
-            <div style="height:175px;position:relative;"><canvas id="bt-tier-chart"></canvas></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:10px;">
+          <div class="chart-panel">
+            <div class="dossier-card-title" style="margin-bottom:6px;">Confidence Tier Calibration vs Actual Win %</div>
+            <div class="chart-canvas-wrap"><canvas id="bt-tier-chart"></canvas></div>
           </div>
-          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;">
-            <div style="font-size:11px;font-weight:800;margin-bottom:6px;">Cumulative Backtest Profit (Units)</div>
-            <div style="height:175px;position:relative;"><canvas id="bt-equity-chart"></canvas></div>
+          <div class="chart-panel">
+            <div class="dossier-card-title" style="margin-bottom:6px;">Cumulative Backtest Profit (Units)</div>
+            <div class="chart-canvas-wrap"><canvas id="bt-equity-chart"></canvas></div>
           </div>
         </div>
 
         <!-- PILLAR ATTRIBUTION BREAKDOWN -->
-        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;">
-          <div style="font-size:11px;font-weight:800;margin-bottom:6px;">Pillar Attribution Accuracy</div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:11px;">
+        <div class="dossier-card">
+          <div class="dossier-card-title">
+            <span>Pillar Attribution Accuracy</span>
+            <span style="font-size:10.5px;color:var(--text-muted);">Dog Gate Saves: ${esc(gate.saved_losses ?? 0)}/${esc(gate.triggered ?? 0)} (${esc(gate.save_rate_pct ?? 0)}%)</span>
+          </div>
+          <div class="metric-grid-3">
             ${['h2h', 'ros', 'gem']
               .map((k) => {
                 const p = pillars[k] || {};
-                return `<div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px;">
-                  <div style="color:var(--text-muted);">${esc(p.label || k.toUpperCase())}</div>
-                  <div style="font-size:14px;font-weight:800;margin-top:2px;">${esc(p.accuracy_pct ?? 0)}%</div>
-                  <div style="font-size:10px;color:var(--text-dim);">${esc(p.wins ?? 0)}W–${esc(p.losses ?? 0)}L (${esc(p.directional_games ?? 0)} directional)</div>
+                return `<div class="metric-tile">
+                  <div class="metric-tile-lbl">${esc(p.label || k.toUpperCase())}</div>
+                  <div class="metric-tile-val">${esc(p.accuracy_pct ?? 0)}%</div>
+                  <div class="metric-tile-sub">${esc(p.wins ?? 0)}W–${esc(p.losses ?? 0)}L (${esc(p.directional_games ?? 0)} dir.)</div>
                 </div>`;
               })
               .join('')}
@@ -580,27 +933,27 @@
         <!-- LEAGUE PERFORMANCE TABLE -->
         ${
           leagues.length
-            ? `<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;overflow-x:auto;">
-                <div style="font-size:11px;font-weight:800;margin-bottom:6px;">League Breakdown</div>
-                <table style="width:100%;border-collapse:collapse;font-size:11px;">
+            ? `<div class="dossier-card" style="overflow-x:auto;">
+                <div class="dossier-card-title">League Breakdown</div>
+                <table class="data-table">
                   <thead>
-                    <tr style="text-align:left;color:var(--text-muted);border-bottom:1px solid var(--border);">
-                      <th style="padding:5px;">League</th>
-                      <th style="padding:5px;">Record</th>
-                      <th style="padding:5px;">Win %</th>
-                      <th style="padding:5px;">Brier</th>
-                      <th style="padding:5px;">1u ROI</th>
+                    <tr>
+                      <th>League</th>
+                      <th>Record</th>
+                      <th>Win %</th>
+                      <th>Brier</th>
+                      <th style="text-align:right;">1u ROI</th>
                     </tr>
                   </thead>
                   <tbody>
                     ${leagues
                       .map(
-                        (r) => `<tr style="border-bottom:1px solid var(--border);">
-                          <td style="padding:5px;font-weight:700;">${esc(r.league)}</td>
-                          <td style="padding:5px;">${esc(r.wins)}–${esc(r.losses)}</td>
-                          <td style="padding:5px;">${esc(r.win_rate_pct)}%</td>
-                          <td style="padding:5px;">${esc(r.brier_score ?? 'N/A')}</td>
-                          <td style="padding:5px;">${esc(fmtSigned(r.roi_pct ?? 0, '%'))}</td>
+                        (r) => `<tr>
+                          <td><strong>${esc(r.league)}</strong></td>
+                          <td>${esc(r.wins)}–${esc(r.losses)}</td>
+                          <td>${esc(r.win_rate_pct)}%</td>
+                          <td>${esc(r.brier_score ?? 'N/A')}</td>
+                          <td style="text-align:right;font-weight:800;color:${Number(r.roi_pct) >= 0 ? 'var(--accent)' : '#fca5a5'};">${esc(fmtSigned(r.roi_pct ?? 0, '%'))}</td>
                         </tr>`
                       )
                       .join('')}
@@ -613,6 +966,7 @@
     `;
 
     if (typeof Chart !== 'undefined') {
+      const colors = chartAxisColors();
       const tierCtx = document.getElementById('bt-tier-chart');
       if (tierCtx && tiers.length) {
         state.charts.btTier = new Chart(tierCtx, {
@@ -624,21 +978,24 @@
                 label: 'Actual Win %',
                 data: tiers.map((t) => t.win_rate_pct),
                 backgroundColor: '#00d285',
-                borderRadius: 4
+                borderRadius: 5
               },
               {
                 label: 'Model Conf %',
                 data: tiers.map((t) => t.avg_predicted_conf_pct),
                 backgroundColor: '#38bdf8',
-                borderRadius: 4
+                borderRadius: 5
               }
             ]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            scales: { y: { min: 0, max: 100 } },
-            plugins: { legend: { labels: { boxWidth: 10, font: { size: 10 } } } }
+            scales: {
+              y: { min: 0, max: 100, ticks: { color: colors.tick }, grid: { color: colors.grid } },
+              x: { ticks: { color: colors.tick, font: { size: 10 } }, grid: { display: false } }
+            },
+            plugins: { legend: { labels: { color: colors.tick, boxWidth: 10, font: { size: 10 } } } }
           }
         });
       }
@@ -664,24 +1021,29 @@
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { labels: { boxWidth: 10, font: { size: 10 } } } }
+            scales: {
+              y: { ticks: { color: colors.tick }, grid: { color: colors.grid } },
+              x: { ticks: { color: colors.tick }, grid: { display: false } }
+            },
+            plugins: { legend: { labels: { color: colors.tick, boxWidth: 10, font: { size: 10 } } } }
           }
         });
       }
     }
   }
 
+  // --- CEO APPROVAL GATE VIEW ---
   function renderCeoGateView(container) {
     const ceoGate = state.analysisReport?.ceo_gate || { all_proposals: [] };
     const proposals = Array.isArray(ceoGate.all_proposals) ? ceoGate.all_proposals : [];
 
     if (!proposals.length) {
-      container.innerHTML = `<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:14px;color:var(--text-muted);">No pending Quant weight proposals or Engineering/UX tickets right now. All council guardrails are clear.</div>`;
+      container.innerHTML = `<div class="dossier-card" style="color:var(--text-muted);">No pending Quant weight proposals or Engineering/UX tickets right now. All council guardrails are clear.</div>`;
       return;
     }
 
     container.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;flex-direction:column;gap:9px;">
         ${proposals
           .map((p) => {
             const dec = String(p.ceo_decision || 'PENDING').toUpperCase();
@@ -689,18 +1051,18 @@
               ? `Proposed Weights: <strong>${esc(p.proposed_weights.gem)}% Sig / ${esc(p.proposed_weights.h2h)}% Odds / ${esc(p.proposed_weights.ros)}% Form</strong>`
               : '';
             return `
-              <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;display:flex;flex-direction:column;gap:6px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                  <strong style="font-size:12.5px;">${esc(p.title)}</strong>
-                  <span style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid var(--border);background:var(--bg);">${esc(dec)}</span>
+              <div class="dossier-card">
+                <div class="dossier-card-title">
+                  <span>${esc(p.title)}</span>
+                  <span class="status-tag ${statusTagClass(dec)}">${esc(dec)}</span>
                 </div>
-                <div style="font-size:11px;color:var(--text-muted);">${esc(p.owner_agent || '')} · ${esc(p.execution_type || '')}</div>
-                <div style="font-size:11.5px;line-height:1.4;">${esc(p.rationale || '')}</div>
-                ${pw ? `<div style="font-size:11px;color:var(--accent);">${pw}</div>` : ''}
-                <div style="display:flex;gap:6px;margin-top:2px;">
-                  <button type="button" class="icon-btn accent ceo-decide-btn" data-pid="${esc(p.proposal_id)}" data-cat="${esc(p.category || '')}" data-lg="${esc(p.league || '')}" data-weights="${esc(p.proposed_weights ? JSON.stringify(p.proposed_weights) : '')}" data-decision="APPROVED" style="height:28px;font-size:11px;">Approve</button>
-                  <button type="button" class="icon-btn ceo-decide-btn" data-pid="${esc(p.proposal_id)}" data-decision="DEFERRED" style="height:28px;font-size:11px;">Defer</button>
-                  <button type="button" class="icon-btn ceo-decide-btn" data-pid="${esc(p.proposal_id)}" data-decision="REJECTED" style="height:28px;font-size:11px;border-color:#ef4444;color:#fca5a5;">Reject</button>
+                <div style="font-size:11px;color:var(--blue);font-weight:700;">${esc(p.owner_agent || '')} · ${esc(p.execution_type || '')}</div>
+                <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">${esc(p.rationale || '')}</div>
+                ${pw ? `<div style="font-size:11.5px;color:var(--accent);">${pw}</div>` : ''}
+                <div style="display:flex;gap:6px;margin-top:2px;flex-wrap:wrap;">
+                  <button type="button" class="icon-btn accent ceo-decide-btn" data-pid="${esc(p.proposal_id)}" data-cat="${esc(p.category || '')}" data-lg="${esc(p.league || '')}" data-weights="${esc(p.proposed_weights ? JSON.stringify(p.proposed_weights) : '')}" data-decision="APPROVED" style="height:29px;font-size:11px;">Approve</button>
+                  <button type="button" class="icon-btn ceo-decide-btn" data-pid="${esc(p.proposal_id)}" data-decision="DEFERRED" style="height:29px;font-size:11px;">Defer</button>
+                  <button type="button" class="icon-btn ceo-decide-btn" data-pid="${esc(p.proposal_id)}" data-decision="REJECTED" style="height:29px;font-size:11px;border-color:#ef4444;color:#fca5a5;">Reject</button>
                 </div>
               </div>
             `;
@@ -736,46 +1098,6 @@
     });
   }
 
-  async function renderDailyBriefView(container) {
-    const idx = await fetchJsonQuiet('./daily_reports/index.json');
-    const reports = Array.isArray(idx?.reports) ? idx.reports : [];
-    if (!reports.length) {
-      container.innerHTML = `<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;color:var(--text-muted);">Daily executive snapshots appear in <code>daily_reports/</code> after council runs.</div>`;
-      return;
-    }
-
-    const latest = await fetchJsonQuiet(`./${reports[0].file}`);
-    const highlights = Array.isArray(latest?.highlights) ? latest.highlights : [];
-
-    container.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong>Elena Rostova · Executive Daily Brief (${esc(latest?.date || reports[0].date)})</strong>
-            <span style="font-size:11px;color:var(--accent);font-weight:800;">Health ${esc(latest?.platform_health?.score ?? '')}/100</span>
-          </div>
-          <ul style="margin:8px 0 0 16px;padding:0;display:flex;flex-direction:column;gap:4px;font-size:11.5px;line-height:1.4;">
-            ${highlights.map((h) => `<li>${esc(h)}</li>`).join('')}
-          </ul>
-        </div>
-        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;">
-          <div style="font-size:11px;font-weight:800;margin-bottom:6px;">Recent Daily Snapshots (${reports.length})</div>
-          <div style="display:flex;flex-direction:column;gap:5px;font-size:11px;">
-            ${reports
-              .slice(0, 10)
-              .map(
-                (r) => `<div style="display:flex;justify-content:space-between;padding:5px 8px;background:var(--bg);border:1px solid var(--border);border-radius:8px;">
-                  <strong>${esc(r.date)}</strong>
-                  <span>Health ${esc(r.health_score ?? 'N/A')} (${esc(r.health_grade || '')}) · Live ${esc(r.live_record || '0-0')}</span>
-                </div>`
-              )
-              .join('')}
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
   // --- BOARDROOM-LEVEL GRADED PICKS & GAME AUDIT DOSSIER MODAL (#graded-audit-modal) ---
   window.openGradedAuditModal = async function (focusEventId = null) {
     const modal = document.getElementById('graded-audit-modal');
@@ -784,7 +1106,7 @@
 
     destroyAllCharts();
     modal.classList.add('open');
-    body.innerHTML = '<p style="font-size:12px;color:var(--text-muted);">Loading boardroom game dossiers, boxscores &amp; model attribution...</p>';
+    body.innerHTML = '<div class="empty-card">Loading boardroom game dossiers, boxscores &amp; model attribution...</div>';
 
     await loadIntelligenceData(true);
     const dossiers = Array.isArray(state.agentReport?.dossiers) ? state.agentReport.dossiers : [];
@@ -828,20 +1150,22 @@
     body.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:12px;font-size:12px;">
         <!-- SUMMARY & FILTERS -->
-        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <div>
-            <strong>60-Day Locked Record: ${esc(ag.record || '0-0')} (${esc(ag.win_rate ?? 0)}%)</strong>
-            <span style="color:var(--text-muted);font-size:11px;margin-left:6px;">· ${allDossiers.length} certified boardroom dossiers</span>
-          </div>
-          <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
-            ${['ALL', 'WIN', 'LOSS', 'LOCKED']
-              .map(
-                (f) => `<button type="button" class="icon-btn ${state.auditFilter === f ? 'accent' : ''} audit-flt-btn" data-flt="${f}" style="height:25px;font-size:10.5px;">${f}</button>`
-              )
-              .join('')}
-            <select id="audit-league-sel" class="form-input" style="width:auto;height:25px;padding:0 8px;font-size:10.5px;">
-              ${leagues.map((lg) => `<option value="${esc(lg)}" ${state.auditLeague === lg ? 'selected' : ''}>${esc(lg)}</option>`).join('')}
-            </select>
+        <div class="dossier-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <strong>60-Day Locked Record: ${esc(ag.record || '0-0')} (${esc(ag.win_rate ?? 0)}%)</strong>
+              <span style="color:var(--text-muted);font-size:11px;margin-left:6px;">· ${allDossiers.length} certified boardroom dossiers</span>
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+              ${['ALL', 'WIN', 'LOSS', 'LOCKED']
+                .map(
+                  (f) => `<button type="button" class="mini-btn ${state.auditFilter === f ? 'saved' : ''} audit-flt-btn" data-flt="${f}" style="height:26px;font-size:10.5px;">${f}</button>`
+                )
+                .join('')}
+              <select id="audit-league-sel" class="form-input" style="width:auto;height:26px;padding:0 8px;font-size:10.5px;">
+                ${leagues.map((lg) => `<option value="${esc(lg)}" ${state.auditLeague === lg ? 'selected' : ''}>${esc(lg)}</option>`).join('')}
+              </select>
+            </div>
           </div>
         </div>
 
@@ -861,19 +1185,19 @@
                       d.result === 'WIN'
                         ? 'var(--accent)'
                         : d.result === 'LOSS'
-                          ? '#ef4444'
+                          ? '#fca5a5'
                           : 'var(--blue)';
                     return `
                       <button
                         type="button"
                         class="dossier-pick-btn"
                         data-eid="${esc(d.event_id)}"
-                        style="flex-shrink:0;text-align:left;background:${isSel ? 'var(--surface-2)' : 'var(--bg)'};border:1.5px solid ${isSel ? 'var(--accent)' : 'var(--border)'};border-radius:10px;padding:7px 10px;cursor:pointer;color:var(--text);min-width:155px;">
+                        style="flex-shrink:0;text-align:left;background:${isSel ? 'var(--surface-2)' : 'var(--bg)'};border:1.5px solid ${isSel ? 'var(--accent)' : 'var(--border)'};border-radius:10px;padding:7px 10px;cursor:pointer;color:var(--text);min-width:160px;">
                         <div style="display:flex;justify-content:space-between;gap:6px;font-size:10px;font-weight:800;">
                           <span style="color:var(--text-muted);">${esc(d.league)} · ${esc(d.date)}</span>
                           <span style="color:${badgeCol};">${esc(badgeTxt)}</span>
                         </div>
-                        <div style="font-weight:700;font-size:11.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:185px;">${esc(d.matchup)}</div>
+                        <div style="font-weight:700;font-size:11.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;">${esc(d.matchup)}</div>
                       </button>
                     `;
                   })
@@ -928,18 +1252,16 @@
 
     const resultBadge =
       d.status === 'GRADED'
-        ? `<span style="padding:3px 9px;border-radius:999px;font-weight:800;font-size:11px;background:${
-            d.result === 'WIN' ? 'rgba(0,210,133,0.16)' : 'rgba(239,68,68,0.16)'
-          };color:${d.result === 'WIN' ? 'var(--accent)' : '#fca5a5'};">${esc(d.result)} · ${esc(d.final_score?.display || '')}</span>`
-        : `<span style="padding:3px 9px;border-radius:999px;font-weight:800;font-size:11px;background:rgba(56,189,248,0.15);color:var(--blue);">LOCKED PRE-GAME</span>`;
+        ? `<span class="status-tag ${statusTagClass(d.result)}">${esc(d.result)} · ${esc(d.final_score?.display || '')}</span>`
+        : `<span class="edge-chip">LOCKED PRE-GAME</span>`;
 
     return `
-      <div style="display:flex;flex-direction:column;gap:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px;">
+      <div class="dossier-card" style="gap:11px;">
         <!-- DOSSIER HEADER -->
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:10px;">
           <div>
             <div style="font-size:10.5px;color:var(--text-muted);font-weight:700;">${esc(d.league)} · ${esc(d.date)}${d.venue ? ' · ' + esc(d.venue) : ''}</div>
-            <div style="font-size:15px;font-weight:800;margin-top:2px;">${esc(d.matchup)}</div>
+            <div style="font-size:15px;font-weight:900;margin-top:2px;">${esc(d.matchup)}</div>
             <div style="font-size:11.5px;margin-top:4px;">
               Locked Pick: <strong style="color:var(--accent);">${esc(vh.picked_team_name)}</strong>
               (${esc(vh.confidence_pct)}% · ${esc(vh.confidence_tier)})
@@ -952,14 +1274,14 @@
         </div>
 
         <!-- BOARDROOM CHARTS -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;">
-          <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:9px;">
-            <div style="font-size:10.5px;font-weight:800;margin-bottom:4px;">Weighted Pillar Attribution</div>
-            <div style="height:155px;position:relative;"><canvas id="dossier-pillar-chart"></canvas></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:10px;">
+          <div class="chart-panel">
+            <div class="dossier-card-title" style="margin-bottom:4px;">Weighted Pillar Attribution</div>
+            <div class="chart-canvas-wrap" style="height:155px;"><canvas id="dossier-pillar-chart"></canvas></div>
           </div>
-          <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:9px;">
-            <div style="font-size:10.5px;font-weight:800;margin-bottom:4px;">Model Confidence vs Market Pricing (%)</div>
-            <div style="height:155px;position:relative;"><canvas id="dossier-prob-chart"></canvas></div>
+          <div class="chart-panel">
+            <div class="dossier-card-title" style="margin-bottom:4px;">Model Confidence vs Market Pricing (%)</div>
+            <div class="chart-canvas-wrap" style="height:155px;"><canvas id="dossier-prob-chart"></canvas></div>
           </div>
         </div>
 
@@ -971,26 +1293,26 @@
           <div style="font-size:11px;color:var(--text-muted);"><strong>Quant Calibration Note:</strong> ${esc(crit.quant_calibration_impact || '')}</div>
         </div>
 
-        <!-- FULL ESPN BOXSCORE & TOP PERFORMERS -->
+        <!-- FULL ESPN BOXSCORE -->
         ${
           stats.length
             ? `<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;overflow-x:auto;">
-                <div style="font-size:11px;font-weight:800;margin-bottom:6px;">ESPN Team Boxscore</div>
-                <table style="width:100%;border-collapse:collapse;font-size:11px;">
+                <div class="dossier-card-title" style="margin-bottom:6px;">ESPN Team Boxscore</div>
+                <table class="data-table">
                   <thead>
-                    <tr style="border-bottom:1px solid var(--border);color:var(--text-muted);">
-                      <th style="text-align:left;padding:4px;">Stat</th>
-                      <th style="text-align:right;padding:4px;">${esc(awayShort)}</th>
-                      <th style="text-align:right;padding:4px;">${esc(homeShort)}</th>
+                    <tr>
+                      <th>Stat</th>
+                      <th style="text-align:right;">${esc(awayShort)}</th>
+                      <th style="text-align:right;">${esc(homeShort)}</th>
                     </tr>
                   </thead>
                   <tbody>
                     ${stats
                       .map(
-                        (s) => `<tr style="border-bottom:1px solid var(--border);">
-                          <td style="padding:4px;color:var(--text-muted);">${esc(s.label)}</td>
-                          <td style="padding:4px;text-align:right;font-weight:700;">${esc(s.away)}</td>
-                          <td style="padding:4px;text-align:right;font-weight:700;">${esc(s.home)}</td>
+                        (s) => `<tr>
+                          <td style="color:var(--text-muted);">${esc(s.label)}</td>
+                          <td style="text-align:right;font-weight:700;">${esc(s.away)}</td>
+                          <td style="text-align:right;font-weight:700;">${esc(s.home)}</td>
                         </tr>`
                       )
                       .join('')}
@@ -1000,6 +1322,7 @@
             : ''
         }
 
+        <!-- TOP PERFORMERS -->
         ${
           topPerf.away?.length || topPerf.home?.length
             ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;font-size:11px;">
@@ -1009,7 +1332,7 @@
                 ]
                   .map(
                     (grp) => `<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:9px;">
-                      <div style="font-weight:800;margin-bottom:4px;">${esc(grp.label)} Top Performers</div>
+                      <div style="font-weight:800;margin-bottom:4px;color:var(--blue);">${esc(grp.label)} Top Performers</div>
                       ${
                         grp.list.length
                           ? grp.list
@@ -1032,12 +1355,12 @@
         <!-- VERIFIED SOURCE LINKS -->
         ${
           sources.length
-            ? `<div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:2px;">
+            ? `<div class="resource-grid">
                 ${sources
                   .map((src) => {
                     const href = safeUrl(src.url);
                     if (!href) return '';
-                    return `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" style="font-size:11px;font-weight:700;color:var(--blue);text-decoration:none;border:1px solid var(--border);background:var(--bg);padding:4px 9px;border-radius:8px;">${esc(src.label)} ↗</a>`;
+                    return `<a class="resource-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(src.label)} ↗</a>`;
                   })
                   .join('')}
               </div>`
@@ -1049,6 +1372,7 @@
 
   function renderDossierCharts(d) {
     if (typeof Chart === 'undefined') return;
+    const colors = chartAxisColors();
     const pChart = d.charts?.pillar_attribution;
     const prChart = d.charts?.probability_comparison;
 
@@ -1076,7 +1400,11 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { labels: { boxWidth: 10, font: { size: 10 } } } }
+          scales: {
+            y: { ticks: { color: colors.tick }, grid: { color: colors.grid } },
+            x: { ticks: { color: colors.tick, font: { size: 10 } }, grid: { display: false } }
+          },
+          plugins: { legend: { labels: { color: colors.tick, boxWidth: 10, font: { size: 10 } } } }
         }
       });
     }
@@ -1110,7 +1438,10 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          scales: { y: { min: 0, max: 100 } },
+          scales: {
+            y: { min: 0, max: 100, ticks: { color: colors.tick }, grid: { color: colors.grid } },
+            x: { ticks: { color: colors.tick, font: { size: 10 } }, grid: { display: false } }
+          },
           plugins: { legend: { display: false } }
         }
       });
@@ -1124,10 +1455,12 @@
     }
   });
 
-  window.AlignIQAditAnalytics = Object.freeze({
+  const publicApi = Object.freeze({
     refresh: () => loadIntelligenceData(true),
     openCouncil: window.openOwnerAnalyticsModal,
     openDossiers: window.openGradedAuditModal,
     openAgentInfo: window.openAgentInfoPopover
   });
+  window.AlignIQAuditAnalytics = publicApi;
+  window.AlignIQAditAnalytics = publicApi;
 })(window);
