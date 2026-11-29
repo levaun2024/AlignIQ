@@ -1,1200 +1,1709 @@
-const LEAGUES = [
-  { key: 'NBA', path: 'basketball/nba', espnSlug: 'nba', oddsKey: 'basketball_nba', propMarkets: 'player_points,player_rebounds,player_assists' },
-  { key: 'NFL', path: 'football/nfl', espnSlug: 'nfl', oddsKey: 'americanfootball_nfl', propMarkets: 'player_pass_yds,player_rush_yds,player_reception_yds,player_anytime_td' },
-  { key: 'NHL', path: 'hockey/nhl', espnSlug: 'nhl', oddsKey: 'icehockey_nhl', propMarkets: 'player_points,player_goals,player_shots_on_goal' },
-  { key: 'MLB', path: 'baseball/mlb', espnSlug: 'mlb', oddsKey: 'baseball_mlb', propMarkets: 'batter_hits,batter_total_bases,pitcher_strikeouts' },
-  { key: 'NCAAF', path: 'football/college-football', espnSlug: 'college-football', oddsKey: 'americanfootball_ncaaf', propMarkets: 'player_pass_yds,player_rush_yds,player_anytime_td' },
-  { key: 'NCAAB', path: 'basketball/mens-college-basketball', espnSlug: 'mens-college-basketball', oddsKey: 'basketball_ncaab', propMarkets: 'player_points,player_rebounds,player_assists' },
-  { key: 'NCAAW', path: 'basketball/womens-college-basketball', espnSlug: 'womens-college-basketball', oddsKey: 'basketball_wncaab', propMarkets: '' },
-  { key: 'WNBA', path: 'basketball/wnba', espnSlug: 'wnba', oddsKey: 'basketball_wnba', propMarkets: 'player_points,player_rebounds,player_assists' },
-  { key: 'UFC', path: 'mma/ufc', espnSlug: 'mma', oddsKey: 'mma_mixed_martial_arts', propMarkets: '' },
-  { key: 'EPL', path: 'soccer/eng.1', espnSlug: 'soccer', oddsKey: 'soccer_epl', propMarkets: '' },
-  { key: 'MLS', path: 'soccer/usa.1', espnSlug: 'soccer', oddsKey: 'soccer_usa_mls', propMarkets: '' },
-  { key: 'UCL', path: 'soccer/uefa.champions', espnSlug: 'soccer', oddsKey: 'soccer_uefa_champs_league', propMarkets: '' }
-];
+// app.js — AlignIQ Live Multi-Sport Intelligence Engine (v12.0)
+// Consumes canonical window.AlignIQScoring (scoring_engine.js) and v2.0 Council reports.
+(function (global) {
+  'use strict';
 
-const FIGHT_LEAGUES = new Set(['UFC', 'BOXING', 'BKFC']);
-const B2B_LEAGUES = new Set(['NBA', 'NHL']);
-const WORKER_BASE_URL = 'https://alighiq-gate.levaun2024.workers.dev';
+  const Scoring = global.AlignIQScoring;
 
-// 20 bookmakers = 2 regions: ALL 7 US exchanges + top 13 US sportsbooks
-const ALL_EXCHANGES_AND_BOOKS = [
-  'kalshi', 'novig', 'prophetx', 'polymarket', 'polymarket_us', 'betopenly', 'limitless',
-  'draftkings', 'fanduel', 'betmgm', 'williamhill_us', 'fanatics', 'espnbet',
-  'betrivers', 'hardrockbet', 'fliff', 'rebet', 'bovada', 'betonlineag', 'betus'
-].join(',');
+  const LEAGUES = [
+    { key: 'ALL', label: 'All Sports' },
+    { key: 'NBA', label: 'NBA', sport: 'basketball', espn: 'nba', oddsKey: 'basketball_nba', path: 'nba/game/_/gameId/{id}', box: 'nba/boxscore/_/gameId/{id}' },
+    { key: 'NFL', label: 'NFL', sport: 'football', espn: 'nfl', oddsKey: 'americanfootball_nfl', path: 'nfl/game/_/gameId/{id}', box: 'nfl/boxscore/_/gameId/{id}' },
+    { key: 'NHL', label: 'NHL', sport: 'hockey', espn: 'nhl', oddsKey: 'icehockey_nhl', path: 'nhl/game/_/gameId/{id}', box: 'nhl/boxscore/_/gameId/{id}' },
+    { key: 'NCAAF', label: 'NCAAF', sport: 'football', espn: 'college-football', oddsKey: 'americanfootball_ncaaf', path: 'college-football/game/_/gameId/{id}', box: 'college-football/boxscore/_/gameId/{id}', groups: '80' },
+    { key: 'NCAAB', label: 'NCAAB', sport: 'basketball', espn: 'mens-college-basketball', oddsKey: 'basketball_ncaab', path: 'mens-college-basketball/game/_/gameId/{id}', box: 'mens-college-basketball/boxscore/_/gameId/{id}', groups: '50' },
+    { key: 'NCAAW', label: 'NCAAW', sport: 'basketball', espn: 'womens-college-basketball', oddsKey: 'basketball_wncaab', path: 'womens-college-basketball/game/_/gameId/{id}', box: 'womens-college-basketball/boxscore/_/gameId/{id}', groups: '50' },
+    { key: 'MLB', label: 'MLB', sport: 'baseball', espn: 'mlb', oddsKey: 'baseball_mlb', path: 'mlb/game/_/gameId/{id}', box: 'mlb/boxscore/_/gameId/{id}' },
+    { key: 'WNBA', label: 'WNBA', sport: 'basketball', espn: 'wnba', oddsKey: 'basketball_wnba', path: 'wnba/game/_/gameId/{id}', box: 'wnba/boxscore/_/gameId/{id}' },
+    { key: 'EPL', label: 'EPL', sport: 'soccer', espn: 'eng.1', oddsKey: 'soccer_epl', path: 'soccer/match/_/gameId/{id}', box: 'soccer/matchstats/_/gameId/{id}' },
+    { key: 'MLS', label: 'MLS', sport: 'soccer', espn: 'usa.1', oddsKey: 'soccer_usa_mls', path: 'soccer/match/_/gameId/{id}', box: 'soccer/matchstats/_/gameId/{id}' },
+    { key: 'UFC', label: 'UFC', sport: 'mma', espn: 'ufc', oddsKey: 'mma_mixed_martial_arts', path: 'mma/fightcenter/_/id/{id}', box: 'mma/fightcenter/_/id/{id}' }
+  ];
 
-// 10 bookmakers = 1 region: cuts Player Props & DFS credit cost in half
-const TOP_10_PROP_BOOKS = [
-  'draftkings', 'fanduel', 'betmgm', 'williamhill_us', 'fanatics', 'espnbet',
-  'prizepicks', 'underdog', 'parlayplay', 'pick6'
-].join(',');
+  const BOOKS = [
+    { key: 'draftkings', name: 'DraftKings', type: 'Sportsbook' },
+    { key: 'fanduel', name: 'FanDuel', type: 'Sportsbook' },
+    { key: 'betmgm', name: 'BetMGM', type: 'Sportsbook' },
+    { key: 'caesars', name: 'Caesars', type: 'Sportsbook' },
+    { key: 'espnbet', name: 'ESPN BET', type: 'Sportsbook' },
+    { key: 'kalshi', name: 'Kalshi', type: 'Prediction Exchange' },
+    { key: 'novig', name: 'Novig', type: 'Peer Exchange' }
+  ];
 
-const SPORTSBOOK_LINKS = {
-  draftkings: { name: 'DraftKings', pkg: 'com.draftkings.sportsbook', ios: 'https://apps.apple.com/us/app/draftkings-sports-casino/id1375031369', web: 'https://sportsbook.draftkings.com' },
-  fanduel: { name: 'FanDuel', pkg: 'com.fanduel.android.self', ios: 'https://apps.apple.com/us/app/fanduel-sportsbook-casino/id1413721906', web: 'https://sportsbook.fanduel.com' },
-  betmgm: { name: 'BetMGM', pkg: 'com.playmgm.nj.sports', ios: 'https://apps.apple.com/us/app/betmgm-sportsbook-casino/id1430875409', web: 'https://sports.betmgm.com' },
-  williamhill_us: { name: 'Caesars', pkg: 'com.williamhill.us.nj.sports', ios: 'https://apps.apple.com/us/app/caesars-sportsbook-casino/id1413099571', web: 'https://www.caesars.com/sportsbook-and-casino' },
-  espnbet: { name: 'theScore Bet', pkg: 'com.penn.espnbet', ios: 'https://thescore.bet', web: 'https://thescore.bet' },
-  fanatics: { name: 'Fanatics', pkg: 'com.betfanatics.sportsbook.android', ios: 'https://apps.apple.com/us/app/fanatics-sports-casino/id1616738407', web: 'https://sportsbook.fanatics.com' },
-  betrivers: { name: 'BetRivers', pkg: 'com.rushstreetinteractive.betrivers', ios: 'https://apps.apple.com/us/app/betrivers-casino-sportsbook/id1635357259', web: 'https://www.betrivers.com' },
-  hardrockbet: { name: 'Hard Rock Bet', pkg: 'com.hardrock.sportsbook', ios: 'https://apps.apple.com/us/app/hard-rock-bet-sportsbook/id1572525917', web: 'https://www.hardrock.bet' },
-  kalshi: { name: 'Kalshi', pkg: 'com.kalshi.mobile', ios: 'https://apps.apple.com/us/app/kalshi-trade-events-sports/id1632713844', web: 'https://kalshi.com/markets/sports' },
-  novig: { name: 'Novig', pkg: 'us.novig.app', ios: 'https://apps.apple.com/us/app/novig-prediction-market/id6443958997', web: 'https://www.novig.us' },
-  prophetx: { name: 'ProphetX', pkg: 'com.prophetxsweepstake', ios: 'https://apps.apple.com/us/app/prophetx-prediction-market/id6504584166', web: 'https://www.prophetx.co' },
-  polymarket: { name: 'Polymarket', pkg: '', ios: '', web: 'https://polymarket.com/sports' },
-  polymarket_us: { name: 'Polymarket (US)', pkg: '', ios: '', web: 'https://polymarket.com/sports' },
-  betopenly: { name: 'BetOpenly', pkg: '', ios: '', web: 'https://www.betopenly.com' },
-  limitless: { name: 'Limitless Exchange', pkg: '', ios: '', web: 'https://limitless.exchange' },
-  fliff: { name: 'Fliff', pkg: 'com.fliff.sports', ios: 'https://apps.apple.com/us/app/fliff-sportsbook-casino/id1489145500', web: 'https://www.getfliff.com' },
-  rebet: { name: 'ReBet', pkg: '', ios: '', web: 'https://rebet.app' },
-  prizepicks: { name: 'PrizePicks', pkg: 'com.prizepicks.app', ios: 'https://apps.apple.com/us/app/prizepicks-daily-fantasy/id1407493120', web: 'https://app.prizepicks.com' },
-  underdog: { name: 'Underdog', pkg: 'com.underdogsports.android', ios: 'https://apps.apple.com/us/app/underdog-fantasy-sports/id1514665962', web: 'https://underdogfantasy.com' },
-  parlayplay: { name: 'ParlayPlay', pkg: 'io.parlayplay.app', ios: 'https://apps.apple.com/us/app/parlayplay-fantasy-sports/id1566037258', web: 'https://parlayplay.io' },
-  pick6: { name: 'DraftKings Pick6', pkg: 'com.draftkings.pick6', ios: 'https://pick6.draftkings.com', web: 'https://pick6.draftkings.com' },
-  dabble_us_dfs: { name: 'Dabble', pkg: '', ios: '', web: 'https://dabble.com' },
-  bovada: { name: 'Bovada', pkg: '', ios: '', web: 'https://www.bovada.lv/sports' },
-  betonlineag: { name: 'BetOnline', pkg: '', ios: '', web: 'https://www.betonline.ag/sportsbook' },
-  betus: { name: 'BetUS', pkg: '', ios: '', web: 'https://www.betus.com.pa/sportsbook/' }
-};
-
-const DEFAULT_ODDS_KEY = '';
-let oddsApiKey = localStorage.getItem('aligniq_odds_key') || DEFAULT_ODDS_KEY;
-
-const PHASE4_DEFAULT_WEIGHTS = { gem: 10, h2h: 60, ros: 30 };
-const PHASE4_LEAGUE_WEIGHTS = {
-  NBA: { gem: 10, h2h: 60, ros: 30 },
-  NFL: { gem: 10, h2h: 60, ros: 30 },
-  MLB: { gem: 10, h2h: 60, ros: 30 },
-  WNBA: { gem: 10, h2h: 60, ros: 30 },
-  UFC: { gem: 10, h2h: 60, ros: 30 },
-  NHL: { gem: 10, h2h: 55, ros: 35 },
-  EPL: { gem: 10, h2h: 55, ros: 35 },
-  MLS: { gem: 10, h2h: 55, ros: 35 },
-  UCL: { gem: 10, h2h: 55, ros: 35 },
-  NCAAF: { gem: 8, h2h: 68, ros: 24 },
-  NCAAB: { gem: 8, h2h: 68, ros: 24 },
-  NCAAW: { gem: 8, h2h: 68, ros: 24 }
-};
-
-let currentDate = new Date(), allGames = [], summaryCache = {}, scheduleCache = {}, leagueNewsCache = {}, oddsSportCache = {}, propsEventCache = {}, fightersDb = {}, prevConfMap = {};
-let yesterdayTeamsSet = new Set();
-let boxingLoaded = false, boxingGamesCache = [];
-let activeSport = 'All', filterMode = 'all', agentReport = null, weights = { ...PHASE4_DEFAULT_WEIGHTS }, leagueWeights = { ...PHASE4_LEAGUE_WEIGHTS };
-let algoConfig = { active_features: {} };
-window.ALIGNIQ_CONFIG = algoConfig;
-
-let selectedGameId = null, currentTab = 'odds', currentToolsTab = 'slip', currentSettingsTab = 'theme', oddsViewSide = 'pick', livePollTimer = null, sourceRegistry = [];
-let savedIds = new Set(JSON.parse(localStorage.getItem('aligniq_saved') || '[]'));
-let customContextMap = JSON.parse(localStorage.getItem('aligniq_ctx') || '{}');
-let fightIntelMap = JSON.parse(localStorage.getItem('aligniq_fight_intel') || '{}');
-let openOddsMap = JSON.parse(localStorage.getItem('aligniq_open_odds') || '{}');
-let helpChatLog = [{ role: 'bot', text: 'Hi! I’m the AlignIQ Help Assistant. Ask me anything about CONF %, +EV, Weight Cut Gauges, Body Maps, or our multi-pillar model.' }];
-
-// --- LIVE FEATURE FLAGS (DRIVEN BY algo_config.json) ---
-async function loadAlgoConfig() {
-  try {
-    const res = await fetch(`./algo_config.json?t=${Date.now()}`, { cache: 'no-store' });
-    if (res.ok) {
-      algoConfig = await res.json();
-      window.ALIGNIQ_CONFIG = algoConfig;
-      if (algoConfig?.weights && typeof algoConfig.weights.gem === 'number') weights = { ...algoConfig.weights };
-      if (algoConfig?.league_weights) leagueWeights = { ...PHASE4_LEAGUE_WEIGHTS, ...algoConfig.league_weights };
-    }
-  } catch {}
-  return algoConfig;
-}
-window.loadAlgoConfig = loadAlgoConfig;
-
-function isFeatureActive(flagName) {
-  return Boolean(algoConfig?.active_features?.[flagName] || agentReport?.active_features?.[flagName]);
-}
-
-function renderEdgeBadge(modelPct, marketPct) {
-  if (!isFeatureActive('edge_badge_cards')) return '';
-  const m = Number(modelPct), mk = Number(marketPct);
-  if (!Number.isFinite(m) || !Number.isFinite(mk)) return '';
-  const edge = +(m - mk).toFixed(1);
-  if (edge < 1.5) return '';
-  return `<span style="display:inline-block;margin-top:4px;padding:2px 6px;border-radius:999px;font-size:9.5px;font-weight:800;background:rgba(56,189,248,0.18);color:#38bdf8;border:1px solid rgba(56,189,248,0.45);white-space:nowrap;">+${edge}% EDGE</span>`;
-}
-
-function renderKellySizer(fairProbPct, americanOdds) {
-  if (!isFeatureActive('kelly_unit_sizer')) return '';
-  const p = Number(fairProbPct) / 100, ml = Number(americanOdds);
-  if (!Number.isFinite(p) || p <= 0 || p >= 1 || !Number.isFinite(ml) || ml === 0) return '';
-  const b = ml > 0 ? ml / 100 : 100 / Math.abs(ml);
-  const fullKelly = ((b * p) - (1 - p)) / b;
-  if (fullKelly <= 0) return '';
-  const qKelly = Math.min(0.05, fullKelly * 0.25);
-  const units = +(qKelly * 100).toFixed(2);
-  const bankroll = Number(localStorage.getItem('aligniq_bankroll') || 1000);
-  const dollars = (bankroll * qKelly).toFixed(2);
-  return `<div style="margin-top:4px;font-size:10.5px;color:var(--text-muted);">Recommended Stake: <strong style="color:var(--accent);">${units}u ($${dollars})</strong> <span style="opacity:0.75;">(¼ Kelly)</span></div>`;
-}
-
-// --- NORMALIZATION & AUTO-LOCKED ALGO WEIGHTS ---
-function clampVal(val, min = 0, max = 100) { return Math.max(min, Math.min(max, Number(val) || 0)); }
-function normalizeH2H(rawH2H) { const val = Number(rawH2H); return Number.isFinite(val) ? clampVal(((val - 36) / 32) * 100, 0, 100) : 50; }
-function scaleGematria(rawGem) { const val = Number(rawGem); return Number.isFinite(val) ? clampVal(val * 0.85, 0, 100) : 0; }
-
-function syncOwnerAlgoLock() {
-  ['w-gem', 'w-h2h', 'w-ros'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) { el.disabled = true; el.style.opacity = '0.75'; el.style.cursor = 'default'; el.style.pointerEvents = 'none'; }
-  });
-  const resetBtn = document.querySelector('#tuner-panel .tuner-header button');
-  if (resetBtn) resetBtn.style.display = 'none';
-  const hdr = document.querySelector('#tuner-panel .tuner-header h3');
-  if (hdr) hdr.innerHTML = 'AI Agent Weights <span style="font-size:10px;color:#34d399;font-weight:700;margin-left:6px;">AUTO-LOCKED</span>';
-}
-window.syncOwnerAlgoLock = syncOwnerAlgoLock;
-
-// --- HEADSHOT & AVATAR BUILDER ---
-function getInitials(name) {
-  const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);
-  return parts.length ? (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase() : '?';
-}
-function buildEspnHeadshotUrl(leagueKey, athleteId) {
-  if (!athleteId) return '';
-  const map = { NBA: 'nba', NFL: 'nfl', NHL: 'nhl', MLB: 'mlb', WNBA: 'wnba', UFC: 'mma', NCAAB: 'mens-college-basketball', NCAAF: 'college-football' };
-  return map[leagueKey] ? `https://a.espncdn.com/i/headshots/${map[leagueKey]}/players/full/${athleteId}.png` : '';
-}
-function renderAvatar(name, imgUrl, size = 34) {
-  const initials = getInitials(name), safeUrl = (imgUrl || '').replace(/"/g, '');
-  if (safeUrl) {
-    return `<div style="width:${size}px;height:${size}px;border-radius:50%;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,#1e293b,#0f172a);border:1.5px solid rgba(56,189,248,0.45);display:flex;align-items:center;justify-content:center;font-size:${Math.round(size * 0.36)}px;font-weight:800;color:#cbd5e1;"><img src="${safeUrl}" alt="" style="width:100%;height:100%;object-fit:cover;" onerror="this.remove();this.parentElement.textContent='${initials}';" /></div>`;
-  }
-  return `<div style="width:${size}px;height:${size}px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,#1e293b,#0f172a);border:1.5px solid rgba(148,163,184,0.35);display:flex;align-items:center;justify-content:center;font-size:${Math.round(size * 0.36)}px;font-weight:800;color:#cbd5e1;">${initials}</div>`;
-}
-
-// --- DIRECT YOUTUBE VIDEO PLAYBACK ---
-async function openDirectYouTube(query, fallbackUrl) {
-  const q = String(query || '').trim();
-  if (!q) { window.open(fallbackUrl || 'https://www.youtube.com', '_blank', 'noopener,noreferrer'); return; }
-  try {
-    const res = await fetch(`${WORKER_BASE_URL}/youtube?q=${encodeURIComponent(q)}`);
-    if (res.ok) {
-      const data = await res.json();
-      if (data?.videoId) { window.open(`https://www.youtube.com/watch?v=${encodeURIComponent(data.videoId)}&autoplay=1`, '_blank', 'noopener,noreferrer'); return; }
-    }
-  } catch {}
-  window.open(fallbackUrl || `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`, '_blank', 'noopener,noreferrer');
-}
-window.openDirectYouTube = openDirectYouTube;
-
-// --- THEME & SETTINGS MODAL ---
-function applyTheme(theme) {
-  const t = theme === 'light' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', t);
-  localStorage.setItem('aligniq_theme', t);
-  const meta = document.getElementById('meta-theme-color');
-  if (meta) meta.setAttribute('content', t === 'light' ? '#f4f6fa' : '#06090f');
-}
-applyTheme(localStorage.getItem('aligniq_theme') || 'dark');
-
-function openSettingsModal(tab = 'theme') {
-  currentSettingsTab = tab;
-  document.getElementById('settings-modal').classList.add('open');
-  ['theme', 'help'].forEach(t => document.getElementById(`set-tab-${t}`).classList.toggle('active', t === tab));
-  renderSettingsTab();
-}
-function switchSettingsTab(tab, btn) {
-  currentSettingsTab = tab;
-  document.querySelectorAll('#settings-modal .tab-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  renderSettingsTab();
-}
-function setTheme(t) { applyTheme(t); renderSettingsTab(); }
-
-function getHelpAnswer(q) {
-  const s = (q || '').toLowerCase();
-  if (/conf|weight|score|calculat|formula|pillar/.test(s)) return 'CONF % uses league-specific normalized weights, B2B rest fatigue (NBA/NHL), Home/Road splits, sharp line movement, and the Underdog Agreement Gate.';
-  if (/\+ev|ev|value|arb|arbitrage/.test(s)) return '+EV% shows when a sportsbook or exchange is paying more than the No-Vig Fair Consensus probability. Arbitrage (⚡) appears when two books disagree enough that betting both sides guarantees a profit. Neither alters CONF %.';
-  if (/weight cut|cut|gauge|ufc|fight|boxing|bkfc/.test(s)) return 'In Fight IQ, each fighter’s Weight Cut Gauge compares their current weight against their career lowest weight (Biggest Cut) and highest weight (Lowest Cut), automatically weighing cut stress and striking defense/reach into CONF %.';
-  if (/body|weak|red|dot|map|injur/.test(s)) return 'Red pulsing dots on the Body Outline highlight fighter target/defense weak points or injured body zones on team sports. Tap any red dot to open ESPN reports, X/Twitter posts, Google News, and YouTube clips.';
-  if (/source|link|box|hover|proof/.test(s)) return 'Every reference has verified source links. If there is 1 source, tapping opens it directly; if there are 2+ sources, a floating scrollable box pops up so you can choose which one to visit.';
-  if (/theme|light|dark|mode/.test(s)) return 'Switch between Dark Mode and Light Mode right here in Settings → Theme. Your preference saves automatically on this device.';
-  if (/parlay|slip|calc/.test(s)) return 'Tap ☆ on any game card to add it to your ★ Parlay Slip. Tap Slip in the bottom bar or Calculators in the menu for the Parlay Slip, Arbitrage Splitter, +EV Calculator, and American ↔ Kalshi ¢ converter.';
-  return 'I can explain CONF % weights, +EV & Arbitrage, Weight Cut Gauges, Body Weak-Point Maps, Player Props/DFS, or the Parlay Slip. What would you like to know?';
-}
-function sendHelpMsg() {
-  const inp = document.getElementById('help-input'), txt = (inp?.value || '').trim();
-  if (!txt) return;
-  helpChatLog.push({ role: 'user', text: txt }, { role: 'bot', text: getHelpAnswer(txt) });
-  inp.value = ''; renderSettingsTab();
-}
-function askHelpQuick(txt) {
-  helpChatLog.push({ role: 'user', text: txt }, { role: 'bot', text: getHelpAnswer(txt) });
-  renderSettingsTab();
-}
-function renderSettingsTab() {
-  const body = document.getElementById('settings-body');
-  if (currentSettingsTab === 'theme') {
-    const cur = document.documentElement.getAttribute('data-theme') || 'dark';
-    body.innerHTML = `<div class="theme-grid"><div class="theme-card ${cur === 'dark' ? 'active' : ''}" onclick="setTheme('dark')"><div style="font-size:24px;">🌙</div><strong>Dark Mode</strong><span>Sleek low-glare slate</span></div><div class="theme-card ${cur === 'light' ? 'active' : ''}" onclick="setTheme('light')"><div style="font-size:24px;">☀️</div><strong>Light Mode</strong><span>Crisp high-contrast day</span></div></div>`;
-  } else {
-    body.innerHTML = `<div class="help-chips"><button class="help-chip" onclick="askHelpQuick('How is CONF % calculated?')">CONF % Formula</button><button class="help-chip" onclick="askHelpQuick('How does the Weight Cut Gauge work?')">Weight Cut Gauge</button><button class="help-chip" onclick="askHelpQuick('What do the red dots on the body map do?')">Body Map</button><button class="help-chip" onclick="askHelpQuick('What is +EV and Arbitrage?')">+EV &amp; Arb</button></div><div class="chat-box" id="help-chat-box">${helpChatLog.map(m => `<div class="chat-msg ${m.role}">${m.text}</div>`).join('')}</div><div class="chat-input-row"><input id="help-input" class="form-input" placeholder="Ask about any AlignIQ feature..." onkeydown="if(event.key==='Enter') sendHelpMsg()" /><button class="icon-btn accent" style="height:36px;padding:0 14px;" onclick="sendHelpMsg()">Send</button></div>`;
-    const box = document.getElementById('help-chat-box'); if (box) box.scrollTop = box.scrollHeight;
-  }
-}
-
-// --- UNIVERSAL SOURCE ROUTER ---
-function registerSources(title, sources) {
-  const clean = (sources || []).filter(s => s && s.url), idx = sourceRegistry.length;
-  sourceRegistry.push({ title, sources: clean });
-  return { idx, count: clean.length };
-}
-function triggerSource(idx, ev) {
-  if (ev) ev.stopPropagation();
-  const entry = sourceRegistry[idx]; if (!entry || !entry.sources.length) return;
-  if (entry.sources.length === 1) {
-    const s = entry.sources[0];
-    if (s.kind === 'video' && s.ytQuery) openDirectYouTube(s.ytQuery, s.url);
-    else window.open(s.url, '_blank', 'noopener,noreferrer');
-    return;
-  }
-  document.getElementById('source-box-title').textContent = `${entry.title} (${entry.sources.length} Sources)`;
-  document.getElementById('source-box-list').innerHTML = entry.sources.map(s => {
-    if (s.kind === 'video' && s.ytQuery) {
-      const safeQ = s.ytQuery.replace(/'/g, "\\'"), safeUrl = s.url.replace(/'/g, "\\'");
-      return `<a class="source-link-row" href="${s.url}" onclick="event.preventDefault(); openDirectYouTube('${safeQ}', '${safeUrl}')"><div style="min-width:0;flex:1;"><span class="source-tag video">${s.platform || 'YOUTUBE'} ▶</span><div class="source-title">${s.title}</div>${s.sub ? `<div class="source-sub">${s.sub}</div>` : ''}</div><span style="color:#ef4444;font-weight:800;font-size:14px;flex-shrink:0;">▶</span></a>`;
-    }
-    return `<a class="source-link-row" href="${s.url}" target="_blank" rel="noopener noreferrer"><div style="min-width:0;flex:1;"><span class="source-tag ${s.kind || ''}">${s.platform || 'SOURCE'}</span><div class="source-title">${s.title}</div>${s.sub ? `<div class="source-sub">${s.sub}</div>` : ''}</div><span style="color:var(--blue);font-weight:800;font-size:14px;flex-shrink:0;">↗</span></a>`;
-  }).join('');
-  document.getElementById('source-popover').classList.add('open');
-}
-function closeSourceBox() { document.getElementById('source-popover').classList.remove('open'); }
-
-function buildSocialAndNewsSources(subject, topic, extraNews = []) {
-  const rawQ = `${subject} ${topic}`.trim(), q = encodeURIComponent(rawQ), list = [];
-  (extraNews || []).slice(0, 3).forEach(n => { if (n.url) list.push({ platform: 'ESPN NEWS', title: n.headline, sub: n.published || 'Official Report', url: n.url }); });
-  list.push(
-    { platform: 'YOUTUBE', kind: 'video', ytQuery: rawQ, title: `Play top video: ${subject} (${topic})`, sub: 'Direct relevant video playback', url: `https://www.youtube.com/results?search_query=${q}` },
-    { platform: 'X / TWITTER', kind: 'social', title: `Live X posts: ${subject} (${topic})`, sub: 'Real-time fan, reporter & camp updates', url: `https://x.com/search?q=${q}&f=live` },
-    { platform: 'GOOGLE NEWS', title: `News coverage: ${subject} ${topic}`, sub: 'Latest headlines & injury/weigh-in reports', url: `https://news.google.com/search?q=${q}` },
-    { platform: 'REDDIT', kind: 'social', title: `Reddit threads: ${subject} ${topic}`, sub: 'Community breakdown & camp rumors', url: `https://www.reddit.com/search/?q=${q}&sort=new` }
-  );
-  return list;
-}
-function espnGameUrl(g) {
-  const lg = LEAGUES.find(l => l.key === g.league);
-  return (g.path && lg?.espnSlug && !String(g.id).startsWith('odds_')) ? `https://www.espn.com/${lg.espnSlug}/game/_/gameId/${g.id}` : `https://www.google.com/search?q=${encodeURIComponent(`${g.away.name} vs ${g.home.name} ${g.league}`)}`;
-}
-function espnTeamScheduleUrl(g, teamId) {
-  if (FIGHT_LEAGUES.has(g.league)) return teamId ? `https://www.espn.com/mma/fighter/_/id/${teamId}` : `https://www.tapology.com/search?term=${encodeURIComponent(g.pickedTeam?.name || '')}`;
-  const lg = LEAGUES.find(l => l.key === g.league);
-  return (lg?.espnSlug && teamId) ? `https://www.espn.com/${lg.espnSlug}/team/schedule/_/id/${teamId}` : espnGameUrl(g);
-}
-
-// --- BODY OUTLINE WEAK-POINT MAPPER ---
-function detectBodyZoneFromText(txt) {
-  const t = (txt || '').toLowerCase();
-  if (/head|concuss|eye|jaw|nose|ear|neck|face|chin|migraine/i.test(t)) return 'head';
-  if (/rib|chest|torso|abdom|back|core|oblique|hip|pelvis|groin|body|liver/i.test(t)) return 'upper';
-  if (/shoulder|arm|elbow|wrist|hand|finger|thumb|bicep|tricep|clavicle|pec/i.test(t)) return 'arms';
-  if (/ankle|foot|toe|achilles|heel|plantar|calf|shin/i.test(t)) return 'feet';
-  if (/knee|acl|mcl|meniscus|hamstring|quad|thigh|leg|patella/i.test(t)) return 'legs';
-  return 'upper';
-}
-const BODY_COORDS = {
-  head: [{ cx: 70, cy: 26, r: 10 }], upper: [{ cx: 70, cy: 84, r: 11 }],
-  arms: [{ cx: 34, cy: 96, r: 9 }, { cx: 106, cy: 96, r: 9 }],
-  legs: [{ cx: 56, cy: 162, r: 10 }, { cx: 84, cy: 162, r: 10 }],
-  feet: [{ cx: 55, cy: 222, r: 9 }, { cx: 85, cy: 222, r: 9 }]
-};
-function renderBodyOutlineCard(title, hotspots) {
-  const activeZones = {}; hotspots.forEach(h => { if (!activeZones[h.zone]) activeZones[h.zone] = h; });
-  const circlesHtml = Object.keys(activeZones).map(z => (BODY_COORDS[z] || []).map(pt => `<circle class="hotspot-ring" cx="${pt.cx}" cy="${pt.cy}" r="${pt.r}" onclick="triggerSource(${activeZones[z].srcIdx}, event)" /><circle class="hotspot-dot" cx="${pt.cx}" cy="${pt.cy}" r="4" onclick="triggerSource(${activeZones[z].srcIdx}, event)" />`).join('')).join('');
-  const listHtml = hotspots.length
-    ? hotspots.map(h => `<button class="weak-zone-btn" onclick="triggerSource(${h.srcIdx}, event)"><strong>● ${h.label}</strong><span>${h.sub} · Tap for Video &amp; News ↗</span></button>`).join('')
-    : `<div class="proof-sub">No major weak points or injuries flagged. Tap any card below for sources.</div>`;
-  return `<div class="body-map-card"><div class="body-map-head"><h4>🎯 ${title}</h4><span style="font-size:10px;color:var(--danger);font-weight:700;">Tap red dots for video/news</span></div><div class="body-map-wrap"><div class="body-svg-box"><svg width="96" height="178" viewBox="0 0 140 250" fill="none"><circle cx="70" cy="26" r="16" stroke="#64748b" stroke-width="2.2" fill="rgba(56,189,248,0.06)"/><path d="M52 48 C58 45, 82 45, 88 48 L108 60 L114 128 L102 130 L96 78 L92 132 L92 232 L76 232 L72 152 L68 152 L64 232 L48 232 L48 132 L44 78 L38 130 L26 128 L32 60 Z" stroke="#64748b" stroke-width="2.2" fill="rgba(56,189,248,0.06)"/>${circlesHtml}</svg></div><div class="weak-zone-list">${listHtml}</div></div></div>`;
-}
-
-// --- AUTO WEIGHT-CUT GAUGE ---
-function computeWeightCutGauge(fighterObj, manualCutPen = 0) {
-  const wc = fighterObj?.weight_cut;
-  if (!wc || !wc.min_lbs || !wc.max_lbs || !wc.current_lbs) return { hasAuto: false, pen: manualCutPen, label: manualCutPen > 0 ? `Manual Cut Stress (-${manualCutPen} pts)` : 'Pending Official Weigh-In' };
-  const minL = Number(wc.min_lbs), maxL = Number(wc.max_lbs), curL = Number(wc.current_lbs), missed = Number(wc.missed_count || 0), span = Math.max(0, maxL - minL);
-  const cutRatio = span > 0 ? Math.max(0, Math.min(1, (maxL - curL) / span)) : 0.25;
-  const totalPen = Math.min(20, Math.max(Math.min(16, Math.round(cutRatio * 10) + missed * 5), manualCutPen));
-  const posPct = span > 0 ? Math.max(4, Math.min(96, ((curL - minL) / span) * 100)) : 50;
-  return { hasAuto: true, minL, maxL, curL, missed, posPct, pen: totalPen, label: totalPen >= 10 ? `Heavy Cut (-${totalPen} pts)` : totalPen >= 5 ? `Moderate Cut (-${totalPen} pts)` : `Comfortable Weight (-${totalPen} pts)` };
-}
-
-// --- AGENT & DATA LOADERS ---
-async function loadAgentReport(skipRender = false) {
-  await loadAlgoConfig();
-  try {
-    const res = await fetch(`./agent_report.json?t=${Date.now()}`, { cache: 'no-store' });
-    if (res.ok) {
-      agentReport = await res.json();
-      const reportW = algoConfig?.weights || agentReport.weights || agentReport.active_weights;
-      if (reportW && typeof reportW.gem === 'number') weights = { ...reportW };
-      const repLW = algoConfig?.league_weights || agentReport.league_weights;
-      if (repLW) leagueWeights = { ...PHASE4_LEAGUE_WEIGHTS, ...repLW };
-      syncSlidersToWeights(); renderAgentStatusBox(); syncOwnerAlgoLock();
-    }
-  } catch {}
-  try { const fres = await fetch(`./fighters.json?t=${Date.now()}`); if (fres.ok) fightersDb = await fres.json(); } catch {}
-  if (!skipRender && allGames.length) renderFeed();
-}
-function syncSlidersToWeights() {
-  document.getElementById('w-gem').value = weights.gem; document.getElementById('w-h2h').value = weights.h2h; document.getElementById('w-ros').value = weights.ros;
-  document.getElementById('w-gem-val').textContent = weights.gem + '%'; document.getElementById('w-h2h-val').textContent = weights.h2h + '%'; document.getElementById('w-ros-val').textContent = weights.ros + '%';
-  syncOwnerAlgoLock();
-}
-function renderAgentStatusBox() {
-  const box = document.getElementById('agent-status-box'); if (!agentReport || !box) return;
-  const s60 = agentReport.summary_60d;
-  const winRate = s60 ? s60.win_rate : (agentReport.overall_win_rate ?? 0);
-  const record = s60 ? `${s60.wins}-${s60.losses}` : (agentReport.overall_record || '0-0');
-  const totalGraded = s60 ? s60.total : (agentReport.total_games_graded || 0);
-  const dogWins = s60?.underdogs ? (s60.underdogs.wins ?? s60.underdogs.w ?? 0) : 0;
-  const dogLosses = s60?.underdogs ? (s60.underdogs.losses ?? Math.max(0, (s60.underdogs.n ?? 0) - dogWins)) : 0;
-  const dogStr = s60?.underdogs ? ` · Dogs: ${dogWins}-${dogLosses} (${s60.underdogs.win_rate ?? 0}%)` : '';
-  const roiStr = s60?.roi_pct != null ? ` · ${s60.roi_pct >= 0 ? '+' : ''}${s60.roi_pct}% ROI` : '';
-  const note = agentReport.last_rebalance_note || agentReport.adjustment_reason || 'Phase 5 Investor Council active.';
-  const updated = agentReport.updated_at ? new Date(agentReport.updated_at).toLocaleDateString() : (agentReport.last_updated || 'Today');
-  box.innerHTML = `<strong>AI Agent Verified: ${winRate}% (${record} · ${totalGraded} games${roiStr}${dogStr})</strong><div>${note}</div><div style="margin-top:4px;color:var(--text-dim);">Algo: ${algoConfig?.version || agentReport.algo_version || 'phase5'} · Leagues: ${Object.keys(leagueWeights).length} · Updated: ${updated}</div>`;
-  document.getElementById('feed-sub').textContent = `AI Verified ${winRate}% (${record}) · 30s live sync`;
-}
-
-// --- ODDS MATH ---
-function americanToDecimal(o) { return !o ? 2 : (o > 0 ? 1 + o / 100 : 1 + 100 / Math.abs(o)); }
-function americanToImplied(o) { return !o ? 0.5 : (o > 0 ? 100 / (o + 100) : Math.abs(o) / (Math.abs(o) + 100)); }
-function americanToProfit100(o) { return !o ? 0 : (o > 0 ? o : 10000 / Math.abs(o)); }
-function americanToCents(o) { return Math.round(americanToImplied(o) * 100); }
-function decimalToAmerican(dec) { return (!dec || dec <= 1.01) ? -10000 : (dec >= 2 ? Math.round((dec - 1) * 100) : Math.round(-100 / (dec - 1))); }
-
-function analyzeOddsEvent(oddsEv, homeTeam, awayTeam) {
-  if (!oddsEv?.bookmakers?.length) return { homeRows: [], awayRows: [], fairHome: 0.5, fairAway: 0.5, fairPairs: 0, arb: null, opened: null, lineMoveHome: 0, lineMoveAway: 0 };
-  const norm = s => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  const hFull = norm(homeTeam.name), aFull = norm(awayTeam.name), hShort = norm(homeTeam.mascot || homeTeam.short || homeTeam.name), aShort = norm(awayTeam.mascot || awayTeam.short || awayTeam.name);
-  const homeRows = [], awayRows = []; let sumFairHome = 0, fairPairs = 0;
-
-  oddsEv.bookmakers.forEach(bm => {
-    const h2h = (bm.markets || []).find(m => m.key === 'h2h'); if (!h2h?.outcomes?.length) return;
-    const hOut = h2h.outcomes.find(o => norm(o.name) === hFull || norm(o.name).includes(hShort) || hFull.includes(norm(o.name)));
-    const aOut = h2h.outcomes.find(o => o !== hOut && (norm(o.name) === aFull || norm(o.name).includes(aShort) || aFull.includes(norm(o.name))));
-    if (hOut && aOut && typeof hOut.price === 'number' && typeof aOut.price === 'number') {
-      const ih = americanToImplied(hOut.price), ia = americanToImplied(aOut.price);
-      if (ih + ia > 0) { sumFairHome += ih / (ih + ia); fairPairs++; }
-    }
-    const label = SPORTSBOOK_LINKS[bm.key]?.name || bm.title;
-    if (hOut && typeof hOut.price === 'number') homeRows.push({ key: bm.key, title: label, price: hOut.price, dec: americanToDecimal(hOut.price), profit100: americanToProfit100(hOut.price), cents: americanToCents(hOut.price), link: hOut.link || h2h.link || bm.link || '' });
-    if (aOut && typeof aOut.price === 'number') awayRows.push({ key: bm.key, title: label, price: aOut.price, dec: americanToDecimal(aOut.price), profit100: americanToProfit100(aOut.price), cents: americanToCents(aOut.price), link: aOut.link || h2h.link || bm.link || '' });
-  });
-
-  const fairHome = fairPairs ? (sumFairHome / fairPairs) : 0.5, fairAway = 1 - fairHome;
-  homeRows.forEach(r => { r.ev = ((fairHome * r.dec) - 1) * 100; }); awayRows.forEach(r => { r.ev = ((fairAway * r.dec) - 1) * 100; });
-  homeRows.sort((a, b) => b.profit100 - a.profit100); awayRows.sort((a, b) => b.profit100 - a.profit100);
-
-  const openKey = oddsEv.id || `${hFull}_${aFull}`;
-  if (!openOddsMap[openKey] && homeRows[0] && awayRows[0]) { openOddsMap[openKey] = { home: homeRows[0].price, away: awayRows[0].price }; localStorage.setItem('aligniq_open_odds', JSON.stringify(openOddsMap)); }
-  const opened = openOddsMap[openKey] || null;
-  let lineMoveHome = 0, lineMoveAway = 0;
-  if (opened && homeRows[0] && awayRows[0]) {
-    lineMoveHome = Math.round((americanToImplied(homeRows[0].price) - americanToImplied(opened.home)) * 100);
-    lineMoveAway = Math.round((americanToImplied(awayRows[0].price) - americanToImplied(opened.away)) * 100);
-  }
-
-  let arb = null;
-  if (homeRows[0] && awayRows[0]) {
-    const invSum = (1 / homeRows[0].dec) + (1 / awayRows[0].dec);
-    if (invSum < 0.998) {
-      const roi = ((1 / invSum) - 1) * 100, stakeHome = 100 / (homeRows[0].dec * invSum), stakeAway = 100 - stakeHome;
-      arb = { roi, profit100: (stakeHome * homeRows[0].dec) - 100, homeBook: homeRows[0].title, homePrice: homeRows[0].price, stakeHome, awayBook: awayRows[0].title, awayPrice: awayRows[0].price, stakeAway };
-    }
-  }
-  return { homeRows, awayRows, fairHome, fairAway, fairPairs, arb, opened, lineMoveHome, lineMoveAway };
-}
-
-// --- FORM, FIGHT IQ & INJURIES ---
-function computeFormMetrics(sched) {
-  if (!sched || !sched.length) return null;
-  const l10 = sched.slice(-10), l5 = sched.slice(-5);
-  return { pct: (l5.filter(x => x.won).length / l5.length) * 0.6 + (l10.filter(x => x.won).length / l10.length) * 0.4, avgMargin: l5.reduce((s, x) => s + x.margin, 0) / l5.length };
-}
-function parseReachInches(s) { const m = String(s || '').match(/(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : null; }
-function findFighterStats(name) { return (!name || !fightersDb) ? null : (fightersDb[name.toLowerCase().replace(/[^a-z0-9]/g, '')] || null); }
-function computeFightEdge(homeName, awayName) {
-  const fH = findFighterStats(homeName), fA = findFighterStats(awayName);
-  if (!fH || !fA || !fH.str_def || !fA.str_def) return { edge: 0, hasData: false };
-  const defDiff = (fH.str_def - fA.str_def) * 0.6, sapmDiff = ((fA.sapm || 3.2) - (fH.sapm || 3.2)) * 4.0;
-  const rH = parseReachInches(fH.reach), rA = parseReachInches(fA.reach);
-  const reachDiff = (rH && rA) ? Math.max(-6, Math.min(6, (rH - rA) * 1.2)) : 0;
-  return { edge: Math.max(-22, Math.min(22, Math.round(defDiff + sapmDiff + reachDiff))), hasData: true, defDiff: Math.round(defDiff), sapmDiff: Math.round(sapmDiff), reachDiff: Math.round(reachDiff) };
-}
-const PRIMARY_STAT_RE = /point|passing|goal|rating|scoring/i;
-function extractLeadersFromArr(arr, teamShort, side) {
-  const out = [];
-  (arr || []).forEach(cat => {
-    const top = (cat.leaders || [])[0]; if (!top?.athlete) return;
-    out.push({ id: String(top.athlete.id || ''), headshot: top.athlete.headshot?.href || top.athlete.headshot || '', name: top.athlete.displayName || top.athlete.shortName || '', team: teamShort, side, stat: cat.shortDisplayName || cat.displayName || cat.name || 'Stat', value: top.displayValue || '', isPrimary: PRIMARY_STAT_RE.test(`${cat.name || ''} ${cat.displayName || ''}`) });
-  });
-  return out;
-}
-function classifyInjuryImpact(inj, allLeaders) {
-  const norm = s => (s || '').toLowerCase().replace(/[^a-z]/g, '');
-  const matches = (allLeaders || []).filter(l => l.side === inj.teamSide && ((inj.athleteId && l.id && inj.athleteId === l.id) || (norm(inj.player) && norm(l.name) === norm(inj.player))));
-  const isMulti = matches.length >= 2, tier = (isMulti || matches.some(m => m.isPrimary)) ? 'star' : (matches.length === 1 ? 'key' : 'bench');
-  const st = inj.status || '', isOut = /out|ir|injured reserve|suspended/i.test(st), isDoubt = /doubtful/i.test(st), isQuest = /questionable|day-to-day|gtd/i.test(st);
-  const pts = tier === 'star' ? (isOut ? (isMulti ? 18 : 16) : isDoubt ? 11 : isQuest ? 5 : 0) : tier === 'key' ? (isOut ? 10 : isDoubt ? 7 : isQuest ? 3 : 0) : (isOut ? 2 : isDoubt ? 1 : 0);
-  return { tier, pts, statLabels: [...new Set(matches.map(m => m.stat))].join('/') };
-}
-
-// --- 4-CIPHER GEMATRIA & EVALUATION ---
-function reduceDigit(n) { while (n > 9) n = String(n).split('').reduce((a, b) => a + Number(b), 0); return n; }
-function calcCiphers(str) {
-  const clean = (str || '').toUpperCase().replace(/[^A-Z]/g, ''); let ord = 0, red = 0, rev = 0, rred = 0;
-  for (let i = 0; i < clean.length; i++) { const v = clean.charCodeAt(i) - 64, rv = 27 - v; ord += v; red += reduceDigit(v); rev += rv; rred += reduceDigit(rv); }
-  return { ord, red, rev, rred };
-}
-function getDateMath(d) {
-  const m = d.getMonth() + 1, day = d.getDate(), y = d.getFullYear(), yTop = Math.floor(y / 100), yBot = y % 100;
-  const full = m + day + yTop + yBot, short = m + day + yBot, digits = `${m}${day}${y}`.split('').reduce((a, b) => a + Number(b), 0);
-  const mixed = m + day + String(y).split('').reduce((a, b) => a + Number(b), 0), doy = Math.floor((d - new Date(y, 0, 0)) / 86400000);
-  const left = (((y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0)) ? 366 : 365) - doy;
-  return { full, short, digits, mixed, doy, left, nums: [full, short, digits, mixed, doy, left] };
-}
-function parseRecord(s) { const m = String(s || '').match(/(\d+)\s*-\s*(\d+)/); return m ? { w: parseInt(m[1], 10), l: parseInt(m[2], 10) } : null; }
-function buildRecordTargets(w, l) {
-  const t = new Set(), c = Number(`${w}${l}`), nz = Number(`${w}${l}`.replace(/0/g, '') || 0);
-  if (c > 0) t.add(c); if (nz > 0 && nz !== c) t.add(nz); if (w > 0) t.add(w); if (l > 0) t.add(l);
-  return Array.from(t);
-}
-function progressiveScore(hits) { const tiers = [0, 0, 42, 62, 76, 88, 95, 100]; return hits < 2 ? 0 : tiers[Math.min(hits, tiers.length - 1)]; }
-function buildEntities(game, sumData, userCtx) {
-  const list = [], add = (label, text) => { const t = (text || '').trim(); if (t && t !== 'TBD Venue' && !list.some(x => x.text.toLowerCase() === t.toLowerCase())) list.push({ label, text: t }); };
-  add('Away Full', game.away.name); add('Away City', game.away.location); add('Away Mascot', game.away.mascot);
-  add('Home Full', game.home.name); add('Home City', game.home.location); add('Home Mascot', game.home.mascot);
-  add('Stadium', game.venue); add('Venue City', game.venueCity); add('Broadcast', game.broadcast); add('Event Note', game.eventNote);
-  if (sumData?.officials?.length) sumData.officials.forEach((ref, i) => add(`Official #${i + 1}`, ref));
-  if (userCtx) { add('Performer', userCtx.artist); add('Song', userCtx.song); add('Coaches / Extra', userCtx.extra); }
-  return list;
-}
-
-function evaluateGame(game, dm) {
-  const sumData = summaryCache[game.id] || null, userCtx = customContextMap[game.id] || game.customCtx || null, fIntel = fightIntelMap[game.id] || null;
-  const entities = buildEntities(game, sumData, userCtx);
-  const activeW = leagueWeights[game.league] || PHASE4_LEAGUE_WEIGHTS[game.league] || weights;
-  const awayRec = parseRecord(game.away.record), homeRec = parseRecord(game.home.record);
-
-  function scanOutcome(winT, oppLossT, winLbl, oppLossLbl, shortNm) {
-    const hits = [];
-    entities.forEach(ent => {
-      const c = calcCiphers(ent.text);
-      [['Ordinal', c.ord], ['Full Red', c.red], ['Reverse', c.rev], ['Rev Red', c.rred]].forEach(([cn, v]) => {
-        if (v > 0 && winT.includes(v)) hits.push(`${ent.label} (${ent.text}) = ${v} [${cn}] → ${winLbl}`);
-        else if (v > 0 && oppLossT.includes(v)) hits.push(`${ent.label} (${ent.text}) = ${v} [${cn}] → ${oppLossLbl}`);
-      });
-    });
-    if (shortNm) {
-      const tc = calcCiphers(shortNm);
-      [['Ordinal', tc.ord], ['Full Red', tc.red], ['Reverse', tc.rev], ['Rev Red', tc.rred]].forEach(([cn, v]) => {
-        if (dm.nums.includes(v)) hits.push(`${shortNm} = ${v} [${cn}] → matches Date Numerology (${v})`);
-      });
-    }
-    return hits;
-  }
-
-  const awayHits = scanOutcome(awayRec ? buildRecordTargets(awayRec.w + 1, awayRec.l) : [], homeRec ? buildRecordTargets(homeRec.w, homeRec.l + 1) : [], awayRec ? `${game.away.short} Win (${awayRec.w + 1}-${awayRec.l})` : `${game.away.short} Win`, homeRec ? `${game.home.short} Loss (${homeRec.w}-${homeRec.l + 1})` : `${game.home.short} Loss`, game.away.short);
-  const homeHits = scanOutcome(homeRec ? buildRecordTargets(homeRec.w + 1, homeRec.l) : [], awayRec ? buildRecordTargets(awayRec.w, awayRec.l + 1) : [], homeRec ? `${game.home.short} Win (${homeRec.w + 1}-${homeRec.l})` : `${game.home.short} Win`, awayRec ? `${game.away.short} Loss (${awayRec.w}-${awayRec.l + 1})` : `${game.away.short} Loss`, game.home.short);
-  const awayGem = progressiveScore(awayHits.length), homeGem = progressiveScore(homeHits.length);
-
-  const cachedOddsEv = game.oddsEventDirect || matchGameInOdds(game, oddsSportCache[game.oddsKey]?.data || []);
-  const oa = analyzeOddsEvent(cachedOddsEv, game.home, game.away);
-  let fairHomeProb = 0.5, hasScaledOdds = false;
-  if (oa.fairPairs > 0) { fairHomeProb = oa.fairHome; hasScaledOdds = true; }
-  else if (typeof game.homeML === 'number' && typeof game.awayML === 'number') {
-    const ih = americanToImplied(game.homeML), ia = americanToImplied(game.awayML);
-    if (ih + ia > 0) { fairHomeProb = ih / (ih + ia); hasScaledOdds = true; }
-  } else if (game.oddsFav === 'home') fairHomeProb = 0.58;
-  else if (game.oddsFav === 'away') fairHomeProb = 0.42;
-
-  const aPct = awayRec && (awayRec.w + awayRec.l) > 0 ? awayRec.w / (awayRec.w + awayRec.l) : 0.5;
-  const hPct = homeRec && (homeRec.w + homeRec.l) > 0 ? homeRec.w / (homeRec.w + homeRec.l) : 0.5;
-  const aSp = parseRecord(game.away.roadRecord), hSp = parseRecord(game.home.homeRecord);
-  const aSpPct = aSp && (aSp.w + aSp.l) > 0 ? aSp.w / (aSp.w + aSp.l) : aPct;
-  const hSpPct = hSp && (hSp.w + hSp.l) > 0 ? hSp.w / (hSp.w + hSp.l) : hPct;
-
-  const isFight = FIGHT_LEAGUES.has(game.league);
-  const oddsH = Math.min(95, Math.max(12, Math.round(fairHomeProb * 100))), oddsA = Math.min(95, Math.max(12, Math.round((1 - fairHomeProb) * 100)));
-  const h2hHome = isFight ? oddsH : Math.min(95, Math.max(12, Math.round(oddsH * 0.60 + Math.min(95, Math.max(15, 50 + (hSpPct - aSpPct) * 45)) * 0.40)));
-  const h2hAway = isFight ? oddsA : Math.min(95, Math.max(12, Math.round(oddsA * 0.60 + Math.min(95, Math.max(15, 50 + (aSpPct - hSpPct) * 45)) * 0.40)));
-
-  const homeForm = (!isFight && game.path && game.home.id) ? computeFormMetrics(scheduleCache[`${game.path}_${game.home.id}`]) : null;
-  const awayForm = (!isFight && game.path && game.away.id) ? computeFormMetrics(scheduleCache[`${game.path}_${game.away.id}`]) : null;
-  const blendedH = homeForm ? (hSpPct * 0.60 + homeForm.pct * 0.40) : hSpPct;
-  const blendedA = awayForm ? (aSpPct * 0.60 + awayForm.pct * 0.40) : aSpPct;
-  const marginBoost = (homeForm && awayForm) ? Math.max(-8, Math.min(8, Math.round((homeForm.avgMargin - awayForm.avgMargin) * 0.5))) : 0;
-
-  const homeB2B = B2B_LEAGUES.has(game.league) && game.home.id && yesterdayTeamsSet.has(`${game.league}_${game.home.id}`);
-  const awayB2B = B2B_LEAGUES.has(game.league) && game.away.id && yesterdayTeamsSet.has(`${game.league}_${game.away.id}`);
-  const homeRestPen = (homeB2B && !awayB2B) ? 6 : 0, awayRestPen = (awayB2B && !homeB2B) ? 6 : 0;
-
-  const fightIQ = isFight ? computeFightEdge(game.home.name, game.away.name) : { edge: 0, hasData: false };
-  const homeCutGauge = isFight ? computeWeightCutGauge(findFighterStats(game.home.name), Number(fIntel?.homeCutPen || 0)) : null;
-  const awayCutGauge = isFight ? computeWeightCutGauge(findFighterStats(game.away.name), Number(fIntel?.awayCutPen || 0)) : null;
-
-  const allLeaders = [...(game.leaders || []), ...(sumData?.leaders || [])];
-  let homeInjPen = 0, awayInjPen = 0;
-  const gradedInjuries = (sumData?.injuries || []).map(inj => {
-    const impact = classifyInjuryImpact(inj, allLeaders);
-    if (inj.teamSide === 'home') homeInjPen += impact.pts; else awayInjPen += impact.pts;
-    return { ...inj, ...impact };
-  });
-  if (isFight) { homeInjPen += (homeCutGauge?.pen || 0) + Number(fIntel?.homeInjPen || 0); awayInjPen += (awayCutGauge?.pen || 0) + Number(fIntel?.awayInjPen || 0); }
-  homeInjPen = Math.min(35, homeInjPen); awayInjPen = Math.min(35, awayInjPen);
-
-  const rosHomeBase = Math.min(95, Math.max(12, Math.round(56 + (blendedH - blendedA) * 32 + marginBoost + fightIQ.edge - homeInjPen + awayInjPen - homeRestPen + awayRestPen)));
-  const rosAwayBase = Math.min(95, Math.max(12, Math.round(52 + (blendedA - blendedH) * 32 - marginBoost - fightIQ.edge - awayInjPen + homeInjPen - awayRestPen + homeRestPen)));
-
-  const normH2HHome = clampVal(normalizeH2H(h2hHome) + (oa.lineMoveHome >= 3 ? 3 : 0), 0, 100);
-  const normH2HAway = clampVal(normalizeH2H(h2hAway) + (oa.lineMoveAway >= 3 ? 3 : 0), 0, 100);
-  const totalW = (activeW.gem + activeW.h2h + activeW.ros) || 1;
-  const normHomeScore = (scaleGematria(homeGem) * activeW.gem + normH2HHome * activeW.h2h + rosHomeBase * activeW.ros) / totalW;
-  const normAwayScore = (scaleGematria(awayGem) * activeW.gem + normH2HAway * activeW.h2h + rosAwayBase * activeW.ros) / totalW;
-
-  let pickSide = normHomeScore >= normAwayScore ? 'home' : 'away';
-  const marketDog = h2hHome === h2hAway ? null : (h2hHome < h2hAway ? 'home' : 'away');
-  let dogGateTriggered = false;
-
-  if (marketDog && pickSide === marketDog) {
-    const dogH2H = pickSide === 'home' ? h2hHome : h2hAway;
-    const dogRos = pickSide === 'home' ? rosHomeBase : rosAwayBase, favRos = pickSide === 'home' ? rosAwayBase : rosHomeBase;
-    const dogGem = pickSide === 'home' ? homeGem : awayGem, favGem = pickSide === 'home' ? awayGem : homeGem;
-    const dogMove = pickSide === 'home' ? oa.lineMoveHome : oa.lineMoveAway;
-    if (!(dogH2H >= 44 && ((dogRos > favRos && dogGem > favGem) || (dogRos - favRos) >= 22 || dogMove >= 3))) {
-      pickSide = pickSide === 'home' ? 'away' : 'home';
-      dogGateTriggered = true;
-    }
-  }
-
-  const isUnderdogPick = Boolean(marketDog && pickSide === marketDog);
-  const pickLineMove = pickSide === 'home' ? oa.lineMoveHome : oa.lineMoveAway;
-  const primaryHits = pickSide === 'home' ? homeHits : awayHits;
-  const gemScore = pickSide === 'home' ? homeGem : awayGem, h2hScore = pickSide === 'home' ? h2hHome : h2hAway;
-  const normH2HPick = Math.round(pickSide === 'home' ? normH2HHome : normH2HAway);
-  const injuryPenalty = pickSide === 'home' ? homeInjPen : awayInjPen, oppInjuryBonus = pickSide === 'home' ? awayInjPen : homeInjPen;
-
-  let liveShift = 0; const liveEvents = sumData?.liveEvents || [];
-  if (game.state === 'in') {
-    const aS = Number(game.away.score || 0), hS = Number(game.home.score || 0), margin = pickSide === 'home' ? (hS - aS) : (aS - hS);
-    liveShift = sumData?.liveHomeWP != null ? Math.round(((pickSide === 'home' ? sumData.liveHomeWP : (1 - sumData.liveHomeWP)) - 0.5) * 44) : Math.max(-22, Math.min(22, Math.round(margin * 2.2)));
-    liveEvents.forEach(ev => { liveShift += ev.impact; });
-    liveShift = Math.max(-28, Math.min(28, liveShift));
-  }
-
-  const rosScore = Math.min(98, Math.max(10, Math.round(pickSide === 'home' ? rosHomeBase : rosAwayBase)));
-  const conf = Math.min(99, Math.max(8, Math.round((pickSide === 'home' ? normHomeScore : normAwayScore) + liveShift)));
-  const pickedTeam = pickSide === 'home' ? game.home : game.away, pRec = parseRecord(pickedTeam.record);
-  const nextRecStr = pRec && game.state !== 'post' ? ` → ${pRec.w + 1}-${pRec.l}` : '';
-  let grade = null;
-  if (game.state === 'post') { const aS = Number(game.away.score || 0), hS = Number(game.home.score || 0); if (aS !== hS) grade = (hS > aS ? 'home' : 'away') === pickSide ? 'WON' : 'LOST'; }
-
-  return {
-    ...game, activeW, pickSide, pickedTeam, pickLabel: `${pickedTeam.short || pickedTeam.name} Win${nextRecStr}`,
-    confidence: conf, hitsCount: primaryHits.length, primaryHits, gemScore, h2hScore, normH2HPick, rosScore,
-    homeSplitPct: Math.round(hSpPct * 100), awaySplitPct: Math.round(aSpPct * 100),
-    isUnderdogPick, dogGateTriggered, homeB2B, awayB2B, pickLineMove, injuryPenalty, oppInjuryBonus,
-    fairProbPick: Math.round((pickSide === 'home' ? fairHomeProb : (1 - fairHomeProb)) * 100),
-    hasScaledOdds, fightIQ, homeCutGauge, awayCutGauge, homeForm, awayForm, gradedInjuries, allLeaders,
-    liveShift, liveEvents, grade, entitiesCount: entities.length
+  const state = {
+    selectedDate: getTodayEtStr(),
+    selectedLeague: 'ALL',
+    filterMode: 'all', // 'all' | 'high' | 'live' | 'upcoming' | 'gem'
+    games: [],
+    yesterdayTeamIds: new Set(),
+    oddsByLeague: {},
+    propsCache: {},
+    newsCache: {},
+    selectedGameId: null,
+    activeDetailTab: 'odds',
+    activeToolsTab: 'slip',
+    activeSettingsTab: 'theme',
+    slip: loadSlip(),
+    councilWeights: { gem: 10, h2h: 60, ros: 30 },
+    councilLeagueWeights: {},
+    customWeights: null,
+    agentReport: null,
+    algoConfig: null,
+    loading: false
   };
-}
 
-// --- DEEP LINKING & FETCHERS ---
-function openSportsbook(bookKey, gameLink) {
-  const info = SPORTSBOOK_LINKS[bookKey] || { web: 'https://www.google.com/search?q=' + encodeURIComponent(bookKey + ' sportsbook') };
-  const targetUrl = (gameLink && gameLink.startsWith('http')) ? gameLink : info.web;
-  if (/Android/i.test(navigator.userAgent || '') && info.pkg) {
-    window.location.href = `intent://${targetUrl.replace(/^https?:\/\//i, '')}#Intent;scheme=https;package=${info.pkg};S.browser_fallback_url=${encodeURIComponent(`https://play.google.com/store/apps/details?id=${info.pkg}`)};end`;
-  } else window.open(targetUrl, '_blank');
-}
-function openAppStore(e, bookKey) {
-  e.stopPropagation(); const info = SPORTSBOOK_LINKS[bookKey]; if (!info) return;
-  if (/iPhone|iPad|iPod/i.test(navigator.userAgent || '') && info.ios) window.location.href = info.ios; else window.open(info.web, '_blank');
-}
-function updateCreditsHeader(res) { const rem = res.headers.get('x-requests-remaining'); if (rem !== null) { const el = document.getElementById('credits-badge'); if (el) el.textContent = `(${rem} credits left)`; } }
+  // --- UTILITIES ---
 
-async function fetchOddsForSport(sportKey, forceRefresh = false) {
-  if (!oddsApiKey || !sportKey) return [];
-  const cached = oddsSportCache[sportKey];
-  if (!forceRefresh && cached && (Date.now() - cached.ts < 900000)) return cached.data; // 15-min browser cache
-  try {
-    const bypass = forceRefresh ? '&nocache=1' : '';
-    const res = await fetch(`https://api.the-odds-api.com/v4/sports/${sportKey}/odds/?apiKey=${encodeURIComponent(oddsApiKey)}&bookmakers=${ALL_EXCHANGES_AND_BOOKS}&markets=h2h&oddsFormat=american&includeLinks=true${bypass}`);
-    updateCreditsHeader(res); if (!res.ok) return [];
-    const data = await res.json();
-    oddsSportCache[sportKey] = { ts: Date.now(), data: Array.isArray(data) ? data : [] };
-    return oddsSportCache[sportKey].data;
-  } catch { return []; }
-}
+  function esc(v) {
+    return String(v ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
 
-async function forceRefreshSelectedOdds() {
-  const g = allGames.find(x => x.id === selectedGameId);
-  if (!g || !g.oddsKey) return;
-  document.getElementById('detail-body').innerHTML = '<div class="empty-state">Pulling live sportsbook &amp; exchange prices...</div>';
-  await fetchOddsForSport(g.oddsKey, true);
-  if (selectedGameId === g.id) { renderFeed(); renderDetailTab(); }
-}
-window.forceRefreshSelectedOdds = forceRefreshSelectedOdds;
+  function safeUrl(u) {
+    const s = String(u || '').trim();
+    return /^https?:\/\//i.test(s) ? s : '';
+  }
 
-async function loadBoxingOnDemand() {
-  if (!oddsApiKey) return;
-  document.getElementById('live-count-badge').textContent = 'Loading Boxing...';
-  const raw = (await fetchOddsForSport('boxing_boxing')).slice(0, 12);
-  boxingGamesCache = raw.map(ev => {
-    const dt = new Date(ev.commence_time);
-    return {
-      id: `odds_${ev.id}`, league: /bkfc|bare knuckle/i.test(ev.sport_title || '') ? 'BKFC' : 'BOXING', path: null, oddsKey: 'boxing_boxing',
-      oddsEventDirect: ev, state: 'pre', time: dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' + dt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
-      venue: ev.sport_title || 'Fight Card', venueCity: '', broadcast: 'PPV / Live', eventNote: ev.sport_title || '',
-      oddsText: `${ev.bookmakers?.length || 0} Sportsbooks Live`, oddsFav: null, homeML: null, awayML: null, leaders: [],
-      home: { id: '', name: ev.home_team, short: ev.home_team, location: '', mascot: ev.home_team, logo: '', headshot: '', score: '', record: '', homeRecord: '' },
-      away: { id: '', name: ev.away_team, short: ev.away_team, location: '', mascot: ev.away_team, logo: '', headshot: '', score: '', record: '', roadRecord: '' }
-    };
-  });
-  boxingLoaded = true;
-  const dm = getDateMath(currentDate);
-  const existingIds = new Set(allGames.map(g => g.id));
-  const newFights = boxingGamesCache.filter(g => !existingIds.has(g.id)).map(g => evaluateGame(g, dm));
-  allGames = [...allGames, ...newFights];
-  window.allGames = allGames;
-  activeSport = boxingGamesCache.some(g => g.league === 'BOXING') ? 'BOXING' : (boxingGamesCache.some(g => g.league === 'BKFC') ? 'BKFC' : 'All');
-  renderSportsBar();
-  renderFeed();
-}
-window.loadBoxingOnDemand = loadBoxingOnDemand;
+  function getTodayEtStr(offsetDays = 0) {
+    const now = new Date();
+    const etNow = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+    etNow.setDate(etNow.getDate() + offsetDays);
+    const y = etNow.getFullYear();
+    const m = String(etNow.getMonth() + 1).padStart(2, '0');
+    const d = String(etNow.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
 
-async function loadPropsForSelectedGame() {
-  const g = allGames.find(x => x.id === selectedGameId); if (!g) return;
-  const markets = LEAGUES.find(l => l.key === g.league)?.propMarkets; if (!markets) return;
-  if (!oddsApiKey) { propsEventCache[g.id] = { error: 'Live Player Props require an active Odds proxy session.' }; renderDetailTab(); return; }
-  const oddsEv = g.oddsEventDirect || matchGameInOdds(g, oddsSportCache[g.oddsKey]?.data || await fetchOddsForSport(g.oddsKey));
-  if (!oddsEv?.id) { propsEventCache[g.id] = { error: 'No matching live sportsbook event found for player props.' }; renderDetailTab(); return; }
-  document.getElementById('detail-body').innerHTML = '<div class="empty-state">Fetching live Player Props &amp; DFS (PrizePicks / Underdog / Pick6)...</div>';
-  try {
-    const res = await fetch(`https://api.the-odds-api.com/v4/sports/${g.oddsKey}/events/${oddsEv.id}/odds?apiKey=${encodeURIComponent(oddsApiKey)}&bookmakers=${TOP_10_PROP_BOOKS}&markets=${markets}&oddsFormat=american&includeLinks=true`);
-    updateCreditsHeader(res); propsEventCache[g.id] = res.ok ? { data: await res.json() } : { error: 'Player props are not posted yet for this matchup.' };
-  } catch { propsEventCache[g.id] = { error: 'Could not connect to Player Props feed.' }; }
-  if (selectedGameId === g.id) renderDetailTab();
-}
-function matchGameInOdds(game, events) {
-  if (!events || !events.length) return null;
-  const norm = s => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  const hF = norm(game.home.name), aF = norm(game.away.name), hS = norm(game.home.mascot || game.home.short), aS = norm(game.away.mascot || game.away.short);
-  return events.find(ev => { const eh = norm(ev.home_team), ea = norm(ev.away_team); return (eh.includes(hS) && ea.includes(aS)) || (eh.includes(aS) && ea.includes(hS)) || (eh === hF && ea === aF); });
-}
-async function fetchTeamSchedule(path, teamId) {
-  if (!path || !teamId) return null; const key = `${path}_${teamId}`; if (scheduleCache[key]) return scheduleCache[key];
-  try {
-    const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/teams/${teamId}/schedule`); if (!res.ok) return null;
-    const data = await res.json();
-    const last10 = (data.events || []).filter(ev => ev.competitions?.[0]?.status?.type?.completed).slice(-10).map(ev => {
-      const comp = ev.competitions[0], me = comp.competitors.find(c => String(c.id) === String(teamId)), opp = comp.competitors.find(c => String(c.id) !== String(teamId));
-      const myS = Number(me?.score?.value ?? me?.score ?? 0), oppS = Number(opp?.score?.value ?? opp?.score ?? 0);
-      return { won: Boolean(me?.winner) || myS > oppS, margin: myS - oppS, opp: opp?.team?.abbreviation || 'OPP', score: `${myS}-${oppS}` };
-    });
-    scheduleCache[key] = last10; return last10;
-  } catch { return null; }
-}
-async function fetchYesterdayB2B(dateObj) {
-  const prev = new Date(dateObj); prev.setDate(prev.getDate() - 1);
-  const ymd = fmtYYYYMMDD(prev), b2bSet = new Set();
-  await Promise.all(LEAGUES.filter(l => B2B_LEAGUES.has(l.key)).map(async lg => {
+  function shiftIsoDate(isoDate, deltaDays) {
+    const [y, m, d] = isoDate.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+    return dt.toISOString().slice(0, 10);
+  }
+
+  function formatDisplayDate(isoDate) {
+    const today = getTodayEtStr(0);
+    if (isoDate === today) return 'Today';
+    if (isoDate === getTodayEtStr(-1)) return 'Yesterday';
+    if (isoDate === getTodayEtStr(1)) return 'Tomorrow';
+    const [y, m, d] = isoDate.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+    return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  }
+
+  function formatTipoff(isoUtc) {
+    if (!isoUtc) return '';
+    const dt = new Date(isoUtc);
+    if (Number.isNaN(dt.getTime())) return '';
+    return dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  }
+
+  function fmtMl(ml) {
+    const n = Number(ml);
+    if (!Number.isFinite(n) || n === 0) return '—';
+    const iv = Math.round(n);
+    return iv > 0 ? `+${iv}` : `${iv}`;
+  }
+
+  function normalizeTeamKey(name) {
+    return String(name || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, '')
+      .replace(/\b(state|university|college|fc|sc|cf|united)\b/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function teamsMatch(a, b) {
+    const ka = normalizeTeamKey(a);
+    const kb = normalizeTeamKey(b);
+    if (!ka || !kb) return false;
+    if (ka === kb) return true;
+    const lastA = ka.split(' ').pop();
+    const lastB = kb.split(' ').pop();
+    return Boolean(lastA && lastA.length >= 4 && lastA === lastB);
+  }
+
+  function loadSlip() {
     try {
-      const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${lg.path}/scoreboard?dates=${ymd}`); if (!res.ok) return;
-      const data = await res.json();
-      (data.events || []).forEach(ev => (ev.competitions?.[0]?.competitors || []).forEach(c => { const tid = String(c.team?.id || c.id || ''); if (tid) b2bSet.add(`${lg.key}_${tid}`); }));
-    } catch {}
-  }));
-  yesterdayTeamsSet = b2bSet;
-}
-
-function fmtYYYYMMDD(d) { return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; }
-function fmtISODate(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
-function isSameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
-
-async function loadSlate(silent = false) {
-  if (!silent) { document.getElementById('live-count-badge').textContent = 'Syncing...'; document.getElementById('games-feed').innerHTML = '<div class="empty-state">Scanning 14 sports, fair odds, B2B rest, splits &amp; Fight IQ...</div>'; }
-  updateDateUI(); const ymd = fmtYYYYMMDD(currentDate), dm = getDateMath(currentDate);
-
-  const [espnResults] = await Promise.all([
-    Promise.all(LEAGUES.map(async lg => {
-      try {
-        const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${lg.path}/scoreboard?dates=${ymd}`); if (!res.ok) return [];
-        const data = await res.json();
-        return (data.events || []).map(ev => {
-          const comp = ev.competitions?.[0]; if (!comp || !comp.competitors || comp.competitors.length < 2) return null;
-          const home = comp.competitors.find(c => c.homeAway === 'home') || comp.competitors[0], away = comp.competitors.find(c => c.homeAway === 'away') || comp.competitors[1];
-          const state = comp.status?.type?.state || 'pre', timeStr = comp.status?.type?.shortDetail || new Date(ev.date).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-          const getRec = (o, t) => (o.records || []).find(r => r.type === t)?.summary || '', oddsObj = comp.odds?.[0];
-          const hShort = home.team?.shortDisplayName || home.athlete?.shortName || home.team?.name || 'Home', aShort = away.team?.shortDisplayName || away.athlete?.shortName || away.team?.name || 'Away';
-          const hId = String(home.team?.id || home.athlete?.id || home.id || ''), aId = String(away.team?.id || away.athlete?.id || away.id || '');
-          const hHeadshot = home.athlete?.headshot?.href || home.athlete?.headshot || (FIGHT_LEAGUES.has(lg.key) ? buildEspnHeadshotUrl('UFC', hId) : '');
-          const aHeadshot = away.athlete?.headshot?.href || away.athlete?.headshot || (FIGHT_LEAGUES.has(lg.key) ? buildEspnHeadshotUrl('UFC', aId) : '');
-          return {
-            id: ev.id, league: lg.key, path: lg.path, oddsKey: lg.oddsKey, state, time: timeStr,
-            venue: comp.venue?.fullName || 'TBD Venue', venueCity: [comp.venue?.address?.city, comp.venue?.address?.state].filter(Boolean).join(', '),
-            broadcast: comp.broadcasts?.[0]?.names?.[0] || comp.geoBroadcasts?.[0]?.media?.shortName || '', eventNote: comp.notes?.[0]?.headline || '',
-            oddsText: oddsObj?.details || '', oddsFav: oddsObj?.homeTeamOdds?.favorite ? 'home' : (oddsObj?.awayTeamOdds?.favorite ? 'away' : null),
-            homeML: typeof oddsObj?.homeTeamOdds?.moneyLine === 'number' ? oddsObj.homeTeamOdds.moneyLine : null,
-            awayML: typeof oddsObj?.awayTeamOdds?.moneyLine === 'number' ? oddsObj.awayTeamOdds.moneyLine : null,
-            leaders: [...extractLeadersFromArr(home.leaders, hShort, 'home'), ...extractLeadersFromArr(away.leaders, aShort, 'away')],
-            home: { id: hId, name: home.team?.displayName || home.athlete?.displayName || 'Home', short: hShort, location: home.team?.location || '', mascot: home.team?.name || home.athlete?.displayName || '', logo: home.team?.logo || '', headshot: hHeadshot, score: home.score ?? '', record: getRec(home, 'total') || home.records?.[0]?.summary || '', homeRecord: getRec(home, 'home') },
-            away: { id: aId, name: away.team?.displayName || away.athlete?.displayName || 'Away', short: aShort, location: away.team?.location || '', mascot: away.team?.name || away.athlete?.displayName || '', logo: away.team?.logo || '', headshot: aHeadshot, score: away.score ?? '', record: getRec(away, 'total') || away.records?.[0]?.summary || '', roadRecord: getRec(away, 'road') }
-          };
-        }).filter(Boolean);
-      } catch { return []; }
-    })),
-    fetchYesterdayB2B(currentDate),
-    loadAgentReport(true)
-  ]);
-
-  // Boxing/BKFC loads strictly on-demand via loadBoxingOnDemand() (0 Odds API credits on boot/poll)
-  const fightGames = (boxingLoaded && isSameDay(currentDate, new Date())) ? boxingGamesCache : [];
-
-  const espnFlat = espnResults.flat();
-  if (silent && espnFlat.length === 0 && allGames.length > 0) return;
-
-  allGames = [...espnFlat, ...fightGames].map(g => evaluateGame(g, dm));
-  window.allGames = allGames;
-  renderSportsBar(); renderFeed(); setupLivePolling();
-  const liveGames = allGames.filter(g => g.state === 'in' && g.path).slice(0, 8);
-  if (liveGames.length) { await Promise.all(liveGames.map(g => fetchGameSummary(g, true))); renderFeed(); }
-}
-
-function setupLivePolling() {
-  if (livePollTimer) clearInterval(livePollTimer);
-  if (allGames.some(g => g.state === 'in') && isSameDay(currentDate, new Date())) livePollTimer = setInterval(() => { if (!document.hidden) loadSlate(true); }, 30000);
-}
-document.addEventListener('visibilitychange', () => { if (!document.hidden && localStorage.getItem('aligniq_user')) setTimeout(() => loadSlate(true), 500); });
-
-async function fetchGameSummary(game, silent = false) {
-  if (!game.path) return null;
-  try {
-    const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${game.path}/summary?event=${game.id}`); if (!res.ok) return null;
-    const data = await res.json();
-    const officials = (data.gameInfo?.officials || []).map(o => o.displayName || o.fullName).filter(Boolean);
-    const homeId = String(data.header?.competitions?.[0]?.competitors?.find(c => c.homeAway === 'home')?.id || '');
-    const leaders = [];
-    (data.leaders || []).forEach(tl => {
-      const side = String(tl.team?.id || '') === homeId ? 'home' : 'away';
-      leaders.push(...extractLeadersFromArr(tl.leaders, tl.team?.shortDisplayName || (side === 'home' ? game.home.short : game.away.short), side));
-    });
-    const injuries = (data.injuries || []).flatMap(ti => {
-      const side = String(ti.team?.id || '') === homeId ? 'home' : 'away';
-      return (ti.injuries || []).slice(0, 8).map(inj => ({ team: ti.team?.shortDisplayName || '', teamSide: side, athleteId: String(inj.athlete?.id || ''), player: inj.athlete?.displayName || 'Player', status: inj.status || 'Listed', detail: inj.shortComment || inj.longComment || '' }));
-    });
-    const liveHomeWP = Array.isArray(data.winprobability) && data.winprobability.length ? data.winprobability[data.winprobability.length - 1].homeWinPercentage : null;
-    const liveEvents = [];
-    (data.plays || data.keyEvents || []).slice(-15).reverse().forEach(p => {
-      const txt = p.text || p.shortText || ''; if (!txt) return;
-      const clock = `${p.period?.displayValue || (p.period?.number ? `P${p.period.number}` : '')} ${p.clock?.displayValue || ''}`.trim();
-      let tag = null, impact = 0;
-      if (/injury|injured/i.test(txt)) { tag = 'INJURY'; impact = -3; }
-      else if (/red card|ejected|flagrant|technical/i.test(txt)) { tag = 'MAJOR FOUL'; impact = -3; }
-      else if (/foul|penalty|yellow card/i.test(txt)) { tag = 'FOUL/PEN'; impact = -1; }
-      else if (/turnover|interception|fumble|steal/i.test(txt)) { tag = 'TURNOVER'; impact = -2; }
-      else if (/touchdown|goal|three point|home run/i.test(txt)) { tag = 'BIG SCORE'; impact = 2; }
-      if (tag && liveEvents.length < 6) liveEvents.push({ tag, clock, text: txt, impact });
-    });
-    let news = data.news?.articles?.length ? data.news.articles : (data.article ? [data.article] : []);
-    if (!news.length) {
-      if (!leagueNewsCache[game.path]) { try { const nr = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${game.path}/news?limit=25`); if (nr.ok) leagueNewsCache[game.path] = (await nr.json()).articles || []; } catch {} }
-      const pool = leagueNewsCache[game.path] || [], k1 = (game.away.mascot || game.away.short || '').toLowerCase(), k2 = (game.home.mascot || game.home.short || '').toLowerCase();
-      news = pool.filter(a => `${a.headline || ''} ${a.description || ''}`.toLowerCase().includes(k1) || `${a.headline || ''} ${a.description || ''}`.toLowerCase().includes(k2)).slice(0, 6);
-      if (!news.length) news = pool.slice(0, 4);
+      const raw = JSON.parse(localStorage.getItem('aligniq_parlay_slip') || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch {
+      return [];
     }
-    summaryCache[game.id] = { officials, leaders, injuries, liveHomeWP, liveEvents, news: news.map(a => ({ headline: a.headline || 'ESPN Story', description: a.description || '', url: a.links?.web?.href || a.links?.mobile?.href || 'https://www.espn.com', published: a.published ? new Date(a.published).toLocaleDateString() : '' })) };
-    if (!silent && selectedGameId === game.id) { renderFeed(); renderDetailTab(); }
-    return summaryCache[game.id];
-  } catch { return null; }
-}
+  }
 
-// --- UI RENDERING ---
-function updateDateUI() {
-  const today = new Date(), isToday = isSameDay(currentDate, today);
-  const shortFmt = currentDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), fullFmt = currentDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-  document.getElementById('date-display').textContent = isToday ? `Today · ${shortFmt}` : fullFmt;
-  document.getElementById('today-btn').style.display = isToday ? 'none' : 'inline-block';
-  document.getElementById('date-picker').value = fmtISODate(currentDate);
-  document.getElementById('auth-date-badge').textContent = `LIVE SLATE · ${fullFmt.toUpperCase()}`;
-  document.getElementById('dm-pills').innerHTML = getDateMath(currentDate).nums.map(n => `<span class="dm-pill">${n}</span>`).join('');
-  document.getElementById('saved-count').textContent = savedIds.size;
-  const keyInp = document.getElementById('odds-api-key'); if (keyInp) keyInp.value = oddsApiKey;
-}
-function renderSportsBar() {
-  const counts = {}; allGames.forEach(g => { counts[g.league] = (counts[g.league] || 0) + 1; });
-  const activeLeagues = Object.keys(counts); if (activeSport !== 'All' && !counts[activeSport]) activeSport = 'All';
-  const boxingPill = (!boxingLoaded && oddsApiKey && isSameDay(currentDate, new Date()))
-    ? `<button class="sport-pill" onclick="loadBoxingOnDemand()">🥊 Boxing</button>`
-    : '';
-  document.getElementById('sports-bar').innerHTML = `<button class="sport-pill ${activeSport === 'All' ? 'active' : ''}" onclick="setSport('All')">All <span class="sport-count">${allGames.length}</span></button>` + activeLeagues.map(lg => `<button class="sport-pill ${activeSport === lg ? 'active' : ''}" onclick="setSport('${lg}')">${lg} <span class="sport-count">${counts[lg]}</span></button>`).join('') + boxingPill;
-  document.getElementById('live-count-badge').textContent = `${allGames.length} Games · ${activeLeagues.length} Sports`;
-}
-function renderUnderdogEmblem(g) {
-  if (!g.isUnderdogPick) return '';
-  const hvWarn = (isFeatureActive('strict_underdog_filter') && g.confidence < 65) ? `<span style="margin-left:5px;font-size:9.5px;color:#ef4444;font-weight:800;">⚠ HIGH VAR</span>` : '';
-  if (g.confidence >= 70) return `<span class="dog-emblem tier-3">👑 APEX DOG</span>${hvWarn}`;
-  if (g.confidence >= 60) return `<span class="dog-emblem tier-2">⚡ SHARP DOG</span>${hvWarn}`;
-  return `<span class="dog-emblem tier-1">🐶 LIVE DOG</span>${hvWarn}`;
-}
+  function saveSlip() {
+    try {
+      localStorage.setItem('aligniq_parlay_slip', JSON.stringify(state.slip));
+    } catch {}
+    const el = document.getElementById('saved-count');
+    if (el) el.textContent = String(state.slip.length);
+  }
 
-function renderFeed() {
-  const dm = getDateMath(currentDate); allGames = allGames.map(g => evaluateGame(g, dm));
-  window.allGames = allGames;
-  const graded = allGames.filter(g => g.grade), banner = document.getElementById('accuracy-banner');
-  if (graded.length) {
-    const wins = graded.filter(g => g.grade === 'WON').length;
-    document.getElementById('acc-record').textContent = `Graded Picks: ${wins}–${graded.length - wins}`;
-    document.getElementById('acc-pct').textContent = `${Math.round((wins / graded.length) * 100)}%`;
-    banner.classList.add('show');
-  } else banner.classList.remove('show');
+  // --- 4-CIPHER GEMATRIA & DAILY NUMEROLOGY ---
 
-  const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
-  let list = activeSport === 'All' ? allGames : allGames.filter(g => g.league === activeSport);
-  if (filterMode === 'upcoming') list = list.filter(g => g.state === 'pre');
-  else if (filterMode === 'live') list = list.filter(g => g.state === 'in');
-  else if (filterMode === 'high') list = list.filter(g => g.confidence >= 70);
-  else if (filterMode === 'gem') list = list.filter(g => g.hitsCount >= 2);
-  if (q) list = list.filter(g => `${g.away.name} ${g.home.name} ${g.venue} ${g.broadcast} ${g.league}`.toLowerCase().includes(q));
-  list = list.sort((a, b) => b.confidence - a.confidence);
+  function reduceDigit(n) {
+    let val = Math.abs(Math.round(Number(n) || 0));
+    while (val > 9 && val !== 11 && val !== 22 && val !== 33) {
+      val = String(val)
+        .split('')
+        .reduce((acc, ch) => acc + Number(ch), 0);
+    }
+    return val;
+  }
 
-  const feed = document.getElementById('games-feed');
-  if (!list.length) { feed.innerHTML = '<div class="empty-state">No games match this filter. Try another date, filter, or use <strong>Custom Scan</strong>.</div>'; return; }
+  function computeGematria(text) {
+    const clean = String(text || '').replace(/[^A-Za-z]/g, '').toUpperCase();
+    let ordinal = 0;
+    let reduction = 0;
+    let revOrdinal = 0;
+    let revReduction = 0;
 
-  feed.innerHTML = list.map(g => {
-    const tier = g.confidence >= 70 ? 'high' : g.confidence >= 52 ? 'mid' : 'low', barColor = tier === 'high' ? '#00d285' : tier === 'mid' ? '#f59e0b' : '#64748b';
-    const isSaved = savedIds.has(g.id), showScore = g.state === 'in' || g.state === 'post', isFight = FIGHT_LEAGUES.has(g.league);
-    let flashClass = '';
-    if (g.state === 'in' && prevConfMap[g.id] !== undefined && g.confidence !== prevConfMap[g.id]) flashClass = g.confidence > prevConfMap[g.id] ? 'flash-up' : 'flash-down';
-    prevConfMap[g.id] = g.confidence;
+    for (let i = 0; i < clean.length; i++) {
+      const pos = clean.charCodeAt(i) - 64;
+      const rpos = 27 - pos;
+      ordinal += pos;
+      reduction += ((pos - 1) % 9) + 1;
+      revOrdinal += rpos;
+      revReduction += ((rpos - 1) % 9) + 1;
+    }
 
-    const awayMedia = isFight ? renderAvatar(g.away.name, g.away.headshot, 26) : (g.away.logo ? `<img class="team-logo" src="${g.away.logo}" alt="" />` : '');
-    const homeMedia = isFight ? renderAvatar(g.home.name, g.home.headshot, 26) : (g.home.logo ? `<img class="team-logo" src="${g.home.logo}" alt="" />` : '');
-    const edgePill = renderEdgeBadge(g.confidence, g.fairProbPick);
+    return {
+      ordinal,
+      reduction,
+      reverseOrdinal: revOrdinal,
+      reverseReduction: revReduction
+    };
+  }
 
-    return `
-      <div class="game-card ${g.state === 'in' ? 'is-live' : ''}" onclick="openGameDetail('${g.id}')">
-        <div class="card-top">
-          <div class="card-meta">
-            <span class="league-tag">${g.league}</span>
-            ${g.state === 'in' ? `<span class="live-tag"><span class="pulse-dot red"></span>LIVE</span>` : ''}
-            ${g.grade ? `<span class="grade-tag ${g.grade.toLowerCase()}">${g.grade}</span>` : ''}
-            <span class="meta-text">${g.time}</span>
-          </div>
-          <div class="card-top-right">
-            <span class="hits-tag ${g.hitsCount < 2 ? 'muted' : ''}">${g.hitsCount >= 2 ? `${g.hitsCount} Hits` : `< 2 Refs`}</span>
-            <button class="star-btn ${isSaved ? 'saved' : ''}" onclick="toggleSave(event, '${g.id}')">${isSaved ? '★' : '☆'}</button>
-          </div>
-        </div>
-        <div class="card-mid">
-          <div class="teams-col">
-            <div class="team-row">
-              <div class="team-left"><span class="pick-dot ${g.pickSide === 'away' ? 'active' : ''}"></span>${awayMedia}<span class="team-name">${g.away.name}${g.awayB2B ? ' <span style="font-size:10px;color:#f59e0b;font-weight:800;">B2B</span>' : ''}</span></div>
-              <div class="team-right"><span class="team-rec">${g.away.record || '—'}</span>${showScore ? `<span class="team-score">${g.away.score}</span>` : ''}</div>
-            </div>
-            <div class="team-row">
-              <div class="team-left"><span class="pick-dot ${g.pickSide === 'home' ? 'active' : ''}"></span>${homeMedia}<span class="team-name">${g.home.name}${g.homeB2B ? ' <span style="font-size:10px;color:#f59e0b;font-weight:800;">B2B</span>' : ''}</span></div>
-              <div class="team-right"><span class="team-rec">${g.home.record || '—'}</span>${showScore ? `<span class="team-score">${g.home.score}</span>` : ''}</div>
-            </div>
-          </div>
-          <div style="display:flex;flex-direction:column;align-items:flex-end;">
-            <div class="conf-box ${tier} ${flashClass}"><span class="conf-num">${g.confidence}%</span><span class="conf-lbl">CONF</span></div>
-            ${edgePill}
-          </div>
-        </div>
-        <div class="card-sub-info"><span>${g.venue}${g.broadcast ? ' · ' + g.broadcast : ''}</span><span>${g.oddsText || ''}</span></div>
-        <div class="card-foot"><span class="pick-text ${tier === 'high' ? 'high' : ''}">Pick: ${g.pickLabel}${renderUnderdogEmblem(g)}</span><span class="decode-link">Scales, +EV &amp; Sources ›</span></div>
-        <div class="meter-track"><div class="meter-fill ${flashClass}" style="width:${g.confidence}%;background:${barColor};"></div></div>
+  function computeDateNumerology(isoDate) {
+    const [y, m, d] = (isoDate || getTodayEtStr()).split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    const startOfYear = new Date(Date.UTC(y, 0, 1));
+    const dayOfYear = Math.floor((dt - startOfYear) / 86400000) + 1;
+    const isLeap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+    const daysLeft = (isLeap ? 366 : 365) - dayOfYear;
+
+    const yShort = y % 100;
+    const digitSum = (num) =>
+      String(num)
+        .split('')
+        .reduce((a, c) => a + Number(c), 0);
+
+    const fullSum = m + d + Math.floor(y / 100) + yShort;
+    const shortSum = m + d + yShort;
+    const reducedSum = digitSum(m) + digitSum(d) + digitSum(y);
+    const lifePath = reduceDigit(reducedSum);
+
+    const targets = [...new Set([fullSum, shortSum, reducedSum, lifePath, dayOfYear, daysLeft, m + d])].sort(
+      (a, b) => a - b
+    );
+
+    return {
+      date: isoDate,
+      fullSum,
+      shortSum,
+      reducedSum,
+      lifePath,
+      dayOfYear,
+      daysLeft,
+      targets
+    };
+  }
+
+  function scoreTeamSignals(teamName, isoDate, venue = '') {
+    const ciphers = computeGematria(teamName);
+    const dm = computeDateNumerology(isoDate);
+    const targetSet = new Set(dm.targets);
+    const matches = [];
+    let score = 18;
+
+    Object.entries(ciphers).forEach(([cipher, val]) => {
+      const red = reduceDigit(val);
+      if (targetSet.has(val)) {
+        score += 24;
+        matches.push({ cipher, value: val, type: 'Exact Date Target' });
+      } else if (targetSet.has(red)) {
+        score += 11;
+        matches.push({ cipher, value: val, reduced: red, type: 'Reduced Target' });
+      }
+    });
+
+    if (venue) {
+      const vCiphers = computeGematria(venue);
+      Object.entries(ciphers).forEach(([cipher, val]) => {
+        if (val > 0 && val === vCiphers[cipher]) {
+          score += 10;
+          matches.push({ cipher, value: val, type: 'Venue Mirror' });
+        }
+      });
+    }
+
+    return {
+      score: Math.min(100, Math.round(score * 10) / 10),
+      ciphers,
+      matches,
+      targets: dm.targets
+    };
+  }
+
+  // --- COUNCIL REPORT & WEIGHT SYNC ---
+
+  async function syncCouncilMetadata() {
+    try {
+      const [repRes, cfgRes] = await Promise.all([
+        fetch(`./agent_report.json?t=${Date.now()}`, { cache: 'no-store' }),
+        fetch(`./algo_config.json?t=${Date.now()}`, { cache: 'no-store' })
+      ]);
+      if (repRes.ok) state.agentReport = await repRes.json();
+      if (cfgRes.ok) state.algoConfig = await cfgRes.json();
+    } catch {}
+
+    const rep = state.agentReport || {};
+    const cfg = state.algoConfig || {};
+
+    if (cfg.weights || rep.weights) {
+      state.councilWeights = { ...(rep.weights || {}), ...(cfg.weights || {}) };
+    }
+    if (cfg.league_weights || rep.league_weights) {
+      state.councilLeagueWeights = { ...(rep.league_weights || {}), ...(cfg.league_weights || {}) };
+    }
+
+    updateAccuracyBanner();
+    updateAgentStatusBox();
+    syncSlidersToActiveWeights();
+  }
+
+  function updateAccuracyBanner() {
+    const recEl = document.getElementById('acc-record');
+    const pctEl = document.getElementById('acc-pct');
+    const subEl = document.getElementById('acc-sub');
+    if (!recEl || !pctEl) return;
+
+    const rep = state.agentReport || {};
+    const bt = rep.backtest_500plus_summary || {};
+    const wins = Number(rep.wins ?? 0);
+    const losses = Number(rep.losses ?? 0);
+    const wr = Number(rep.win_rate ?? 0);
+
+    recEl.textContent = `Graded Picks: ${wins}–${losses}`;
+    pctEl.textContent = `${wr}%`;
+    if (subEl) {
+      subEl.textContent = bt.sample_size
+        ? `Backtest (${bt.sample_size} games): ${bt.win_rate_pct}% WR · Tap for boardroom dossiers`
+        : 'Tap to inspect boardroom dossiers, boxscores & locked odds';
+    }
+  }
+
+  function updateAgentStatusBox() {
+    const box = document.getElementById('agent-status-box');
+    if (!box) return;
+
+    const rep = state.agentReport || {};
+    const bt = rep.backtest_500plus_summary || {};
+    const health = rep.platform_health || {};
+    const w = state.customWeights || state.councilWeights;
+
+    const healthBadge = health.score ? ` · Council Health ${health.score}/100 (${health.grade})` : '';
+    const btLine = bt.sample_size
+      ? `500+ Backtest: <strong>${esc(bt.sample_size)} games</strong> (${esc(bt.win_rate_pct)}% WR, Brier ${esc(bt.brier_score ?? 'N/A')}) · `
+      : '';
+
+    box.innerHTML = `
+      <strong>12-Agent Council Active${esc(healthBadge)}</strong>
+      <div style="margin-top:3px;font-size:11px;line-height:1.4;">
+        ${btLine}60d Live: <strong>${esc(rep.record || '0-0')}</strong> (${esc(rep.win_rate ?? 0)}%) ·
+        Active Weights: <strong>${esc(w.gem)}% Sig / ${esc(w.h2h)}% Odds / ${esc(w.ros)}% Form</strong>
       </div>
     `;
-  }).join('');
-}
+  }
 
-// --- ALGO VISUALS & DIAGRAMS ---
-function renderAlgoVisuals(g) {
-  const w = g.activeW || PHASE4_DEFAULT_WEIGHTS;
-  const gateStatus = g.isUnderdogPick
-    ? { label: 'LIVE UNDERDOG PASSED', color: '#00d285', desc: 'Close market + multi-signal confirmation unlocked.' }
-    : g.dogGateTriggered
-    ? { label: 'LONGSHOT BLOCKED', color: '#f59e0b', desc: 'Gate prevented low-conviction underdog flip; favorite held.' }
-    : { label: 'MARKET FAVORITE ALIGNED', color: '#38bdf8', desc: 'Normalized pillars agree with market favorite.' };
-  const moveColor = g.pickLineMove >= 3 ? '#00d285' : g.pickLineMove <= -3 ? '#ef4444' : '#8b95a5';
-  const moveText = g.pickLineMove > 0 ? `+${g.pickLineMove}% Sharp Steam` : g.pickLineMove < 0 ? `${g.pickLineMove}% Drift` : 'Flat (0%)';
+  function syncSlidersToActiveWeights() {
+    const w = state.customWeights || state.councilWeights;
+    const gEl = document.getElementById('w-gem');
+    const hEl = document.getElementById('w-h2h');
+    const rEl = document.getElementById('w-ros');
+    if (gEl) gEl.value = w.gem;
+    if (hEl) hEl.value = w.h2h;
+    if (rEl) rEl.value = w.ros;
+    const gv = document.getElementById('w-gem-val');
+    const hv = document.getElementById('w-h2h-val');
+    const rv = document.getElementById('w-ros-val');
+    if (gv) gv.textContent = `${w.gem}%`;
+    if (hv) hv.textContent = `${w.h2h}%`;
+    if (rv) rv.textContent = `${w.ros}%`;
+  }
 
-  return `
-    <div style="background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.28);border-radius:14px;padding:12px;margin-bottom:10px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong style="font-size:12px;color:#38bdf8;">⚖️ ${g.league} Normalized Pillar Scale</strong>
-        <span style="font-size:10px;color:#8b95a5;">${w.gem}% Signals · ${w.h2h}% Odds · ${w.ros}% Form</span>
-      </div>
-      <div style="display:flex;height:9px;border-radius:999px;overflow:hidden;background:#1e293b;margin-bottom:10px;">
-        <div style="width:${w.gem}%;background:#a78bfa;"></div><div style="width:${w.h2h}%;background:#38bdf8;"></div><div style="width:${w.ros}%;background:#00d285;"></div>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:11px;">
-        <div style="background:#06090f;border-radius:8px;padding:6px;border:1px solid #1e293b;"><div style="color:#a78bfa;font-weight:800;">${g.gemScore}</div><div style="color:#8b95a5;font-size:9.5px;">Signals</div></div>
-        <div style="background:#06090f;border-radius:8px;padding:6px;border:1px solid #1e293b;"><div style="color:#38bdf8;font-weight:800;">${g.normH2HPick}</div><div style="color:#8b95a5;font-size:9.5px;">Norm Odds</div></div>
-        <div style="background:#06090f;border-radius:8px;padding:6px;border:1px solid #1e293b;"><div style="color:#00d285;font-weight:800;">${g.rosScore}</div><div style="color:#8b95a5;font-size:9.5px;">Form/Rest</div></div>
-      </div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-      <div style="background:rgba(15,23,42,0.85);border:1px solid #1e2d47;border-radius:12px;padding:10px;">
-        <div style="font-size:10px;color:#8b95a5;font-weight:700;margin-bottom:6px;">🏟️ HOME / ROAD SPLITS</div>
-        <div style="font-size:11px;display:flex;justify-content:space-between;"><span>${g.home.short} (Home)</span><strong>${g.homeSplitPct}%</strong></div>
-        <div style="height:5px;background:#1e293b;border-radius:999px;margin:3px 0 6px;overflow:hidden;"><div style="height:100%;width:${g.homeSplitPct}%;background:#38bdf8;"></div></div>
-        <div style="font-size:11px;display:flex;justify-content:space-between;"><span>${g.away.short} (Road)</span><strong>${g.awaySplitPct}%</strong></div>
-        <div style="height:5px;background:#1e293b;border-radius:999px;margin-top:3px;overflow:hidden;"><div style="height:100%;width:${g.awaySplitPct}%;background:#a78bfa;"></div></div>
-      </div>
-      <div style="background:rgba(15,23,42,0.85);border:1px solid #1e2d47;border-radius:12px;padding:10px;">
-        <div style="font-size:10px;color:#8b95a5;font-weight:700;margin-bottom:6px;">⚡ LINE MOVE &amp; REST</div>
-        <div style="font-size:11px;margin-bottom:6px;">Steam: <strong style="color:${moveColor};">${moveText}</strong></div>
-        <div style="font-size:11px;">Rest: <strong>${g.homeB2B ? `${g.home.short} B2B (-6)` : g.awayB2B ? `${g.away.short} B2B (-6)` : 'Both Rested'}</strong></div>
-      </div>
-    </div>
-    <div style="background:rgba(15,23,42,0.85);border:1px solid ${gateStatus.color};border-radius:12px;padding:10px;margin-bottom:10px;">
-      <strong style="font-size:11px;color:${gateStatus.color};">🛡️ UNDERDOG GATE: ${gateStatus.label}</strong>
-      <div style="font-size:11px;color:#cbd5e1;margin-top:3px;">${gateStatus.desc}</div>
-    </div>
-  `;
-}
+  window.syncOwnerAlgoLock = function () {
+    updateAgentStatusBox();
+  };
 
-// --- DETAIL MODAL ---
-async function openGameDetail(id) {
-  selectedGameId = id; oddsViewSide = 'pick';
-  const g = allGames.find(x => x.id === id); if (!g) return;
-  document.getElementById('detail-title').textContent = `${g.away.short} @ ${g.home.short}`;
-  document.getElementById('tab-ros-btn').textContent = FIGHT_LEAGUES.has(g.league) ? 'Fight IQ' : 'Health';
-  document.getElementById('detail-modal').classList.add('open');
-  currentTab = 'odds';
-  document.querySelectorAll('#detail-tabs .tab-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
-  renderDetailTab();
+  window.toggleTuner = function () {
+    const panel = document.getElementById('tuner-panel');
+    if (!panel) return;
+    panel.classList.toggle('open');
+  };
 
-  const tasks = [g.oddsKey ? fetchOddsForSport(g.oddsKey) : Promise.resolve(), g.path ? fetchGameSummary(g, false) : Promise.resolve()];
-  if (g.path && !FIGHT_LEAGUES.has(g.league)) { if (g.home?.id) tasks.push(fetchTeamSchedule(g.path, g.home.id)); if (g.away?.id) tasks.push(fetchTeamSchedule(g.path, g.away.id)); }
-  await Promise.all(tasks);
-  if (selectedGameId === id) { renderFeed(); renderDetailTab(); }
-}
-function switchTab(tab, btn) { currentTab = tab; document.querySelectorAll('#detail-tabs .tab-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderDetailTab(); }
-function setOddsSide(side) { oddsViewSide = side; renderDetailTab(); }
-function saveExtraContext(id) { customContextMap[id] = { artist: document.getElementById('ctx-artist').value.trim(), song: document.getElementById('ctx-song').value.trim(), extra: document.getElementById('ctx-extra').value.trim() }; localStorage.setItem('aligniq_ctx', JSON.stringify(customContextMap)); renderFeed(); renderDetailTab(); }
-function saveFightIntel(id) { fightIntelMap[id] = { awayCutPen: Number(document.getElementById('fi-away-cut').value || 0), awayInjPen: Number(document.getElementById('fi-away-inj').value || 0), homeCutPen: Number(document.getElementById('fi-home-cut').value || 0), homeInjPen: Number(document.getElementById('fi-home-inj').value || 0), notes: document.getElementById('fi-notes').value.trim() }; localStorage.setItem('aligniq_fight_intel', JSON.stringify(fightIntelMap)); renderFeed(); renderDetailTab(); }
+  window.onWeightChange = function () {
+    const gem = Number(document.getElementById('w-gem')?.value ?? 10);
+    const h2h = Number(document.getElementById('w-h2h')?.value ?? 60);
+    const ros = Number(document.getElementById('w-ros')?.value ?? 30);
+    state.customWeights = { gem, h2h, ros };
+    syncSlidersToActiveWeights();
+    updateAgentStatusBox();
+    recomputeAllGameScores();
+    renderFeed();
+  };
 
-function renderHitRateCard(title, games, srcIdx) {
-  if (!games || !games.length) return '';
-  const wins = games.filter(x => x.won).length, pct = Math.round((wins / games.length) * 100), cls = pct >= 65 ? 'green' : pct >= 45 ? 'yellow' : 'red';
-  const maxM = Math.max(10, ...games.map(x => Math.abs(x.margin)));
-  return `<div class="hr-card" onclick="triggerSource(${srcIdx}, event)"><div class="hr-top"><span class="hr-label">${title} (${wins}-${games.length - wins}) ↗</span><span class="hr-pct ${cls}">${pct}%</span></div><div class="hr-bars">${games.map(x => `<div class="hr-bar-col"><div class="hr-bar ${x.won ? 'w' : 'l'}" style="height:${Math.max(18, Math.min(100, Math.round((Math.abs(x.margin) / maxM) * 100)))}%"></div><span class="hr-bar-lbl">${x.won ? 'W' : 'L'}</span></div>`).join('')}</div></div>`;
-}
-function findPlayerHeadshot(playerName, game) {
-  const norm = s => String(s || '').toLowerCase().replace(/[^a-z]/g, ''), target = norm(playerName);
-  const leader = (game.allLeaders || []).find(l => norm(l.name) === target || norm(l.name).includes(target) || target.includes(norm(l.name)));
-  return leader?.headshot || (leader?.id ? buildEspnHeadshotUrl(game.league, leader.id) : '');
-}
+  window.resetToAgentWeights = function () {
+    state.customWeights = null;
+    syncSlidersToActiveWeights();
+    updateAgentStatusBox();
+    recomputeAllGameScores();
+    renderFeed();
+  };
 
-function renderDetailTab() {
-  sourceRegistry = [];
-  const g = allGames.find(x => x.id === selectedGameId); if (!g) return;
-  const sum = summaryCache[g.id], ctx = customContextMap[g.id] || { artist: '', song: '', extra: '' }, body = document.getElementById('detail-body');
-  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || ''), gameSrcUrl = espnGameUrl(g);
-  const oddsEv = g.oddsEventDirect || matchGameInOdds(g, oddsSportCache[g.oddsKey]?.data || []);
-  const oddsAnalysis = analyzeOddsEvent(oddsEv, g.home, g.away);
+  // --- ESPN & ODDS API INGESTION ---
 
-  if (currentTab === 'odds') {
-    const oppSide = g.pickSide === 'home' ? 'away' : 'home', oppTeam = oppSide === 'home' ? g.home : g.away;
-    const showHome = (oddsViewSide === 'pick' && g.pickSide === 'home') || (oddsViewSide === 'opp' && oppSide === 'home');
-    const rows = showHome ? oddsAnalysis.homeRows : oddsAnalysis.awayRows, fairProb = Math.round((showHome ? oddsAnalysis.fairHome : oddsAnalysis.fairAway) * 100);
-    const openedPrice = oddsAnalysis.opened ? (showHome ? oddsAnalysis.opened.home : oddsAnalysis.opened.away) : null;
-    const refreshBtn = (window.ALIGNIQ_IS_OWNER && g.oddsKey) ? `<button class="odds-side-btn" style="flex:0 0 auto;padding:0 10px;border-color:rgba(56,189,248,0.45);color:var(--blue);" onclick="forceRefreshSelectedOdds()" title="Bypass 15m cache for live prices">↻ Live</button>` : '';
-    const arbHtml = oddsAnalysis.arb ? `<div class="proof-item arb-box"><strong>⚡ ARBITRAGE FOUND (+${oddsAnalysis.arb.roi.toFixed(2)}% Guaranteed ROI)</strong><div class="proof-sub">Bet $${oddsAnalysis.arb.stakeHome.toFixed(0)} on ${g.home.short} (${oddsAnalysis.arb.homeBook} ${oddsAnalysis.arb.homePrice > 0 ? '+' : ''}${oddsAnalysis.arb.homePrice}) &amp; $${oddsAnalysis.arb.stakeAway.toFixed(0)} on ${g.away.short} (${oddsAnalysis.arb.awayBook} ${oddsAnalysis.arb.awayPrice > 0 ? '+' : ''}${oddsAnalysis.arb.awayPrice}) → +$${oddsAnalysis.arb.profit100.toFixed(2)} guaranteed profit.</div></div>` : '';
-    const emptyMsg = `<div class="proof-item warn"><strong>No Live Multi-Book Lines Found Yet</strong><div class="proof-sub">This game may be finished or off the board.</div></div>`;
-    const listHtml = rows.length ? rows.map((r, idx) => {
-      const safeLink = (r.link || '').replace(/'/g, ''), hasIosApp = Boolean(SPORTSBOOK_LINKS[r.key]?.ios);
-      const evBadge = r.ev >= 0.5 ? `<span class="ev-badge">+${r.ev.toFixed(1)}% EV</span>` : '';
-      const moveBadge = (openedPrice && openedPrice !== r.price && idx === 0) ? `<span class="move-badge">Open ${openedPrice > 0 ? '+' + openedPrice : openedPrice} → Now ${r.price > 0 ? '+' + r.price : r.price}</span>` : '';
-      const subHtml = (isIOS && hasIosApp) ? `<button class="get-app-btn" onclick="openAppStore(event, '${r.key}')">Get App</button><span>Implied ${r.cents}¢ · Fair ${fairProb}¢</span>` : `<span>Tap to open game · Implied ${r.cents}¢ · Fair ${fairProb}¢</span>`;
-      const kellyHtml = r.ev >= 0.5 ? renderKellySizer(fairProb, r.price) : '';
-      return `<div class="book-row ${idx === 0 ? 'best' : ''}" onclick="openSportsbook('${r.key}', '${safeLink}')"><div class="book-left"><div class="book-name">${r.title}${idx === 0 ? '<span class="best-badge">BEST PAYOUT</span>' : ''}${evBadge}${moveBadge}</div><div class="book-sub">${subHtml}</div>${kellyHtml}</div><div class="book-right"><div class="book-odds">${r.price > 0 ? '+' + r.price : r.price}</div><div class="book-payout">+$${r.profit100.toFixed(0)} on $100</div></div></div>`;
-    }).join('') : emptyMsg;
-    body.innerHTML = `<div class="odds-toggle"><button class="odds-side-btn ${oddsViewSide === 'pick' ? 'active' : ''}" onclick="setOddsSide('pick')">Pick: ${g.pickedTeam.short}</button><button class="odds-side-btn ${oddsViewSide === 'opp' ? 'active' : ''}" onclick="setOddsSide('opp')">Opp: ${oppTeam.short}</button>${refreshBtn}</div>${arbHtml}${listHtml}`;
-  } else if (currentTab === 'props') {
-    if (!LEAGUES.find(l => l.key === g.league)?.propMarkets) { body.innerHTML = `<div class="proof-item warn"><strong>Player Props Not Available for ${g.league}</strong><div class="proof-sub">On-demand Player Props &amp; DFS are supported for NBA, NFL, NHL, MLB, NCAAF, NCAAB &amp; WNBA.</div></div>`; return; }
-    const cached = propsEventCache[g.id];
-    if (!cached) { body.innerHTML = `<div class="proof-item"><strong>On-Demand Player Props &amp; DFS</strong><div class="proof-sub">Pulls live player lines from DraftKings, FanDuel, BetMGM, Caesars, Fanatics, theScore Bet, PrizePicks, Underdog, ParlayPlay &amp; Pick6.</div></div><button class="primary-btn" onclick="loadPropsForSelectedGame()">Load Live Player Props &amp; DFS</button>`; return; }
-    if (cached.error) { body.innerHTML = `<div class="proof-item warn"><strong>${cached.error}</strong></div><button class="secondary-btn" onclick="delete propsEventCache['${g.id}']; loadPropsForSelectedGame();">Retry</button>`; return; }
-    const propRows = [];
-    (cached.data?.bookmakers || []).forEach(bm => (bm.markets || []).forEach(mkt => (mkt.outcomes || []).forEach(out => {
-      if (out.name === 'Over' || out.name === 'Yes') propRows.push({ player: out.description || 'Player', market: mkt.key.replace(/^player_|^batter_|^pitcher_/, '').replace(/_/g, ' ').toUpperCase(), point: out.point ?? '', side: out.name, price: out.price, profit100: americanToProfit100(out.price), bookKey: bm.key, bookTitle: SPORTSBOOK_LINKS[bm.key]?.name || bm.title, link: out.link || mkt.link || bm.link || '' });
-    })));
-    propRows.sort((a, b) => b.profit100 - a.profit100);
-    body.innerHTML = propRows.length ? propRows.slice(0, 35).map(p => {
-      const avatar = renderAvatar(p.player, findPlayerHeadshot(p.player, g), 34);
-      return `<div class="book-row" onclick="openSportsbook('${p.bookKey}', '${(p.link || '').replace(/'/g, '')}')"><div class="book-left" style="display:flex;align-items:center;gap:10px;">${avatar}<div style="min-width:0;"><div class="book-name">${p.player} <span class="ev-badge">${p.side} ${p.point} ${p.market}</span></div><div class="book-sub">${p.bookTitle} · Tap to open app</div></div></div><div class="book-right"><div class="book-odds">${p.price > 0 ? '+' + p.price : p.price}</div><div class="book-payout">+$${p.profit100.toFixed(0)} on $100</div></div></div>`;
-    }).join('') : `<div class="proof-item warn"><strong>No Player Props Posted Yet</strong></div>`;
-  } else if (currentTab === 'trends') {
-    const sched = g.path && g.pickedTeam?.id ? scheduleCache[`${g.path}_${g.pickedTeam.id}`] : null, l5 = sched ? sched.slice(-5) : null, l10 = sched ? sched.slice(-10) : null;
-    const schedLabel = FIGHT_LEAGUES.has(g.league) ? `${g.pickedTeam.name} Official Fighter Profile` : `${g.pickedTeam.name} Official Schedule & Scores`;
-    const schedSrc = registerSources(`${g.pickedTeam.short} Verified Profile`, [{ platform: 'ESPN PROFILE', title: schedLabel, sub: 'Verified sport-specific record', url: espnTeamScheduleUrl(g, g.pickedTeam.id) }, { platform: 'ESPN MATCHUP', title: `${g.away.short} @ ${g.home.short} Gamecast`, sub: 'Live splits & boxscore', url: gameSrcUrl }]);
-    const bullSrc = registerSources(`${g.pickedTeam.short} Matchup Proof`, [{ platform: 'ESPN GAMECAST', title: `${g.away.name} vs ${g.home.name}`, sub: 'Official records, odds & play-by-play', url: gameSrcUrl }, ...buildSocialAndNewsSources(`${g.pickedTeam.name} ${g.league}`, `matchup preview`, sum?.news)]);
-    const bestRow = g.pickSide === 'home' ? oddsAnalysis.homeRows[0] : oddsAnalysis.awayRows[0], bulls = [], bears = [];
-    if (g.isUnderdogPick) bulls.push(`Live Underdog passed the Agreement Gate (close market + confirmed form/sharp-move edge).`);
-    if (g.dogGateTriggered) bulls.push(`Underdog Agreement Gate blocked a low-conviction longshot override and held the market favorite.`);
-    if (g.pickLineMove >= 3) bulls.push(`Sharp Line Movement: ${g.pickedTeam.short}'s implied odds strengthened by +${g.pickLineMove}% since open.`);
-    const pickB2B = g.pickSide === 'home' ? g.homeB2B : g.awayB2B, oppB2B = g.pickSide === 'home' ? g.awayB2B : g.homeB2B;
-    if (oppB2B && !pickB2B) bulls.push(`Rest Advantage: Opponent is on a back-to-back (B2B) fatigue spot (-6 pt penalty applied).`);
-    if (pickB2B && !oppB2B) bears.push(`Rest Risk: ${g.pickedTeam.short} is playing on a back-to-back (B2B) with a -6 pt fatigue deduction.`);
-    if (g.hasScaledOdds) bulls.push(`Scaled No-Vig Fair Odds give ${g.pickedTeam.short} a ${g.fairProbPick}% consensus win probability (normalized in CONF %).`);
-    if (g.hitsCount >= 2) bulls.push(`Strong Pattern Signal convergence (${g.hitsCount} matching references across 4 ciphers).`); else bears.push(`Signal threshold not met (${g.hitsCount}/2 hits) — relying on Normalized Fair Odds, Splits & Rest.`);
-    if (bestRow && bestRow.ev >= 0.5) bulls.push(`Positive EV edge: ${bestRow.title} is paying +${bestRow.ev.toFixed(1)}% above fair market consensus.`);
-    if (g.fightIQ?.hasData && g.fightIQ.edge !== 0) { const favSide = g.fightIQ.edge > 0 ? 'home' : 'away'; if (favSide === g.pickSide) bulls.push(`Fight IQ edge (+${Math.abs(g.fightIQ.edge)} pts) from striking defense, absorbed rate & reach.`); else bears.push(`Opponent holds a +${Math.abs(g.fightIQ.edge)} pt striking defense / reach advantage.`); }
-    if (g.oppInjuryBonus >= 10) bulls.push(`Opponent missing key star production (+${g.oppInjuryBonus} pt health edge).`);
-    if (g.injuryPenalty >= 10) bears.push(`Picked side has significant star/injury/cut risk (-${g.injuryPenalty} pt deduction).`);
-    if (l5 && l5.filter(x => x.won).length >= 4) bulls.push(`${g.pickedTeam.short} is hot — won ${l5.filter(x => x.won).length} of their last ${l5.length} games.`);
-    if (l5 && l5.filter(x => x.won).length <= 1) bears.push(`Recent form concern — ${g.pickedTeam.short} won only ${l5.filter(x => x.won).length} of their last ${l5.length}.`);
-    if (!bulls.length) bulls.push(`Composite model (${g.confidence}%) favors ${g.pickedTeam.short} using ${g.league} league weights.`);
-    if (!bears.length) bears.push(`Standard matchup variance — check live line movement in Best Odds before locking in.`);
-    const chartsHtml = sched && sched.length ? `<div class="hr-grid">${renderHitRateCard(`${g.pickedTeam.short} Last 5`, l5, schedSrc.idx)}${renderHitRateCard(`${g.pickedTeam.short} Last 10`, l10, schedSrc.idx)}</div>` : `<div class="proof-item clickable-ref" onclick="triggerSource(${schedSrc.idx}, event)"><span class="src-chip">🔗 ${schedSrc.count} Sources</span><strong>Hit-Rate Form</strong><div class="proof-sub">${g.away.short} (${g.away.record || '—'}) vs ${g.home.short} (${g.home.record || '—'}) · Fair Win Prob: ${g.fairProbPick}%</div></div>`;
-    const eventsHtml = g.liveEvents.map(ev => { const evSrc = registerSources(`Live Play: ${ev.tag}`, [{ platform: 'ESPN PLAY-BY-PLAY', title: ev.text, sub: ev.clock, url: gameSrcUrl }]); return `<div class="proof-item clickable-ref ${ev.impact < 0 ? 'danger' : ''}" onclick="triggerSource(${evSrc.idx}, event)"><span class="src-chip">🔗 Source ↗</span><strong>[${ev.tag}] ${ev.clock}</strong> (${ev.impact > 0 ? '+' : ''}${ev.impact}% shift)<div class="proof-sub">${ev.text}</div></div>`; }).join('');
-    body.innerHTML = `${renderAlgoVisuals(g)}${chartsHtml}<div class="proof-item clickable-ref" onclick="triggerSource(${bullSrc.idx}, event)"><span class="src-chip">🔗 ${bullSrc.count} Sources</span><strong>🤖 AI Breakdown — Why ${g.pickedTeam.short} Hits</strong>${bulls.map(b => `<div class="proof-sub">• ${b}</div>`).join('')}</div><div class="proof-item warn clickable-ref" onclick="triggerSource(${bullSrc.idx}, event)"><span class="src-chip">🔗 ${bullSrc.count} Sources</span><strong>⚠ Main Risk Factors</strong>${bears.map(b => `<div class="proof-sub">• ${b}</div>`).join('')}</div>${sum?.officials?.length ? `<div class="proof-item clickable-ref" onclick="triggerSource(${bullSrc.idx}, event)"><span class="src-chip">🔗 Sources</span><strong>Officials:</strong> ${sum.officials.join(', ')}</div>` : ''}${eventsHtml}`;
-  } else if (currentTab === 'gem') {
-    const hitsHtml = g.primaryHits.length >= 2 ? g.primaryHits.map(h => {
-      const gSrc = registerSources('Pattern Signal Sources', [{ platform: 'ESPN MATCHUP', title: `Verify Records & Venue: ${g.away.short} @ ${g.home.short}`, sub: h, url: gameSrcUrl }, { platform: 'GEMATRIX', title: `Check 4-Cipher Calculation Online`, sub: 'Verify Ordinal / Reduction / Reverse values', url: `https://www.gematrix.org/?word=${encodeURIComponent(g.pickedTeam.name)}` }]);
-      return `<div class="proof-item clickable-ref" onclick="triggerSource(${gSrc.idx}, event)"><span class="src-chip">🔗 ${gSrc.count} Sources</span><strong>✓ Hit:</strong> ${h}</div>`;
-    }).join('') : `<div class="proof-item warn"><strong>Threshold Not Met (${g.primaryHits.length}/2):</strong> Fewer than 2 references matched. Signal pillar is 0% until 2+ align.</div>`;
-    body.innerHTML = `<div class="proof-item"><strong>Composite: ${g.confidence}%</strong> (${g.pickLabel})<div class="proof-sub">Weights (${g.league}): ${g.activeW.gem}% Signals · ${g.activeW.h2h}% Normalized Fair Odds/H2H · ${g.activeW.ros}% Splits/Rest/Health</div></div><div class="context-box"><h4>+ Add Walkout Song, Performer, Refs or Coaches</h4><div class="form-grid"><div class="form-group"><label>Performer</label><input id="ctx-artist" class="form-input" value="${ctx.artist || ''}" placeholder="Artist name" /></div><div class="form-group"><label>Song Title</label><input id="ctx-song" class="form-input" value="${ctx.song || ''}" placeholder="Song title" /></div></div><div class="form-group"><label>Coaches / Extra Keywords</label><input id="ctx-extra" class="form-input" value="${ctx.extra || ''}" placeholder="Coach, ref, theme..." /></div><button class="primary-btn" onclick="saveExtraContext('${g.id}')">Recalculate Signals with Context</button></div>${hitsHtml}`;
-  } else if (currentTab === 'ros') {
-    if (FIGHT_LEAGUES.has(g.league)) {
-      const fA = findFighterStats(g.away.name), fB = findFighterStats(g.home.name), fi = fightIntelMap[g.id] || { awayCutPen: 0, awayInjPen: 0, homeCutPen: 0, homeInjPen: 0, notes: '' };
-      const hotspots = [];
-      const addF = (nm, fObj) => {
-        if (!fObj || !fObj.str_def) return;
-        const def = fObj.str_def, sapm = fObj.sapm ?? 0, bodyP = fObj.body_pct ?? 0, legP = fObj.leg_pct ?? 0;
-        const base = (fObj.sources || []).map(u => ({ platform: 'FIGHT PROFILE', title: `${nm} Official Stats`, sub: 'Career striking & fight history', url: u }));
-        if (def < 60 || sapm >= 3.0) hotspots.push({ zone: 'head', label: `${nm}: Head / Chin Risk`, sub: `Str Def ${def}% · Absorbs ${sapm}/m`, srcIdx: registerSources(`${nm} — Head Defense`, [...base, ...buildSocialAndNewsSources(`${nm} ${g.league} fighter`, 'chin knockout head defense', sum?.news)]).idx });
-        if (bodyP >= 18) hotspots.push({ zone: 'upper', label: `${nm}: Body / Cut Zone`, sub: `${bodyP}% body strike exposure`, srcIdx: registerSources(`${nm} — Body & Weight Cut`, [...base, ...buildSocialAndNewsSources(`${nm} ${g.league} fighter`, 'body shot weight cut', sum?.news)]).idx });
-        if (legP >= 14 && g.league === 'UFC') hotspots.push({ zone: 'legs', label: `${nm}: Leg / Calf Risk`, sub: `${legP}% leg strike exposure`, srcIdx: registerSources(`${nm} — Leg Kick Vulnerability`, [...base, ...buildSocialAndNewsSources(`${nm} ${g.league} fighter`, 'leg kick knee injury', sum?.news)]).idx });
-      };
-      addF(g.away.short, fA); addF(g.home.short, fB);
-
-      const fighterBanner = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;"><div style="background:rgba(15,23,42,0.85);border:1px solid #1e2d47;border-radius:12px;padding:10px;display:flex;align-items:center;gap:10px;">${renderAvatar(g.away.name, g.away.headshot, 44)}<div style="min-width:0;"><div style="font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g.away.short}</div><div style="font-size:10px;color:#8b95a5;">${g.away.record || 'Fighter A'}</div></div></div><div style="background:rgba(15,23,42,0.85);border:1px solid #1e2d47;border-radius:12px;padding:10px;display:flex;align-items:center;gap:10px;">${renderAvatar(g.home.name, g.home.headshot, 44)}<div style="min-width:0;"><div style="font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g.home.short}</div><div style="font-size:10px;color:#8b95a5;">${g.home.record || 'Fighter B'}</div></div></div></div>`;
-      const renderWc = (nm, gauge, fObj) => {
-        const srcs = [{ platform: 'TAPOLOGY', title: `${nm} — Official Weigh-In History`, sub: 'Verified MMA/Boxing weigh-in records', url: `https://www.tapology.com/search?term=${encodeURIComponent(nm)}` }];
-        if (fObj?.weight_cut?.source_url) srcs.unshift({ platform: 'WEIGH-IN RECORD', title: `${nm} Official Weigh-In`, sub: 'Career weight classes & bouts', url: fObj.weight_cut.source_url });
-        srcs.push(...buildSocialAndNewsSources(`${nm} ${g.league} fighter`, 'weigh in weight cut', sum?.news));
-        const s = registerSources(`${nm} Weight Cut Sources`, srcs);
-        if (gauge?.hasAuto) return `<div class="wc-gauge-card clickable-ref" onclick="triggerSource(${s.idx}, event)"><span class="src-chip">🔗 ${s.count} Sources</span><div class="wc-top"><strong>⚖ ${nm}: ${gauge.curL} lbs</strong><span style="color:${gauge.pen >= 10 ? 'var(--danger)' : 'var(--amber)'};font-weight:800;">${gauge.label}</span></div><div class="wc-track"><div class="wc-marker" style="left:${gauge.posPct}%;"></div></div><div class="wc-labels"><span>Biggest Cut: ${gauge.minL} lbs</span><span>Now: ${gauge.curL} lbs</span><span>Lowest Cut: ${gauge.maxL} lbs</span></div></div>`;
-        return `<div class="wc-gauge-card clickable-ref" onclick="triggerSource(${s.idx}, event)"><span class="src-chip">🔗 ${s.count} Sources</span><div class="wc-top"><strong>⚖ ${nm} Weight Cut Gauge</strong><span style="color:var(--text-muted);">${gauge?.label || 'Pending Official Weigh-In'}</span></div><div class="proof-sub">Tap for verified Tapology weigh-in history, X posts &amp; YouTube weigh-in videos.</div></div>`;
-      };
-      const renderFC = (nm, st) => {
-        const s = registerSources(`${nm} Verified ${g.league} Sources`, [...(st?.sources || []).map(u => ({ platform: 'FIGHTER PROFILE', title: `${nm} Official Stats`, url: u })), { platform: 'TAPOLOGY', title: `${nm} — Official Fight & Weigh-In History`, sub: 'Verified MMA/Boxing database', url: `https://www.tapology.com/search?term=${encodeURIComponent(nm)}` }, ...buildSocialAndNewsSources(`${nm} ${g.league} fighter`, `weigh in highlights`, sum?.news)]);
-        if (!st || !st.str_def) return `<div class="strike-card" onclick="triggerSource(${s.idx}, event)"><div class="strike-name">${nm} ↗</div><div class="proof-sub">Official striking &amp; weigh-in data pending. Tap for verified Tapology &amp; ${g.league} fighter profile.</div></div>`;
-        return `<div class="strike-card" onclick="triggerSource(${s.idx}, event)"><div class="strike-name">${nm} <span style="color:var(--blue);font-size:10px;">↗</span></div><div class="proof-sub" style="margin-bottom:6px;">${st.stance || '—'} · Reach: ${st.reach || '—'} · Def: ${st.str_def}%</div><div class="zone-row"><div class="zone-lbl"><span>Head Target</span><strong>${st.head_pct || '—'}%</strong></div><div class="zone-track"><div class="zone-fill" style="width:${st.head_pct || 0}%;background:var(--accent);"></div></div></div><div class="zone-row"><div class="zone-lbl"><span>Defense Gap</span><strong style="color:var(--danger);">${st.sapm || '—'}/m</strong></div><div class="zone-track"><div class="zone-fill" style="width:${Math.min(100, Math.round(100 - st.str_def))}%;background:var(--danger);"></div></div></div></div>`;
-      };
-      body.innerHTML = `${fighterBanner}${renderBodyOutlineCard('Fighter Weak-Point Body Map', hotspots)}${renderWc(g.away.short, g.awayCutGauge, fA)}${renderWc(g.home.short, g.homeCutGauge, fB)}<div class="strike-grid">${renderFC(g.away.short, fA)}${renderFC(g.home.short, fB)}</div><div class="context-box"><h4>⚖ Manual Camp / Weigh-In Override (Optional)</h4><div class="form-grid"><div class="form-group"><label>${g.away.short} Weight Cut</label><select id="fi-away-cut" class="form-input"><option value="0" ${fi.awayCutPen==0?'selected':''}>Auto-Gauged (Default)</option><option value="6" ${fi.awayCutPen==6?'selected':''}>Drained / Tough Cut (-6 pts)</option><option value="12" ${fi.awayCutPen==12?'selected':''}>Missed Weight / Severe (-12 pts)</option></select></div><div class="form-group"><label>${g.away.short} Prior Injury</label><select id="fi-away-inj" class="form-input"><option value="0" ${fi.awayInjPen==0?'selected':''}>Healthy Camp (0 pts)</option><option value="5" ${fi.awayInjPen==5?'selected':''}>Minor Knock (-5 pts)</option><option value="12" ${fi.awayInjPen==12?'selected':''}>Major / Recent Surgery (-12 pts)</option></select></div></div><div class="form-grid"><div class="form-group"><label>${g.home.short} Weight Cut</label><select id="fi-home-cut" class="form-input"><option value="0" ${fi.homeCutPen==0?'selected':''}>Auto-Gauged (Default)</option><option value="6" ${fi.homeCutPen==6?'selected':''}>Drained / Tough Cut (-6 pts)</option><option value="12" ${fi.homeCutPen==12?'selected':''}>Missed Weight / Severe (-12 pts)</option></select></div><div class="form-group"><label>${g.home.short} Prior Injury</label><select id="fi-home-inj" class="form-input"><option value="0" ${fi.homeInjPen==0?'selected':''}>Healthy Camp (0 pts)</option><option value="5" ${fi.homeInjPen==5?'selected':''}>Minor Knock (-5 pts)</option><option value="12" ${fi.homeInjPen==12?'selected':''}>Major / Recent Surgery (-12 pts)</option></select></div></div><div class="form-group"><label>Camp / Weight Cut Notes</label><input id="fi-notes" class="form-input" value="${fi.notes || ''}" placeholder="e.g. Moving down a division, rib injury in camp..." /></div><button class="primary-btn" onclick="saveFightIntel('${g.id}')">Apply Override to Confidence</button></div>`;
-    } else {
-      const sortedInj = [...(g.gradedInjuries || [])].sort((a, b) => b.pts - a.pts);
-      const teamHotspots = sortedInj.slice(0, 5).map(i => {
-        const zone = detectBodyZoneFromText(`${i.detail} ${i.status}`);
-        const s = registerSources(`${i.player} (${i.team}) — Injury Intel`, [{ platform: 'ESPN INJURY REPORT', title: `${i.player} — ${i.status}`, sub: i.detail || 'Official ESPN status', url: gameSrcUrl }, ...buildSocialAndNewsSources(`${i.player} ${g.league}`, `injury ${i.team}`, sum?.news)]);
-        return { zone, label: `${i.player} (${i.team}) — ${i.status}`, sub: i.detail || `${zone.toUpperCase()} zone`, srcIdx: s.idx };
-      });
-      const uniqueLeaders = []; (g.allLeaders || []).forEach(l => { if (l.name && !uniqueLeaders.some(u => u.name === l.name && u.stat === l.stat)) uniqueLeaders.push(l); });
-      const lSrc = registerSources('Key Stat Leaders', [{ platform: 'ESPN BOXSCORE', title: `${g.away.short} @ ${g.home.short} Team Leaders`, url: gameSrcUrl }]);
-      const leadersHtml = uniqueLeaders.length ? `<div class="proof-item clickable-ref" onclick="triggerSource(${lSrc.idx}, event)"><span class="src-chip">🔗 Source ↗</span><strong>Tracked Key Stat Leaders</strong><div class="proof-sub">${uniqueLeaders.slice(0, 6).map(l => `${l.team} ${l.stat}: ${l.name} (${l.value})`).join(' · ')}</div></div>` : '';
-      const injHtml = sortedInj.length ? sortedInj.map(i => {
-        const s = registerSources(`${i.player} Injury Sources`, [{ platform: 'ESPN REPORT', title: `${i.player} (${i.team}) — ${i.status}`, sub: i.detail || 'Official injury status', url: gameSrcUrl }, ...buildSocialAndNewsSources(`${i.player} ${g.league}`, `injury update ${i.team}`, sum?.news)]);
-        const badge = i.tier === 'star' ? `<span class="star-badge">★ STAR ${i.statLabels ? '(' + i.statLabels + ')' : ''}</span>` : i.tier === 'key' ? `<span class="key-badge">KEY (${i.statLabels})</span>` : `<span class="bench-badge">ROTATION</span>`;
-        return `<div class="proof-item clickable-ref ${i.tier === 'star' ? 'danger star-out' : i.pts > 0 ? 'danger' : ''}" onclick="triggerSource(${s.idx}, event)"><span class="src-chip">🔗 ${s.count} Sources</span>${badge}<strong>${i.player}</strong> (${i.team}) — ${i.status} (${i.pts > 0 ? '-' + i.pts + ' pts' : '0 pts'})<div class="proof-sub">${i.detail || 'Listed on official ESPN injury report.'}</div></div>`;
-      }).join('') : `<div class="proof-item"><strong>Clean Injury Report</strong><div class="proof-sub">No major ESPN injury deductions impacting this game.</div></div>`;
-      body.innerHTML = `<div class="proof-item"><strong>Star-Weighted Health, Splits &amp; Rest Score: ${g.rosScore}%</strong><div class="proof-sub">Pick Star/Injury Penalty: -${g.injuryPenalty} pts · Opponent Injury Boost: +${g.oppInjuryBonus} pts</div></div>${renderBodyOutlineCard('Injury Weak-Point Body Map', teamHotspots)}${leadersHtml}${injHtml}`;
+  async function fetchEspnScoreboard(leagueObj, isoDate) {
+    const yyyymmdd = isoDate.replace(/-/g, '');
+    let url = `https://site.api.espn.com/apis/site/v2/sports/${leagueObj.sport}/${leagueObj.espn}/scoreboard?dates=${yyyymmdd}&limit=200`;
+    if (leagueObj.groups) url += `&groups=${leagueObj.groups}`;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      return null;
     }
-  } else {
-    const news = sum?.news || [];
-    body.innerHTML = news.length ? news.map(n => `<a class="news-card" href="${n.url}" target="_blank" rel="noopener noreferrer"><div class="news-title">${n.headline} ↗</div><div class="news-desc">${n.description}</div><div class="news-meta">ESPN · ${n.published || 'Latest'}</div></a>`).join('') : `<div class="proof-item">No recent ESPN articles found for this matchup.</div>`;
   }
-}
 
-// --- TOOLS, SCANNER & NAVIGATION ---
-function openToolsModal(tab = 'slip') { currentToolsTab = tab; document.getElementById('tools-modal').classList.add('open'); ['slip', 'calc', 'conv'].forEach(t => document.getElementById(`tool-tab-${t}`).classList.toggle('active', t === tab)); renderToolsTab(); }
-function switchToolsTab(tab, btn) { currentToolsTab = tab; document.querySelectorAll('#tools-modal .tab-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderToolsTab(); }
-function renderToolsTab() {
-  const body = document.getElementById('tools-body');
-  if (currentToolsTab === 'slip') {
-    const legs = allGames.filter(g => savedIds.has(g.id));
-    if (!legs.length) { body.innerHTML = `<div class="empty-state">Your Parlay Slip is empty.<br/>Tap the <strong>☆</strong> icon on any game card to add legs.</div>`; return; }
-    let combDec = 1;
-    const legsHtml = legs.map(g => {
-      const oa = analyzeOddsEvent(g.oddsEventDirect || matchGameInOdds(g, oddsSportCache[g.oddsKey]?.data || []), g.home, g.away);
-      const best = g.pickSide === 'home' ? oa.homeRows[0] : oa.awayRows[0], dec = best ? best.dec : (1 / Math.max(0.15, g.confidence / 100)); combDec *= dec;
-      return `<div class="book-row" onclick="closeModal('tools-modal'); openGameDetail('${g.id}')"><div class="book-left"><div class="book-name">${g.pickLabel} <span class="ev-badge">${g.confidence}% CONF</span></div><div class="book-sub">${g.league} · ${g.away.short} @ ${g.home.short}</div></div><div class="book-right"><div class="book-odds">${best ? (best.price > 0 ? '+' + best.price : best.price) : 'Est'}</div><button class="get-app-btn" onclick="toggleSave(event, '${g.id}'); renderToolsTab();">Remove</button></div></div>`;
+  async function fetchLeagueOdds(leagueObj, bypassCache = false) {
+    if (!leagueObj.oddsKey) return [];
+    const url = `https://api.the-odds-api.com/v4/sports/${leagueObj.oddsKey}/odds/?regions=us,us2,us_ex&markets=h2h,spreads,totals&oddsFormat=american`;
+    try {
+      const headers = {};
+      if (bypassCache && global.ALIGNIQ_IS_OWNER) {
+        headers['X-Force-Refresh'] = '1';
+      }
+      const res = await fetch(url, { headers });
+      if (!res.ok) return [];
+      const data = await res.json();
+      return Array.isArray(data) ? data : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function parseRecordPct(recStr) {
+    const m = String(recStr || '').match(/^(\d+)-(\d+)(?:-(\d+))?/);
+    if (!m) return null;
+    const w = Number(m[1]);
+    const l = Number(m[2]);
+    const t = Number(m[3] || 0);
+    const total = w + l + t;
+    return total > 0 ? (w + 0.5 * t) / total : null;
+  }
+
+  function extractCompetitorInfo(compTeam, isMma) {
+    if (isMma) {
+      const ath = compTeam.athlete || {};
+      const name = String(ath.fullName || ath.displayName || '').trim();
+      const short = String(ath.shortName || name).trim();
+      const abbr = name
+        .split(/\s+/)
+        .map((w) => w[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 4);
+      const logo = (ath.headshot || {}).href || (ath.flag || {}).href || '';
+      const recs = compTeam.records || [];
+      const overall = (recs[0] && recs[0].summary) || '0-0';
+      return {
+        id: String(compTeam.id || ath.id || ''),
+        name,
+        short,
+        abbr,
+        logo,
+        record: overall,
+        split: '',
+        overallPct: parseRecordPct(overall),
+        splitPct: null,
+        score: compTeam.score ?? ''
+      };
+    }
+
+    const team = compTeam.team || {};
+    const name = String(team.displayName || team.name || '').trim();
+    const short = String(team.shortDisplayName || team.name || name).trim();
+    const abbr = String(team.abbreviation || '').toUpperCase();
+    const logo = team.logo || (team.logos && team.logos[0] && team.logos[0].href) || '';
+    const ha = String(compTeam.homeAway || '').toLowerCase();
+
+    let overall = '';
+    let split = '';
+    for (const r of compTeam.records || []) {
+      const rt = String(r.type || r.name || '').toLowerCase();
+      const sum = String(r.summary || '').trim();
+      if (!sum) continue;
+      if ((rt === 'total' || rt === 'overall' || rt === 'ytd') && !overall) overall = sum;
+      if (ha === 'home' && rt === 'home' && !split) split = `Home ${sum}`;
+      if (ha === 'away' && (rt === 'road' || rt === 'away') && !split) split = `Away ${sum}`;
+    }
+    if (!overall && compTeam.records?.[0]?.summary) overall = compTeam.records[0].summary;
+
+    return {
+      id: String(team.id || compTeam.id || ''),
+      name,
+      short,
+      abbr,
+      logo,
+      record: overall || '0-0',
+      split,
+      overallPct: parseRecordPct(overall),
+      splitPct: parseRecordPct(split.replace(/^(Home|Away)\s+/, '')),
+      score: compTeam.score ?? ''
+    };
+  }
+
+  function matchOddsEvent(oddsList, homeName, awayName) {
+    if (!Array.isArray(oddsList) || !oddsList.length) return null;
+    for (const ev of oddsList) {
+      if (teamsMatch(ev.home_team, homeName) && teamsMatch(ev.away_team, awayName)) {
+        return ev;
+      }
+      if (teamsMatch(ev.home_team, awayName) && teamsMatch(ev.away_team, homeName)) {
+        return ev;
+      }
+    }
+    return null;
+  }
+
+  function buildBookOffers(oddsEv, espnComp, home, away) {
+    const offers = [];
+    const seenKeys = new Set();
+
+    if (oddsEv && Array.isArray(oddsEv.bookmakers)) {
+      const reversed = teamsMatch(oddsEv.home_team, away.name) && teamsMatch(oddsEv.away_team, home.name);
+      for (const bm of oddsEv.bookmakers) {
+        const bKey = String(bm.key || '').toLowerCase();
+        const bookMeta = BOOKS.find((b) => b.key === bKey) || {
+          key: bKey,
+          name: bm.title || bKey.toUpperCase(),
+          type: 'Sportsbook'
+        };
+        const h2hMkt = (bm.markets || []).find((m) => m.key === 'h2h');
+        const spMkt = (bm.markets || []).find((m) => m.key === 'spreads');
+        const totMkt = (bm.markets || []).find((m) => m.key === 'totals');
+
+        let homeMl = null;
+        let awayMl = null;
+        if (h2hMkt && Array.isArray(h2hMkt.outcomes)) {
+          for (const out of h2hMkt.outcomes) {
+            if (!reversed && teamsMatch(out.name, home.name)) homeMl = out.price;
+            else if (!reversed && teamsMatch(out.name, away.name)) awayMl = out.price;
+            else if (reversed && teamsMatch(out.name, home.name)) homeMl = out.price;
+            else if (reversed && teamsMatch(out.name, away.name)) awayMl = out.price;
+          }
+        }
+
+        let spreadText = '';
+        if (spMkt && Array.isArray(spMkt.outcomes)) {
+          const hOut = spMkt.outcomes.find((o) => teamsMatch(o.name, home.name));
+          if (hOut && hOut.point !== undefined) {
+            const pt = Number(hOut.point);
+            spreadText = `${home.abbr} ${pt > 0 ? '+' + pt : pt} (${fmtMl(hOut.price)})`;
+          }
+        }
+
+        let totalText = '';
+        if (totMkt && Array.isArray(totMkt.outcomes)) {
+          const ov = totMkt.outcomes.find((o) => String(o.name).toLowerCase() === 'over');
+          if (ov && ov.point !== undefined) {
+            totalText = `O/U ${ov.point}`;
+          }
+        }
+
+        if (homeMl !== null || awayMl !== null || spreadText) {
+          seenKeys.add(bKey);
+          offers.push({
+            key: bookMeta.key,
+            name: bookMeta.name,
+            type: bookMeta.type,
+            homeMl,
+            awayMl,
+            spread: spreadText,
+            total: totalText
+          });
+        }
+      }
+    }
+
+    // Include ESPN consensus fallback if no bookmaker offers matched
+    const espnOdds = (espnComp.odds && espnComp.odds[0]) || null;
+    if (espnOdds && !seenKeys.has('espnbet')) {
+      const hMl = Number(espnOdds.homeTeamOdds?.moneyLine ?? espnOdds.moneyline?.home?.close?.odds ?? NaN);
+      const aMl = Number(espnOdds.awayTeamOdds?.moneyLine ?? espnOdds.moneyline?.away?.close?.odds ?? NaN);
+      offers.push({
+        key: 'espnbet',
+        name: espnOdds.provider?.name || 'ESPN Consensus',
+        type: 'Consensus',
+        homeMl: Number.isFinite(hMl) && hMl !== 0 ? hMl : null,
+        awayMl: Number.isFinite(aMl) && aMl !== 0 ? aMl : null,
+        spread: espnOdds.details || '',
+        total: espnOdds.overUnder ? `O/U ${espnOdds.overUnder}` : ''
+      });
+    }
+
+    return offers;
+  }
+
+  function findBestOffer(offers, side) {
+    let best = null;
+    for (const off of offers) {
+      const ml = side === 'home' ? off.homeMl : off.awayMl;
+      if (ml === null || ml === undefined || !Number.isFinite(Number(ml))) continue;
+      if (!best || Number(ml) > Number(best.ml)) {
+        best = { book: off.name, type: off.type, ml: Number(ml) };
+      }
+    }
+    return best;
+  }
+
+  function computeGameScore(game) {
+    const activeWeights = state.customWeights || state.councilLeagueWeights[game.league] || state.councilWeights;
+
+    const calcRos = (team, isHome, isB2b) => {
+      const base = team.overallPct !== null ? team.overallPct : 0.5;
+      const blended = team.splitPct !== null ? base * 0.65 + team.splitPct * 0.35 : base;
+      let score = 22 + blended * 58;
+      if (isHome) score += 3;
+      if (isB2b) score -= 6.5;
+      return Math.max(10, Math.min(95, Math.round(score * 10) / 10));
+    };
+
+    const homeRos = calcRos(game.home, true, game.homeB2b);
+    const awayRos = calcRos(game.away, false, game.awayB2b);
+
+    let homeH2H = 50;
+    let awayH2H = 50;
+    if (game.noVig.valid) {
+      homeH2H = Math.max(36, Math.min(68, 36 + game.noVig.homeProb * 32));
+      awayH2H = Math.max(36, Math.min(68, 36 + game.noVig.awayProb * 32));
+    } else {
+      const hBase = game.home.overallPct ?? 0.5;
+      const aBase = game.away.overallPct ?? 0.5;
+      const diff = (hBase - aBase) * 14 + 1.2;
+      homeH2H = Math.max(38, Math.min(66, 52 + diff));
+      awayH2H = Math.max(38, Math.min(66, 52 - diff));
+    }
+
+    // Live score margin nudge if game is currently in-progress
+    let liveShift = 0;
+    if (game.statusState === 'in') {
+      const hPts = Number(game.home.score || 0);
+      const aPts = Number(game.away.score || 0);
+      const diff = hPts - aPts;
+      const scale = game.league === 'NHL' || game.league === 'MLB' || game.league === 'EPL' || game.league === 'MLS' ? 4.5 : 1.1;
+      liveShift = Math.max(-18, Math.min(18, diff * scale));
+    }
+
+    const scored = Scoring.scoreMatchup(
+      { gem: game.homeSignals.score, h2h: homeH2H, ros: homeRos, lineMove: game.homeLineMove || 0 },
+      { gem: game.awaySignals.score, h2h: awayH2H, ros: awayRos, lineMove: game.awayLineMove || 0 },
+      {
+        league: game.league,
+        weights: activeWeights,
+        liveShift: game.statusState === 'in' ? liveShift : 0,
+        fairHomeProb: game.noVig.valid ? game.noVig.homeProb : null
+      }
+    );
+
+    const pickSide = scored.pick;
+    const bestOffer = pickSide === 'home' ? game.bestHome : game.bestAway;
+    const fairProb = game.noVig.valid
+      ? pickSide === 'home'
+        ? game.noVig.homeProb
+        : game.noVig.awayProb
+      : scored.pregameConfidence / 100;
+
+    const evPct = bestOffer ? Scoring.computeEvPct(scored.pregameConfidence / 100, bestOffer.ml) : 0;
+    const kelly = bestOffer ? Scoring.computeQuarterKelly(scored.pregameConfidence / 100, bestOffer.ml) : { units: 0 };
+
+    game.scored = scored;
+    game.bestPickOffer = bestOffer;
+    game.evPct = evPct;
+    game.kellyUnits = kelly.units;
+    game.fairPickProb = fairProb;
+  }
+
+  function recomputeAllGameScores() {
+    state.games.forEach(computeGameScore);
+  }
+
+  // --- MAIN SLATE LOADER ---
+
+  window.loadSlate = async function (silent = false) {
+    if (state.loading) return;
+    state.loading = true;
+    const badgeEl = document.getElementById('live-count-badge');
+    const feedEl = document.getElementById('games-feed');
+    if (badgeEl) badgeEl.textContent = 'Syncing...';
+    if (!silent && feedEl && !state.games.length) {
+      feedEl.innerHTML = '<div class="empty-card">Syncing live markets, injuries &amp; quantitative projections...</div>';
+    }
+
+    await syncCouncilMetadata();
+
+    const activeLeagues = LEAGUES.filter((l) => l.key !== 'ALL');
+    const yesterdayIso = shiftIsoDate(state.selectedDate, -1);
+
+    // Fetch yesterday's scoreboards for B2B fatigue detection alongside selected date's scoreboards
+    const [todayBoards, yesterdayBoards] = await Promise.all([
+      Promise.all(activeLeagues.map((lg) => fetchEspnScoreboard(lg, state.selectedDate))),
+      Promise.all(
+        activeLeagues.map((lg) =>
+          ['NBA', 'NHL', 'NCAAB', 'NCAAW', 'MLB', 'WNBA'].includes(lg.key)
+            ? fetchEspnScoreboard(lg, yesterdayIso)
+            : Promise.resolve(null)
+        )
+      )
+    ]);
+
+    const yestIds = new Set();
+    yesterdayBoards.forEach((sb) => {
+      if (!sb || !Array.isArray(sb.events)) return;
+      sb.events.forEach((ev) => {
+        (ev.competitions || []).forEach((c) => {
+          (c.competitors || []).forEach((t) => {
+            const tid = String(t.team?.id || t.id || '');
+            if (tid) yestIds.add(tid);
+          });
+        });
+      });
+    });
+    state.yesterdayTeamIds = yestIds;
+
+    // Fetch live odds for leagues that actually have games on the selected date
+    const leaguesWithGames = activeLeagues.filter((_, idx) => (todayBoards[idx]?.events || []).length > 0);
+    const bypassCache = !silent && Boolean(global.ALIGNIQ_IS_OWNER);
+
+    const oddsResults = await Promise.all(
+      leaguesWithGames.map((lg) => fetchLeagueOdds(lg, bypassCache))
+    );
+    leaguesWithGames.forEach((lg, idx) => {
+      state.oddsByLeague[lg.key] = oddsResults[idx] || [];
+    });
+
+    const assembled = [];
+    activeLeagues.forEach((lg, idx) => {
+      const sb = todayBoards[idx];
+      if (!sb || !Array.isArray(sb.events)) return;
+      const isMma = lg.key === 'UFC';
+      const oddsList = state.oddsByLeague[lg.key] || [];
+
+      sb.events.forEach((ev) => {
+        const evId = String(ev.id || '');
+        const comps = ev.competitions || [];
+        const iterComps = isMma ? comps : comps.slice(0, 1);
+
+        iterComps.forEach((comp) => {
+          const competitors = comp.competitors || [];
+          if (competitors.length < 2) return;
+
+          const homeC = isMma
+            ? competitors[0]
+            : competitors.find((c) => String(c.homeAway).toLowerCase() === 'home') || competitors[0];
+          const awayC = isMma
+            ? competitors[1]
+            : competitors.find((c) => String(c.homeAway).toLowerCase() === 'away') || competitors[1];
+
+          const home = extractCompetitorInfo(homeC, isMma);
+          const away = extractCompetitorInfo(awayC, isMma);
+          if (!home.name || !away.name) return;
+
+          const stType = comp.status?.type || {};
+          const statusState = String(stType.state || 'pre').toLowerCase(); // 'pre' | 'in' | 'post'
+          const statusDetail = String(stType.shortDetail || stType.detail || formatTipoff(comp.date) || '');
+          const venue = String(comp.venue?.fullName || '');
+
+          const oddsEv = matchOddsEvent(oddsList, home.name, away.name);
+          const offers = buildBookOffers(oddsEv, comp, home, away);
+          const bestHome = findBestOffer(offers, 'home');
+          const bestAway = findBestOffer(offers, 'away');
+          const noVig = Scoring.computeNoVigProbabilities(bestHome?.ml, bestAway?.ml);
+
+          const homeSignals = scoreTeamSignals(home.name, state.selectedDate, venue);
+          const awaySignals = scoreTeamSignals(away.name, state.selectedDate, venue);
+
+          const uniqueId = isMma ? `ufc-${evId}-${comp.id}` : evId;
+          const gamecastUrl = `https://www.espn.com/${lg.path.replace('{id}', evId)}`;
+          const boxscoreUrl = `https://www.espn.com/${lg.box.replace('{id}', evId)}`;
+
+          const gameObj = {
+            id: uniqueId,
+            espnEventId: evId,
+            league: lg.key,
+            sport: lg.sport,
+            espnLeague: lg.espn,
+            oddsKey: lg.oddsKey,
+            isMma,
+            date: state.selectedDate,
+            tipoffUtc: comp.date || '',
+            venue,
+            broadcast: ((comp.broadcasts && comp.broadcasts[0]?.names) || []).join(', '),
+            statusState,
+            statusDetail,
+            home,
+            away,
+            homeB2b: Boolean(home.id && yestIds.has(home.id)),
+            awayB2b: Boolean(away.id && yestIds.has(away.id)),
+            offers,
+            bestHome,
+            bestAway,
+            noVig,
+            homeSignals,
+            awaySignals,
+            homeLineMove: 0,
+            awayLineMove: 0,
+            gamecastUrl,
+            boxscoreUrl
+          };
+
+          computeGameScore(gameObj);
+          assembled.push(gameObj);
+        });
+      });
+    });
+
+    // Sort: Live first, then highest model confidence
+    assembled.sort((a, b) => {
+      const rank = (g) => (g.statusState === 'in' ? 0 : g.statusState === 'pre' ? 1 : 2);
+      if (rank(a) !== rank(b)) return rank(a) - rank(b);
+      return (b.scored?.confidence || 50) - (a.scored?.confidence || 50);
+    });
+
+    state.games = assembled;
+    state.loading = false;
+
+    renderSportsBar();
+    renderFeed();
+    renderNumerologyPills();
+
+    const liveCnt = assembled.filter((g) => g.statusState === 'in').length;
+    if (badgeEl) {
+      badgeEl.textContent = liveCnt > 0 ? `${liveCnt} Live · ${assembled.length} Games` : `${assembled.length} Matchups`;
+    }
+    const subEl = document.getElementById('feed-sub');
+    if (subEl) {
+      subEl.textContent = `${formatDisplayDate(state.selectedDate)} · Multi-book lines & canonical model`;
+    }
+  };
+
+  // --- NAVIGATION & FILTERS ---
+
+  function renderSportsBar() {
+    const bar = document.getElementById('sports-bar');
+    if (!bar) return;
+
+    const counts = { ALL: state.games.length };
+    state.games.forEach((g) => {
+      counts[g.league] = (counts[g.league] || 0) + 1;
+    });
+
+    bar.innerHTML = LEAGUES.map((lg) => {
+      const cnt = counts[lg.key] || 0;
+      const active = state.selectedLeague === lg.key ? 'active' : '';
+      return `<button class="sport-pill ${active}" onclick="selectLeague('${lg.key}')">${esc(lg.label)} <span style="opacity:0.65;">${cnt}</span></button>`;
     }).join('');
-    const combAm = decimalToAmerican(combDec);
-    body.innerHTML = `${legsHtml}<div class="proof-item arb-box"><strong>${legs.length}-Leg Parlay Odds: ${combAm > 0 ? '+' + combAm : combAm} (${combDec.toFixed(2)}x)</strong><div class="proof-sub">$50 Stake → <strong>$${(50 * combDec).toFixed(2)}</strong> Payout · $100 Stake → <strong>$${(100 * combDec).toFixed(2)}</strong> Payout</div></div><button class="primary-btn" onclick="shareParlaySlip(${combAm})">Two-Click Share Parlay Slip</button>`;
-  } else if (currentToolsTab === 'calc') {
-    body.innerHTML = `<div class="context-box"><h4>⚡ Arbitrage / Hedge Splitter</h4><div class="form-grid"><div class="form-group"><label>Side A Odds</label><input id="arb-a" class="form-input" type="number" value="140" oninput="calcArb()" /></div><div class="form-group"><label>Side B Odds</label><input id="arb-b" class="form-input" type="number" value="-120" oninput="calcArb()" /></div></div><div class="form-group"><label>Total Stake ($)</label><input id="arb-stake" class="form-input" type="number" value="100" oninput="calcArb()" /></div><div id="arb-out" class="proof-item" style="margin-bottom:0;"></div></div><div class="context-box"><h4>📈 +EV Edge Calculator</h4><div class="form-grid"><div class="form-group"><label>Sportsbook Odds</label><input id="ev-odds" class="form-input" type="number" value="130" oninput="calcEv()" /></div><div class="form-group"><label>Fair Win Prob (%)</label><input id="ev-prob" class="form-input" type="number" value="48" oninput="calcEv()" /></div></div><div id="ev-out" class="proof-item" style="margin-bottom:0;"></div></div>`;
-    calcArb(); calcEv();
-  } else {
-    body.innerHTML = `<div class="context-box"><h4>🔄 American Odds ↔ Decimal ↔ Kalshi ¢</h4><div class="form-group"><label>Enter American Odds</label><input id="conv-am" class="form-input" type="number" value="-110" oninput="calcConv()" /></div><div id="conv-out" class="proof-item" style="margin-bottom:0;"></div></div>`;
-    calcConv();
   }
-}
-function calcArb() {
-  const a = Number(document.getElementById('arb-a')?.value || 0), b = Number(document.getElementById('arb-b')?.value || 0), st = Number(document.getElementById('arb-stake')?.value || 100), out = document.getElementById('arb-out');
-  if (!a || !b || !out) return;
-  const dA = americanToDecimal(a), dB = americanToDecimal(b), inv = (1 / dA) + (1 / dB), sA = st / (dA * inv), sB = st - sA, profit = (sA * dA) - st;
-  out.innerHTML = `<strong style="color:${profit > 0 ? 'var(--accent)' : 'var(--danger)'}">${profit > 0 ? 'Arbitrage Profit' : 'No Arb (Vig)'}: ${profit >= 0 ? '+$' : '-$'}${Math.abs(profit).toFixed(2)} (${(((1 / inv) - 1) * 100).toFixed(2)}%)</strong><div class="proof-sub">Bet <strong>$${sA.toFixed(2)}</strong> on Side A &amp; <strong>$${sB.toFixed(2)}</strong> on Side B</div>`;
-}
-function calcEv() {
-  const o = Number(document.getElementById('ev-odds')?.value || 0), p = Number(document.getElementById('ev-prob')?.value || 50) / 100, out = document.getElementById('ev-out');
-  if (!o || !out) return;
-  const ev = ((p * americanToDecimal(o)) - 1) * 100;
-  out.innerHTML = `<strong style="color:${ev > 0 ? 'var(--accent)' : 'var(--danger)'}">Expected Value: ${ev >= 0 ? '+' : ''}${ev.toFixed(2)}% EV</strong><div class="proof-sub">Expected profit per $100 wagered: ${ev >= 0 ? '+$' : '-$'}${Math.abs(ev).toFixed(2)}</div>`;
-}
-function calcConv() {
-  const o = Number(document.getElementById('conv-am')?.value || -110), out = document.getElementById('conv-out'); if (!o || !out) return;
-  out.innerHTML = `<strong>Decimal: ${americanToDecimal(o).toFixed(3)} · Kalshi Price: ${americanToCents(o)}¢</strong><div class="proof-sub">Implied Win Prob: ${(americanToImplied(o) * 100).toFixed(1)}% · Profit on $100: +$${americanToProfit100(o).toFixed(2)}</div>`;
-}
-async function shareParlaySlip(combAm) {
-  const legs = allGames.filter(g => savedIds.has(g.id)), text = `AlignIQ ${legs.length}-Leg Parlay (${combAm > 0 ? '+' + combAm : combAm}):\n${legs.map(g => `• ${g.league}: ${g.pickLabel} (${g.confidence}%)`).join('\n')}\nhttps://levaun2024.github.io/AlignIQ/`;
-  if (navigator.share) { try { await navigator.share({ title: 'AlignIQ Parlay', text }); return; } catch {} }
-  navigator.clipboard?.writeText(text); alert('Parlay copied to clipboard!');
-}
-async function shareSelectedGame() {
-  const g = allGames.find(x => x.id === selectedGameId); if (!g) return;
-  const text = `AlignIQ Pick (${g.league}): ${g.pickLabel} — ${g.confidence}% Confidence | ${g.away.short} @ ${g.home.short}\nhttps://levaun2024.github.io/AlignIQ/`;
-  if (navigator.share) { try { await navigator.share({ title: 'AlignIQ Pick', text }); return; } catch {} }
-  navigator.clipboard?.writeText(text); alert('Pick copied to clipboard!');
-}
-function openScanModal() { document.getElementById('scan-result').innerHTML = ''; document.getElementById('scan-modal').classList.add('open'); }
-function runCustomScan() {
-  const dm = getDateMath(currentDate), awayFull = document.getElementById('sc-away').value.trim(), homeFull = document.getElementById('sc-home').value.trim();
-  const custom = evaluateGame({ id: 'custom', league: 'CUSTOM', state: 'pre', time: 'Custom Scan', venue: document.getElementById('sc-venue').value, leaders: [], homeML: null, awayML: null, away: { id: '', name: awayFull, short: awayFull.split(' ').pop(), location: awayFull.split(' ')[0], mascot: awayFull.split(' ').pop(), record: document.getElementById('sc-away-rec').value }, home: { id: '', name: homeFull, short: homeFull.split(' ').pop(), location: homeFull.split(' ')[0], mascot: homeFull.split(' ').pop(), record: document.getElementById('sc-home-rec').value }, customCtx: { artist: document.getElementById('sc-artist').value, song: document.getElementById('sc-song').value, extra: document.getElementById('sc-extra').value } }, dm);
-  document.getElementById('scan-result').innerHTML = `<div class="proof-item"><strong>${custom.pickLabel} — ${custom.confidence}% Confidence</strong><div class="proof-sub">${custom.hitsCount} Pattern Hits across ${custom.entitiesCount} variables · Signal Score: ${custom.gemScore}%</div></div>${custom.primaryHits.map(h => `<div class="proof-item">${h}</div>`).join('') || '<div class="proof-item warn">Fewer than 2 references matched.</div>'}`;
-}
-function openDateMathModal() {
-  const dm = getDateMath(currentDate);
-  document.getElementById('dm-modal-body').innerHTML = `<div class="proof-item"><strong>Full Date Sum:</strong> ${dm.full}</div><div class="proof-item"><strong>Short Date Sum:</strong> ${dm.short}</div><div class="proof-item"><strong>Digit Sum:</strong> ${dm.digits}</div><div class="proof-item"><strong>Mixed Sum:</strong> ${dm.mixed}</div><div class="proof-item"><strong>Day of Year:</strong> ${dm.doy} (${dm.left} days remaining)</div>`;
-  document.getElementById('dm-modal').classList.add('open');
-}
 
-function saveOddsKey(val) { if (!window.ALIGNIQ_IS_OWNER) return; oddsApiKey = val.trim(); localStorage.setItem('aligniq_odds_key', oddsApiKey); oddsSportCache = {}; boxingLoaded = false; boxingGamesCache = []; loadSlate(false); }
-function toggleSave(e, id) { e.stopPropagation(); if (savedIds.has(id)) savedIds.delete(id); else savedIds.add(id); localStorage.setItem('aligniq_saved', JSON.stringify(Array.from(savedIds))); document.getElementById('saved-count').textContent = savedIds.size; renderFeed(); }
-function setFilterMode(m) { filterMode = m; ['all', 'high', 'gem', 'live', 'upcoming'].forEach(k => document.getElementById(`mode-${k}`).classList.toggle('active', k === m)); renderFeed(); }
-function setSport(s) { activeSport = s; renderSportsBar(); renderFeed(); }
-function toggleTuner() { document.getElementById('tuner-panel').classList.toggle('open'); syncOwnerAlgoLock(); }
-function onWeightChange() { syncSlidersToWeights(); }
-function resetToAgentWeights() { syncSlidersToWeights(); }
-function shiftDate(delta) { currentDate.setDate(currentDate.getDate() + delta); loadSlate(false); }
-function onPickDate(val) { if (!val) return; const [y, m, d] = val.split('-').map(Number); currentDate = new Date(y, m - 1, d); loadSlate(false); }
-function goToday() { currentDate = new Date(); loadSlate(false); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-function closeModalOnBg(e, id) { if (e.target.id === id) closeModal(id); }
+  window.selectLeague = function (leagueKey) {
+    state.selectedLeague = leagueKey;
+    renderSportsBar();
+    renderFeed();
+  };
 
-updateDateUI();
-syncOwnerAlgoLock();
-loadAgentReport();
+  window.setFilterMode = function (mode) {
+    state.filterMode = mode;
+    document.querySelectorAll('.mode-pill').forEach((p) => p.classList.remove('active'));
+    const pill = document.getElementById(`mode-${mode}`);
+    if (pill) pill.classList.add('active');
+    renderFeed();
+  };
+
+  window.shiftDate = function (delta) {
+    state.selectedDate = shiftIsoDate(state.selectedDate, delta);
+    syncDateControls();
+    window.loadSlate(false);
+  };
+
+  window.onPickDate = function (val) {
+    if (!val) return;
+    state.selectedDate = val;
+    syncDateControls();
+    window.loadSlate(false);
+  };
+
+  window.goToday = function () {
+    state.selectedDate = getTodayEtStr(0);
+    syncDateControls();
+    window.loadSlate(false);
+  };
+
+  function syncDateControls() {
+    const disp = document.getElementById('date-display');
+    const picker = document.getElementById('date-picker');
+    const todayBtn = document.getElementById('today-btn');
+    if (disp) disp.textContent = formatDisplayDate(state.selectedDate);
+    if (picker) picker.value = state.selectedDate;
+    if (todayBtn) {
+      todayBtn.style.display = state.selectedDate === getTodayEtStr(0) ? 'none' : '';
+    }
+  }
+
+  // --- MAIN FEED RENDERER ---
+
+  window.renderFeed = function () {
+    const feed = document.getElementById('games-feed');
+    if (!feed) return;
+
+    const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+    const filtered = state.games.filter((g) => {
+      if (state.selectedLeague !== 'ALL' && g.league !== state.selectedLeague) return false;
+      if (state.filterMode === 'high' && (g.scored?.pregameConfidence || 0) < 70) return false;
+      if (state.filterMode === 'live' && g.statusState !== 'in') return false;
+      if (state.filterMode === 'upcoming' && g.statusState !== 'pre') return false;
+      if (state.filterMode === 'gem' && Math.max(g.homeSignals.score, g.awaySignals.score) < 55) return false;
+      if (query) {
+        const hay = `${g.league} ${g.away.name} ${g.home.name} ${g.away.abbr} ${g.home.abbr} ${g.venue}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      feed.innerHTML = `<div class="empty-card">No matchups match the current filter on ${esc(formatDisplayDate(state.selectedDate))}.</div>`;
+      return;
+    }
+
+    feed.innerHTML = filtered.map(renderGameCardHtml).join('');
+  };
+
+  function renderGameCardHtml(g) {
+    const sc = g.scored;
+    const pickedTeam = sc.pick === 'home' ? g.home : g.away;
+    const isLive = g.statusState === 'in';
+    const isFinal = g.statusState === 'post';
+    const inSlip = state.slip.some((s) => s.id === g.id);
+
+    const statusTag = isLive
+      ? `<span class="live-tag">● LIVE · ${esc(g.statusDetail)}</span>`
+      : isFinal
+        ? `<span class="final-tag">FINAL</span>`
+        : `<span>${esc(g.statusDetail)}</span>`;
+
+    const confClass = sc.confidence >= 70 ? 'high' : sc.confidence >= 60 ? 'mid' : '';
+    const evBadge =
+      g.evPct > 0
+        ? `<span class="edge-chip pos">+${esc(g.evPct)}% EV</span>`
+        : sc.edgePct !== null && sc.edgePct > 0
+          ? `<span class="edge-chip">+${esc(sc.edgePct)}% Edge</span>`
+          : '';
+
+    const dogChip = sc.isUnderdogPick
+      ? `<span class="edge-chip warn">LIVE DOG</span>`
+      : sc.dogGateTriggered
+        ? `<span class="edge-chip">FAV HELD</span>`
+        : '';
+
+    const bestLineText = g.bestPickOffer
+      ? `${fmtMl(g.bestPickOffer.ml)} (${esc(g.bestPickOffer.book)})`
+      : 'Lines Pending';
+
+    const teamRow = (team, side, isB2b) => {
+      const isPick = sc.pick === side;
+      const bestOff = side === 'home' ? g.bestHome : g.bestAway;
+      const showScore = isLive || isFinal;
+      return `
+        <div class="team-row ${isPick ? 'picked' : ''}">
+          <div class="team-left">
+            ${team.logo ? `<img class="team-logo" src="${esc(team.logo)}" alt="" loading="lazy" />` : `<div class="team-logo placeholder">${esc(team.abbr.slice(0, 3))}</div>`}
+            <div>
+              <div class="team-name">${esc(team.name)} ${isB2b ? '<span class="b2b-tag">B2B</span>' : ''}</div>
+              <div class="team-rec">${esc(team.record)}${team.split ? ' · ' + esc(team.split) : ''}</div>
+            </div>
+          </div>
+          <div class="team-right">
+            ${showScore ? `<span class="team-score">${esc(team.score)}</span>` : ''}
+            <span class="odds-pill ${isPick ? 'accent' : ''}">${bestOff ? fmtMl(bestOff.ml) : '—'}</span>
+          </div>
+        </div>
+      `;
+    };
+
+    return `
+      <article class="game-card" onclick="openGameDetail('${esc(g.id)}')">
+        <div class="card-top">
+          <div class="league-badge">${esc(g.league)} · ${statusTag}</div>
+          <div class="card-badges">
+            ${dogChip}
+            ${evBadge}
+            <span class="conf-badge ${confClass}">${esc(sc.confidence)}% CONF</span>
+          </div>
+        </div>
+
+        <div class="teams-stack">
+          ${teamRow(g.away, 'away', g.awayB2b)}
+          ${teamRow(g.home, 'home', g.homeB2b)}
+        </div>
+
+        <div class="card-footer">
+          <div class="pick-summary">
+            Pick: <strong>${esc(pickedTeam.short || pickedTeam.name)}</strong> · ${bestLineText}
+          </div>
+          <div class="card-actions" onclick="event.stopPropagation()">
+            <button type="button" class="mini-btn" onclick="openSourceBox('${esc(g.id)}')">Sources</button>
+            <button type="button" class="mini-btn ${inSlip ? 'saved' : ''}" onclick="toggleSlipLeg('${esc(g.id)}')">${inSlip ? '★ Saved' : '☆ Slip'}</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  // --- GAME DETAIL MODAL ---
+
+  window.openGameDetail = function (gameId) {
+    const g = state.games.find((item) => item.id === gameId);
+    if (!g) return;
+    state.selectedGameId = gameId;
+    state.activeDetailTab = 'odds';
+
+    const titleEl = document.getElementById('detail-title');
+    if (titleEl) {
+      titleEl.textContent = g.isMma ? `${g.away.name} vs ${g.home.name}` : `${g.away.name} @ ${g.home.name}`;
+    }
+
+    const rosBtn = document.getElementById('tab-ros-btn');
+    if (rosBtn) rosBtn.textContent = g.isMma ? 'Weight Cut' : 'Health';
+
+    document.querySelectorAll('#detail-tabs .tab-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.tab === 'odds');
+    });
+
+    const modal = document.getElementById('detail-modal');
+    if (modal) modal.classList.add('open');
+    renderDetailTab();
+  };
+
+  window.switchTab = function (tabName, btnEl) {
+    state.activeDetailTab = tabName;
+    document.querySelectorAll('#detail-tabs .tab-btn').forEach((b) => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    renderDetailTab();
+  };
+
+  async function renderDetailTab() {
+    const body = document.getElementById('detail-body');
+    const g = state.games.find((item) => item.id === state.selectedGameId);
+    if (!body || !g) return;
+
+    const tab = state.activeDetailTab;
+    if (tab === 'odds') {
+      renderOddsTab(body, g);
+    } else if (tab === 'props') {
+      await renderPropsTab(body, g);
+    } else if (tab === 'trends') {
+      renderModelEdgeTab(body, g);
+    } else if (tab === 'gem') {
+      renderSignalsTab(body, g);
+    } else if (tab === 'ros') {
+      renderHealthTab(body, g);
+    } else if (tab === 'news') {
+      await renderNewsTab(body, g);
+    }
+  }
+
+  function renderOddsTab(body, g) {
+    const sc = g.scored;
+    const pickedTeam = sc.pick === 'home' ? g.home : g.away;
+    const nvHomePct = g.noVig.valid ? `${(g.noVig.homeProb * 100).toFixed(1)}%` : '—';
+    const nvAwayPct = g.noVig.valid ? `${(g.noVig.awayProb * 100).toFixed(1)}%` : '—';
+
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:12px;font-size:12px;">
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:10.5px;color:var(--text-muted);font-weight:700;">MODEL PROJECTION (${esc(sc.confidenceTier)})</div>
+              <div style="font-size:15px;font-weight:800;color:var(--accent);margin-top:2px;">${esc(pickedTeam.name)} (${esc(sc.confidence)}%)</div>
+            </div>
+            <div style="text-align:right;font-size:11px;">
+              <div>+EV: <strong>${g.evPct > 0 ? '+' + g.evPct + '%' : g.evPct + '%'}</strong></div>
+              <div>1/4 Kelly: <strong>${esc(g.kellyUnits)}u</strong></div>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">
+            No-Vig Fair Odds: ${esc(g.away.abbr)} <strong>${nvAwayPct}</strong> · ${esc(g.home.abbr)} <strong>${nvHomePct}</strong>
+            ${g.noVig.valid ? ` (Book Vig ${g.noVig.vigPct}%)` : ''}
+          </div>
+        </div>
+
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;overflow-x:auto;">
+          <div style="font-size:11px;font-weight:800;margin-bottom:6px;">US Sportsbooks &amp; Prediction Exchanges</div>
+          ${
+            g.offers.length
+              ? `<table style="width:100%;border-collapse:collapse;font-size:11.5px;">
+                  <thead>
+                    <tr style="border-bottom:1px solid var(--border);color:var(--text-muted);">
+                      <th style="text-align:left;padding:5px;">Book / Exchange</th>
+                      <th style="text-align:right;padding:5px;">${esc(g.away.abbr)}</th>
+                      <th style="text-align:right;padding:5px;">${esc(g.home.abbr)}</th>
+                      <th style="text-align:right;padding:5px;">Line</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${g.offers
+                      .map(
+                        (o) => `<tr style="border-bottom:1px solid var(--border);">
+                          <td style="padding:6px 5px;font-weight:700;">${esc(o.name)} <span style="font-size:9.5px;color:var(--text-dim);">${esc(o.type)}</span></td>
+                          <td style="padding:6px 5px;text-align:right;font-weight:700;">${fmtMl(o.awayMl)}</td>
+                          <td style="padding:6px 5px;text-align:right;font-weight:700;">${fmtMl(o.homeMl)}</td>
+                          <td style="padding:6px 5px;text-align:right;color:var(--text-muted);">${esc(o.spread || o.total || '—')}</td>
+                        </tr>`
+                      )
+                      .join('')}
+                  </tbody>
+                </table>`
+              : '<div style="color:var(--text-muted);padding:8px 0;">Live exchange lines have not posted yet for this matchup.</div>'
+          }
+        </div>
+      </div>
+    `;
+  }
+
+  async function renderPropsTab(body, g) {
+    if (g.isMma) {
+      body.innerHTML = `<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:12px;">Fight props and method-of-victory markets appear here when posted by US books.</div>`;
+      return;
+    }
+
+    if (state.propsCache[g.id]) {
+      body.innerHTML = state.propsCache[g.id];
+      return;
+    }
+
+    body.innerHTML = '<p style="font-size:12px;color:var(--text-muted);">Loading player props &amp; DFS lines...</p>';
+
+    try {
+      const eventsUrl = `https://api.the-odds-api.com/v4/sports/${g.oddsKey}/events`;
+      const evRes = await fetch(eventsUrl);
+      const evList = evRes.ok ? await evRes.json() : [];
+      const matched = matchOddsEvent(evList, g.home.name, g.away.name);
+
+      if (!matched) {
+        const emptyHtml = `<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:12px;color:var(--text-muted);">Player props are not open yet for this game.</div>`;
+        state.propsCache[g.id] = emptyHtml;
+        body.innerHTML = emptyHtml;
+        return;
+      }
+
+      const markets =
+        g.sport === 'basketball'
+          ? 'player_points,player_rebounds,player_assists,player_threes'
+          : g.sport === 'football'
+            ? 'player_pass_yds,player_rush_yds,player_reception_yds,player_anytime_td'
+            : g.sport === 'hockey'
+              ? 'player_points,player_shots_on_goal'
+              : 'batter_hits,pitcher_strikeouts';
+
+      const propUrl = `https://api.the-odds-api.com/v4/sports/${g.oddsKey}/events/${matched.id}/odds?regions=us&markets=${markets}&oddsFormat=american`;
+      const pRes = await fetch(propUrl);
+      const pData = pRes.ok ? await pRes.json() : null;
+      const bm = pData?.bookmakers?.[0];
+
+      if (!bm || !Array.isArray(bm.markets) || !bm.markets.length) {
+        const emptyHtml = `<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:12px;color:var(--text-muted);">No player prop lines posted yet.</div>`;
+        state.propsCache[g.id] = emptyHtml;
+        body.innerHTML = emptyHtml;
+        return;
+      }
+
+      const html = `
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+          <div style="font-size:11px;color:var(--text-muted);">Source: <strong>${esc(bm.title || bm.key)}</strong></div>
+          ${bm.markets
+            .map((mkt) => {
+              const label = String(mkt.key || '').replace(/^player_/, '').replace(/_/g, ' ').toUpperCase();
+              const overs = (mkt.outcomes || []).filter((o) => String(o.name).toLowerCase() === 'over').slice(0, 8);
+              return `
+                <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;">
+                  <div style="font-weight:800;font-size:11px;color:var(--blue);margin-bottom:6px;">${esc(label)}</div>
+                  ${overs
+                    .map(
+                      (o) => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);">
+                        <span>${esc(o.description || 'Player')}</span>
+                        <strong>Over ${esc(o.point)} (${fmtMl(o.price)})</strong>
+                      </div>`
+                    )
+                    .join('')}
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+      state.propsCache[g.id] = html;
+      body.innerHTML = html;
+    } catch {
+      body.innerHTML = `<div style="font-size:12px;color:var(--text-muted);">Unable to load player props right now.</div>`;
+    }
+  }
+
+  function renderModelEdgeTab(body, g) {
+    const sc = g.scored;
+    const p = sc.pillars;
+    const w = sc.weightsUsed;
+
+    const barRow = (label, aVal, hVal) => `
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:9px;">
+        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:5px;">
+          <span>${esc(g.away.abbr)}: ${esc(aVal)}</span>
+          <span style="color:var(--text-muted);">${esc(label)}</span>
+          <span>${esc(g.home.abbr)}: ${esc(hVal)}</span>
+        </div>
+        <div style="display:flex;height:7px;border-radius:999px;overflow:hidden;background:var(--surface-2);">
+          <div style="width:${Math.max(5, Math.min(95, (aVal / Math.max(1, aVal + hVal)) * 100))}%;background:#38bdf8;"></div>
+          <div style="flex:1;background:#00d285;"></div>
+        </div>
+      </div>
+    `;
+
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;">
+          <div style="display:flex;justify-content:space-between;font-weight:800;">
+            <span>${esc(g.away.abbr)} Composite: ${esc(sc.awayScore)}</span>
+            <span>${esc(g.home.abbr)} Composite: ${esc(sc.homeScore)}</span>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:5px;">${esc(sc.dogGateReason)}</div>
+        </div>
+
+        ${barRow(`Market Odds & Line (${w.h2h}% wt)`, p.away.normH2H, p.home.normH2H)}
+        ${barRow(`Form, Rest & Split (${w.ros}% wt)`, p.away.rawRos, p.home.rawRos)}
+        ${barRow(`Pattern Signals (${w.gem}% wt)`, p.away.scaledGem, p.home.scaledGem)}
+      </div>
+    `;
+  }
+
+  function renderSignalsTab(body, g) {
+    const renderTeamCipherBox = (team, sig) => `
+      <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong>${esc(team.name)}</strong>
+          <span style="font-weight:800;color:var(--accent);">Signal Score: ${esc(sig.score)}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:11px;">
+          <div style="background:var(--bg);padding:6px;border-radius:8px;"><strong>${sig.ciphers.ordinal}</strong><div style="font-size:9.5px;color:var(--text-muted);">Ordinal</div></div>
+          <div style="background:var(--bg);padding:6px;border-radius:8px;"><strong>${sig.ciphers.reduction}</strong><div style="font-size:9.5px;color:var(--text-muted);">Reduction</div></div>
+          <div style="background:var(--bg);padding:6px;border-radius:8px;"><strong>${sig.ciphers.reverseOrdinal}</strong><div style="font-size:9.5px;color:var(--text-muted);">Rev Ord</div></div>
+          <div style="background:var(--bg);padding:6px;border-radius:8px;"><strong>${sig.ciphers.reverseReduction}</strong><div style="font-size:9.5px;color:var(--text-muted);">Rev Red</div></div>
+        </div>
+        <div style="margin-top:6px;font-size:11px;color:var(--text-muted);">
+          ${
+            sig.matches.length
+              ? 'Aligned hits: ' + sig.matches.map((m) => `${m.cipher} (${m.value})`).join(', ')
+              : 'No direct date-target cipher hits.'
+          }
+        </div>
+      </div>
+    `;
+
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+        ${renderTeamCipherBox(g.away, g.awaySignals)}
+        ${renderTeamCipherBox(g.home, g.homeSignals)}
+      </div>
+    `;
+  }
+
+  function renderHealthTab(body, g) {
+    if (g.isMma) {
+      const aCut = g.awaySignals.score >= 55 ? 'Watch Late Cut' : 'On Target';
+      const hCut = g.homeSignals.score >= 55 ? 'Watch Late Cut' : 'On Target';
+      body.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;">
+            <strong>Fighter Weigh-In &amp; Readiness Gauge</strong>
+            <div style="margin-top:8px;display:flex;justify-content:space-between;"><span>${esc(g.away.name)} (${esc(g.away.record)})</span><strong>${esc(aCut)}</strong></div>
+            <div style="margin-top:6px;display:flex;justify-content:space-between;"><span>${esc(g.home.name)} (${esc(g.home.record)})</span><strong>${esc(hCut)}</strong></div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;">
+          <strong>Rest, Travel &amp; Home/Road Splits</strong>
+          <div style="margin-top:8px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+            <div style="font-weight:700;">${esc(g.away.name)}</div>
+            <div style="color:var(--text-muted);font-size:11px;">Overall: ${esc(g.away.record)} · ${esc(g.away.split || 'Road Split')} · Rest: <strong>${g.awayB2b ? 'Back-to-Back (-6.5)' : 'Normal Rest'}</strong></div>
+          </div>
+          <div style="margin-top:8px;">
+            <div style="font-weight:700;">${esc(g.home.name)}</div>
+            <div style="color:var(--text-muted);font-size:11px;">Overall: ${esc(g.home.record)} · ${esc(g.home.split || 'Home Split')} · Rest: <strong>${g.homeB2b ? 'Back-to-Back (-6.5)' : 'Normal Rest (+3 Home)'}</strong></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  async function renderNewsTab(body, g) {
+    if (state.newsCache[g.id]) {
+      body.innerHTML = state.newsCache[g.id];
+      return;
+    }
+
+    body.innerHTML = '<p style="font-size:12px;color:var(--text-muted);">Loading official ESPN matchup notes &amp; links...</p>';
+    const summaryUrl = `https://site.api.espn.com/apis/site/v2/sports/${g.sport}/${g.espnLeague}/summary?event=${g.espnEventId}`;
+    let headline = '';
+    let desc = '';
+
+    try {
+      const res = await fetch(summaryUrl);
+      if (res.ok) {
+        const data = await res.json();
+        headline = data.article?.headline || data.news?.articles?.[0]?.headline || '';
+        desc = data.article?.description || data.news?.articles?.[0]?.description || '';
+      }
+    } catch {}
+
+    const html = `
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+        ${
+          headline
+            ? `<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;">
+                <strong>${esc(headline)}</strong>
+                ${desc ? `<p style="margin:6px 0 0;color:var(--text-muted);font-size:11.5px;line-height:1.45;">${esc(desc)}</p>` : ''}
+              </div>`
+            : `<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;color:var(--text-muted);">No breaking wire recap posted yet. Use the official ESPN links below for live injury reports and boxscores.</div>`
+        }
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="${esc(safeUrl(g.gamecastUrl))}" target="_blank" rel="noopener noreferrer" class="icon-btn accent" style="text-decoration:none;">ESPN Gamecast ↗</a>
+          <a href="${esc(safeUrl(g.boxscoreUrl))}" target="_blank" rel="noopener noreferrer" class="icon-btn" style="text-decoration:none;">Official Boxscore ↗</a>
+        </div>
+      </div>
+    `;
+    state.newsCache[g.id] = html;
+    body.innerHTML = html;
+  }
+
+  // --- VERIFIED SOURCES POPOVER & SHARE ---
+
+  window.openSourceBox = function (gameId) {
+    const g = state.games.find((item) => item.id === gameId);
+    const pop = document.getElementById('source-popover');
+    const title = document.getElementById('source-box-title');
+    const list = document.getElementById('source-box-list');
+    if (!g || !pop || !list) return;
+
+    if (title) title.textContent = `${g.away.abbr} @ ${g.home.abbr} · Sources`;
+    list.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:8px;padding:10px;font-size:12px;">
+        <a href="${esc(safeUrl(g.gamecastUrl))}" target="_blank" rel="noopener noreferrer" class="drawer-item" style="text-decoration:none;">🏟️ ESPN Official Gamecast ↗</a>
+        <a href="${esc(safeUrl(g.boxscoreUrl))}" target="_blank" rel="noopener noreferrer" class="drawer-item" style="text-decoration:none;">📊 ESPN Official Boxscore ↗</a>
+      </div>
+    `;
+    pop.classList.add('open');
+  };
+
+  window.closeSourceBox = function () {
+    const pop = document.getElementById('source-popover');
+    if (pop) pop.classList.remove('open');
+  };
+
+  window.shareSelectedGame = async function () {
+    const g = state.games.find((item) => item.id === state.selectedGameId);
+    if (!g) return;
+    const picked = g.scored.pick === 'home' ? g.home.name : g.away.name;
+    const text = `AlignIQ (${g.league}): ${g.away.name} @ ${g.home.name} — Pick: ${picked} (${g.scored.confidence}% CONF)`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'AlignIQ Projection', text, url: g.gamecastUrl });
+        return;
+      } catch {}
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {}
+  };
+
+  // --- PARLAY SLIP & CALCULATORS ---
+
+  window.toggleSlipLeg = function (gameId) {
+    const idx = state.slip.findIndex((s) => s.id === gameId);
+    if (idx !== -1) {
+      state.slip.splice(idx, 1);
+    } else {
+      const g = state.games.find((item) => item.id === gameId);
+      if (!g) return;
+      const picked = g.scored.pick === 'home' ? g.home : g.away;
+      state.slip.push({
+        id: g.id,
+        league: g.league,
+        matchup: `${g.away.abbr} @ ${g.home.abbr}`,
+        pick: picked.name,
+        ml: g.bestPickOffer?.ml ?? -110,
+        book: g.bestPickOffer?.name || 'Consensus',
+        conf: g.scored.confidence
+      });
+    }
+    saveSlip();
+    renderFeed();
+  };
+
+  window.openToolsModal = function (tab = 'slip') {
+    state.activeToolsTab = tab;
+    const modal = document.getElementById('tools-modal');
+    if (modal) modal.classList.add('open');
+    ['slip', 'calc', 'conv'].forEach((t) => {
+      const el = document.getElementById(`tool-tab-${t}`);
+      if (el) el.classList.toggle('active', t === tab);
+    });
+    renderToolsTab();
+  };
+
+  window.switchToolsTab = function (tab, btnEl) {
+    state.activeToolsTab = tab;
+    document.querySelectorAll('#tools-modal .tab-btn').forEach((b) => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    renderToolsTab();
+  };
+
+  function renderToolsTab() {
+    const body = document.getElementById('tools-body');
+    if (!body) return;
+
+    if (state.activeToolsTab === 'slip') {
+      if (!state.slip.length) {
+        body.innerHTML = '<div style="padding:14px;font-size:12px;color:var(--text-muted);">Tap <strong>☆ Slip</strong> on any matchup card to build a multi-leg parlay.</div>';
+        return;
+      }
+      const combinedDec = state.slip.reduce((acc, leg) => acc * Scoring.americanToDecimal(leg.ml), 1);
+      const combinedAm = Scoring.decimalToAmerican(combinedDec);
+      body.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+          ${state.slip
+            .map(
+              (leg, i) => `<div style="display:flex;justify-content:space-between;align-items:center;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px;">
+                <div>
+                  <strong>${esc(leg.pick)}</strong> <span style="color:var(--accent);">(${fmtMl(leg.ml)})</span>
+                  <div style="font-size:10.5px;color:var(--text-muted);">${esc(leg.league)} · ${esc(leg.matchup)} · ${esc(leg.conf)}% CONF</div>
+                </div>
+                <button type="button" class="icon-btn" onclick="removeSlipIndex(${i})" style="height:26px;">×</button>
+              </div>`
+            )
+            .join('')}
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;display:flex;justify-content:space-between;align-items:center;">
+            <div>Parlay Odds (${state.slip.length} Legs): <strong style="color:var(--accent);">${fmtMl(combinedAm)}</strong></div>
+            <button type="button" class="icon-btn" onclick="clearSlip()" style="height:28px;font-size:11px;">Clear All</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (state.activeToolsTab === 'calc') {
+      body.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;">
+            <strong>+EV &amp; Quarter-Kelly Calculator</strong>
+            <div class="form-grid" style="margin-top:8px;">
+              <div class="form-group"><label>Model Win Prob %</label><input id="calc-prob" class="form-input" type="number" value="58" oninput="runEvCalc()" /></div>
+              <div class="form-group"><label>American Odds</label><input id="calc-odds" class="form-input" type="number" value="-110" oninput="runEvCalc()" /></div>
+            </div>
+            <div id="calc-ev-out" style="font-size:12px;color:var(--accent);font-weight:700;"></div>
+          </div>
+
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;">
+            <strong>2-Way Arbitrage Calculator ($100 Total Stake)</strong>
+            <div class="form-grid" style="margin-top:8px;">
+              <div class="form-group"><label>Side A Odds</label><input id="arb-a" class="form-input" type="number" value="+115" oninput="runArbCalc()" /></div>
+              <div class="form-group"><label>Side B Odds</label><input id="arb-b" class="form-input" type="number" value="-105" oninput="runArbCalc()" /></div>
+            </div>
+            <div id="calc-arb-out" style="font-size:12px;font-weight:700;"></div>
+          </div>
+        </div>
+      `;
+      window.runEvCalc();
+      window.runArbCalc();
+      return;
+    }
+
+    body.innerHTML = `
+      <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;font-size:12px;">
+        <strong>American Odds ↔ Prediction Market Cents (Kalshi / Novig)</strong>
+        <div class="form-grid" style="margin-top:8px;">
+          <div class="form-group"><label>American Odds</label><input id="conv-am" class="form-input" type="number" value="-150" oninput="syncFromAmerican()" /></div>
+          <div class="form-group"><label>Contract Price (¢)</label><input id="conv-cents" class="form-input" type="number" value="60" oninput="syncFromCents()" /></div>
+        </div>
+        <div id="conv-out" style="font-size:11.5px;color:var(--text-muted);"></div>
+      </div>
+    `;
+    window.syncFromAmerican();
+  }
+
+  window.removeSlipIndex = function (idx) {
+    state.slip.splice(idx, 1);
+    saveSlip();
+    renderFeed();
+    renderToolsTab();
+  };
+
+  window.clearSlip = function () {
+    state.slip = [];
+    saveSlip();
+    renderFeed();
+    renderToolsTab();
+  };
+
+  window.runEvCalc = function () {
+    const prob = Number(document.getElementById('calc-prob')?.value || 50) / 100;
+    const odds = Number(document.getElementById('calc-odds')?.value || -110);
+    const out = document.getElementById('calc-ev-out');
+    if (!out) return;
+    const ev = Scoring.computeEvPct(prob, odds);
+    const kelly = Scoring.computeQuarterKelly(prob, odds);
+    out.textContent = `Expected Value: ${ev > 0 ? '+' + ev : ev}% · Recommended 1/4 Kelly: ${kelly.units}u`;
+  };
+
+  window.runArbCalc = function () {
+    const a = Number(document.getElementById('arb-a')?.value || 0);
+    const b = Number(document.getElementById('arb-b')?.value || 0);
+    const out = document.getElementById('calc-arb-out');
+    if (!out || !a || !b) return;
+    const decA = Scoring.americanToDecimal(a);
+    const decB = Scoring.americanToDecimal(b);
+    const invSum = 1 / decA + 1 / decB;
+    const roi = ((1 / invSum - 1) * 100).toFixed(2);
+    const stakeA = ((1 / decA / invSum) * 100).toFixed(2);
+    const stakeB = (100 - Number(stakeA)).toFixed(2);
+    out.style.color = invSum < 1 ? 'var(--accent)' : 'var(--text-muted)';
+    out.textContent =
+      invSum < 1
+        ? `Arbitrage Found (+${roi}%): Bet $${stakeA} on A & $${stakeB} on B`
+        : `No Arb (${roi}% hold): Stake split $${stakeA} / $${stakeB}`;
+  };
+
+  window.syncFromAmerican = function () {
+    const am = Number(document.getElementById('conv-am')?.value || -110);
+    const centsEl = document.getElementById('conv-cents');
+    const out = document.getElementById('conv-out');
+    const c = Scoring.americanToCents(am);
+    if (centsEl) centsEl.value = c;
+    if (out) out.textContent = `${fmtMl(am)} equals ${c}¢ per $1.00 contract (${c}% implied probability).`;
+  };
+
+  window.syncFromCents = function () {
+    const c = Math.max(1, Math.min(99, Number(document.getElementById('conv-cents')?.value || 50)));
+    const amEl = document.getElementById('conv-am');
+    const out = document.getElementById('conv-out');
+    const am = Scoring.decimalToAmerican(100 / c);
+    if (amEl) amEl.value = am;
+    if (out) out.textContent = `${c}¢ contract equals ${fmtMl(am)} American odds.`;
+  };
+
+  // --- DAILY NUMEROLOGY & CUSTOM SCANNER ---
+
+  function renderNumerologyPills() {
+    const el = document.getElementById('dm-pills');
+    if (!el) return;
+    const dm = computeDateNumerology(state.selectedDate);
+    el.innerHTML = dm.targets
+      .slice(0, 4)
+      .map((t) => `<span class="mini-pill">${t}</span>`)
+      .join('');
+  }
+
+  window.openDateMathModal = function () {
+    const modal = document.getElementById('dm-modal');
+    const body = document.getElementById('dm-modal-body');
+    if (!modal || !body) return;
+    const dm = computeDateNumerology(state.selectedDate);
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;">
+          <strong>Numerology Matrix · ${esc(dm.date)}</strong>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;">
+            <div>Full Sum: <strong>${dm.fullSum}</strong></div>
+            <div>Short Sum: <strong>${dm.shortSum}</strong></div>
+            <div>Life Path: <strong>${dm.lifePath}</strong></div>
+            <div>Day of Year: <strong>${dm.dayOfYear}</strong></div>
+            <div>Days Left: <strong>${dm.daysLeft}</strong></div>
+            <div>Reduced: <strong>${dm.reducedSum}</strong></div>
+          </div>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-muted);">Active Date Targets: <strong>${dm.targets.join(', ')}</strong></div>
+      </div>
+    `;
+    modal.classList.add('open');
+  };
+
+  window.openScanModal = function () {
+    const modal = document.getElementById('scan-modal');
+    if (modal) modal.classList.add('open');
+  };
+
+  window.runCustomScan = function () {
+    const away = document.getElementById('sc-away')?.value.trim() || 'Fighter A';
+    const home = document.getElementById('sc-home')?.value.trim() || 'Fighter B';
+    const awayRec = document.getElementById('sc-away-rec')?.value.trim() || '0-0';
+    const homeRec = document.getElementById('sc-home-rec')?.value.trim() || '0-0';
+    const venue = document.getElementById('sc-venue')?.value.trim() || '';
+    const extra = [
+      document.getElementById('sc-artist')?.value.trim(),
+      document.getElementById('sc-song')?.value.trim(),
+      document.getElementById('sc-extra')?.value.trim()
+    ]
+      .filter(Boolean)
+      .join(' ');
+
+    const aSig = scoreTeamSignals(`${away} ${extra}`, state.selectedDate, venue);
+    const hSig = scoreTeamSignals(`${home} ${extra}`, state.selectedDate, venue);
+    const aPct = parseRecordPct(awayRec) ?? 0.5;
+    const hPct = parseRecordPct(homeRec) ?? 0.5;
+
+    const scored = Scoring.scoreMatchup(
+      { gem: hSig.score, h2h: 50 + (hPct - aPct) * 16, ros: 25 + hPct * 55 },
+      { gem: aSig.score, h2h: 50 + (aPct - hPct) * 16, ros: 25 + aPct * 55 },
+      { weights: state.customWeights || state.councilWeights }
+    );
+
+    const winner = scored.pick === 'home' ? home : away;
+    const out = document.getElementById('scan-result');
+    if (out) {
+      out.innerHTML = `
+        <div style="background:var(--surface-2);border:1px solid var(--accent);border-radius:12px;padding:11px;font-size:12px;">
+          <div style="font-weight:800;color:var(--accent);">Projected Edge: ${esc(winner)} (${esc(scored.pregameConfidence)}% CONF)</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">
+            ${esc(away)} Signals: ${aSig.score} (${aSig.ciphers.ordinal}/${aSig.ciphers.reduction}) ·
+            ${esc(home)} Signals: ${hSig.score} (${hSig.ciphers.ordinal}/${hSig.ciphers.reduction})
+          </div>
+        </div>
+      `;
+    }
+  };
+
+  // --- SETTINGS (THEME + HELP ASSISTANT) & MODALS ---
+
+  window.openSettingsModal = function (tab = 'theme') {
+    state.activeSettingsTab = tab;
+    const modal = document.getElementById('settings-modal');
+    if (modal) modal.classList.add('open');
+    ['theme', 'help'].forEach((t) => {
+      const el = document.getElementById(`set-tab-${t}`);
+      if (el) el.classList.toggle('active', t === tab);
+    });
+    renderSettingsTab();
+  };
+
+  window.switchSettingsTab = function (tab, btnEl) {
+    state.activeSettingsTab = tab;
+    document.querySelectorAll('#settings-modal .tab-btn').forEach((b) => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    renderSettingsTab();
+  };
+
+  function applySavedTheme() {
+    const saved = localStorage.getItem('aligniq_theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', saved);
+    const meta = document.getElementById('meta-theme-color');
+    if (meta) meta.setAttribute('content', saved === 'light' ? '#f8fafc' : '#06090f');
+  }
+
+  window.setAppTheme = function (theme) {
+    localStorage.setItem('aligniq_theme', theme);
+    applySavedTheme();
+    renderSettingsTab();
+  };
+
+  window.getHelpAnswer = function (q) {
+    const text = String(q || '').toLowerCase();
+    if (/conf|confidence|tier|lock/.test(text)) {
+      return 'Confidence scores range from 50% to 96% pre-game using canonical weighted Market Odds, Form/Rest splits, and 4-cipher Pattern Signals. Picks at 70%+ appear in Top Locks.';
+    }
+    if (/ev|expected|kelly|vig/.test(text)) {
+      return '+EV compares our model win probability against the best available US sportsbook or prediction market price (Kalshi/Novig) after stripping bookmaker vig. Quarter-Kelly caps stake sizing at 5% max.';
+    }
+    if (/underdog|gate|dog/.test(text)) {
+      return 'The Underdog Agreement Gate blocks low-probability longshots unless the underdog is in a close market (44+ H2H) and backed by dual-pillar agreement, a >=22 form edge, or >=3% sharp line steam.';
+    }
+    if (/dossier|audit|grade|record/.test(text)) {
+      return 'Tap the Graded Picks banner at the top of the feed to inspect Boardroom Audit Dossiers with Chart.js pillar attribution, official ESPN boxscores, and locked pre-game odds.';
+    }
+    return 'Ask me about confidence tiers, +EV & Quarter-Kelly sizing, the Underdog Agreement Gate, or Boardroom Audit Dossiers.';
+  };
+
+  function renderSettingsTab() {
+    const body = document.getElementById('settings-body');
+    if (!body) return;
+
+    if (state.activeSettingsTab === 'theme') {
+      const cur = localStorage.getItem('aligniq_theme') || 'dark';
+      body.innerHTML = `
+        <div style="display:flex;gap:8px;font-size:12px;">
+          <button type="button" class="icon-btn ${cur === 'dark' ? 'accent' : ''}" onclick="setAppTheme('dark')" style="flex:1;height:38px;">🌙 Dark Mode</button>
+          <button type="button" class="icon-btn ${cur === 'light' ? 'accent' : ''}" onclick="setAppTheme('light')" style="flex:1;height:38px;">☀️ Light Mode</button>
+        </div>
+      `;
+      return;
+    }
+
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;">
+        <div style="display:flex;gap:6px;">
+          <input id="help-q-input" class="form-input" placeholder="Ask about CONF %, +EV, Underdog Gate, or Dossiers..." />
+          <button type="button" class="primary-btn" style="width:auto;padding:0 14px;" onclick="askHelpBox()">Ask</button>
+        </div>
+        <div id="help-a-box" style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;line-height:1.45;color:var(--text-muted);">
+          ${esc(window.getHelpAnswer(''))}
+        </div>
+      </div>
+    `;
+  }
+
+  window.askHelpBox = function () {
+    const q = document.getElementById('help-q-input')?.value || '';
+    const box = document.getElementById('help-a-box');
+    if (box) box.textContent = window.getHelpAnswer(q);
+  };
+
+  window.closeModal = function (id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('open');
+  };
+
+  window.closeModalOnBg = function (event, id) {
+    if (event && event.target && event.target.id === id) {
+      window.closeModal(id);
+    }
+  };
+
+  // --- BOOTSTRAP ---
+  applySavedTheme();
+  saveSlip();
+  syncDateControls();
+  renderNumerologyPills();
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => window.loadSlate(true));
+  } else {
+    window.loadSlate(true);
+  }
+})(window);
