@@ -2,8 +2,8 @@
   "schema_version": "2.1.0",
   "council_version": "2.0.0",
   "engine_version": "aligniq-v2.0",
-  "run_id": "run-20261129-124219-gh14",
-  "updated_at": "2026-11-29T12:42:21Z",
+  "run_id": "run-20261129-190728-gh15",
+  "updated_at": "2026-11-29T19:07:36Z",
   "report_date": "2026-11-29",
   "signed_off_by": {
     "id": "vp_analytics",
@@ -11,12 +11,12 @@
     "badge": "VP ANALYTICS"
   },
   "qa_publish_approved": true,
-  "record": "0-0",
-  "wins": 0,
-  "losses": 0,
-  "pushes": 0,
-  "win_rate": 0.0,
-  "sample_size": 0,
+  "record": "9-5-2",
+  "wins": 9,
+  "losses": 5,
+  "pushes": 2,
+  "win_rate": 64.29,
+  "sample_size": 14,
   "weights": {
     "gem": 10,
     "h2h": 60,
@@ -102,55 +102,55 @@
   },
   "live_60d": {
     "dataset": "live_60d_pregame_locked",
-    "sample_size": 0,
-    "record": "0-0",
-    "wins": 0,
-    "losses": 0,
-    "pushes": 0,
-    "win_rate_pct": 0.0,
-    "brier_score": null,
-    "log_loss": null,
+    "sample_size": 14,
+    "record": "9-5-2",
+    "wins": 9,
+    "losses": 5,
+    "pushes": 2,
+    "win_rate_pct": 64.29,
+    "brier_score": 0.2447,
+    "log_loss": 0.6833,
     "flat_1u": {
-      "staked_units": 0.0,
-      "profit_units": 0.0,
-      "roi_pct": 0.0
+      "staked_units": 14.0,
+      "profit_units": 3.68,
+      "roi_pct": 26.26
     },
     "priced_ml_only": {
-      "games": 0,
-      "record": "0-0",
-      "profit_units": 0.0,
-      "roi_pct": 0.0
+      "games": 5,
+      "record": "3-2",
+      "profit_units": 1.22,
+      "roi_pct": 24.44
     },
     "quarter_kelly": {
-      "bets_sized": 0,
-      "staked_units": 0.0,
-      "profit_units": 0.0,
-      "roi_pct": 0.0
+      "bets_sized": 4,
+      "staked_units": 17.1,
+      "profit_units": 3.94,
+      "roi_pct": 23.02
     },
     "calibration_tiers": [
       {
         "tier": "LEAN",
         "range": "50-59%",
-        "games": 0,
-        "wins": 0,
-        "losses": 0,
-        "win_rate_pct": 0.0,
-        "avg_predicted_conf_pct": 0.0,
-        "calibration_error_pct": 0.0,
-        "profit_units": 0.0,
-        "roi_pct": 0.0
+        "games": 9,
+        "wins": 7,
+        "losses": 2,
+        "win_rate_pct": 77.8,
+        "avg_predicted_conf_pct": 56.2,
+        "calibration_error_pct": 21.6,
+        "profit_units": 4.82,
+        "roi_pct": 53.5
       },
       {
         "tier": "MODERATE",
         "range": "60-69%",
-        "games": 0,
-        "wins": 0,
-        "losses": 0,
-        "win_rate_pct": 0.0,
-        "avg_predicted_conf_pct": 0.0,
-        "calibration_error_pct": 0.0,
-        "profit_units": 0.0,
-        "roi_pct": 0.0
+        "games": 5,
+        "wins": 2,
+        "losses": 3,
+        "win_rate_pct": 40.0,
+        "avg_predicted_conf_pct": 63.4,
+        "calibration_error_pct": -23.4,
+        "profit_units": -1.14,
+        "roi_pct": -22.77
       },
       {
         "tier": "HIGH",
@@ -180,27 +180,27 @@
     "factor_attribution": {
       "gem": {
         "label": "Pattern Signals (4-Cipher Gematria)",
-        "directional_games": 0,
-        "even_games": 0,
-        "wins": 0,
-        "losses": 0,
-        "accuracy_pct": 0.0
+        "directional_games": 3,
+        "even_games": 11,
+        "wins": 1,
+        "losses": 2,
+        "accuracy_pct": 33.33
       },
       "h2h": {
         "label": "Market Odds & Consensus Line",
-        "directional_games": 0,
+        "directional_games": 14,
         "even_games": 0,
-        "wins": 0,
-        "losses": 0,
-        "accuracy_pct": 0.0
+        "wins": 9,
+        "losses": 5,
+        "accuracy_pct": 64.29
       },
       "ros": {
         "label": "Form, Rest & Venue Splits",
-        "directional_games": 0,
-        "even_games": 0,
-        "wins": 0,
-        "losses": 0,
-        "accuracy_pct": 0.0
+        "directional_games": 13,
+        "even_games": 1,
+        "wins": 9,
+        "losses": 4,
+        "accuracy_pct": 69.23
       }
     },
     "pillar_consensus": {
@@ -213,40 +213,40 @@
         "roi_pct": 0.0
       },
       "split_pillars": {
-        "games": 0,
-        "wins": 0,
-        "losses": 0,
-        "win_rate_pct": 0.0,
+        "games": 14,
+        "wins": 9,
+        "losses": 5,
+        "win_rate_pct": 64.29,
         "profit_units": 0.0,
         "roi_pct": 0.0
       }
     },
     "ev_cohorts": {
       "positive_edge": {
-        "games": 0,
-        "wins": 0,
-        "losses": 0,
-        "win_rate_pct": 0.0,
-        "profit_units": 0.0,
-        "roi_pct": 0.0
+        "games": 4,
+        "wins": 2,
+        "losses": 2,
+        "win_rate_pct": 50.0,
+        "profit_units": 0.4,
+        "roi_pct": 10.06
       },
       "non_positive_edge": {
-        "games": 0,
-        "wins": 0,
-        "losses": 0,
-        "win_rate_pct": 0.0,
-        "profit_units": 0.0,
-        "roi_pct": 0.0
+        "games": 10,
+        "wins": 7,
+        "losses": 3,
+        "win_rate_pct": 70.0,
+        "profit_units": 3.27,
+        "roi_pct": 32.74
       }
     },
     "market_role_split": {
       "favorites": {
-        "games": 0,
-        "wins": 0,
-        "losses": 0,
-        "win_rate_pct": 0.0,
-        "profit_units": 0.0,
-        "roi_pct": 0.0
+        "games": 14,
+        "wins": 9,
+        "losses": 5,
+        "win_rate_pct": 64.29,
+        "profit_units": 3.68,
+        "roi_pct": 26.26
       },
       "underdogs": {
         "games": 0,
@@ -263,8 +263,49 @@
       "missed_upsets": 0,
       "save_rate_pct": 0.0
     },
-    "by_league": [],
-    "daily_trend": []
+    "by_league": [
+      {
+        "league": "NCAAW",
+        "games": 8,
+        "wins": 6,
+        "losses": 2,
+        "win_rate_pct": 75.0,
+        "profit_units": 3.45,
+        "roi_pct": 43.18,
+        "brier_score": 0.208
+      },
+      {
+        "league": "EPL",
+        "games": 4,
+        "wins": 2,
+        "losses": 2,
+        "win_rate_pct": 50.0,
+        "profit_units": 0.4,
+        "roi_pct": 10.06,
+        "brier_score": 0.3015
+      },
+      {
+        "league": "NCAAB",
+        "games": 2,
+        "wins": 1,
+        "losses": 1,
+        "win_rate_pct": 50.0,
+        "profit_units": -0.18,
+        "roi_pct": -9.02,
+        "brier_score": 0.2776
+      }
+    ],
+    "daily_trend": [
+      {
+        "date": "2026-11-29",
+        "games": 14,
+        "wins": 9,
+        "losses": 5,
+        "daily_profit_units": 3.68,
+        "cumulative_profit_units": 3.68,
+        "cumulative_win_rate_pct": 64.29
+      }
+    ]
   },
   "backtest_500plus_summary": {
     "sample_size": 547,
@@ -281,8 +322,8 @@
   },
   "counts": {
     "total_dossiers": 202,
-    "graded_dossiers": 0,
-    "locked_upcoming": 202
+    "graded_dossiers": 16,
+    "locked_upcoming": 186
   },
   "dossiers": [
     {
