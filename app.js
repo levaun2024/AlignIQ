@@ -1,6 +1,6 @@
 // app.js — AlignIQ Live Multi-Sport Intelligence Engine (v14.0)
 // Consumes canonical window.AlignIQScoring (scoring_engine.js), v13 styles.css, and v2.1 Council reports.
-// Weights are strictly read-only and governed exclusively by the 12-Agent Council + CEO Gate.
+// Model weights are strictly read-only and governed exclusively by the 12-Agent Council + CEO Gate.
 (function (global) {
   'use strict';
 
@@ -84,6 +84,14 @@
 
   function cleanTeamTitle(name) {
     return String(name || '').replace(/\s*\bB2B\b\s*$/i, '').trim();
+  }
+
+  function chartAxisColors() {
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    return {
+      tick: isLight ? '#475569' : '#94a3b8',
+      grid: isLight ? 'rgba(148,163,184,0.22)' : 'rgba(51,65,85,0.38)'
+    };
   }
 
   function destroyDetailCharts() {
@@ -305,10 +313,11 @@
     const cfg = state.algoConfig || {};
 
     if (cfg.weights || rep.weights) {
+      const src = cfg.weights || rep.weights;
       state.councilWeights = Object.freeze({
-        gem: Number((cfg.weights || rep.weights).gem ?? 10),
-        h2h: Number((cfg.weights || rep.weights).h2h ?? 60),
-        ros: Number((cfg.weights || rep.weights).ros ?? 30)
+        gem: Number(src.gem ?? 10),
+        h2h: Number(src.h2h ?? 60),
+        ros: Number(src.ros ?? 30)
       });
     }
     if (cfg.league_weights || rep.league_weights) {
@@ -1234,6 +1243,7 @@
     if (typeof Chart !== 'undefined') {
       const ctx = document.getElementById('detail-odds-chart');
       if (ctx) {
+        const ax = chartAxisColors();
         const labels = ['AlignIQ Model'];
         const values = [sc.pregameConfidence];
         const colors = ['#00d285'];
@@ -1261,7 +1271,10 @@
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            scales: { y: { min: 0, max: 100 } },
+            scales: {
+              y: { min: 0, max: 100, ticks: { color: ax.tick }, grid: { color: ax.grid } },
+              x: { ticks: { color: ax.tick, font: { size: 10 } }, grid: { display: false } }
+            },
             plugins: { legend: { display: false } }
           }
         });
@@ -1525,6 +1538,7 @@
     if (typeof Chart !== 'undefined') {
       const ctx = document.getElementById('detail-pillar-chart');
       if (ctx) {
+        const ax = chartAxisColors();
         state.detailCharts.edgePillars = new Chart(ctx, {
           type: 'bar',
           data: {
@@ -1547,7 +1561,11 @@
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { labels: { boxWidth: 10, font: { size: 11 } } } }
+            scales: {
+              y: { ticks: { color: ax.tick }, grid: { color: ax.grid } },
+              x: { ticks: { color: ax.tick, font: { size: 10 } }, grid: { display: false } }
+            },
+            plugins: { legend: { labels: { color: ax.tick, boxWidth: 10, font: { size: 11 } } } }
           }
         });
       }
@@ -1645,6 +1663,7 @@
     if (typeof Chart !== 'undefined') {
       const ctx = document.getElementById('detail-signals-chart');
       if (ctx) {
+        const ax = chartAxisColors();
         state.detailCharts.signals = new Chart(ctx, {
           type: 'bar',
           data: {
@@ -1662,7 +1681,10 @@
             indexAxis: 'y',
             responsive: true,
             maintainAspectRatio: false,
-            scales: { x: { min: 0, max: 100 } },
+            scales: {
+              x: { min: 0, max: 100, ticks: { color: ax.tick }, grid: { color: ax.grid } },
+              y: { ticks: { color: ax.tick }, grid: { display: false } }
+            },
             plugins: { legend: { display: false } }
           }
         });

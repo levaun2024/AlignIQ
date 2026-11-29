@@ -1,4 +1,4 @@
-/* styles.css — AlignIQ Unified Commercial Design System (v13.0) */
+/* styles.css — AlignIQ Unified Commercial Design System (v14.0) */
 :root {
   --bg: #06090f;
   --bg-elev: #0b111e;
@@ -246,6 +246,11 @@ button {
   color: #04130c;
   font-size: 13px;
   font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
   transition: opacity 0.15s ease;
 }
 .primary-btn:hover { opacity: 0.92; }
@@ -259,6 +264,11 @@ button {
   color: var(--text);
   font-size: 13px;
   font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
 }
 
 .auth-error {
@@ -430,12 +440,17 @@ button {
   font-weight: 800;
 }
 
-/* === SEARCH & FILTER PILLS === */
-.search-row {
+/* === SEARCH + EXCHANGE FILTER ROW === */
+.search-exchange-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   width: 100%;
 }
+
 .search-input {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   height: 38px;
   padding: 0 14px;
   border-radius: 999px;
@@ -447,6 +462,26 @@ button {
 }
 .search-input:focus {
   border-color: var(--accent-border);
+}
+
+.exchange-select {
+  flex-shrink: 0;
+  max-width: 148px;
+  height: 38px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 800;
+  outline: none;
+  cursor: pointer;
+}
+.exchange-select.filtered {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
 }
 
 .mode-pills {
@@ -664,7 +699,6 @@ button {
   font-size: 13px;
 }
 
-/* UNIFORM HIGHLIGHTED MATCHUP CARD */
 .game-card {
   background: linear-gradient(180deg, var(--surface) 0%, var(--bg-elev) 100%);
   border: 1px solid var(--border);
@@ -861,20 +895,94 @@ button {
 }
 
 .odds-pill {
-  padding: 4px 7px;
-  border-radius: 7px;
+  padding: 4px 8px;
+  border-radius: 8px;
   background: var(--bg);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   font-size: 11.5px;
   font-weight: 800;
-  color: var(--text-muted);
-  min-width: 48px;
+  color: var(--text);
+  min-width: 54px;
   text-align: center;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.odds-pill.clickable:hover {
+  border-color: var(--blue-border);
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.odds-pill.clickable:active {
+  transform: scale(0.96);
 }
 .odds-pill.accent {
   background: var(--accent-soft);
   border-color: var(--accent-border);
   color: var(--accent);
+}
+.odds-pill.disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* CLICKABLE TABLE ODDS BUTTONS (BEST ODDS & PROPS) */
+.bet-cell-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 800;
+  min-width: 62px;
+  line-height: 1.2;
+  transition: all 0.15s ease;
+}
+.bet-cell-btn:hover {
+  border-color: var(--blue-border);
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.bet-cell-btn.best {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.bet-cell-btn .bet-sub {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-top: 1px;
+}
+.bet-cell-btn.best .bet-sub {
+  color: var(--accent);
+  opacity: 0.85;
+}
+
+.bet-cell-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.bet-mini-add {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--text-muted);
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.bet-mini-add:hover,
+.bet-mini-add.in-slip {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
 }
 
 .conf-box {
@@ -993,6 +1101,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  text-decoration: none;
   transition: all 0.15s ease;
 }
 .mini-btn:hover {
@@ -1009,6 +1118,93 @@ button {
   font-size: 11px;
   font-weight: 700;
   color: var(--blue);
+}
+
+/* === SMART BET LAUNCHER & APP STORE FALLBACK TOAST === */
+.bet-launcher-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%) translateY(130%);
+  width: calc(100% - 24px);
+  max-width: 500px;
+  z-index: 1300;
+  background: var(--surface);
+  border: 1.5px solid var(--accent-border);
+  border-radius: 16px;
+  padding: 12px 13px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+.bet-launcher-toast.open {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+.bet-launcher-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bet-launcher-title {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: var(--accent);
+}
+.bet-launcher-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+.bet-launcher-actions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+/* === SLIP EXCHANGE CARRY-OVER BAR === */
+.exchange-chips-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 3px;
+}
+.exchange-chips-row::-webkit-scrollbar { display: none; }
+
+.exchange-chip {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 110px;
+}
+.exchange-chip.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.exchange-chip span {
+  font-size: 9.5px;
+  color: var(--text-muted);
+}
+.exchange-chip.active span {
+  color: var(--accent);
+  opacity: 0.9;
 }
 
 /* === FIXED BOTTOM NAV === */
@@ -1188,7 +1384,6 @@ button {
   gap: 12px;
 }
 
-/* Prevent vertical flex crushing on headers, tab bars, and scrollable bodies */
 .modal-sheet > * {
   flex-shrink: 0;
 }
@@ -1242,6 +1437,7 @@ button {
   align-items: center;
   justify-content: center;
   gap: 5px;
+  text-decoration: none;
 }
 .icon-btn.accent {
   background: var(--accent-soft);
@@ -1394,6 +1590,13 @@ button {
   border-radius: 10px;
   padding: 9px 8px;
 }
+.metric-tile.clickable {
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+.metric-tile.clickable:hover {
+  border-color: var(--accent-border);
+}
 .metric-tile-lbl {
   font-size: 9.5px;
   font-weight: 700;
@@ -1440,6 +1643,7 @@ button {
 .data-table td {
   padding: 7px 5px;
   border-bottom: 1px solid rgba(34, 50, 79, 0.55);
+  vertical-align: middle;
 }
 .data-table tr:last-child td {
   border-bottom: none;

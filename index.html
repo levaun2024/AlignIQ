@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon.png" />
   <link rel="icon" type="image/png" href="icon.png" />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=14" />
 </head>
 <body>
   <div id="app">
@@ -89,9 +89,12 @@
         <!-- HORIZONTAL LEAGUE TABS -->
         <div class="sports-bar" id="sports-bar"></div>
 
-        <!-- CLEAN SEARCH BAR -->
-        <div class="search-row">
+        <!-- SEARCH + GLOBAL EXCHANGE FILTER -->
+        <div class="search-exchange-row">
           <input id="search-input" class="search-input" type="search" placeholder="Search teams, fighters, or leagues..." oninput="renderFeed()" />
+          <select id="exchange-filter" class="exchange-select" aria-label="Filter by sportsbook or exchange" onchange="setSelectedExchange(this.value)">
+            <option value="ALL">All Books</option>
+          </select>
         </div>
 
         <!-- COMPACT FILTER PILLS -->
@@ -309,6 +312,16 @@
       </div>
     </div>
 
+    <!-- SMART BET LAUNCHER & APP STORE FALLBACK BAR -->
+    <div id="bet-launcher-toast" class="bet-launcher-toast" role="dialog" aria-live="polite">
+      <div class="bet-launcher-head">
+        <div id="bet-launcher-title" class="bet-launcher-title">Opening Exchange...</div>
+        <button class="close-btn" style="width:24px;height:24px;font-size:14px;" onclick="closeBetLauncher()">×</button>
+      </div>
+      <div id="bet-launcher-sub" class="bet-launcher-sub"></div>
+      <div id="bet-launcher-actions" class="bet-launcher-actions"></div>
+    </div>
+
     <!-- CLICKABLE (i) AGENT ROLE & HANDOFF POPOVER -->
     <div id="agent-info-popover" onclick="if(event.target.id==='agent-info-popover') closeAgentInfoPopover()" style="position:fixed;inset:0;z-index:1200;background:rgba(4,7,14,0.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:18px;">
       <div class="source-box" style="max-width:400px;width:100%;">
@@ -395,12 +408,12 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="scoring_engine.js?v=2"></script>
-  <script src="app.js?v=14"></script>
+  <script src="app.js?v=15"></script>
   <script type="module" src="security.js?v=5"></script>
   <script src="audit_analytics.js?v=5"></script>
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=10');
+      navigator.serviceWorker.register('./sw.js?v=11');
     }
   </script>
 </body>
