@@ -1,0 +1,1259 @@
+# council/data_worker.py — Sam Reyes (DATA WORKER) & Derrick Cole (DATA SUPERVISOR)
+# Handles legacy Nov 23-26 purge, pre-game slate locking, ESPN boxscore grading,
+# raw-ID hydration/quarantine, and typed handoffs to Quants and SRE.
+from __future__ import annotations
+
+import re
+from datetime import timedelta
+from typing import Any, Dict, List, Optional, Set, Tuple
+
+import scoring_engine as se
+from council.registry import (
+    ALGO_CONFIG_FILE,
+    HISTORY_FILE,
+    LEAGUE_CONFIG,
+    LEGACY_PURGE_DATES,
+    ROLLING_ARCHIVE_DAYS,
+    espn_scoreboard_url,
+    espn_urls_for_game,
+    et_date_str,
+    fetch_json,
+    get_agent_meta,
+    is_raw_id_or_placeholder,
+    iso_utc,
+    load_json,
+    now_et,
+    parse_iso_date,
+    save_json,
+    score_team_gematria,
+)
+
+# Priority order for daily automated ingestion
+DEFAULT_ACTIVE_LEAGUES: Tuple[str, ...] = (
+    "NBA",
+    "NFL",
+    "NHL",
+    "NCAAF",
+    "NCAAB",
+    "NCAAW",
+    "MLB",
+    "WNBA",
+    "EPL",
+    "MLS",
+    "UFC",
+)
+
+# Cap ESPN summary boxscore calls per single workflow run to keep Actions fast & polite
+MAX_SUMMARY_FETCHES_PER_RUN: int = 45
+
+# Preferred stat keys/labels to surface cleanly in Boardroom Boxscore comparison tables
+PRIORITY_STAT_LABELS: Tuple[str, ...] = (
+    "field goal %",
+    "fieldgoalpct",
+    "three point %",
+    "threepointfieldgoalpct",
+    "free throw %",
+    "freethrowpct",
+    "rebounds",
+    "totalrebounds",
+    "assists",
+    "turnovers",
+    "steals",
+    "blocks",
+    "points in paint",
+    "total yards",
+    "totalyards",
+    "passing yards",
+    "rushing yards",
+    "first downs",
+    "3rd down efficiency",
+    "shots",
+    "shots on goal",
+    "shotsontarget",
+    "possession",
+    "possessionpct",
+    "power play",
+    "hits",
+    "faceoffs won",
+    "saves",
+    "errors",
+)
+
+
+# --- RECORD & ODDS PARSING HELPERS ---
+
+
+def _parse_record_win_pct(record_str: str) -> Optional[float]:
+    """Parse 'W-L' or 'W-L-T' record string into win percentage (0.0-1.0)."""
+    m = re.match(r"^\s*(\d+)\s*-\s*(\d+)(?:\s*-\s*(\d+))?", str(record_str or ""))
+    if not m:
+        return None
+    w = int(m.group(1))
+    l = int(m.group(2))
+    t = int(m.group(3) or 0)
+    total = w + l + t
+    if total <= 0:
+        return None
+    return (w + 0.5 * t) / total
+
+
+def _extract_team_records(comp_team: Dict[str, Any]) -> Tuple[str, str, Optional[float], Optional[float]]:
+    """Return (overall_str, split_str, overall_pct, split_pct) from an ESPN competitor object."""
+    records = comp_team.get("records") or []
+    home_away = str(comp_team.get("homeAway") or "").lower()
+    overall_str = ""
+    split_str = ""
+
+    for rec in records:
+        if not isinstance(rec, dict):
+            continue
+        r_type = str(rec.get("type") or rec.get("name") or "").lower()
+        summary = str(rec.get("summary") or "").strip()
+        if not summary:
+            continue
+        if r_type in ("total", "overall", "ytd") and not overall_str:
+            overall_str = summary
+        elif home_away == "home" and r_type == "home" and not split_str:
+            split_str = f"Home {summary}"
+        elif home_away == "away" and r_type in ("road", "away") and not split_str:
+            split_str = f"Away {summary}"
+
+    if not overall_str and records and isinstance(records[0], dict):
+        overall_str = str(records[0].get("summary") or "").strip()
+
+    overall_pct = _parse_record_win_pct(overall_str)
+    split_raw = re.sub(r"^(Home|Away)\s+", "", split_str)
+    split_pct = _parse_record_win_pct(split_raw) if split_raw else None
+    return overall_str or "0-0", split_str, overall_pct, split_pct
+
+
+def _extract_team_identity(comp_team: Dict[str, Any], is_mma: bool = False) -> Dict[str, Any]:
+    """Extract strict, human-readable team or fighter identity (zero raw IDs)."""
+    if is_mma:
+        athlete = comp_team.get("athlete") or {}
+        name = str(athlete.get("fullName") or athlete.get("displayName") or "").strip()
+        short = str(athlete.get("shortName") or name).strip()
+        tid = str(comp_team.get("id") or athlete.get("id") or "").strip()
+        flag = (athlete.get("flag") or {}).get("href") or ""
+        headshot = (athlete.get("headshot") or {}).get("href") or ""
+        overall, split_str, overall_pct, split_pct = _extract_team_records(comp_team)
+        abbr = "".join(w[0] for w in name.split()[:3]).upper() if name else ""
+        return {
+            "id": tid,
+            "name": name,
+            "short": short,
+            "abbr": abbr,
+            "logo": headshot or flag,
+            "record": overall,
+            "home_away_split": split_str,
+            "_overall_pct": overall_pct,
+            "_split_pct": split_pct,
+        }
+
+    team = comp_team.get("team") or {}
+    tid = str(team.get("id") or comp_team.get("id") or "").strip()
+    name = str(team.get("displayName") or team.get("name") or "").strip()
+    short = str(team.get("shortDisplayName") or team.get("name") or name).strip()
+    abbr = str(team.get("abbreviation") or "").strip().upper()
+    logo = str(team.get("logo") or "").strip()
+    if not logo:
+        logos = team.get("logos") or []
+        if logos and isinstance(logos[0], dict):
+            logo = str(logos[0].get("href") or "").strip()
+
+    overall, split_str, overall_pct, split_pct = _extract_team_records(comp_team)
+    return {
+        "id": tid,
+        "name": name,
+        "short": short,
+        "abbr": abbr,
+        "logo": logo,
+        "record": overall,
+        "home_away_split": split_str,
+        "_overall_pct": overall_pct,
+        "_split_pct": split_pct,
+    }
+
+
+def _strip_internal_team_fields(team: Dict[str, Any]) -> Dict[str, Any]:
+    return {k: v for k, v in team.items() if not k.startswith("_")}
+
+
+def _extract_espn_odds(comp: Dict[str, Any], home_abbr: str, away_abbr: str) -> Dict[str, Any]:
+    """Parse official ESPN consensus odds (ML, spread, O/U) for 0-credit pre-game locking."""
+    odds_list = comp.get("odds") or []
+    chosen: Dict[str, Any] = {}
+    for item in odds_list:
+        if isinstance(item, dict) and (
+            item.get("homeTeamOdds")
+            or item.get("awayTeamOdds")
+            or item.get("spread") is not None
+            or item.get("details")
+        ):
+            chosen = item
+            break
+
+    provider = str((chosen.get("provider") or {}).get("name") or "ESPN Consensus").strip()
+    details = str(chosen.get("details") or "").strip()
+    over_under = se.to_num(chosen.get("overUnder"), None)
+    spread_num = se.to_num(chosen.get("spread"), None)
+
+    home_odds_obj = chosen.get("homeTeamOdds") or {}
+    away_odds_obj = chosen.get("awayTeamOdds") or {}
+    home_ml = se.to_num(home_odds_obj.get("moneyLine"), None)
+    away_ml = se.to_num(away_odds_obj.get("moneyLine"), None)
+
+    # Also inspect current/open moneyline objects if top-level moneyLine is absent
+    if home_ml is None:
+        home_ml = se.to_num(((chosen.get("moneyline") or {}).get("home") or {}).get("close", {}).get("odds"), None)
+    if away_ml is None:
+        away_ml = se.to_num(((chosen.get("moneyline") or {}).get("away") or {}).get("close", {}).get("odds"), None)
+
+    home_ml_int = int(round(home_ml)) if home_ml is not None and home_ml != 0 else None
+    away_ml_int = int(round(away_ml)) if away_ml is not None and away_ml != 0 else None
+
+    # Detect line movement when ESPN exposes open vs current moneyline
+    home_open_ml = se.to_num(((chosen.get("moneyline") or {}).get("home") or {}).get("open", {}).get("odds"), None)
+    away_open_ml = se.to_num(((chosen.get("moneyline") or {}).get("away") or {}).get("open", {}).get("odds"), None)
+    home_line_move = 0.0
+    away_line_move = 0.0
+    if home_ml_int is not None and home_open_ml:
+        home_line_move = se.round_to(
+            (se.american_to_implied(home_ml_int) - se.american_to_implied(home_open_ml)) * 100.0,
+            1,
+        )
+    if away_ml_int is not None and away_open_ml:
+        away_line_move = se.round_to(
+            (se.american_to_implied(away_ml_int) - se.american_to_implied(away_open_ml)) * 100.0,
+            1,
+        )
+
+    nv = se.compute_no_vig_probabilities(home_ml_int, away_ml_int)
+    fair_home_prob: Optional[float] = nv["home_prob"] if nv["valid"] else None
+    fair_away_prob: Optional[float] = nv["away_prob"] if nv["valid"] else None
+    vig_pct: float = nv["vig_pct"] if nv["valid"] else 0.0
+
+    # Fallback probability estimate from spread when moneyline is unavailable
+    if fair_home_prob is None and spread_num is not None:
+        # Negative spread on home means home is favored (e.g., -6.5 -> ~67% win prob)
+        est_home = se.clamp(0.50 + (-spread_num * 0.028), 0.12, 0.88)
+        fair_home_prob = se.round_to(est_home, 4)
+        fair_away_prob = se.round_to(1.0 - est_home, 4)
+    elif fair_home_prob is None and details:
+        m_sp = re.search(r"([A-Z]{2,5})\s*([+-]?\d+(?:\.\d+)?)", details.upper())
+        if m_sp:
+            fav_abbr = m_sp.group(1)
+            pts = abs(float(m_sp.group(2)))
+            delta = min(0.36, pts * 0.028)
+            if fav_abbr == home_abbr:
+                fair_home_prob = se.round_to(0.50 + delta, 4)
+                fair_away_prob = se.round_to(0.50 - delta, 4)
+            elif fav_abbr == away_abbr:
+                fair_home_prob = se.round_to(0.50 - delta, 4)
+                fair_away_prob = se.round_to(0.50 + delta, 4)
+
+    return {
+        "source": provider if chosen else "Form-Derived Baseline",
+        "spread": details or (f"{home_abbr} {spread_num:+g}" if spread_num is not None and home_abbr else "PK"),
+        "over_under": over_under,
+        "home_ml": home_ml_int,
+        "away_ml": away_ml_int,
+        "fair_home_prob": fair_home_prob,
+        "fair_away_prob": fair_away_prob,
+        "vig_pct": vig_pct,
+        "home_line_move": home_line_move,
+        "away_line_move": away_line_move,
+        "has_market_odds": bool(nv["valid"] or spread_num is not None or details),
+    }
+
+
+def _compute_pillar_inputs(
+    home: Dict[str, Any],
+    away: Dict[str, Any],
+    odds: Dict[str, Any],
+    date_str: str,
+    venue: str,
+    home_b2b: bool,
+    away_b2b: bool,
+) -> Tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
+    """Build normalized pre-game inputs for scoring_engine.score_matchup."""
+    # 1. Gematria / Pattern Signals (4 ciphers vs date targets + venue mirror)
+    h_gem_detail = score_team_gematria(home["name"], date_str, venue)
+    a_gem_detail = score_team_gematria(away["name"], date_str, venue)
+
+    # 2. Form, Rest & Venue Split (ROS: 0-100)
+    def calc_ros(team: Dict[str, Any], is_home: bool, is_b2b: bool) -> float:
+        ov = team.get("_overall_pct")
+        sp = team.get("_split_pct")
+        base_pct = ov if ov is not None else 0.50
+        if sp is not None:
+            blended = base_pct * 0.65 + sp * 0.35
+        else:
+            blended = base_pct
+        score = 22.0 + blended * 58.0  # maps 0.00-1.00 win% cleanly onto 22-80
+        if is_home:
+            score += 3.0
+        if is_b2b:
+            score -= 6.5
+        return se.round_to(se.clamp(score, 10.0, 95.0), 1)
+
+    h_ros = calc_ros(home, is_home=True, is_b2b=home_b2b)
+    a_ros = calc_ros(away, is_home=False, is_b2b=away_b2b)
+
+    # 3. Market / H2H Raw Score (aligned to 36-68 stretch band in scoring_engine)
+    fair_home = odds.get("fair_home_prob")
+    if fair_home is not None:
+        h_h2h = se.round_to(se.clamp(36.0 + fair_home * 32.0, 36.0, 68.0), 2)
+        a_h2h = se.round_to(se.clamp(36.0 + (1.0 - fair_home) * 32.0, 36.0, 68.0), 2)
+    else:
+        # Derive conservative H2H from team records when books have not posted yet
+        h_ov = home.get("_overall_pct") if home.get("_overall_pct") is not None else 0.50
+        a_ov = away.get("_overall_pct") if away.get("_overall_pct") is not None else 0.50
+        diff = (h_ov - a_ov) * 14.0 + 1.2  # slight home field prior
+        h_h2h = se.round_to(se.clamp(52.0 + diff, 38.0, 66.0), 2)
+        a_h2h = se.round_to(se.clamp(52.0 - diff, 38.0, 66.0), 2)
+
+    home_input = {
+        "gem": h_gem_detail["score"],
+        "h2h": h_h2h,
+        "ros": h_ros,
+        "line_move": odds.get("home_line_move", 0.0),
+    }
+    away_input = {
+        "gem": a_gem_detail["score"],
+        "h2h": a_h2h,
+        "ros": a_ros,
+        "line_move": odds.get("away_line_move", 0.0),
+    }
+    gem_bundle = {"home": h_gem_detail, "away": a_gem_detail}
+    return home_input, away_input, gem_bundle
+
+
+# --- ESPN BOXSCORE & TOP PERFORMER EXTRACTION (BOARDROOM DOSSIER PROOF) ---
+
+
+def _extract_boxscore_from_summary(
+    summary: Dict[str, Any],
+    away_team_id: str,
+    home_team_id: str,
+    away_abbr: str,
+    home_abbr: str,
+) -> Dict[str, Any]:
+    """Parse team-vs-team stat comparison and top individual performers from ESPN summary JSON."""
+    box = summary.get("boxscore") or {}
+    teams = box.get("teams") or []
+
+    away_stats_map: Dict[str, Tuple[str, str]] = {}
+    home_stats_map: Dict[str, Tuple[str, str]] = {}
+
+    for t_entry in teams:
+        if not isinstance(t_entry, dict):
+            continue
+        t_obj = t_entry.get("team") or {}
+        tid = str(t_obj.get("id") or "").strip()
+        tabbr = str(t_obj.get("abbreviation") or "").strip().upper()
+        ha = str(t_entry.get("homeAway") or "").lower()
+
+        is_home = ha == "home" or (home_team_id and tid == home_team_id) or (home_abbr and tabbr == home_abbr)
+        is_away = ha == "away" or (away_team_id and tid == away_team_id) or (away_abbr and tabbr == away_abbr)
+
+        target_map = home_stats_map if is_home and not is_away else (away_stats_map if is_away else None)
+        if target_map is None:
+            continue
+
+        for st in t_entry.get("statistics") or []:
+            if not isinstance(st, dict):
+                continue
+            label = str(st.get("label") or st.get("name") or "").strip()
+            name_key = str(st.get("name") or label).strip().lower()
+            val = str(st.get("displayValue") or "").strip()
+            if label and val:
+                target_map[name_key] = (label, val)
+
+    # Align team stats side by side, prioritizing high-signal boardroom metrics
+    ordered_keys: List[str] = []
+    all_keys = [k for k in away_stats_map if k in home_stats_map]
+
+    def _priority_rank(k: str) -> int:
+        lbl = away_stats_map[k][0].lower()
+        for idx, pat in enumerate(PRIORITY_STAT_LABELS):
+            if pat in k or pat in lbl:
+                return idx
+        return 999
+
+    for k in sorted(all_keys, key=_priority_rank):
+        if k not in ordered_keys:
+            ordered_keys.append(k)
+
+    team_stats: List[Dict[str, str]] = []
+    for k in ordered_keys[:10]:
+        label, away_val = away_stats_map[k]
+        _, home_val = home_stats_map[k]
+        team_stats.append({"label": label, "away": away_val, "home": home_val})
+
+    # Extract top individual performers from ESPN summary leaders block
+    top_performers: Dict[str, List[Dict[str, str]]] = {"away": [], "home": []}
+    for leader_team in summary.get("leaders") or []:
+        if not isinstance(leader_team, dict):
+            continue
+        t_obj = leader_team.get("team") or {}
+        tid = str(t_obj.get("id") or "").strip()
+        tabbr = str(t_obj.get("abbreviation") or "").strip().upper()
+
+        side: Optional[str] = None
+        if (home_team_id and tid == home_team_id) or (home_abbr and tabbr == home_abbr):
+            side = "home"
+        elif (away_team_id and tid == away_team_id) or (away_abbr and tabbr == away_abbr):
+            side = "away"
+        if not side:
+            continue
+
+        seen_players: Set[str] = set()
+        for cat in leader_team.get("leaders") or []:
+            if not isinstance(cat, dict):
+                continue
+            cat_label = str(cat.get("shortDisplayName") or cat.get("displayName") or "").strip()
+            athletes = cat.get("leaders") or []
+            if not athletes or not isinstance(athletes[0], dict):
+                continue
+            top_ath = athletes[0]
+            ath_info = top_ath.get("athlete") or {}
+            p_name = str(ath_info.get("displayName") or ath_info.get("shortName") or "").strip()
+            stat_line = str(top_ath.get("displayValue") or "").strip()
+            pos = str((ath_info.get("position") or {}).get("abbreviation") or "").strip()
+            if p_name and stat_line and p_name not in seen_players:
+                seen_players.add(p_name)
+                top_performers[side].append(
+                    {
+                        "name": p_name,
+                        "position": pos,
+                        "category": cat_label,
+                        "line": stat_line,
+                    }
+                )
+            if len(top_performers[side]) >= 3:
+                break
+
+    # Extract game recap headline if present
+    article = summary.get("article") or {}
+    notes = str(article.get("headline") or "").strip()
+
+    return {
+        "team_stats": team_stats,
+        "top_performers": top_performers,
+        "notes": notes,
+        "fetched_at": iso_utc(),
+    }
+
+
+def _extract_summary_header_identity(summary: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Extract team names, logos, date, and final score from an ESPN summary header."""
+    header = summary.get("header") or {}
+    comps = header.get("competitions") or []
+    if not comps or not isinstance(comps[0], dict):
+        return None
+    comp = comps[0]
+    competitors = comp.get("competitors") or []
+    if len(competitors) < 2:
+        return None
+
+    home_c = next((c for c in competitors if str(c.get("homeAway")).lower() == "home"), competitors[0])
+    away_c = next((c for c in competitors if str(c.get("homeAway")).lower() == "away"), competitors[1])
+
+    home_id = _extract_team_identity(home_c, is_mma=False)
+    away_id = _extract_team_identity(away_c, is_mma=False)
+    if is_raw_id_or_placeholder(home_id["name"]) or is_raw_id_or_placeholder(away_id["name"]):
+        return None
+
+    status_type = ((comp.get("status") or {}).get("type") or {})
+    completed = bool(status_type.get("completed")) or str(status_type.get("state") or "").lower() == "post"
+    h_score = se.to_num(home_c.get("score"), None)
+    a_score = se.to_num(away_c.get("score"), None)
+
+    final_score = None
+    if completed and h_score is not None and a_score is not None:
+        hs, as_ = int(round(h_score)), int(round(a_score))
+        winner_side = "tie" if hs == as_ else ("home" if hs > as_ else "away")
+        winner_name = (
+            "Draw"
+            if winner_side == "tie"
+            else (home_id["name"] if winner_side == "home" else away_id["name"])
+        )
+        final_score = {
+            "away": as_,
+            "home": hs,
+            "display": f"{as_} - {hs}",
+            "winner_side": winner_side,
+            "winner_name": winner_name,
+        }
+
+    return {
+        "home_team": _strip_internal_team_fields(home_id),
+        "away_team": _strip_internal_team_fields(away_id),
+        "completed": completed,
+        "final_score": final_score,
+        "tipoff_utc": str(comp.get("date") or ""),
+    }
+
+
+# --- ARCHIVE NORMALIZATION & LEGACY MIGRATION ---
+
+
+def _load_existing_games() -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """Read history.json regardless of prior legacy layout (list, dict, or date-keyed map)."""
+    raw = load_json(HISTORY_FILE, default={})
+    games: List[Dict[str, Any]] = []
+    quarantine: List[Dict[str, Any]] = []
+
+    if isinstance(raw, list):
+        games = [g for g in raw if isinstance(g, dict)]
+    elif isinstance(raw, dict):
+        if isinstance(raw.get("games"), list):
+            games = [g for g in raw["games"] if isinstance(g, dict)]
+        elif isinstance(raw.get("history"), list):
+            games = [g for g in raw["history"] if isinstance(g, dict)]
+        elif isinstance(raw.get("picks"), list):
+            games = [g for g in raw["picks"] if isinstance(g, dict)]
+        else:
+            # Handle legacy date-keyed dict { "2026-11-27": [ ... ] }
+            for k, v in raw.items():
+                if re.match(r"^\d{4}-\d{2}-\d{2}$", str(k)) and isinstance(v, list):
+                    for item in v:
+                        if isinstance(item, dict):
+                            item.setdefault("date", k)
+                            games.append(item)
+        if isinstance(raw.get("quarantine"), list):
+            quarantine = [q for q in raw["quarantine"] if isinstance(q, dict)]
+
+    return games, quarantine
+
+
+def _coerce_legacy_record(rec: Dict[str, Any]) -> Dict[str, Any]:
+    """Map any older history.json field names cleanly into canonical v2.0 keys."""
+    event_id = str(rec.get("event_id") or rec.get("id") or rec.get("game_id") or "").strip()
+    league = str(rec.get("league") or rec.get("sport") or "").strip().upper()
+    date_str = str(rec.get("date") or rec.get("game_date") or "").strip()[:10]
+
+    away_obj = rec.get("away_team") if isinstance(rec.get("away_team"), dict) else {}
+    home_obj = rec.get("home_team") if isinstance(rec.get("home_team"), dict) else {}
+
+    away_name = str(away_obj.get("name") or rec.get("away_name") or rec.get("away") or "").strip()
+    home_name = str(home_obj.get("name") or rec.get("home_name") or rec.get("home") or "").strip()
+
+    away_team = {
+        "id": str(away_obj.get("id") or ""),
+        "name": away_name,
+        "short": str(away_obj.get("short") or away_name),
+        "abbr": str(away_obj.get("abbr") or "").upper(),
+        "logo": str(away_obj.get("logo") or ""),
+        "record": str(away_obj.get("record") or ""),
+        "home_away_split": str(away_obj.get("home_away_split") or ""),
+    }
+    home_team = {
+        "id": str(home_obj.get("id") or ""),
+        "name": home_name,
+        "short": str(home_obj.get("short") or home_name),
+        "abbr": str(home_obj.get("abbr") or "").upper(),
+        "logo": str(home_obj.get("logo") or ""),
+        "record": str(home_obj.get("record") or ""),
+        "home_away_split": str(home_obj.get("home_away_split") or ""),
+    }
+
+    picked_side = str(rec.get("picked_side") or rec.get("pick") or "").strip().lower()
+    if picked_side not in ("home", "away"):
+        picked_side = "home"
+
+    picked_team_name = str(rec.get("picked_team_name") or "").strip()
+    if is_raw_id_or_placeholder(picked_team_name):
+        picked_team_name = home_team["name"] if picked_side == "home" else away_team["name"]
+
+    opponent_team_name = str(rec.get("opponent_team_name") or "").strip()
+    if is_raw_id_or_placeholder(opponent_team_name):
+        opponent_team_name = away_team["name"] if picked_side == "home" else home_team["name"]
+
+    matchup = str(rec.get("matchup") or "").strip()
+    if is_raw_id_or_placeholder(matchup) and away_team["name"] and home_team["name"]:
+        matchup = f"{away_team['name']} @ {home_team['name']}"
+
+    urls = espn_urls_for_game(league, event_id)
+    sources = rec.get("sources") if isinstance(rec.get("sources"), dict) else {}
+    sources.setdefault("espn_gamecast", urls["gamecast"])
+    sources.setdefault("espn_boxscore", urls["boxscore"])
+    sources.setdefault("espn_summary_api", urls["summary_api"])
+
+    status = str(rec.get("status") or ("GRADED" if rec.get("result") in ("WIN", "LOSS", "PUSH") else "LOCKED")).upper()
+    result = rec.get("result")
+    if isinstance(result, str):
+        result = result.upper()
+        if result == "W":
+            result = "WIN"
+        elif result == "L":
+            result = "LOSS"
+        elif result not in ("WIN", "LOSS", "PUSH"):
+            result = None
+
+    normalized = dict(rec)
+    normalized.update(
+        {
+            "event_id": event_id,
+            "league": league,
+            "date": date_str,
+            "matchup": matchup,
+            "away_team": away_team,
+            "home_team": home_team,
+            "picked_side": picked_side,
+            "picked_team_name": picked_team_name,
+            "opponent_team_name": opponent_team_name,
+            "status": status,
+            "result": result,
+            "sources": sources,
+            "locked_pregame": bool(rec.get("locked_pregame", True)),
+        }
+    )
+    return normalized
+
+
+# --- SAM REYES (DATA WORKER) ---
+
+
+class DataWorker:
+    """Sam Reyes — Scheduled ingestion, team-name mapping, boxscore fetching, and grading."""
+
+    def __init__(self, algo_config: Dict[str, Any]) -> None:
+        self.meta = get_agent_meta("data_worker")
+        self.algo_config = algo_config or {}
+        self.league_weights = self.algo_config.get("league_weights") or {}
+        self.global_weights = self.algo_config.get("weights") or None
+        self.espn_health: Dict[str, Dict[str, Any]] = {}
+        self.api_errors: List[str] = []
+        self.summary_fetches: int = 0
+
+    def _fetch_scoreboard(self, league: str, date_str: str) -> Optional[Dict[str, Any]]:
+        yyyymmdd = date_str.replace("-", "")
+        url = espn_scoreboard_url(league, yyyymmdd)
+        if not url:
+            return None
+        data, err = fetch_json(url, timeout=12, retries=2)
+        key = f"{league}:{date_str}"
+        if err or not isinstance(data, dict):
+            self.espn_health[key] = {"ok": False, "error": err or "Invalid JSON", "events": 0}
+            self.api_errors.append(f"ESPN scoreboard failed ({league} {date_str}): {err}")
+            return None
+        events = data.get("events") or []
+        self.espn_health[key] = {"ok": True, "error": None, "events": len(events)}
+        return data
+
+    def _collect_yesterday_team_ids(self, league: str, yesterday_str: str) -> Set[str]:
+        """Collect team IDs that played yesterday for accurate B2B rest scoring."""
+        if league not in ("NBA", "NHL", "NCAAB", "NCAAW", "MLB", "WNBA"):
+            return set()
+        sb = self._fetch_scoreboard(league, yesterday_str)
+        if not sb:
+            return set()
+        ids: Set[str] = set()
+        for ev in sb.get("events") or []:
+            for comp in ev.get("competitions") or []:
+                for c in comp.get("competitors") or []:
+                    tid = str((c.get("team") or {}).get("id") or c.get("id") or "").strip()
+                    if tid:
+                        ids.add(tid)
+        return ids
+
+    def _iter_competitions(self, league: str, sb: Dict[str, Any]) -> List[Tuple[str, str, Dict[str, Any]]]:
+        """Yield (unique_event_id, espn_url_event_id, competition_dict) for both team sports and UFC."""
+        rows: List[Tuple[str, str, Dict[str, Any]]] = []
+        is_mma = league == "UFC"
+        for ev in sb.get("events") or []:
+            if not isinstance(ev, dict):
+                continue
+            ev_id = str(ev.get("id") or "").strip()
+            comps = ev.get("competitions") or []
+            if not comps:
+                continue
+            if is_mma:
+                for comp in comps:
+                    if isinstance(comp, dict):
+                        cid = str(comp.get("id") or "").strip()
+                        if cid:
+                            rows.append((f"ufc-{ev_id}-{cid}", ev_id, comp))
+            else:
+                if isinstance(comps[0], dict) and ev_id:
+                    rows.append((ev_id, ev_id, comps[0]))
+        return rows
+
+    def purge_legacy_and_expired(
+        self,
+        games: List[Dict[str, Any]],
+    ) -> Tuple[List[Dict[str, Any]], int, int]:
+        """Permanently purge approved legacy Nov 23-26 dates and rows outside the 60-day rolling window."""
+        cutoff_dt = (now_et() - timedelta(days=ROLLING_ARCHIVE_DAYS)).replace(tzinfo=None)
+        purge_set = set(LEGACY_PURGE_DATES)
+        kept: List[Dict[str, Any]] = []
+        purged_legacy = 0
+        pruned_expired = 0
+
+        for raw in games:
+            rec = _coerce_legacy_record(raw)
+            d_str = rec.get("date", "")
+            if d_str in purge_set:
+                purged_legacy += 1
+                continue
+            dt = parse_iso_date(d_str)
+            if dt and dt < cutoff_dt:
+                pruned_expired += 1
+                continue
+            kept.append(rec)
+
+        return kept, purged_legacy, pruned_expired
+
+    def hydrate_missing_identities(self, games: List[Dict[str, Any]]) -> int:
+        """Backfill real team names, logos, and scores via ESPN summary for any incomplete surviving row."""
+        hydrated = 0
+        for rec in games:
+            needs_identity = (
+                is_raw_id_or_placeholder((rec.get("away_team") or {}).get("name"))
+                or is_raw_id_or_placeholder((rec.get("home_team") or {}).get("name"))
+                or is_raw_id_or_placeholder(rec.get("picked_team_name"))
+                or is_raw_id_or_placeholder(rec.get("matchup"))
+            )
+            if not needs_identity:
+                continue
+            if self.summary_fetches >= MAX_SUMMARY_FETCHES_PER_RUN:
+                break
+
+            league = rec.get("league", "")
+            espn_id = str(rec.get("espn_event_id") or rec.get("event_id") or "").strip()
+            urls = espn_urls_for_game(league, espn_id)
+            if not urls["summary_api"]:
+                continue
+
+            summary, err = fetch_json(urls["summary_api"], timeout=12, retries=1)
+            self.summary_fetches += 1
+            if err or not isinstance(summary, dict):
+                continue
+
+            parsed = _extract_summary_header_identity(summary)
+            if not parsed:
+                continue
+
+            rec["away_team"] = parsed["away_team"]
+            rec["home_team"] = parsed["home_team"]
+            rec["matchup"] = f"{parsed['away_team']['name']} @ {parsed['home_team']['name']}"
+            side = rec.get("picked_side") if rec.get("picked_side") in ("home", "away") else "home"
+            rec["picked_team_name"] = parsed["home_team"]["name"] if side == "home" else parsed["away_team"]["name"]
+            rec["opponent_team_name"] = parsed["away_team"]["name"] if side == "home" else parsed["home_team"]["name"]
+            if parsed["final_score"] and not rec.get("final_score"):
+                rec["final_score"] = parsed["final_score"]
+            rec["sources"] = {
+                "espn_gamecast": urls["gamecast"],
+                "espn_boxscore": urls["boxscore"],
+                "espn_summary_api": urls["summary_api"],
+            }
+            hydrated += 1
+
+        return hydrated
+
+    def lock_pregame_slate(
+        self,
+        games_by_id: Dict[str, Dict[str, Any]],
+        leagues: Tuple[str, ...],
+        date_str: str,
+        yesterday_str: str,
+    ) -> int:
+        """Lock upcoming pre-game slates immutably using canonical scoring_engine.py."""
+        locked_new = 0
+        for league in leagues:
+            if league not in LEAGUE_CONFIG:
+                continue
+            sb = self._fetch_scoreboard(league, date_str)
+            if not sb:
+                continue
+
+            b2b_ids = self._collect_yesterday_team_ids(league, yesterday_str)
+            is_mma = league == "UFC"
+
+            for unique_id, espn_ev_id, comp in self._iter_competitions(league, sb):
+                # Immutability rule: never overwrite an already locked pre-game prediction
+                if unique_id in games_by_id:
+                    continue
+
+                status_type = (comp.get("status") or {}).get("type") or {}
+                state = str(status_type.get("state") or "").lower()
+                # Strictly pre-game only — zero post-tip contamination
+                if state != "pre":
+                    continue
+
+                competitors = comp.get("competitors") or []
+                if len(competitors) < 2:
+                    continue
+
+                if is_mma:
+                    home_c, away_c = competitors[0], competitors[1]
+                else:
+                    home_c = next((c for c in competitors if str(c.get("homeAway")).lower() == "home"), competitors[0])
+                    away_c = next((c for c in competitors if str(c.get("homeAway")).lower() == "away"), competitors[1])
+
+                home_id = _extract_team_identity(home_c, is_mma=is_mma)
+                away_id = _extract_team_identity(away_c, is_mma=is_mma)
+
+                if is_raw_id_or_placeholder(home_id["name"]) or is_raw_id_or_placeholder(away_id["name"]):
+                    continue
+
+                venue = str((comp.get("venue") or {}).get("fullName") or "").strip()
+                home_b2b = bool(home_id["id"] and home_id["id"] in b2b_ids)
+                away_b2b = bool(away_id["id"] and away_id["id"] in b2b_ids)
+
+                odds = _extract_espn_odds(comp, home_id["abbr"], away_id["abbr"])
+                home_in, away_in, gem_bundle = _compute_pillar_inputs(
+                    home_id, away_id, odds, date_str, venue, home_b2b, away_b2b
+                )
+
+                scored = se.score_matchup(
+                    home_in,
+                    away_in,
+                    weights=self.global_weights,
+                    league=league,
+                    league_weights=self.league_weights,
+                    fair_home_prob=odds.get("fair_home_prob"),
+                )
+
+                picked_side = scored["pick"]
+                picked_team = home_id if picked_side == "home" else away_id
+                opp_team = away_id if picked_side == "home" else home_id
+                picked_ml = odds["home_ml"] if picked_side == "home" else odds["away_ml"]
+
+                model_prob_01 = scored["pregame_confidence"] / 100.0
+                ev_pct = se.compute_ev_pct(model_prob_01, picked_ml) if picked_ml else 0.0
+                kelly = se.compute_quarter_kelly(model_prob_01, picked_ml) if picked_ml else {"units": 0.0}
+                market_implied_pick_pct = (
+                    se.round_to(se.american_to_implied(picked_ml) * 100.0, 1)
+                    if picked_ml
+                    else scored["fair_pick_prob_pct"]
+                )
+
+                urls = espn_urls_for_game(league, espn_ev_id)
+                matchup_label = (
+                    f"{away_id['name']} vs {home_id['name']}"
+                    if is_mma
+                    else f"{away_id['name']} @ {home_id['name']}"
+                )
+
+                games_by_id[unique_id] = {
+                    "event_id": unique_id,
+                    "espn_event_id": espn_ev_id,
+                    "league": league,
+                    "date": date_str,
+                    "tipoff_utc": str(comp.get("date") or ""),
+                    "venue": venue,
+                    "matchup": matchup_label,
+                    "away_team": _strip_internal_team_fields(away_id),
+                    "home_team": _strip_internal_team_fields(home_id),
+                    "locked_pregame": True,
+                    "locked_at": iso_utc(),
+                    "engine_version": scored["engine_version"],
+                    "weights_at_pick": scored["weights_used"],
+                    "picked_side": picked_side,
+                    "picked_team_name": picked_team["name"],
+                    "opponent_team_name": opp_team["name"],
+                    "confidence": scored["confidence"],
+                    "pregame_confidence": scored["pregame_confidence"],
+                    "confidence_tier": scored["confidence_tier"],
+                    "home_score_model": scored["home_score"],
+                    "away_score_model": scored["away_score"],
+                    "score_margin": scored["score_margin"],
+                    "is_underdog_pick": scored["is_underdog_pick"],
+                    "dog_gate_triggered": scored["dog_gate_triggered"],
+                    "dog_gate_reason": scored["dog_gate_reason"],
+                    "pillars": scored["pillars"],
+                    "pillar_leans": scored["pillar_leans"],
+                    "gematria_detail": gem_bundle,
+                    "odds_snapshot": {
+                        "source": odds["source"],
+                        "spread": odds["spread"],
+                        "over_under": odds["over_under"],
+                        "home_ml": odds["home_ml"],
+                        "away_ml": odds["away_ml"],
+                        "picked_ml": picked_ml,
+                        "fair_home_prob": odds["fair_home_prob"],
+                        "fair_away_prob": odds["fair_away_prob"],
+                        "fair_pick_prob_pct": scored["fair_pick_prob_pct"],
+                        "market_implied_pick_pct": market_implied_pick_pct,
+                        "vig_pct": odds["vig_pct"],
+                        "edge_pct": scored["edge_pct"],
+                        "ev_pct": ev_pct,
+                        "quarter_kelly_units": kelly["units"],
+                        "home_b2b": home_b2b,
+                        "away_b2b": away_b2b,
+                    },
+                    "status": "LOCKED",
+                    "result": None,
+                    "graded_at": None,
+                    "final_score": None,
+                    "boxscore": None,
+                    "sources": {
+                        "espn_gamecast": urls["gamecast"],
+                        "espn_boxscore": urls["boxscore"],
+                        "espn_summary_api": urls["summary_api"],
+                    },
+                }
+                locked_new += 1
+
+        return locked_new
+
+    def grade_completed_games(self, games_by_id: Dict[str, Dict[str, Any]]) -> Tuple[int, int]:
+        """Grade finished locked matchups and attach official ESPN team boxscores & top performers."""
+        graded_now = 0
+        boxscores_fetched = 0
+
+        # Group pending (LOCKED) games by (league, date) so we make minimal scoreboard requests
+        pending_buckets: Dict[Tuple[str, str], List[Dict[str, Any]]] = {}
+        today_str = et_date_str(0)
+
+        for rec in games_by_id.values():
+            if rec.get("status") == "LOCKED" and rec.get("date") and rec.get("date") <= today_str:
+                bucket = (rec.get("league", ""), rec.get("date", ""))
+                pending_buckets.setdefault(bucket, []).append(rec)
+
+        for (league, date_str), bucket_games in pending_buckets.items():
+            if league not in LEAGUE_CONFIG:
+                continue
+            sb = self._fetch_scoreboard(league, date_str)
+            if not sb:
+                continue
+
+            comp_lookup: Dict[str, Dict[str, Any]] = {}
+            for uid, _, comp in self._iter_competitions(league, sb):
+                comp_lookup[uid] = comp
+
+            is_mma = league == "UFC"
+            for rec in bucket_games:
+                comp = comp_lookup.get(rec["event_id"])
+                if not comp:
+                    continue
+
+                status_type = (comp.get("status") or {}).get("type") or {}
+                state = str(status_type.get("state") or "").lower()
+                completed = bool(status_type.get("completed")) or state == "post"
+                status_name = str(status_type.get("name") or "").upper()
+
+                if "POSTPONED" in status_name or "CANCELED" in status_name:
+                    rec["status"] = "POSTPONED"
+                    rec["result"] = "PUSH"
+                    rec["graded_at"] = iso_utc()
+                    continue
+
+                if not completed:
+                    continue
+
+                competitors = comp.get("competitors") or []
+                if len(competitors) < 2:
+                    continue
+
+                if is_mma:
+                    home_c, away_c = competitors[0], competitors[1]
+                    home_won = bool(home_c.get("winner"))
+                    away_won = bool(away_c.get("winner"))
+                    winner_side = "home" if home_won else ("away" if away_won else "tie")
+                    h_pts = 1 if home_won else 0
+                    a_pts = 1 if away_won else 0
+                    display_score = "Win" if winner_side != "tie" else "Draw / NC"
+                else:
+                    home_c = next((c for c in competitors if str(c.get("homeAway")).lower() == "home"), competitors[0])
+                    away_c = next((c for c in competitors if str(c.get("homeAway")).lower() == "away"), competitors[1])
+                    h_raw = se.to_num(home_c.get("score"), None)
+                    a_raw = se.to_num(away_c.get("score"), None)
+                    if h_raw is None or a_raw is None:
+                        continue
+                    h_pts, a_pts = int(round(h_raw)), int(round(a_raw))
+                    winner_side = "tie" if h_pts == a_pts else ("home" if h_pts > a_pts else "away")
+                    display_score = f"{a_pts} - {h_pts}"
+
+                winner_name = (
+                    "Draw"
+                    if winner_side == "tie"
+                    else (
+                        rec["home_team"]["name"]
+                        if winner_side == "home"
+                        else rec["away_team"]["name"]
+                    )
+                )
+
+                picked_side = rec.get("picked_side")
+                if winner_side == "tie":
+                    result = "PUSH"
+                elif winner_side == picked_side:
+                    result = "WIN"
+                else:
+                    result = "LOSS"
+
+                rec["status"] = "GRADED"
+                rec["result"] = result
+                rec["graded_at"] = iso_utc()
+                rec["final_score"] = {
+                    "away": a_pts,
+                    "home": h_pts,
+                    "display": display_score,
+                    "winner_side": winner_side,
+                    "winner_name": winner_name,
+                }
+                graded_now += 1
+
+        # Enrich recently graded games missing official ESPN boxscores (bounded per run)
+        graded_needing_box = sorted(
+            [
+                g
+                for g in games_by_id.values()
+                if g.get("status") == "GRADED"
+                and g.get("league") != "UFC"
+                and not (isinstance(g.get("boxscore"), dict) and g["boxscore"].get("team_stats"))
+            ],
+            key=lambda x: x.get("date", ""),
+            reverse=True,
+        )
+
+        for rec in graded_needing_box:
+            if self.summary_fetches >= MAX_SUMMARY_FETCHES_PER_RUN:
+                break
+            summary_url = (rec.get("sources") or {}).get("espn_summary_api") or espn_urls_for_game(
+                rec.get("league", ""), str(rec.get("espn_event_id") or rec.get("event_id") or "")
+            )["summary_api"]
+            if not summary_url:
+                continue
+
+            summary, err = fetch_json(summary_url, timeout=12, retries=1)
+            self.summary_fetches += 1
+            if err or not isinstance(summary, dict):
+                continue
+
+            box_data = _extract_boxscore_from_summary(
+                summary,
+                away_team_id=str((rec.get("away_team") or {}).get("id") or ""),
+                home_team_id=str((rec.get("home_team") or {}).get("id") or ""),
+                away_abbr=str((rec.get("away_team") or {}).get("abbr") or ""),
+                home_abbr=str((rec.get("home_team") or {}).get("abbr") or ""),
+            )
+            if box_data["team_stats"] or box_data["top_performers"]["away"] or box_data["top_performers"]["home"]:
+                rec["boxscore"] = box_data
+                boxscores_fetched += 1
+
+        return graded_now, boxscores_fetched
+
+
+# --- DERRICK COLE (DATA SUPERVISOR) ---
+
+
+class DataSupervisor:
+    """Derrick Cole — Audits data integrity, blocks raw IDs, deduplicates, and quarantines bad rows."""
+
+    def __init__(self) -> None:
+        self.meta = get_agent_meta("data_supervisor")
+
+    def validate_archive(
+        self,
+        games: List[Dict[str, Any]],
+        prior_quarantine: List[Dict[str, Any]],
+    ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], Dict[str, Any]]:
+        clean_games: List[Dict[str, Any]] = []
+        quarantined: List[Dict[str, Any]] = []
+        seen_ids: Set[str] = set()
+        duplicate_count = 0
+        raw_id_violations = 0
+        missing_boxscore_graded = 0
+        missing_odds_locked = 0
+        warnings: List[str] = []
+
+        # Sort newest first so latest validated state wins if a duplicate ID existed
+        sorted_games = sorted(
+            games,
+            key=lambda g: (str(g.get("date") or ""), str(g.get("tipoff_utc") or "")),
+            reverse=True,
+        )
+
+        for rec in sorted_games:
+            eid = str(rec.get("event_id") or "").strip()
+            if not eid:
+                quarantined.append({"reason": "Missing event_id", "record": rec})
+                continue
+            if eid in seen_ids:
+                duplicate_count += 1
+                continue
+            seen_ids.add(eid)
+
+            away_name = (rec.get("away_team") or {}).get("name")
+            home_name = (rec.get("home_team") or {}).get("name")
+            picked_name = rec.get("picked_team_name")
+            matchup = rec.get("matchup")
+
+            # Strict Zero Raw-ID & Generic Placeholder Enforcement
+            reasons: List[str] = []
+            if is_raw_id_or_placeholder(away_name):
+                reasons.append(f"Invalid away_team.name ({away_name!r})")
+            if is_raw_id_or_placeholder(home_name):
+                reasons.append(f"Invalid home_team.name ({home_name!r})")
+            if is_raw_id_or_placeholder(picked_name):
+                reasons.append(f"Invalid picked_team_name ({picked_name!r})")
+            if is_raw_id_or_placeholder(matchup):
+                reasons.append(f"Invalid matchup ({matchup!r})")
+            if rec.get("date") in LEGACY_PURGE_DATES:
+                reasons.append(f"Purged legacy date leaked ({rec.get('date')})")
+            if not rec.get("locked_pregame"):
+                reasons.append("Post-tip contamination (locked_pregame is False)")
+
+            if reasons:
+                raw_id_violations += 1
+                quarantined.append(
+                    {
+                        "event_id": eid,
+                        "league": rec.get("league"),
+                        "date": rec.get("date"),
+                        "quarantined_at": iso_utc(),
+                        "reasons": reasons,
+                    }
+                )
+                continue
+
+            # Ensure canonical source links exist
+            if not (rec.get("sources") or {}).get("espn_gamecast"):
+                urls = espn_urls_for_game(rec.get("league", ""), str(rec.get("espn_event_id") or eid))
+                rec["sources"] = {
+                    "espn_gamecast": urls["gamecast"],
+                    "espn_boxscore": urls["boxscore"],
+                    "espn_summary_api": urls["summary_api"],
+                }
+
+            if rec.get("status") == "GRADED":
+                box = rec.get("boxscore")
+                if rec.get("league") != "UFC" and not (isinstance(box, dict) and box.get("team_stats")):
+                    missing_boxscore_graded += 1
+            elif rec.get("status") == "LOCKED":
+                if not (rec.get("odds_snapshot") or {}).get("fair_home_prob"):
+                    missing_odds_locked += 1
+
+            clean_games.append(rec)
+
+        if duplicate_count > 0:
+            warnings.append(f"Deduplicated {duplicate_count} duplicate event records.")
+        if raw_id_violations > 0:
+            warnings.append(
+                f"Quarantined {raw_id_violations} record(s) violating Zero-Raw-ID or pre-game lock policy."
+            )
+        if missing_boxscore_graded > 0:
+            warnings.append(
+                f"{missing_boxscore_graded} graded game(s) awaiting ESPN boxscore hydration on next sync."
+            )
+
+        status = "PASS" if raw_id_violations == 0 else "WARN"
+        # Retain a rolling cap of 100 quarantine audit records
+        merged_quarantine = (quarantined + prior_quarantine)[:100]
+
+        report = {
+            "agent": {"id": self.meta["id"], "name": self.meta["name"], "badge": self.meta["badge"]},
+            "status": status,
+            "checked_at": iso_utc(),
+            "validated_games": len(clean_games),
+            "quarantined_this_run": len(quarantined),
+            "duplicates_removed": duplicate_count,
+            "missing_boxscore_graded": missing_boxscore_graded,
+            "missing_odds_locked": missing_odds_locked,
+            "warnings": warnings,
+            "handoff_to": ["Dr. Priya Nair (LEAD QUANT)", "Tomas Lind (DEVOPS / SRE)"],
+        }
+        return clean_games, merged_quarantine, report
+
+
+# --- ORCHESTRATOR ENTRY POINT ---
+
+
+def run_data_layer(
+    algo_config: Optional[Dict[str, Any]] = None,
+    *,
+    active_leagues: Tuple[str, ...] = DEFAULT_ACTIVE_LEAGUES,
+    lock_tomorrow: bool = True,
+    save_to_disk: bool = True,
+) -> Dict[str, Any]:
+    """Execute Sam Reyes (Data Worker) -> Derrick Cole (Data Supervisor) handoff."""
+    cfg = algo_config if algo_config is not None else (load_json(ALGO_CONFIG_FILE, default={}) or {})
+    worker = DataWorker(cfg)
+    supervisor = DataSupervisor()
+
+    existing_games, prior_quarantine = _load_existing_games()
+    kept_games, purged_legacy, pruned_expired = worker.purge_legacy_and_expired(existing_games)
+    hydrated_count = worker.hydrate_missing_identities(kept_games)
+
+    games_by_id: Dict[str, Dict[str, Any]] = {
+        str(g["event_id"]): g for g in kept_games if g.get("event_id")
+    }
+
+    today_str = et_date_str(0)
+    yesterday_str = et_date_str(-1)
+    tomorrow_str = et_date_str(1)
+
+    locked_today = worker.lock_pregame_slate(games_by_id, active_leagues, today_str, yesterday_str)
+    locked_tomorrow = (
+        worker.lock_pregame_slate(games_by_id, active_leagues, tomorrow_str, today_str)
+        if lock_tomorrow
+        else 0
+    )
+
+    graded_now, boxscores_fetched = worker.grade_completed_games(games_by_id)
+
+    clean_games, merged_quarantine, supervisor_report = supervisor.validate_archive(
+        list(games_by_id.values()),
+        prior_quarantine,
+    )
+
+    total_graded = sum(1 for g in clean_games if g.get("status") == "GRADED")
+    total_locked = sum(1 for g in clean_games if g.get("status") == "LOCKED")
+
+    history_doc = {
+        "schema_version": "2.0.0",
+        "engine_version": se.ENGINE_VERSION,
+        "updated_at": iso_utc(),
+        "rolling_window_days": ROLLING_ARCHIVE_DAYS,
+        "purged_legacy_dates": list(LEGACY_PURGE_DATES),
+        "summary": {
+            "total_games": len(clean_games),
+            "graded_games": total_graded,
+            "locked_upcoming": total_locked,
+            "quarantined_total": len(merged_quarantine),
+        },
+        "games": clean_games,
+        "quarantine": merged_quarantine,
+    }
+
+    if save_to_disk:
+        save_json(HISTORY_FILE, history_doc)
+
+    worker_report = {
+        "agent": {"id": worker.meta["id"], "name": worker.meta["name"], "badge": worker.meta["badge"]},
+        "status": "PASS" if not worker.api_errors else "DEGRADED",
+        "executed_at": iso_utc(),
+        "metrics": {
+            "purged_legacy_rows": purged_legacy,
+            "pruned_expired_rows": pruned_expired,
+            "hydrated_identities": hydrated_count,
+            "locked_today": locked_today,
+            "locked_tomorrow": locked_tomorrow,
+            "graded_this_run": graded_now,
+            "boxscores_fetched": boxscores_fetched,
+            "total_archive_games": len(clean_games),
+            "total_graded_games": total_graded,
+            "total_locked_upcoming": total_locked,
+            "odds_api_credits_used": 0,
+        },
+        "api_errors": worker.api_errors[:25],
+        "handoff_to": ["Derrick Cole (DATA SUPERVISOR)", "Sora Takahashi (PRODUCT & UX)"],
+    }
+
+    return {
+        "history_doc": history_doc,
+        "worker_report": worker_report,
+        "supervisor_report": supervisor_report,
+        "espn_health": worker.espn_health,
+    }
+
+
+if __name__ == "__main__":
+    result = run_data_layer(save_to_disk=False)
+    print("Data Worker:", result["worker_report"]["metrics"])
+    print("Supervisor:", result["supervisor_report"]["status"], result["supervisor_report"]["warnings"])
