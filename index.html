@@ -89,12 +89,9 @@
         <!-- HORIZONTAL LEAGUE TABS -->
         <div class="sports-bar" id="sports-bar"></div>
 
-        <!-- SEARCH + GLOBAL EXCHANGE FILTER -->
-        <div class="search-exchange-row">
+        <!-- CLEAN SEARCH BAR -->
+        <div class="search-row">
           <input id="search-input" class="search-input" type="search" placeholder="Search teams, fighters, or leagues..." oninput="renderFeed()" />
-          <select id="exchange-filter" class="exchange-select" aria-label="Filter by sportsbook or exchange" onchange="setSelectedExchange(this.value)">
-            <option value="ALL">All Books</option>
-          </select>
         </div>
 
         <!-- COMPACT FILTER PILLS -->
@@ -291,6 +288,7 @@
         </div>
         <div class="tabs-row" id="detail-tabs">
           <button class="tab-btn active" data-tab="odds" onclick="switchTab('odds', this)">Best Odds</button>
+          <button class="tab-btn" data-tab="value" onclick="switchTab('value', this)">Value &amp; EV</button>
           <button class="tab-btn" data-tab="props" onclick="switchTab('props', this)">Props</button>
           <button class="tab-btn" data-tab="trends" onclick="switchTab('trends', this)">Model Edge</button>
           <button class="tab-btn" data-tab="gem" onclick="switchTab('gem', this)">Signals</button>
@@ -310,16 +308,6 @@
         </div>
         <div id="source-box-list" class="source-scroll"></div>
       </div>
-    </div>
-
-    <!-- SMART BET LAUNCHER & APP STORE FALLBACK BAR -->
-    <div id="bet-launcher-toast" class="bet-launcher-toast" role="dialog" aria-live="polite">
-      <div class="bet-launcher-head">
-        <div id="bet-launcher-title" class="bet-launcher-title">Opening Exchange...</div>
-        <button class="close-btn" style="width:24px;height:24px;font-size:14px;" onclick="closeBetLauncher()">×</button>
-      </div>
-      <div id="bet-launcher-sub" class="bet-launcher-sub"></div>
-      <div id="bet-launcher-actions" class="bet-launcher-actions"></div>
     </div>
 
     <!-- CLICKABLE (i) AGENT ROLE & HANDOFF POPOVER -->

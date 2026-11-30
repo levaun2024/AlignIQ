@@ -1,6 +1,7 @@
-// app.js — AlignIQ Live Multi-Sport Intelligence Engine (v14.0)
-// Consumes canonical window.AlignIQScoring (scoring_engine.js), v13 styles.css, and v2.1 Council reports.
-// Model weights are strictly read-only and governed exclusively by the 12-Agent Council + CEO Gate.
+// app.js — AlignIQ Live Multi-Sport Intelligence Engine (v15.0)
+// Consumes canonical window.AlignIQScoring (scoring_engine.js), v14 styles.css, and v2.1 Council reports.
+// Features: Split Best Odds & Value & EV tabs, 1-tap specific-outcome bet-slip deep links,
+// platform-aware iOS App Store / Android Play Store / Website routing, and read-only Council weights.
 (function (global) {
   'use strict';
 
@@ -21,17 +22,126 @@
     { key: 'UFC', label: 'UFC', sport: 'mma', espn: 'ufc', oddsKey: 'mma_mixed_martial_arts', path: 'mma/fightcenter/_/id/{id}', box: 'mma/fightcenter/_/id/{id}', inj: 'https://www.espn.com/mma/', stand: 'https://www.espn.com/mma/rankings' }
   ];
 
-  const BOOKS = [
-    { key: 'draftkings', name: 'DraftKings', type: 'Sportsbook' },
-    { key: 'fanduel', name: 'FanDuel', type: 'Sportsbook' },
-    { key: 'betmgm', name: 'BetMGM', type: 'Sportsbook' },
-    { key: 'caesars', name: 'Caesars', type: 'Sportsbook' },
-    { key: 'espnbet', name: 'ESPN BET', type: 'Sportsbook' },
-    { key: 'kalshi', name: 'Kalshi', type: 'Prediction Exchange' },
-    { key: 'novig', name: 'Novig', type: 'Peer Exchange' },
-    { key: 'polymarket', name: 'Polymarket (US)', type: 'Prediction Exchange' },
-    { key: 'betopenly', name: 'BetOpenly', type: 'Peer Exchange' }
-  ];
+  // Verified US Sportsbooks & Prediction Exchanges with Official iOS App Store, Google Play Store & Web URLs
+  const BOOK_REGISTRY = {
+    draftkings: {
+      name: 'DraftKings',
+      type: 'Sportsbook',
+      web: 'https://sportsbook.draftkings.com',
+      ios: 'https://apps.apple.com/us/app/draftkings-sports-casino/id1375031369',
+      android: 'https://play.google.com/store/apps/details?id=com.draftkings.sportsbook'
+    },
+    fanduel: {
+      name: 'FanDuel',
+      type: 'Sportsbook',
+      web: 'https://sportsbook.fanduel.com',
+      ios: 'https://apps.apple.com/us/app/fanduel-sportsbook-casino/id1413721906',
+      android: 'https://play.google.com/store/apps/details?id=com.fanduel.sportsbook'
+    },
+    betmgm: {
+      name: 'BetMGM',
+      type: 'Sportsbook',
+      web: 'https://sports.betmgm.com',
+      ios: 'https://apps.apple.com/us/app/betmgm-sportsbook-casino/id1430875409',
+      android: 'https://play.google.com/store/apps/details?id=com.playmgm.nj.sports'
+    },
+    caesars: {
+      name: 'Caesars',
+      type: 'Sportsbook',
+      web: 'https://sportsbook.caesars.com',
+      ios: 'https://apps.apple.com/us/app/caesars-sportsbook-casino/id1413099571',
+      android: 'https://play.google.com/store/apps/details?id=com.williamhill.us.nj.sports'
+    },
+    williamhill_us: {
+      name: 'Caesars',
+      type: 'Sportsbook',
+      web: 'https://sportsbook.caesars.com',
+      ios: 'https://apps.apple.com/us/app/caesars-sportsbook-casino/id1413099571',
+      android: 'https://play.google.com/store/apps/details?id=com.williamhill.us.nj.sports'
+    },
+    espnbet: {
+      name: 'theScore Bet',
+      type: 'Sportsbook',
+      web: 'https://thescore.bet',
+      ios: 'https://apps.apple.com/us/app/thescore-bet-sportsbook-casino/id6463805689',
+      android: 'https://play.google.com/store/apps/details?id=bet.thescore.android'
+    },
+    thescorebet: {
+      name: 'theScore Bet',
+      type: 'Sportsbook',
+      web: 'https://thescore.bet',
+      ios: 'https://apps.apple.com/us/app/thescore-bet-sportsbook-casino/id6463805689',
+      android: 'https://play.google.com/store/apps/details?id=bet.thescore.android'
+    },
+    hardrockbet: {
+      name: 'Hard Rock Bet',
+      type: 'Sportsbook',
+      web: 'https://app.hardrock.bet',
+      ios: 'https://apps.apple.com/us/app/hard-rock-bet-sportsbook/id1572525917',
+      android: 'https://play.google.com/store/apps/details?id=com.hardrockdigital.client'
+    },
+    fanatics: {
+      name: 'Fanatics',
+      type: 'Sportsbook',
+      web: 'https://sportsbook.fanatics.com',
+      ios: 'https://apps.apple.com/us/app/fanatics-sports-casino/id1616738407',
+      android: 'https://play.google.com/store/apps/details?id=com.betfanatics.sportsbook.android'
+    },
+    betrivers: {
+      name: 'BetRivers',
+      type: 'Sportsbook',
+      web: 'https://www.betrivers.com',
+      ios: 'https://apps.apple.com/us/app/betrivers-casino-sportsbook/id1635357259',
+      android: 'https://play.google.com/store/apps/details?id=com.rush.ri'
+    },
+    bet365: {
+      name: 'bet365',
+      type: 'Sportsbook',
+      web: 'https://www.bet365.com',
+      ios: 'https://apps.apple.com/us/app/bet365-sportsbook-casino/id1465717844',
+      android: 'https://play.google.com/store/apps/details?id=com.bet365SportsNJ.Bet365_ApplicationNJ'
+    },
+    kalshi: {
+      name: 'Kalshi',
+      type: 'Prediction Exchange',
+      web: 'https://kalshi.com',
+      ios: 'https://apps.apple.com/us/app/kalshi-trade-sports-events/id1632713844',
+      android: 'https://play.google.com/store/apps/details?id=com.kalshi.mobile'
+    },
+    novig: {
+      name: 'Novig',
+      type: 'Peer Exchange',
+      web: 'https://www.novig.us',
+      ios: 'https://apps.apple.com/us/app/novig-prediction-market/id6443958997',
+      android: 'https://play.google.com/store/apps/details?id=us.novig.app'
+    },
+    polymarket: {
+      name: 'Polymarket (US)',
+      type: 'Prediction Exchange',
+      web: 'https://polymarket.com',
+      ios: 'https://apps.apple.com/us/app/polymarket-trade-live-sports/id6648798962',
+      android: 'https://play.google.com/store/apps/details?id=com.polymarket.android'
+    },
+    polymarket_us: {
+      name: 'Polymarket (US)',
+      type: 'Prediction Exchange',
+      web: 'https://polymarket.com',
+      ios: 'https://apps.apple.com/us/app/polymarket-trade-live-sports/id6648798962',
+      android: 'https://play.google.com/store/apps/details?id=com.polymarket.android'
+    },
+    betopenly: {
+      name: 'BetOpenly',
+      type: 'Peer Exchange',
+      web: 'https://app.betopenly.com',
+      ios: 'https://apps.apple.com/us/app/betopenly/id6471480892',
+      android: 'https://play.google.com/store/apps/details?id=com.opengames.betopenly'
+    },
+    bovada: { name: 'Bovada', type: 'Sportsbook', web: 'https://www.bovada.lv/sports', ios: null, android: null },
+    betonlineag: { name: 'BetOnline', type: 'Sportsbook', web: 'https://www.betonline.ag/sportsbook', ios: null, android: null },
+    mybookieag: { name: 'MyBookie', type: 'Sportsbook', web: 'https://www.mybookie.ag/sportsbook/', ios: null, android: null },
+    lowvig: { name: 'LowVig', type: 'Sportsbook', web: 'https://www.lowvig.ag/sportsbook', ios: null, android: null },
+    betus: { name: 'BetUS', type: 'Sportsbook', web: 'https://www.betus.com.pa/sportsbook/', ios: null, android: null }
+  };
 
   const BODY_ZONES = [
     { id: 'head', label: 'Head / Neck', cx: 70, cy: 26, re: /head|concuss|neck|eye|face|nose|jaw|ear|illness|migraine|flu/i },
@@ -65,6 +175,64 @@
     detailCharts: {},
     loading: false
   };
+
+  // --- PLATFORM & DEEP-LINK HELPERS ---
+
+  function detectClientPlatform() {
+    const ua = navigator.userAgent || '';
+    if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+      return 'ios';
+    }
+    if (/Android/i.test(ua)) {
+      return 'android';
+    }
+    return 'web';
+  }
+
+  function resolveBookMeta(bookKey, titleFallback) {
+    const k = String(bookKey || '').toLowerCase().trim();
+    if (BOOK_REGISTRY[k]) return { key: k, ...BOOK_REGISTRY[k] };
+    // Match by normalized title if API uses an alternate key
+    const normTitle = String(titleFallback || k).toLowerCase();
+    for (const [rk, meta] of Object.entries(BOOK_REGISTRY)) {
+      if (normTitle.includes(meta.name.toLowerCase()) || normTitle.includes(rk)) {
+        return { key: k, ...meta };
+      }
+    }
+    return {
+      key: k,
+      name: titleFallback || k.toUpperCase(),
+      type: 'Sportsbook',
+      web: '',
+      ios: null,
+      android: null
+    };
+  }
+
+  function resolveDeepLink(rawUrl, fallbackUrl) {
+    let candidate = String(rawUrl || '').trim();
+    if (candidate && candidate.includes('{state}')) {
+      const userState = (localStorage.getItem('aligniq_user_state') || 'ny').toLowerCase();
+      candidate = candidate.replace(/\{state\}/gi, userState);
+    }
+    return safeUrl(candidate) || safeUrl(fallbackUrl) || '';
+  }
+
+  function getStoreActionForBook(bookMeta, fallbackLink) {
+    const platform = detectClientPlatform();
+    if (platform === 'ios') {
+      if (bookMeta.ios) return { url: bookMeta.ios, label: 'App Store' };
+      const web = safeUrl(bookMeta.web) || safeUrl(fallbackLink);
+      return web ? { url: web, label: 'Web' } : null;
+    }
+    if (platform === 'android') {
+      if (bookMeta.android) return { url: bookMeta.android, label: 'Play Store' };
+      const web = safeUrl(bookMeta.web) || safeUrl(fallbackLink);
+      return web ? { url: web, label: 'Web' } : null;
+    }
+    const web = safeUrl(bookMeta.web) || safeUrl(fallbackLink);
+    return web ? { url: web, label: 'Site' } : null;
+  }
 
   // --- UTILITIES ---
 
@@ -399,7 +567,7 @@
     if (panel) panel.classList.toggle('open');
   };
 
-  // --- ESPN & ODDS API INGESTION ---
+  // --- ESPN & ODDS API INGESTION (WITH 0-CREDIT DEEP LINKS) ---
 
   async function fetchEspnScoreboard(leagueObj, isoDate) {
     const yyyymmdd = isoDate.replace(/-/g, '');
@@ -416,7 +584,7 @@
 
   async function fetchLeagueOdds(leagueObj, bypassCache = false) {
     if (!leagueObj.oddsKey) return [];
-    const url = `https://api.the-odds-api.com/v4/sports/${leagueObj.oddsKey}/odds/?regions=us,us2,us_ex&markets=h2h,spreads,totals&oddsFormat=american`;
+    const url = `https://api.the-odds-api.com/v4/sports/${leagueObj.oddsKey}/odds/?regions=us,us2,us_ex&markets=h2h,spreads,totals&oddsFormat=american&includeLinks=true&includeSids=true`;
     try {
       const headers = {};
       if (bypassCache && global.ALIGNIQ_IS_OWNER) {
@@ -532,69 +700,100 @@
     if (oddsEv && Array.isArray(oddsEv.bookmakers)) {
       for (const bm of oddsEv.bookmakers) {
         const bKey = String(bm.key || '').toLowerCase();
-        const bookMeta = BOOKS.find((b) => b.key === bKey) || {
-          key: bKey,
-          name: bm.title || bKey.toUpperCase(),
-          type: 'Sportsbook'
-        };
+        const bookMeta = resolveBookMeta(bKey, bm.title);
+        const bookEventLink = resolveDeepLink(bm.link, bookMeta.web);
+
         const h2hMkt = (bm.markets || []).find((m) => m.key === 'h2h');
         const spMkt = (bm.markets || []).find((m) => m.key === 'spreads');
         const totMkt = (bm.markets || []).find((m) => m.key === 'totals');
 
+        const h2hMarketLink = resolveDeepLink(h2hMkt?.link, bookEventLink);
+        const spMarketLink = resolveDeepLink(spMkt?.link, bookEventLink);
+        const totMarketLink = resolveDeepLink(totMkt?.link, bookEventLink);
+
         let homeMl = null;
         let awayMl = null;
+        let homeMlLink = h2hMarketLink;
+        let awayMlLink = h2hMarketLink;
+
         if (h2hMkt && Array.isArray(h2hMkt.outcomes)) {
           for (const out of h2hMkt.outcomes) {
-            if (teamsMatch(out.name, home.name)) homeMl = out.price;
-            else if (teamsMatch(out.name, away.name)) awayMl = out.price;
+            if (teamsMatch(out.name, home.name)) {
+              homeMl = out.price;
+              homeMlLink = resolveDeepLink(out.link, h2hMarketLink);
+            } else if (teamsMatch(out.name, away.name)) {
+              awayMl = out.price;
+              awayMlLink = resolveDeepLink(out.link, h2hMarketLink);
+            }
           }
         }
 
         let spreadText = '';
+        let spreadLink = spMarketLink;
         if (spMkt && Array.isArray(spMkt.outcomes)) {
-          const hOut = spMkt.outcomes.find((o) => teamsMatch(o.name, home.name));
+          const hOut = spMkt.outcomes.find((o) => teamsMatch(o.name, home.name)) || spMkt.outcomes[0];
           if (hOut && hOut.point !== undefined) {
             const pt = Number(hOut.point);
-            spreadText = `${home.abbr} ${pt > 0 ? '+' + pt : pt} (${fmtMl(hOut.price)})`;
+            const labelAbbr = teamsMatch(hOut.name, away.name) ? away.abbr : home.abbr;
+            spreadText = `${labelAbbr} ${pt > 0 ? '+' + pt : pt} (${fmtMl(hOut.price)})`;
+            spreadLink = resolveDeepLink(hOut.link, spMarketLink);
           }
         }
 
         let totalText = '';
+        let totalLink = totMarketLink;
         if (totMkt && Array.isArray(totMkt.outcomes)) {
-          const ov = totMkt.outcomes.find((o) => String(o.name).toLowerCase() === 'over');
+          const ov = totMkt.outcomes.find((o) => String(o.name).toLowerCase() === 'over') || totMkt.outcomes[0];
           if (ov && ov.point !== undefined) {
             totalText = `O/U ${ov.point}`;
+            totalLink = resolveDeepLink(ov.link, totMarketLink);
           }
         }
 
-        if (homeMl !== null || awayMl !== null || spreadText) {
+        if (homeMl !== null || awayMl !== null || spreadText || totalText) {
           seenKeys.add(bKey);
           offers.push({
             key: bookMeta.key,
             name: bookMeta.name,
             type: bookMeta.type,
+            bookMeta,
+            bookLink: bookEventLink,
             homeMl,
             awayMl,
+            homeMlLink,
+            awayMlLink,
             spread: spreadText,
-            total: totalText
+            spreadLink,
+            total: totalText,
+            totalLink
           });
         }
       }
     }
 
     const espnOdds = (espnComp.odds && espnComp.odds[0]) || null;
-    if (espnOdds && !seenKeys.has('espnbet')) {
+    if (espnOdds && !seenKeys.has('espnbet') && !seenKeys.has('thescorebet')) {
       const hMl = Number(espnOdds.homeTeamOdds?.moneyLine ?? espnOdds.moneyline?.home?.close?.odds ?? NaN);
       const aMl = Number(espnOdds.awayTeamOdds?.moneyLine ?? espnOdds.moneyline?.away?.close?.odds ?? NaN);
-      offers.push({
-        key: 'espnbet',
-        name: espnOdds.provider?.name || 'ESPN Consensus',
-        type: 'Consensus',
-        homeMl: Number.isFinite(hMl) && hMl !== 0 ? hMl : null,
-        awayMl: Number.isFinite(aMl) && aMl !== 0 ? aMl : null,
-        spread: espnOdds.details || '',
-        total: espnOdds.overUnder ? `O/U ${espnOdds.overUnder}` : ''
-      });
+      const bookMeta = resolveBookMeta('thescorebet', espnOdds.provider?.name || 'theScore Bet');
+      const fallbackUrl = resolveDeepLink(espnOdds.moneyline?.home?.close?.link?.href, bookMeta.web);
+      if (Number.isFinite(hMl) || Number.isFinite(aMl) || espnOdds.details) {
+        offers.push({
+          key: 'thescorebet',
+          name: espnOdds.provider?.name || bookMeta.name,
+          type: 'Consensus',
+          bookMeta,
+          bookLink: fallbackUrl,
+          homeMl: Number.isFinite(hMl) && hMl !== 0 ? hMl : null,
+          awayMl: Number.isFinite(aMl) && aMl !== 0 ? aMl : null,
+          homeMlLink: fallbackUrl,
+          awayMlLink: fallbackUrl,
+          spread: espnOdds.details || '',
+          spreadLink: fallbackUrl,
+          total: espnOdds.overUnder ? `O/U ${espnOdds.overUnder}` : '',
+          totalLink: fallbackUrl
+        });
+      }
     }
 
     return offers;
@@ -604,9 +803,15 @@
     let best = null;
     for (const off of offers) {
       const ml = side === 'home' ? off.homeMl : off.awayMl;
+      const link = side === 'home' ? off.homeMlLink : off.awayMlLink;
       if (ml === null || ml === undefined || !Number.isFinite(Number(ml))) continue;
       if (!best || Number(ml) > Number(best.ml)) {
-        best = { book: off.name, type: off.type, ml: Number(ml) };
+        best = {
+          book: off.name,
+          type: off.type,
+          ml: Number(ml),
+          link: link || off.bookLink || off.bookMeta?.web || ''
+        };
       }
     }
     return best;
@@ -1095,7 +1300,9 @@
     destroyDetailCharts();
     const tab = state.activeDetailTab;
     if (tab === 'odds') {
-      await renderOddsTab(body, g);
+      renderOddsTab(body, g);
+    } else if (tab === 'value') {
+      await renderValueTab(body, g);
     } else if (tab === 'props') {
       await renderPropsTab(body, g);
     } else if (tab === 'trends') {
@@ -1118,75 +1325,43 @@
     return { homePct: Math.round(hPct * 10) / 10, awayPct: Math.round(aPct * 10) / 10 };
   }
 
-  // --- TAB 1: BEST ODDS ---
+  // --- TAB 1: BEST ODDS (CLICKABLE SPECIFIC-OUTCOME BET SLIP TABLE + APP STORE / PLAY STORE / WEB) ---
 
-  async function renderOddsTab(body, g) {
-    const summary = await fetchGameSummary(g);
-    const pred = extractEspnPredictor(summary);
-    const sc = g.scored;
-    const pickedTeam = sc.pick === 'home' ? g.home : g.away;
-
-    let arbBanner = '';
-    if (g.bestHome && g.bestAway) {
-      const decH = Scoring.americanToDecimal(g.bestHome.ml);
-      const decA = Scoring.americanToDecimal(g.bestAway.ml);
-      const invSum = 1 / decH + 1 / decA;
-      const holdPct = ((invSum - 1) * 100).toFixed(2);
-      if (invSum < 1) {
-        const arbRoi = ((1 / invSum - 1) * 100).toFixed(2);
-        arbBanner = `
-          <div class="dossier-card" style="border-color:var(--accent-border);background:var(--accent-soft);">
-            <div class="dossier-card-title" style="color:var(--accent);">⚡ Live Arbitrage Window (+${arbRoi}% Guaranteed)</div>
-            <div style="font-size:11.5px;">Best Away: <strong>${fmtMl(g.bestAway.ml)} (${esc(g.bestAway.book)})</strong> vs Best Home: <strong>${fmtMl(g.bestHome.ml)} (${esc(g.bestHome.book)})</strong></div>
-          </div>
-        `;
-      } else {
-        arbBanner = `
-          <div style="font-size:11px;color:var(--text-muted);padding:0 2px;">
-            Best-Line Synthetic Hold: <strong>${holdPct}%</strong> · No-Vig Fair:
-            ${esc(g.away.abbr)} <strong>${g.noVig.valid ? (g.noVig.awayProb * 100).toFixed(1) + '%' : '—'}</strong> vs
-            ${esc(g.home.abbr)} <strong>${g.noVig.valid ? (g.noVig.homeProb * 100).toFixed(1) + '%' : '—'}</strong>
-          </div>
-        `;
-      }
+  function renderOddsCellHtml(ml, link, isBest, teamLabel, bookName) {
+    if (ml === null || ml === undefined) {
+      return '<span style="color:var(--text-dim);">—</span>';
     }
+    const cents = `${Scoring.americanToCents(ml)}¢`;
+    const href = safeUrl(link);
+    if (!href) {
+      return `<span class="odds-link-btn ${isBest ? 'best' : ''}"><span>${fmtMl(ml)}</span><span class="odds-link-sub">${cents}</span></span>`;
+    }
+    return `
+      <a
+        class="odds-link-btn ${isBest ? 'best' : ''}"
+        href="${esc(href)}"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Open ${esc(teamLabel)} (${fmtMl(ml)}) bet slip on ${esc(bookName)}">
+        <span>${fmtMl(ml)} ↗</span>
+        <span class="odds-link-sub">${cents}</span>
+      </a>
+    `;
+  }
 
-    const bestBookImp = g.bestPickOffer ? Math.round(Scoring.americanToImplied(g.bestPickOffer.ml) * 1000) / 10 : null;
-    const espnPickPct = pred ? (sc.pick === 'home' ? pred.homePct : pred.awayPct) : null;
+  function renderOddsTab(body, g) {
+    const platform = detectClientPlatform();
+    const storeHint =
+      platform === 'ios'
+        ? 'Tap any price to open the installed app or mobile bet slip · Use App Store to install.'
+        : platform === 'android'
+          ? 'Tap any price to open the installed app or mobile bet slip · Use Play Store to install.'
+          : 'Tap any odds, spread, or total to open that exchange’s bet slip directly.';
 
     body.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:11px;font-size:12px;">
-        <div class="metric-grid-4">
-          <div class="metric-tile">
-            <div class="metric-tile-lbl">Model Pick</div>
-            <div class="metric-tile-val" style="color:var(--accent);">${esc(sc.confidence)}%</div>
-            <div class="metric-tile-sub">${esc(pickedTeam.short || pickedTeam.name)} · ${esc(sc.confidenceTier)}</div>
-          </div>
-          <div class="metric-tile">
-            <div class="metric-tile-lbl">Best Price</div>
-            <div class="metric-tile-val">${g.bestPickOffer ? fmtMl(g.bestPickOffer.ml) : '—'}</div>
-            <div class="metric-tile-sub">${esc(g.bestPickOffer?.book || 'Pending')}</div>
-          </div>
-          <div class="metric-tile">
-            <div class="metric-tile-lbl">Expected Value</div>
-            <div class="metric-tile-val" style="color:${g.evPct > 0 ? 'var(--accent)' : 'var(--text)'};">${fmtSigned(g.evPct, '%')}</div>
-            <div class="metric-tile-sub">Edge ${sc.edgePct !== null ? fmtSigned(sc.edgePct, '%') : '—'}</div>
-          </div>
-          <div class="metric-tile">
-            <div class="metric-tile-lbl">1/4 Kelly Size</div>
-            <div class="metric-tile-val" style="color:var(--blue);">${esc(g.kellyUnits)}u</div>
-            <div class="metric-tile-sub">$${esc(g.kellyDollars)} / $1k BR</div>
-          </div>
-        </div>
-
-        ${arbBanner}
-
-        <div class="chart-panel">
-          <div class="dossier-card-title" style="margin-bottom:6px;">
-            <span>Probability Pricing Benchmark (${esc(pickedTeam.short || pickedTeam.name)})</span>
-            <span style="font-size:10px;color:var(--text-muted);">Model vs Market</span>
-          </div>
-          <div class="chart-canvas-wrap"><canvas id="detail-odds-chart"></canvas></div>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+        <div style="font-size:11px;color:var(--text-muted);background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;line-height:1.4;">
+          ⚡ ${esc(storeHint)}
         </div>
 
         <div class="dossier-card" style="overflow-x:auto;">
@@ -1210,24 +1385,43 @@
                       .map((o) => {
                         const isBestA = g.bestAway && o.awayMl === g.bestAway.ml;
                         const isBestH = g.bestHome && o.homeMl === g.bestHome.ml;
-                        const cA = o.awayMl ? `${Scoring.americanToCents(o.awayMl)}¢` : '';
-                        const cH = o.homeMl ? `${Scoring.americanToCents(o.homeMl)}¢` : '';
+                        const storeAct = getStoreActionForBook(o.bookMeta, o.bookLink);
+                        const spreadHref = safeUrl(o.spreadLink);
+                        const totalHref = safeUrl(o.totalLink);
+
                         return `<tr>
                           <td>
                             <strong>${esc(o.name)}</strong>
                             <div style="font-size:9.5px;color:var(--text-dim);">${esc(o.type)}</div>
+                            ${
+                              storeAct
+                                ? `<a class="get-app-btn" href="${esc(storeAct.url)}" target="_blank" rel="noopener noreferrer">${esc(storeAct.label)} ↗</a>`
+                                : ''
+                            }
                           </td>
-                          <td style="text-align:right;font-weight:800;color:${isBestA ? 'var(--accent)' : 'var(--text)'};">
-                            ${fmtMl(o.awayMl)}
-                            ${cA ? `<div style="font-size:9.5px;color:var(--text-dim);font-weight:600;">${cA}</div>` : ''}
+                          <td style="text-align:right;">
+                            ${renderOddsCellHtml(o.awayMl, o.awayMlLink, isBestA, g.away.short || g.away.name, o.name)}
                           </td>
-                          <td style="text-align:right;font-weight:800;color:${isBestH ? 'var(--accent)' : 'var(--text)'};">
-                            ${fmtMl(o.homeMl)}
-                            ${cH ? `<div style="font-size:9.5px;color:var(--text-dim);font-weight:600;">${cH}</div>` : ''}
+                          <td style="text-align:right;">
+                            ${renderOddsCellHtml(o.homeMl, o.homeMlLink, isBestH, g.home.short || g.home.name, o.name)}
                           </td>
-                          <td style="text-align:right;color:var(--text-muted);font-size:10.5px;">
-                            ${esc(o.spread || '—')}
-                            ${o.total ? `<div>${esc(o.total)}</div>` : ''}
+                          <td style="text-align:right;">
+                            <div class="line-link-stack">
+                              ${
+                                o.spread
+                                  ? spreadHref
+                                    ? `<a class="line-link-btn" href="${esc(spreadHref)}" target="_blank" rel="noopener noreferrer">${esc(o.spread)} ↗</a>`
+                                    : `<span class="line-link-btn">${esc(o.spread)}</span>`
+                                  : '<span style="color:var(--text-dim);font-size:10.5px;">—</span>'
+                              }
+                              ${
+                                o.total
+                                  ? totalHref
+                                    ? `<a class="line-link-btn" href="${esc(totalHref)}" target="_blank" rel="noopener noreferrer">${esc(o.total)} ↗</a>`
+                                    : `<span class="line-link-btn">${esc(o.total)}</span>`
+                                  : ''
+                              }
+                            </div>
                           </td>
                         </tr>`;
                       })
@@ -1236,6 +1430,102 @@
                 </table>`
               : '<div style="color:var(--text-muted);padding:8px 0;">Live exchange lines have not posted yet for this matchup.</div>'
           }
+        </div>
+      </div>
+    `;
+  }
+
+  // --- TAB 2: VALUE & EV (MOVED FROM BEST ODDS: 4-TILE KPI STRIP + ARB WINDOW + BENCHMARK CHART) ---
+
+  async function renderValueTab(body, g) {
+    const summary = await fetchGameSummary(g);
+    const pred = extractEspnPredictor(summary);
+    const sc = g.scored;
+    const pickedTeam = sc.pick === 'home' ? g.home : g.away;
+
+    let arbBanner = '';
+    if (g.bestHome && g.bestAway) {
+      const decH = Scoring.americanToDecimal(g.bestHome.ml);
+      const decA = Scoring.americanToDecimal(g.bestAway.ml);
+      const invSum = 1 / decH + 1 / decA;
+      const holdPct = ((invSum - 1) * 100).toFixed(2);
+      if (invSum < 1) {
+        const arbRoi = ((1 / invSum - 1) * 100).toFixed(2);
+        const awayHref = safeUrl(g.bestAway.link);
+        const homeHref = safeUrl(g.bestHome.link);
+        arbBanner = `
+          <div class="dossier-card" style="border-color:var(--accent-border);background:var(--accent-soft);">
+            <div class="dossier-card-title" style="color:var(--accent);">⚡ Live Arbitrage Window (+${arbRoi}% Guaranteed)</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
+              ${
+                awayHref
+                  ? `<a class="arb-leg-link" href="${esc(awayHref)}" target="_blank" rel="noopener noreferrer">${esc(g.away.abbr)} ${fmtMl(g.bestAway.ml)} (${esc(g.bestAway.book)}) ↗</a>`
+                  : `<span class="arb-leg-link">${esc(g.away.abbr)} ${fmtMl(g.bestAway.ml)} (${esc(g.bestAway.book)})</span>`
+              }
+              ${
+                homeHref
+                  ? `<a class="arb-leg-link" href="${esc(homeHref)}" target="_blank" rel="noopener noreferrer">${esc(g.home.abbr)} ${fmtMl(g.bestHome.ml)} (${esc(g.bestHome.book)}) ↗</a>`
+                  : `<span class="arb-leg-link">${esc(g.home.abbr)} ${fmtMl(g.bestHome.ml)} (${esc(g.bestHome.book)})</span>`
+              }
+            </div>
+          </div>
+        `;
+      } else {
+        arbBanner = `
+          <div style="font-size:11px;color:var(--text-muted);padding:0 2px;">
+            Best-Line Synthetic Hold: <strong>${holdPct}%</strong> · No-Vig Fair:
+            ${esc(g.away.abbr)} <strong>${g.noVig.valid ? (g.noVig.awayProb * 100).toFixed(1) + '%' : '—'}</strong> vs
+            ${esc(g.home.abbr)} <strong>${g.noVig.valid ? (g.noVig.homeProb * 100).toFixed(1) + '%' : '—'}</strong>
+          </div>
+        `;
+      }
+    }
+
+    const bestBookImp = g.bestPickOffer ? Math.round(Scoring.americanToImplied(g.bestPickOffer.ml) * 1000) / 10 : null;
+    const espnPickPct = pred ? (sc.pick === 'home' ? pred.homePct : pred.awayPct) : null;
+    const bestPickHref = safeUrl(g.bestPickOffer?.link);
+
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:11px;font-size:12px;">
+        <div class="metric-grid-4">
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">Model Pick</div>
+            <div class="metric-tile-val" style="color:var(--accent);">${esc(sc.confidence)}%</div>
+            <div class="metric-tile-sub">${esc(pickedTeam.short || pickedTeam.name)} · ${esc(sc.confidenceTier)}</div>
+          </div>
+          ${
+            bestPickHref
+              ? `<a class="metric-tile" href="${esc(bestPickHref)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;border-color:var(--blue-border);">
+                  <div class="metric-tile-lbl" style="color:var(--blue);">Best Price ↗</div>
+                  <div class="metric-tile-val">${g.bestPickOffer ? fmtMl(g.bestPickOffer.ml) : '—'}</div>
+                  <div class="metric-tile-sub">${esc(g.bestPickOffer?.book || 'Pending')}</div>
+                </a>`
+              : `<div class="metric-tile">
+                  <div class="metric-tile-lbl">Best Price</div>
+                  <div class="metric-tile-val">${g.bestPickOffer ? fmtMl(g.bestPickOffer.ml) : '—'}</div>
+                  <div class="metric-tile-sub">${esc(g.bestPickOffer?.book || 'Pending')}</div>
+                </div>`
+          }
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">Expected Value</div>
+            <div class="metric-tile-val" style="color:${g.evPct > 0 ? 'var(--accent)' : 'var(--text)'};">${fmtSigned(g.evPct, '%')}</div>
+            <div class="metric-tile-sub">Edge ${sc.edgePct !== null ? fmtSigned(sc.edgePct, '%') : '—'}</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">1/4 Kelly Size</div>
+            <div class="metric-tile-val" style="color:var(--blue);">${esc(g.kellyUnits)}u</div>
+            <div class="metric-tile-sub">$${esc(g.kellyDollars)} / $1k BR</div>
+          </div>
+        </div>
+
+        ${arbBanner}
+
+        <div class="chart-panel">
+          <div class="dossier-card-title" style="margin-bottom:6px;">
+            <span>Probability Pricing Benchmark (${esc(pickedTeam.short || pickedTeam.name)})</span>
+            <span style="font-size:10px;color:var(--text-muted);">Model vs Market</span>
+          </div>
+          <div class="chart-canvas-wrap"><canvas id="detail-odds-chart"></canvas></div>
         </div>
       </div>
     `;
@@ -1282,7 +1572,7 @@
     }
   }
 
-  // --- TAB 2: PROPS + ESPN TEAM LEADERS ---
+  // --- TAB 3: PROPS (WITH CLICKABLE OUTCOME LINKS) + ESPN TEAM LEADERS ---
 
   async function renderPropsTab(body, g) {
     body.innerHTML = '<div class="empty-card">Loading player props, DFS lines &amp; team statistical leaders...</div>';
@@ -1325,25 +1615,38 @@
                 ? 'player_points,player_shots_on_goal'
                 : 'batter_hits,pitcher_strikeouts';
 
-        const propUrl = `https://api.the-odds-api.com/v4/sports/${g.oddsKey}/events/${matched.id}/odds?regions=us&markets=${markets}&oddsFormat=american`;
+        const propUrl = `https://api.the-odds-api.com/v4/sports/${g.oddsKey}/events/${matched.id}/odds?regions=us&markets=${markets}&oddsFormat=american&includeLinks=true&includeSids=true`;
         const pRes = await fetch(propUrl);
         const pData = pRes.ok ? await pRes.json() : null;
         const bm = pData?.bookmakers?.[0];
 
         if (bm && Array.isArray(bm.markets) && bm.markets.length) {
+          const bookMeta = resolveBookMeta(bm.key, bm.title);
+          const bookFallback = resolveDeepLink(bm.link, bookMeta.web);
           propsHtml = `
             <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;margin-bottom:10px;">
-              <div style="font-size:11px;color:var(--text-muted);">Live Player Props Source: <strong>${esc(bm.title || bm.key)}</strong></div>
+              <div style="font-size:11px;color:var(--text-muted);">Live Player Props Source: <strong>${esc(bookMeta.name)}</strong> · Tap Over/Under to open slip</div>
               ${bm.markets
                 .map((mkt) => {
                   const label = String(mkt.key || '').replace(/^player_/, '').replace(/_/g, ' ').toUpperCase();
+                  const mktFallback = resolveDeepLink(mkt.link, bookFallback);
                   const byPlayer = {};
                   (mkt.outcomes || []).forEach((o) => {
                     const pName = o.description || o.name || 'Player';
-                    if (!byPlayer[pName]) byPlayer[pName] = { point: o.point, over: null, under: null };
-                    if (String(o.name).toLowerCase() === 'over') byPlayer[pName].over = o.price;
-                    else if (String(o.name).toLowerCase() === 'under') byPlayer[pName].under = o.price;
-                    else byPlayer[pName].over = o.price;
+                    if (!byPlayer[pName]) {
+                      byPlayer[pName] = { point: o.point, over: null, overLink: '', under: null, underLink: '' };
+                    }
+                    const outLink = resolveDeepLink(o.link, mktFallback);
+                    if (String(o.name).toLowerCase() === 'over') {
+                      byPlayer[pName].over = o.price;
+                      byPlayer[pName].overLink = outLink;
+                    } else if (String(o.name).toLowerCase() === 'under') {
+                      byPlayer[pName].under = o.price;
+                      byPlayer[pName].underLink = outLink;
+                    } else {
+                      byPlayer[pName].over = o.price;
+                      byPlayer[pName].overLink = outLink;
+                    }
                   });
                   const rows = Object.entries(byPlayer).slice(0, 10);
                   return `
@@ -1360,14 +1663,26 @@
                         </thead>
                         <tbody>
                           ${rows
-                            .map(
-                              ([pName, v]) => `<tr>
+                            .map(([pName, v]) => {
+                              const ovCell =
+                                v.over !== null
+                                  ? v.overLink
+                                    ? `<a class="line-link-btn" style="color:var(--accent);border-color:var(--accent-border);" href="${esc(v.overLink)}" target="_blank" rel="noopener noreferrer">${fmtMl(v.over)} ↗</a>`
+                                    : `<strong style="color:var(--accent);">${fmtMl(v.over)}</strong>`
+                                  : '—';
+                              const unCell =
+                                v.under !== null
+                                  ? v.underLink
+                                    ? `<a class="line-link-btn" href="${esc(v.underLink)}" target="_blank" rel="noopener noreferrer">${fmtMl(v.under)} ↗</a>`
+                                    : `<span>${fmtMl(v.under)}</span>`
+                                  : '—';
+                              return `<tr>
                                 <td><strong>${esc(pName)}</strong></td>
                                 <td style="text-align:right;">${esc(v.point ?? 'Yes')}</td>
-                                <td style="text-align:right;color:var(--accent);font-weight:700;">${fmtMl(v.over)}</td>
-                                <td style="text-align:right;color:var(--text-muted);">${fmtMl(v.under)}</td>
-                              </tr>`
-                            )
+                                <td style="text-align:right;">${ovCell}</td>
+                                <td style="text-align:right;">${unCell}</td>
+                              </tr>`;
+                            })
                             .join('')}
                         </tbody>
                       </table>
@@ -1433,7 +1748,7 @@
     `;
   }
 
-  // --- TAB 3: MODEL EDGE ---
+  // --- TAB 4: MODEL EDGE ---
 
   async function renderModelEdgeTab(body, g) {
     const summary = await fetchGameSummary(g);
@@ -1572,7 +1887,7 @@
     }
   }
 
-  // --- TAB 4: SIGNALS ---
+  // --- TAB 5: SIGNALS ---
 
   function renderSignalsTab(body, g) {
     const dm = computeDateNumerology(g.date);
@@ -1692,7 +2007,7 @@
     }
   }
 
-  // --- TAB 5: HEALTH (SVG BODY WEAK-POINT MAP + LIVE ESPN INJURIES + REST/SPLITS) ---
+  // --- TAB 6: HEALTH (SVG BODY WEAK-POINT MAP + LIVE ESPN INJURIES + REST/SPLITS) ---
 
   function extractEspnInjuries(summary, g) {
     const rawGroups = Array.isArray(summary?.injuries) ? summary.injuries : [];
@@ -1900,7 +2215,7 @@
     `;
   }
 
-  // --- TAB 6: NEWS & MULTI-SOURCE RESEARCH HUB ---
+  // --- TAB 7: NEWS & MULTI-SOURCE RESEARCH HUB ---
 
   async function renderNewsTab(body, g) {
     body.innerHTML = '<div class="empty-card">Loading live ESPN wire stories, game conditions &amp; verified sources...</div>';
@@ -2046,6 +2361,7 @@
         pick: picked.name,
         ml: g.bestPickOffer?.ml ?? -110,
         book: g.bestPickOffer?.book || 'Consensus',
+        link: g.bestPickOffer?.link || '',
         conf: g.scored.confidence
       });
     }
@@ -2085,15 +2401,19 @@
       body.innerHTML = `
         <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
           ${state.slip
-            .map(
-              (leg, i) => `<div class="injury-row">
+            .map((leg, i) => {
+              const legHref = safeUrl(leg.link);
+              return `<div class="injury-row">
                 <div>
                   <strong>${esc(leg.pick)}</strong> <span style="color:var(--accent);font-weight:800;">(${fmtMl(leg.ml)})</span>
                   <div style="font-size:10.5px;color:var(--text-muted);">${esc(leg.league)} · ${esc(leg.matchup)} · ${esc(leg.conf)}% CONF · ${esc(leg.book)}</div>
                 </div>
-                <button type="button" class="icon-btn" onclick="removeSlipIndex(${i})" style="height:26px;">×</button>
-              </div>`
-            )
+                <div style="display:flex;align-items:center;gap:6px;">
+                  ${legHref ? `<a class="get-app-btn" style="margin-top:0;" href="${esc(legHref)}" target="_blank" rel="noopener noreferrer">Open ↗</a>` : ''}
+                  <button type="button" class="icon-btn" onclick="removeSlipIndex(${i})" style="height:26px;">×</button>
+                </div>
+              </div>`;
+            })
             .join('')}
           <div class="dossier-card" style="flex-direction:row;justify-content:space-between;align-items:center;">
             <div>Parlay Odds (${state.slip.length} Legs): <strong style="color:var(--accent);">${fmtMl(combinedAm)}</strong></div>
@@ -2327,7 +2647,10 @@
       return 'Model weights are locked by the 12-Agent Council to preserve calibration integrity. Updates occur only when Dr. Priya Nair validates a walk-forward improvement and it passes the CEO Approval Gate.';
     }
     if (/ev|expected|kelly|vig/.test(text)) {
-      return '+EV compares our model win probability against the best available US sportsbook or prediction market price (Kalshi/Novig) after stripping bookmaker vig. Quarter-Kelly caps stake sizing at 5% max.';
+      return 'Open the Value & EV tab inside any matchup to compare Model Confidence against No-Vig Fair and Best Book Implied probabilities, view live arbitrage windows, and check 1/4 Kelly stake sizing.';
+    }
+    if (/slip|app|link|exchange|odds/.test(text)) {
+      return 'In Best Odds or Props, tap any moneyline, spread, total, or prop price to launch that specific bet slip in the installed sportsbook/exchange app (or its mobile site). Use the App Store / Play Store button on any row to install.';
     }
     if (/underdog|gate|dog/.test(text)) {
       return 'The Underdog Agreement Gate blocks low-probability longshots unless the underdog is in a close market (44+ H2H) and backed by dual-pillar agreement, a >=22 form edge, or >=3% sharp line steam.';
@@ -2338,7 +2661,7 @@
     if (/dossier|audit|grade|record/.test(text)) {
       return 'Tap the Graded Picks banner at the top of the feed to inspect Boardroom Audit Dossiers with Chart.js pillar attribution, official ESPN boxscores, and locked pre-game odds.';
     }
-    return 'Ask me about confidence tiers, council-locked weights, +EV & Quarter-Kelly sizing, the Body Weak-Point Map, Underdog Agreement Gate, or Boardroom Audit Dossiers.';
+    return 'Ask me about Best Odds deep links, the Value & EV tab, confidence tiers, council-locked weights, the Body Weak-Point Map, or Boardroom Audit Dossiers.';
   };
 
   function renderSettingsTab() {
@@ -2359,7 +2682,7 @@
     body.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;">
         <div style="display:flex;gap:6px;">
-          <input id="help-q-input" class="form-input" placeholder="Ask about CONF %, +EV, Body Map, or Dossiers..." />
+          <input id="help-q-input" class="form-input" placeholder="Ask about Best Odds links, Value &amp; EV, Body Map, or Dossiers..." />
           <button type="button" class="primary-btn" style="width:auto;padding:0 14px;" onclick="askHelpBox()">Ask</button>
         </div>
         <div id="help-a-box" class="dossier-card" style="line-height:1.45;color:var(--text-muted);">
