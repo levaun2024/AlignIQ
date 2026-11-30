@@ -2,8 +2,8 @@
   "schema_version": "2.1.0",
   "council_version": "2.0.0",
   "engine_version": "aligniq-v2.0",
-  "run_id": "run-20261130-124856-gh19",
-  "updated_at": "2026-11-30T12:49:02Z",
+  "run_id": "run-20261130-204638-gh20",
+  "updated_at": "2026-11-30T20:46:43Z",
   "report_date": "2026-11-30",
   "signed_off_by": {
     "id": "vp_analytics",
@@ -11,12 +11,12 @@
     "badge": "VP ANALYTICS"
   },
   "qa_publish_approved": true,
-  "record": "100-46-2",
+  "record": "100-48-2",
   "wins": 100,
-  "losses": 46,
+  "losses": 48,
   "pushes": 2,
-  "win_rate": 68.49,
-  "sample_size": 146,
+  "win_rate": 67.57,
+  "sample_size": 148,
   "weights": {
     "gem": 10,
     "h2h": 60,
@@ -102,18 +102,18 @@
   },
   "live_60d": {
     "dataset": "live_60d_pregame_locked",
-    "sample_size": 146,
-    "record": "100-46-2",
+    "sample_size": 148,
+    "record": "100-48-2",
     "wins": 100,
-    "losses": 46,
+    "losses": 48,
     "pushes": 2,
-    "win_rate_pct": 68.49,
-    "brier_score": 0.1996,
-    "log_loss": 0.5841,
+    "win_rate_pct": 67.57,
+    "brier_score": 0.2007,
+    "log_loss": 0.5865,
     "flat_1u": {
-      "staked_units": 146.0,
-      "profit_units": 20.1,
-      "roi_pct": 13.77
+      "staked_units": 148.0,
+      "profit_units": 18.1,
+      "roi_pct": 12.23
     },
     "priced_ml_only": {
       "games": 64,
@@ -131,14 +131,14 @@
       {
         "tier": "LEAN",
         "range": "50-59%",
-        "games": 61,
+        "games": 63,
         "wins": 35,
-        "losses": 26,
-        "win_rate_pct": 57.4,
+        "losses": 28,
+        "win_rate_pct": 55.6,
         "avg_predicted_conf_pct": 54.4,
-        "calibration_error_pct": 3.0,
-        "profit_units": 5.56,
-        "roi_pct": 9.12
+        "calibration_error_pct": 1.2,
+        "profit_units": 3.56,
+        "roi_pct": 5.66
       },
       {
         "tier": "MODERATE",
@@ -181,26 +181,26 @@
       "gem": {
         "label": "Pattern Signals (4-Cipher Gematria)",
         "directional_games": 46,
-        "even_games": 100,
+        "even_games": 102,
         "wins": 25,
         "losses": 21,
         "accuracy_pct": 54.35
       },
       "h2h": {
         "label": "Market Odds & Consensus Line",
-        "directional_games": 141,
+        "directional_games": 143,
         "even_games": 5,
         "wins": 95,
-        "losses": 46,
-        "accuracy_pct": 67.38
+        "losses": 48,
+        "accuracy_pct": 66.43
       },
       "ros": {
         "label": "Form, Rest & Venue Splits",
-        "directional_games": 138,
+        "directional_games": 140,
         "even_games": 8,
-        "wins": 96,
-        "losses": 42,
-        "accuracy_pct": 69.57
+        "wins": 97,
+        "losses": 43,
+        "accuracy_pct": 69.29
       }
     },
     "pillar_consensus": {
@@ -213,10 +213,10 @@
         "roi_pct": 0.0
       },
       "split_pillars": {
-        "games": 130,
+        "games": 132,
         "wins": 88,
-        "losses": 42,
-        "win_rate_pct": 67.69,
+        "losses": 44,
+        "win_rate_pct": 66.67,
         "profit_units": 0.0,
         "roi_pct": 0.0
       }
@@ -231,22 +231,22 @@
         "roi_pct": 6.87
       },
       "non_positive_edge": {
-        "games": 140,
-        "wins": 97,
-        "losses": 43,
-        "win_rate_pct": 69.29,
-        "profit_units": 19.69,
-        "roi_pct": 14.06
-      }
-    },
-    "market_role_split": {
-      "favorites": {
         "games": 142,
         "wins": 97,
         "losses": 45,
         "win_rate_pct": 68.31,
-        "profit_units": 18.27,
-        "roi_pct": 12.87
+        "profit_units": 17.69,
+        "roi_pct": 12.45
+      }
+    },
+    "market_role_split": {
+      "favorites": {
+        "games": 144,
+        "wins": 97,
+        "losses": 47,
+        "win_rate_pct": 67.36,
+        "profit_units": 16.27,
+        "roi_pct": 11.3
       },
       "underdogs": {
         "games": 4,
@@ -276,13 +276,13 @@
       },
       {
         "league": "NCAAB",
-        "games": 50,
+        "games": 51,
         "wins": 38,
-        "losses": 12,
-        "win_rate_pct": 76.0,
-        "profit_units": 4.57,
-        "roi_pct": 9.14,
-        "brier_score": 0.1637
+        "losses": 13,
+        "win_rate_pct": 74.51,
+        "profit_units": 3.57,
+        "roi_pct": 7.0,
+        "brier_score": 0.166
       },
       {
         "league": "NFL",
@@ -316,13 +316,13 @@
       },
       {
         "league": "NHL",
-        "games": 2,
+        "games": 3,
         "wins": 1,
-        "losses": 1,
-        "win_rate_pct": 50.0,
-        "profit_units": -0.66,
-        "roi_pct": -33.22,
-        "brier_score": 0.2592
+        "losses": 2,
+        "win_rate_pct": 33.33,
+        "profit_units": -1.66,
+        "roi_pct": -55.48,
+        "brier_score": 0.2665
       }
     ],
     "daily_trend": [
@@ -334,6 +334,15 @@
         "daily_profit_units": 20.1,
         "cumulative_profit_units": 20.1,
         "cumulative_win_rate_pct": 68.49
+      },
+      {
+        "date": "2026-11-30",
+        "games": 2,
+        "wins": 0,
+        "losses": 2,
+        "daily_profit_units": -2.0,
+        "cumulative_profit_units": 18.1,
+        "cumulative_win_rate_pct": 67.57
       }
     ]
   },
@@ -352,8 +361,8 @@
   },
   "counts": {
     "total_dossiers": 308,
-    "graded_dossiers": 148,
-    "locked_upcoming": 160
+    "graded_dossiers": 150,
+    "locked_upcoming": 158
   },
   "dossiers": [
     {
@@ -21553,9 +21562,15 @@
         "record": "14-6-6",
         "home_away_split": "Home 7-3-3"
       },
-      "status": "LOCKED",
-      "result": null,
-      "final_score": null,
+      "status": "GRADED",
+      "result": "LOSS",
+      "final_score": {
+        "away": 3,
+        "home": 2,
+        "display": "3 - 2",
+        "winner_side": "away",
+        "winner_name": "Ottawa Senators"
+      },
       "verdict_header": {
         "picked_side": "home",
         "picked_team_name": "Nashville Predators",
@@ -21635,11 +21650,88 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Blocked Shots",
+            "away": "12",
+            "home": "14"
+          },
+          {
+            "label": "Shots",
+            "away": "30",
+            "home": "28"
+          },
+          {
+            "label": "Power Play Goals",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Power Play Opportunities",
+            "away": "2",
+            "home": "4"
+          },
+          {
+            "label": "Power Play Percentage",
+            "away": "0.0",
+            "home": "0.0"
+          },
+          {
+            "label": "Hits",
+            "away": "16",
+            "home": "26"
+          },
+          {
+            "label": "Faceoffs Won",
+            "away": "32",
+            "home": "25"
+          },
+          {
+            "label": "Takeaways",
+            "away": "6",
+            "home": "5"
+          },
+          {
+            "label": "Short Handed Goals",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Shootout Goals",
+            "away": "0",
+            "home": "0"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Philip Tomasino",
+              "position": "RW",
+              "category": "Goals",
+              "line": "1"
+            },
+            {
+              "name": "Shane Pinto",
+              "position": "C",
+              "category": "Assists",
+              "line": "2"
+            }
+          ],
+          "home": [
+            {
+              "name": "Steven Stamkos",
+              "position": "C",
+              "category": "Goals",
+              "line": "1"
+            },
+            {
+              "name": "Mavrik Bourque",
+              "position": "C",
+              "category": "Assists",
+              "line": "2"
+            }
+          ]
         },
         "notes": ""
       },
@@ -21647,9 +21739,12 @@
         "pregame_thesis": "Pre-game model projected Nashville Predators over Ottawa Senators at 53% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form & Rest (30.0% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Pre-game pick is locked immutably and awaiting final score and ESPN boxscore ingestion.",
-        "decisive_boxscore_drivers": [],
-        "quant_calibration_impact": "Pending final grade before entering Dr. Priya Nair's 60-day calibration ledger."
+        "outcome_analysis": "Projection missed: Ottawa Senators prevailed (3 - 2) against the 53% model call on Nashville Predators. Decisive boxscore swings: Senators won Faceoffs Won (32 vs 25); Senators won Takeaways (6 vs 5).",
+        "decisive_boxscore_drivers": [
+          "Senators won Faceoffs Won (32 vs 25)",
+          "Senators won Takeaways (6 vs 5)"
+        ],
+        "quant_calibration_impact": "High-variance upset against unanimous 53% projection; adds calibration penalty to NHL Brier score."
       },
       "verified_sources": [
         {
@@ -21687,9 +21782,15 @@
         "record": "2-5",
         "home_away_split": "Home 1-0"
       },
-      "status": "LOCKED",
-      "result": null,
-      "final_score": null,
+      "status": "GRADED",
+      "result": "LOSS",
+      "final_score": {
+        "away": 36,
+        "home": 79,
+        "display": "36 - 79",
+        "winner_side": "home",
+        "winner_name": "Texas A&M-Corpus Christi Islanders"
+      },
       "verdict_header": {
         "picked_side": "away",
         "picked_team_name": "Southwestern Adventist Knights",
@@ -21769,11 +21870,88 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "24",
+            "home": "45"
+          },
+          {
+            "label": "Three Point %",
+            "away": "17",
+            "home": "17"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "50",
+            "home": "75"
+          },
+          {
+            "label": "Rebounds",
+            "away": "37",
+            "home": "51"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "15",
+            "home": "19"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "22",
+            "home": "32"
+          },
+          {
+            "label": "Assists",
+            "away": "7",
+            "home": "15"
+          },
+          {
+            "label": "Turnovers",
+            "away": "16",
+            "home": "5"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "16",
+            "home": "5"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "J'Mar Franklin",
+              "position": "G",
+              "category": "Points",
+              "line": "9"
+            },
+            {
+              "name": "Jordan Poole",
+              "position": "G",
+              "category": "Assists",
+              "line": "2"
+            },
+            {
+              "name": "David Joseph",
+              "position": "C",
+              "category": "Rebounds",
+              "line": "9"
+            }
+          ],
+          "home": [
+            {
+              "name": "CJ Worsham",
+              "position": "F",
+              "category": "Points",
+              "line": "8"
+            }
+          ]
         },
         "notes": ""
       },
@@ -21781,9 +21959,13 @@
         "pregame_thesis": "Pre-game model projected Southwestern Adventist Knights over Texas A&M-Corpus Christi Islanders at 53% confidence (LEAN tier); backed by Market Odds (60.0% wt); while absorbing dissent from Form & Rest (30.0% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Pre-game pick is locked immutably and awaiting final score and ESPN boxscore ingestion.",
-        "decisive_boxscore_drivers": [],
-        "quant_calibration_impact": "Pending final grade before entering Dr. Priya Nair's 60-day calibration ledger."
+        "outcome_analysis": "Projection missed: Texas A&M-Corpus Christi Islanders prevailed (36 - 79) against the 53% model call on Southwestern Adventist Knights. Decisive boxscore swings: Texas A&M-CC won Team Turnovers (0 vs 1); Texas A&M-CC won Turnovers (5 vs 16); Texas A&M-CC won Total Turnovers (5 vs 16).",
+        "decisive_boxscore_drivers": [
+          "Texas A&M-CC won Team Turnovers (0 vs 1)",
+          "Texas A&M-CC won Turnovers (5 vs 16)",
+          "Texas A&M-CC won Total Turnovers (5 vs 16)"
+        ],
+        "quant_calibration_impact": "Dissenting pillar(s) (Form & Rest (30.0% wt)) correctly flagged the upset risk; Dr. Priya Nair logged this game into the 60-day factor attribution ledger."
       },
       "verified_sources": [
         {

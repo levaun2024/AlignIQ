@@ -2,8 +2,8 @@
   "schema_version": "2.1.0",
   "council_version": "2.0.0",
   "engine_version": "aligniq-v2.0",
-  "run_id": "run-20261130-124856-gh19",
-  "generated_at": "2026-11-30T12:49:02Z",
+  "run_id": "run-20261130-204638-gh20",
+  "generated_at": "2026-11-30T20:46:43Z",
   "report_date": "2026-11-30",
   "executive_summary": {
     "signed_off_by": {
@@ -20,9 +20,9 @@
     "qa_status": "PASS",
     "publish_approved": true,
     "headline_metrics": {
-      "live_60d_record": "100-46-2",
-      "live_60d_win_rate_pct": 68.49,
-      "live_60d_roi_pct": 13.77,
+      "live_60d_record": "100-48-2",
+      "live_60d_win_rate_pct": 67.57,
+      "live_60d_roi_pct": 12.23,
       "live_60d_kelly_roi_pct": 14.71,
       "backtest_sample_size": 547,
       "backtest_win_rate_pct": 79.89,
@@ -32,7 +32,7 @@
       "pending_ceo_approvals": 0
     },
     "highlights": [
-      "Live pre-game archive: 100-46-2 (68.49% win rate, Brier 0.1996, Flat ROI +13.77%, 1/4 Kelly ROI +14.71%).",
+      "Live pre-game archive: 100-48-2 (67.57% win rate, Brier 0.2007, Flat ROI +12.23%, 1/4 Kelly ROI +14.71%).",
       "500+ Game Historical Backtest: 547 matches tested (437-110-3, 79.89% win rate, Brier 0.1863, Flat ROI +52.52%, 1/4 Kelly ROI +73.83%) at 0 Odds API credits."
     ]
   },
@@ -76,7 +76,7 @@
         "audit_trail.json"
       ],
       "status": "PASS",
-      "last_run_summary": "Orchestrated DAG run run-20261130-124856-gh19 across all 12 council roles."
+      "last_run_summary": "Orchestrated DAG run run-20261130-204638-gh20 across all 12 council roles."
     },
     {
       "id": "vp_analytics",
@@ -140,7 +140,7 @@
         "algo_config.json (proposals)"
       ],
       "status": "PASS",
-      "last_run_summary": "Live pre-game archive: 100-46-2 (68.49% win rate, Brier 0.1996, Flat ROI +13.77%, 1/4 Kelly ROI +14.71%)."
+      "last_run_summary": "Live pre-game archive: 100-48-2 (67.57% win rate, Brier 0.2007, Flat ROI +12.23%, 1/4 Kelly ROI +14.71%)."
     },
     {
       "id": "staff_engineer",
@@ -284,7 +284,7 @@
         "history.json (raw_ingest)"
       ],
       "status": "PASS",
-      "last_run_summary": "Locked 0 today / 0 tomorrow; graded 0."
+      "last_run_summary": "Locked 0 today / 0 tomorrow; graded 2."
     }
   ],
   "ceo_gate": {
@@ -302,18 +302,18 @@
         "badge": "DATA WORKER"
       },
       "status": "PASS",
-      "executed_at": "2026-11-30T12:49:01Z",
+      "executed_at": "2026-11-30T20:46:43Z",
       "metrics": {
         "purged_legacy_rows": 0,
         "pruned_expired_rows": 0,
         "hydrated_identities": 0,
         "locked_today": 0,
         "locked_tomorrow": 0,
-        "graded_this_run": 0,
-        "boxscores_fetched": 17,
+        "graded_this_run": 2,
+        "boxscores_fetched": 5,
         "total_archive_games": 308,
-        "total_graded_games": 148,
-        "total_locked_upcoming": 160,
+        "total_graded_games": 150,
+        "total_locked_upcoming": 158,
         "odds_api_credits_used": 0
       },
       "api_errors": [],
@@ -329,12 +329,12 @@
         "badge": "DATA SUPERVISOR"
       },
       "status": "PASS",
-      "checked_at": "2026-11-30T12:49:01Z",
+      "checked_at": "2026-11-30T20:46:43Z",
       "validated_games": 308,
       "quarantined_this_run": 0,
       "duplicates_removed": 0,
       "missing_boxscore_graded": 3,
-      "missing_odds_locked": 158,
+      "missing_odds_locked": 156,
       "warnings": [
         "3 graded game(s) awaiting ESPN boxscore hydration on next sync."
       ],
@@ -350,22 +350,22 @@
         "badge": "LEAD QUANT"
       },
       "status": "PASS",
-      "executed_at": "2026-11-30T12:49:01Z",
+      "executed_at": "2026-11-30T20:46:43Z",
       "engine_version": "aligniq-v2.0",
       "live_60d": {
         "dataset": "live_60d_pregame_locked",
-        "sample_size": 146,
-        "record": "100-46-2",
+        "sample_size": 148,
+        "record": "100-48-2",
         "wins": 100,
-        "losses": 46,
+        "losses": 48,
         "pushes": 2,
-        "win_rate_pct": 68.49,
-        "brier_score": 0.1996,
-        "log_loss": 0.5841,
+        "win_rate_pct": 67.57,
+        "brier_score": 0.2007,
+        "log_loss": 0.5865,
         "flat_1u": {
-          "staked_units": 146.0,
-          "profit_units": 20.1,
-          "roi_pct": 13.77
+          "staked_units": 148.0,
+          "profit_units": 18.1,
+          "roi_pct": 12.23
         },
         "priced_ml_only": {
           "games": 64,
@@ -383,14 +383,14 @@
           {
             "tier": "LEAN",
             "range": "50-59%",
-            "games": 61,
+            "games": 63,
             "wins": 35,
-            "losses": 26,
-            "win_rate_pct": 57.4,
+            "losses": 28,
+            "win_rate_pct": 55.6,
             "avg_predicted_conf_pct": 54.4,
-            "calibration_error_pct": 3.0,
-            "profit_units": 5.56,
-            "roi_pct": 9.12
+            "calibration_error_pct": 1.2,
+            "profit_units": 3.56,
+            "roi_pct": 5.66
           },
           {
             "tier": "MODERATE",
@@ -433,26 +433,26 @@
           "gem": {
             "label": "Pattern Signals (4-Cipher Gematria)",
             "directional_games": 46,
-            "even_games": 100,
+            "even_games": 102,
             "wins": 25,
             "losses": 21,
             "accuracy_pct": 54.35
           },
           "h2h": {
             "label": "Market Odds & Consensus Line",
-            "directional_games": 141,
+            "directional_games": 143,
             "even_games": 5,
             "wins": 95,
-            "losses": 46,
-            "accuracy_pct": 67.38
+            "losses": 48,
+            "accuracy_pct": 66.43
           },
           "ros": {
             "label": "Form, Rest & Venue Splits",
-            "directional_games": 138,
+            "directional_games": 140,
             "even_games": 8,
-            "wins": 96,
-            "losses": 42,
-            "accuracy_pct": 69.57
+            "wins": 97,
+            "losses": 43,
+            "accuracy_pct": 69.29
           }
         },
         "pillar_consensus": {
@@ -465,10 +465,10 @@
             "roi_pct": 0.0
           },
           "split_pillars": {
-            "games": 130,
+            "games": 132,
             "wins": 88,
-            "losses": 42,
-            "win_rate_pct": 67.69,
+            "losses": 44,
+            "win_rate_pct": 66.67,
             "profit_units": 0.0,
             "roi_pct": 0.0
           }
@@ -483,22 +483,22 @@
             "roi_pct": 6.87
           },
           "non_positive_edge": {
-            "games": 140,
-            "wins": 97,
-            "losses": 43,
-            "win_rate_pct": 69.29,
-            "profit_units": 19.69,
-            "roi_pct": 14.06
-          }
-        },
-        "market_role_split": {
-          "favorites": {
             "games": 142,
             "wins": 97,
             "losses": 45,
             "win_rate_pct": 68.31,
-            "profit_units": 18.27,
-            "roi_pct": 12.87
+            "profit_units": 17.69,
+            "roi_pct": 12.45
+          }
+        },
+        "market_role_split": {
+          "favorites": {
+            "games": 144,
+            "wins": 97,
+            "losses": 47,
+            "win_rate_pct": 67.36,
+            "profit_units": 16.27,
+            "roi_pct": 11.3
           },
           "underdogs": {
             "games": 4,
@@ -528,13 +528,13 @@
           },
           {
             "league": "NCAAB",
-            "games": 50,
+            "games": 51,
             "wins": 38,
-            "losses": 12,
-            "win_rate_pct": 76.0,
-            "profit_units": 4.57,
-            "roi_pct": 9.14,
-            "brier_score": 0.1637
+            "losses": 13,
+            "win_rate_pct": 74.51,
+            "profit_units": 3.57,
+            "roi_pct": 7.0,
+            "brier_score": 0.166
           },
           {
             "league": "NFL",
@@ -568,13 +568,13 @@
           },
           {
             "league": "NHL",
-            "games": 2,
+            "games": 3,
             "wins": 1,
-            "losses": 1,
-            "win_rate_pct": 50.0,
-            "profit_units": -0.66,
-            "roi_pct": -33.22,
-            "brier_score": 0.2592
+            "losses": 2,
+            "win_rate_pct": 33.33,
+            "profit_units": -1.66,
+            "roi_pct": -55.48,
+            "brier_score": 0.2665
           }
         ],
         "daily_trend": [
@@ -586,6 +586,15 @@
             "daily_profit_units": 20.1,
             "cumulative_profit_units": 20.1,
             "cumulative_win_rate_pct": 68.49
+          },
+          {
+            "date": "2026-11-30",
+            "games": 2,
+            "wins": 0,
+            "losses": 2,
+            "daily_profit_units": -2.0,
+            "cumulative_profit_units": 18.1,
+            "cumulative_win_rate_pct": 67.57
           }
         ]
       },
@@ -986,7 +995,7 @@
       "applied_ceo_approvals": [],
       "proposals": [],
       "highlights": [
-        "Live pre-game archive: 100-46-2 (68.49% win rate, Brier 0.1996, Flat ROI +13.77%, 1/4 Kelly ROI +14.71%).",
+        "Live pre-game archive: 100-48-2 (67.57% win rate, Brier 0.2007, Flat ROI +12.23%, 1/4 Kelly ROI +14.71%).",
         "500+ Game Historical Backtest: 547 matches tested (437-110-3, 79.89% win rate, Brier 0.1863, Flat ROI +52.52%, 1/4 Kelly ROI +73.83%) at 0 Odds API credits."
       ],
       "handoff_to": [
@@ -1001,7 +1010,7 @@
         "badge": "FINOPS LEAD"
       },
       "status": "PASS",
-      "executed_at": "2026-11-30T12:49:02Z",
+      "executed_at": "2026-11-30T20:46:43Z",
       "plan": {
         "provider": "The Odds API",
         "tier": "Paid 20K Monthly",
@@ -1037,7 +1046,7 @@
         "badge": "DEVOPS / SRE"
       },
       "status": "PASS",
-      "executed_at": "2026-11-30T12:49:02Z",
+      "executed_at": "2026-11-30T20:46:43Z",
       "espn_uptime": {
         "probes": 28,
         "healthy": 28,
@@ -1047,7 +1056,7 @@
       "edge_gateway": {
         "ok": true,
         "url": "https://alighiq-gate.levaun2024.workers.dev/health",
-        "latency_ms": 221,
+        "latency_ms": 206,
         "worker_version": "2.0.0",
         "error": null
       },
@@ -1060,7 +1069,7 @@
       "artifacts": {
         "history.json": {
           "exists": true,
-          "bytes": 1600047,
+          "bytes": 1632895,
           "valid_json": true
         },
         "backtest_report.json": {
@@ -1085,17 +1094,17 @@
         },
         "analysis_report.json": {
           "exists": true,
-          "bytes": 523938,
+          "bytes": 523930,
           "valid_json": true
         },
         "council_state.json": {
           "exists": true,
-          "bytes": 5256,
+          "bytes": 5255,
           "valid_json": true
         },
         "audit_trail.json": {
           "exists": true,
-          "bytes": 5968,
+          "bytes": 6799,
           "valid_json": true
         }
       },
@@ -1112,7 +1121,7 @@
         "badge": "STAFF ENGINEER"
       },
       "status": "PASS",
-      "executed_at": "2026-11-30T12:49:02Z",
+      "executed_at": "2026-11-30T20:46:43Z",
       "checks": {
         "python_scoring_self_test": true,
         "js_py_version_parity": true,
@@ -1135,7 +1144,7 @@
         "badge": "PRODUCT & UX"
       },
       "status": "PASS",
-      "executed_at": "2026-11-30T12:49:02Z",
+      "executed_at": "2026-11-30T20:46:43Z",
       "ux_score": 100,
       "data_ux_checks": {
         "total_archive_games": 308,
@@ -1159,7 +1168,7 @@
         "badge": "SECURITY & GOV"
       },
       "status": "PASS",
-      "executed_at": "2026-11-30T12:49:02Z",
+      "executed_at": "2026-11-30T20:46:43Z",
       "checks": {
         "zero_secret_leaks": true,
         "locked_pick_immutability": true,
@@ -1179,7 +1188,7 @@
       },
       "status": "PASS",
       "publish_approved": true,
-      "executed_at": "2026-11-30T12:49:02Z",
+      "executed_at": "2026-11-30T20:46:43Z",
       "critic_refiner_passes": 1,
       "metrics": {
         "input_games": 308,
@@ -1200,6 +1209,447 @@
     }
   },
   "recent_graded_dossiers": [
+    {
+      "event_id": "401892825",
+      "league": "NHL",
+      "date": "2026-11-30",
+      "tipoff_utc": "2026-11-30T18:00Z",
+      "venue": "Bridgestone Arena",
+      "matchup": "Ottawa Senators @ Nashville Predators",
+      "away_team": {
+        "id": "14",
+        "name": "Ottawa Senators",
+        "short": "Senators",
+        "abbr": "OTT",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/ott.png",
+        "record": "17-8-3",
+        "home_away_split": "Away 8-6-1"
+      },
+      "home_team": {
+        "id": "27",
+        "name": "Nashville Predators",
+        "short": "Predators",
+        "abbr": "NSH",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/nsh.png",
+        "record": "14-6-6",
+        "home_away_split": "Home 7-3-3"
+      },
+      "status": "GRADED",
+      "result": "LOSS",
+      "final_score": {
+        "away": 3,
+        "home": 2,
+        "display": "3 - 2",
+        "winner_side": "away",
+        "winner_name": "Ottawa Senators"
+      },
+      "verdict_header": {
+        "picked_side": "home",
+        "picked_team_name": "Nashville Predators",
+        "opponent_team_name": "Ottawa Senators",
+        "confidence_pct": 53,
+        "confidence_tier": "LEAN",
+        "fair_pick_prob_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.0",
+        "weights_at_pick": {
+          "gem": 10.0,
+          "h2h": 60.0,
+          "ros": 30.0
+        },
+        "locked_at": "2026-11-29T05:45:18Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Pattern Signals (10.0%)",
+            "Market Odds (60.0%)",
+            "Form & Rest (30.0%)"
+          ],
+          "away_label": "Senators",
+          "home_label": "Predators",
+          "away_weighted": [
+            1.53,
+            27.94,
+            17.52
+          ],
+          "home_weighted": [
+            1.53,
+            32.06,
+            18.87
+          ],
+          "away_normalized": [
+            15.3,
+            46.6,
+            58.4
+          ],
+          "home_normalized": [
+            15.3,
+            53.4,
+            62.9
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Nashville Predators",
+          "model_confidence_pct": 53,
+          "no_vig_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0
+        }
+      },
+      "pillar_leans": {
+        "gem": "even",
+        "h2h": "home",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "17-8-3",
+        "home_record": "14-6-6",
+        "away_split": "Away 8-6-1",
+        "home_split": "Home 7-3-3",
+        "away_b2b": false,
+        "home_b2b": false,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Blocked Shots",
+            "away": "12",
+            "home": "14"
+          },
+          {
+            "label": "Shots",
+            "away": "30",
+            "home": "28"
+          },
+          {
+            "label": "Power Play Goals",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Power Play Opportunities",
+            "away": "2",
+            "home": "4"
+          },
+          {
+            "label": "Power Play Percentage",
+            "away": "0.0",
+            "home": "0.0"
+          },
+          {
+            "label": "Hits",
+            "away": "16",
+            "home": "26"
+          },
+          {
+            "label": "Faceoffs Won",
+            "away": "32",
+            "home": "25"
+          },
+          {
+            "label": "Takeaways",
+            "away": "6",
+            "home": "5"
+          },
+          {
+            "label": "Short Handed Goals",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Shootout Goals",
+            "away": "0",
+            "home": "0"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Philip Tomasino",
+              "position": "RW",
+              "category": "Goals",
+              "line": "1"
+            },
+            {
+              "name": "Shane Pinto",
+              "position": "C",
+              "category": "Assists",
+              "line": "2"
+            }
+          ],
+          "home": [
+            {
+              "name": "Steven Stamkos",
+              "position": "C",
+              "category": "Goals",
+              "line": "1"
+            },
+            {
+              "name": "Mavrik Bourque",
+              "position": "C",
+              "category": "Assists",
+              "line": "2"
+            }
+          ]
+        },
+        "notes": ""
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Nashville Predators over Ottawa Senators at 53% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form & Rest (30.0% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Projection missed: Ottawa Senators prevailed (3 - 2) against the 53% model call on Nashville Predators. Decisive boxscore swings: Senators won Faceoffs Won (32 vs 25); Senators won Takeaways (6 vs 5).",
+        "decisive_boxscore_drivers": [
+          "Senators won Faceoffs Won (32 vs 25)",
+          "Senators won Takeaways (6 vs 5)"
+        ],
+        "quant_calibration_impact": "High-variance upset against unanimous 53% projection; adds calibration penalty to NHL Brier score."
+      },
+      "verified_sources": [
+        {
+          "label": "ESPN Official Gamecast",
+          "url": "https://www.espn.com/nhl/game/_/gameId/401892825"
+        },
+        {
+          "label": "ESPN Official Boxscore",
+          "url": "https://www.espn.com/nhl/boxscore/_/gameId/401892825"
+        }
+      ]
+    },
+    {
+      "event_id": "401925100",
+      "league": "NCAAB",
+      "date": "2026-11-30",
+      "tipoff_utc": "2026-11-30T17:00Z",
+      "venue": "Hilliard Center",
+      "matchup": "Southwestern Adventist Knights @ Texas A&M-Corpus Christi Islanders",
+      "away_team": {
+        "id": "2903",
+        "name": "Southwestern Adventist Knights",
+        "short": "SW Adventist",
+        "abbr": "SWA",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2903.png",
+        "record": "0-0",
+        "home_away_split": ""
+      },
+      "home_team": {
+        "id": "357",
+        "name": "Texas A&M-Corpus Christi Islanders",
+        "short": "Texas A&M-CC",
+        "abbr": "AMCC",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/357.png",
+        "record": "2-5",
+        "home_away_split": "Home 1-0"
+      },
+      "status": "GRADED",
+      "result": "LOSS",
+      "final_score": {
+        "away": 36,
+        "home": 79,
+        "display": "36 - 79",
+        "winner_side": "home",
+        "winner_name": "Texas A&M-Corpus Christi Islanders"
+      },
+      "verdict_header": {
+        "picked_side": "away",
+        "picked_team_name": "Southwestern Adventist Knights",
+        "opponent_team_name": "Texas A&M-Corpus Christi Islanders",
+        "confidence_pct": 53,
+        "confidence_tier": "LEAN",
+        "fair_pick_prob_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.0",
+        "weights_at_pick": {
+          "gem": 10.0,
+          "h2h": 60.0,
+          "ros": 30.0
+        },
+        "locked_at": "2026-11-29T05:45:19Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Pattern Signals (10.0%)",
+            "Market Odds (60.0%)",
+            "Form & Rest (30.0%)"
+          ],
+          "away_label": "SW Adventist",
+          "home_label": "Texas A&M-CC",
+          "away_weighted": [
+            1.53,
+            33.37,
+            15.3
+          ],
+          "home_weighted": [
+            1.53,
+            26.63,
+            16.83
+          ],
+          "away_normalized": [
+            15.3,
+            55.6,
+            51.0
+          ],
+          "home_normalized": [
+            15.3,
+            44.4,
+            56.1
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Southwestern Adventist Knights",
+          "model_confidence_pct": 53,
+          "no_vig_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0
+        }
+      },
+      "pillar_leans": {
+        "gem": "even",
+        "h2h": "away",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "0-0",
+        "home_record": "2-5",
+        "away_split": "",
+        "home_split": "Home 1-0",
+        "away_b2b": false,
+        "home_b2b": false,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "24",
+            "home": "45"
+          },
+          {
+            "label": "Three Point %",
+            "away": "17",
+            "home": "17"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "50",
+            "home": "75"
+          },
+          {
+            "label": "Rebounds",
+            "away": "37",
+            "home": "51"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "15",
+            "home": "19"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "22",
+            "home": "32"
+          },
+          {
+            "label": "Assists",
+            "away": "7",
+            "home": "15"
+          },
+          {
+            "label": "Turnovers",
+            "away": "16",
+            "home": "5"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "16",
+            "home": "5"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "J'Mar Franklin",
+              "position": "G",
+              "category": "Points",
+              "line": "9"
+            },
+            {
+              "name": "Jordan Poole",
+              "position": "G",
+              "category": "Assists",
+              "line": "2"
+            },
+            {
+              "name": "David Joseph",
+              "position": "C",
+              "category": "Rebounds",
+              "line": "9"
+            }
+          ],
+          "home": [
+            {
+              "name": "CJ Worsham",
+              "position": "F",
+              "category": "Points",
+              "line": "8"
+            }
+          ]
+        },
+        "notes": ""
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Southwestern Adventist Knights over Texas A&M-Corpus Christi Islanders at 53% confidence (LEAN tier); backed by Market Odds (60.0% wt); while absorbing dissent from Form & Rest (30.0% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Projection missed: Texas A&M-Corpus Christi Islanders prevailed (36 - 79) against the 53% model call on Southwestern Adventist Knights. Decisive boxscore swings: Texas A&M-CC won Team Turnovers (0 vs 1); Texas A&M-CC won Turnovers (5 vs 16); Texas A&M-CC won Total Turnovers (5 vs 16).",
+        "decisive_boxscore_drivers": [
+          "Texas A&M-CC won Team Turnovers (0 vs 1)",
+          "Texas A&M-CC won Turnovers (5 vs 16)",
+          "Texas A&M-CC won Total Turnovers (5 vs 16)"
+        ],
+        "quant_calibration_impact": "Dissenting pillar(s) (Form & Rest (30.0% wt)) correctly flagged the upset risk; Dr. Priya Nair logged this game into the 60-day factor attribution ledger."
+      },
+      "verified_sources": [
+        {
+          "label": "ESPN Official Gamecast",
+          "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925100"
+        },
+        {
+          "label": "ESPN Official Boxscore",
+          "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401925100"
+        }
+      ]
+    },
     {
       "event_id": "401910060",
       "league": "NBA",
@@ -11832,466 +12282,6 @@
         {
           "label": "ESPN Official Boxscore",
           "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401917730"
-        }
-      ]
-    },
-    {
-      "event_id": "401915986",
-      "league": "NCAAW",
-      "date": "2026-11-29",
-      "tipoff_utc": "2026-11-29T21:00Z",
-      "venue": "Stan Sheriff Center",
-      "matchup": "Stanford Cardinal @ Hawai'i Rainbow Wahine",
-      "away_team": {
-        "id": "24",
-        "name": "Stanford Cardinal",
-        "short": "Stanford",
-        "abbr": "STAN",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/24.png",
-        "record": "5-4",
-        "home_away_split": "Away 1-2"
-      },
-      "home_team": {
-        "id": "62",
-        "name": "Hawai'i Rainbow Wahine",
-        "short": "Hawai'i",
-        "abbr": "HAW",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/62.png",
-        "record": "2-6",
-        "home_away_split": "Home 2-2"
-      },
-      "status": "GRADED",
-      "result": "WIN",
-      "final_score": {
-        "away": 67,
-        "home": 56,
-        "display": "67 - 56",
-        "winner_side": "away",
-        "winner_name": "Stanford Cardinal"
-      },
-      "verdict_header": {
-        "picked_side": "away",
-        "picked_team_name": "Stanford Cardinal",
-        "opponent_team_name": "Hawai'i Rainbow Wahine",
-        "confidence_pct": 56,
-        "confidence_tier": "LEAN",
-        "fair_pick_prob_pct": null,
-        "edge_pct": null,
-        "ev_pct": 0.0,
-        "picked_ml": null,
-        "picked_ml_display": "N/A",
-        "spread": "PK",
-        "over_under": null,
-        "quarter_kelly_units": 0.0,
-        "is_underdog_pick": false,
-        "dog_gate_triggered": false,
-        "engine_version": "aligniq-v2.0",
-        "weights_at_pick": {
-          "gem": 10.0,
-          "h2h": 60.0,
-          "ros": 30.0
-        },
-        "locked_at": "2026-11-29T05:45:18Z"
-      },
-      "charts": {
-        "pillar_attribution": {
-          "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
-          ],
-          "away_label": "Stanford",
-          "home_label": "Hawai'i",
-          "away_weighted": [
-            1.53,
-            35.77,
-            12.96
-          ],
-          "home_weighted": [
-            3.4,
-            24.23,
-            11.43
-          ],
-          "away_normalized": [
-            15.3,
-            59.6,
-            43.2
-          ],
-          "home_normalized": [
-            34.0,
-            40.4,
-            38.1
-          ]
-        },
-        "probability_comparison": {
-          "picked_team": "Stanford Cardinal",
-          "model_confidence_pct": 56,
-          "no_vig_market_pct": null,
-          "book_implied_pct": null,
-          "edge_pct": null,
-          "ev_pct": 0.0
-        }
-      },
-      "pillar_leans": {
-        "gem": "home",
-        "h2h": "away",
-        "ros": "away"
-      },
-      "context_flags": {
-        "away_record": "5-4",
-        "home_record": "2-6",
-        "away_split": "Away 1-2",
-        "home_split": "Home 2-2",
-        "away_b2b": true,
-        "home_b2b": true,
-        "odds_source": "Form-Derived Baseline",
-        "vig_pct": 0.0
-      },
-      "boxscore": {
-        "available": true,
-        "team_stats": [
-          {
-            "label": "Field Goal %",
-            "away": "42",
-            "home": "33"
-          },
-          {
-            "label": "Three Point %",
-            "away": "29",
-            "home": "20"
-          },
-          {
-            "label": "Free Throw %",
-            "away": "57",
-            "home": "75"
-          },
-          {
-            "label": "Rebounds",
-            "away": "45",
-            "home": "35"
-          },
-          {
-            "label": "Offensive Rebounds",
-            "away": "14",
-            "home": "10"
-          },
-          {
-            "label": "Defensive Rebounds",
-            "away": "31",
-            "home": "25"
-          },
-          {
-            "label": "Assists",
-            "away": "7",
-            "home": "11"
-          },
-          {
-            "label": "Turnovers",
-            "away": "11",
-            "home": "9"
-          },
-          {
-            "label": "Team Turnovers",
-            "away": "1",
-            "home": "1"
-          },
-          {
-            "label": "Total Turnovers",
-            "away": "11",
-            "home": "9"
-          }
-        ],
-        "top_performers": {
-          "away": [
-            {
-              "name": "Hailee Swain",
-              "position": "G",
-              "category": "Points",
-              "line": "20"
-            },
-            {
-              "name": "Ines Sotelo Miguez",
-              "position": "F",
-              "category": "Assists",
-              "line": "3"
-            }
-          ],
-          "home": [
-            {
-              "name": "Bailey Flavell",
-              "position": "G",
-              "category": "Points",
-              "line": "13"
-            },
-            {
-              "name": "Liz Udeze",
-              "position": "G",
-              "category": "Assists",
-              "line": "3"
-            },
-            {
-              "name": "Ritorya Tamilo",
-              "position": "C",
-              "category": "Rebounds",
-              "line": "5"
-            }
-          ]
-        },
-        "notes": ""
-      },
-      "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Stanford Cardinal over Hawai'i Rainbow Wahine at 56% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form & Rest (30.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
-        "market_context": "Hawai'i Rainbow Wahine on a back-to-back. Stanford Cardinal on a back-to-back.",
-        "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Stanford Cardinal won (67 - 56). Decisive boxscore swings: Stanford won Three Point % (29 vs 20); Stanford won Offensive Rebounds (14 vs 10); Stanford won Rebounds (45 vs 35).",
-        "decisive_boxscore_drivers": [
-          "Stanford won Three Point % (29 vs 20)",
-          "Stanford won Offensive Rebounds (14 vs 10)",
-          "Stanford won Rebounds (45 vs 35)"
-        ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form & Rest (30.0% wt)) improved 60-day Brier calibration."
-      },
-      "verified_sources": [
-        {
-          "label": "ESPN Official Gamecast",
-          "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401915986"
-        },
-        {
-          "label": "ESPN Official Boxscore",
-          "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401915986"
-        }
-      ]
-    },
-    {
-      "event_id": "401913061",
-      "league": "NCAAW",
-      "date": "2026-11-29",
-      "tipoff_utc": "2026-11-29T21:00Z",
-      "venue": "McKale Center at ALKEME Arena",
-      "matchup": "Sacramento State Hornets @ Arizona Wildcats",
-      "away_team": {
-        "id": "16",
-        "name": "Sacramento State Hornets",
-        "short": "Sacramento St",
-        "abbr": "SAC",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/16.png",
-        "record": "5-1",
-        "home_away_split": "Away 3-1"
-      },
-      "home_team": {
-        "id": "12",
-        "name": "Arizona Wildcats",
-        "short": "Arizona",
-        "abbr": "ARIZ",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/12.png",
-        "record": "5-2",
-        "home_away_split": "Home 3-0"
-      },
-      "status": "GRADED",
-      "result": "WIN",
-      "final_score": {
-        "away": 48,
-        "home": 60,
-        "display": "48 - 60",
-        "winner_side": "home",
-        "winner_name": "Arizona Wildcats"
-      },
-      "verdict_header": {
-        "picked_side": "home",
-        "picked_team_name": "Arizona Wildcats",
-        "opponent_team_name": "Sacramento State Hornets",
-        "confidence_pct": 51,
-        "confidence_tier": "LEAN",
-        "fair_pick_prob_pct": null,
-        "edge_pct": null,
-        "ev_pct": 0.0,
-        "picked_ml": null,
-        "picked_ml_display": "N/A",
-        "spread": "PK",
-        "over_under": null,
-        "quarter_kelly_units": 0.0,
-        "is_underdog_pick": true,
-        "dog_gate_triggered": false,
-        "engine_version": "aligniq-v2.0",
-        "weights_at_pick": {
-          "gem": 10.0,
-          "h2h": 60.0,
-          "ros": 30.0
-        },
-        "locked_at": "2026-11-29T05:45:18Z"
-      },
-      "charts": {
-        "pillar_attribution": {
-          "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
-          ],
-          "away_label": "Sacramento St",
-          "home_label": "Arizona",
-          "away_weighted": [
-            1.53,
-            30.88,
-            20.58
-          ],
-          "home_weighted": [
-            3.4,
-            29.12,
-            21.66
-          ],
-          "away_normalized": [
-            15.3,
-            51.5,
-            68.6
-          ],
-          "home_normalized": [
-            34.0,
-            48.5,
-            72.2
-          ]
-        },
-        "probability_comparison": {
-          "picked_team": "Arizona Wildcats",
-          "model_confidence_pct": 51,
-          "no_vig_market_pct": null,
-          "book_implied_pct": null,
-          "edge_pct": null,
-          "ev_pct": 0.0
-        }
-      },
-      "pillar_leans": {
-        "gem": "home",
-        "h2h": "away",
-        "ros": "home"
-      },
-      "context_flags": {
-        "away_record": "5-1",
-        "home_record": "5-2",
-        "away_split": "Away 3-1",
-        "home_split": "Home 3-0",
-        "away_b2b": false,
-        "home_b2b": false,
-        "odds_source": "Form-Derived Baseline",
-        "vig_pct": 0.0
-      },
-      "boxscore": {
-        "available": true,
-        "team_stats": [
-          {
-            "label": "Field Goal %",
-            "away": "32",
-            "home": "36"
-          },
-          {
-            "label": "Three Point %",
-            "away": "35",
-            "home": "0"
-          },
-          {
-            "label": "Free Throw %",
-            "away": "67",
-            "home": "86"
-          },
-          {
-            "label": "Rebounds",
-            "away": "36",
-            "home": "39"
-          },
-          {
-            "label": "Offensive Rebounds",
-            "away": "11",
-            "home": "13"
-          },
-          {
-            "label": "Defensive Rebounds",
-            "away": "25",
-            "home": "26"
-          },
-          {
-            "label": "Assists",
-            "away": "11",
-            "home": "6"
-          },
-          {
-            "label": "Turnovers",
-            "away": "28",
-            "home": "16"
-          },
-          {
-            "label": "Team Turnovers",
-            "away": "3",
-            "home": "0"
-          },
-          {
-            "label": "Total Turnovers",
-            "away": "28",
-            "home": "16"
-          }
-        ],
-        "top_performers": {
-          "away": [
-            {
-              "name": "Natalie Picton",
-              "position": "G",
-              "category": "Points",
-              "line": "10"
-            },
-            {
-              "name": "Jaety Mandaquit",
-              "position": "G",
-              "category": "Assists",
-              "line": "3"
-            },
-            {
-              "name": "Elizabeth Abiara",
-              "position": "F",
-              "category": "Rebounds",
-              "line": "9"
-            }
-          ],
-          "home": [
-            {
-              "name": "Aliyahna Morris",
-              "position": "G",
-              "category": "Points",
-              "line": "13"
-            },
-            {
-              "name": "Molly Ladwig",
-              "position": "G",
-              "category": "Assists",
-              "line": "3"
-            },
-            {
-              "name": "Gerda Raulusaityte",
-              "position": "F",
-              "category": "Rebounds",
-              "line": "8"
-            }
-          ]
-        },
-        "notes": ""
-      },
-      "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Arizona Wildcats over Sacramento State Hornets at 51% confidence (LEAN tier); backed by Form & Rest (30.0% wt), Pattern Signals (10.0% wt); while absorbing dissent from Market Odds (60.0% wt).",
-        "market_context": "Standard pre-game market baseline.",
-        "gate_note": "Live underdog approved: close market (51.53) with form + signal agreement.",
-        "outcome_analysis": "Thesis validated: Arizona Wildcats won (48 - 60). Decisive boxscore swings: Arizona won Team Turnovers (0 vs 3); Arizona won Turnovers (16 vs 28); Arizona won Total Turnovers (16 vs 28).",
-        "decisive_boxscore_drivers": [
-          "Arizona won Team Turnovers (0 vs 3)",
-          "Arizona won Turnovers (16 vs 28)",
-          "Arizona won Total Turnovers (16 vs 28)"
-        ],
-        "quant_calibration_impact": "Winning pillars (Form & Rest (30.0% wt), Pattern Signals (10.0% wt)) improved 60-day Brier calibration."
-      },
-      "verified_sources": [
-        {
-          "label": "ESPN Official Gamecast",
-          "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401913061"
-        },
-        {
-          "label": "ESPN Official Boxscore",
-          "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401913061"
         }
       ]
     }
