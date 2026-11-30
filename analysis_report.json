@@ -2,8 +2,8 @@
   "schema_version": "2.1.0",
   "council_version": "2.0.0",
   "engine_version": "aligniq-v2.0",
-  "run_id": "run-20261130-055940-gh18",
-  "generated_at": "2026-11-30T05:59:57Z",
+  "run_id": "run-20261130-124856-gh19",
+  "generated_at": "2026-11-30T12:49:02Z",
   "report_date": "2026-11-30",
   "executive_summary": {
     "signed_off_by": {
@@ -76,7 +76,7 @@
         "audit_trail.json"
       ],
       "status": "PASS",
-      "last_run_summary": "Orchestrated DAG run run-20261130-055940-gh18 across all 12 council roles."
+      "last_run_summary": "Orchestrated DAG run run-20261130-124856-gh19 across all 12 council roles."
     },
     {
       "id": "vp_analytics",
@@ -284,7 +284,7 @@
         "history.json (raw_ingest)"
       ],
       "status": "PASS",
-      "last_run_summary": "Locked 0 today / 106 tomorrow; graded 17."
+      "last_run_summary": "Locked 0 today / 0 tomorrow; graded 0."
     }
   ],
   "ceo_gate": {
@@ -302,15 +302,15 @@
         "badge": "DATA WORKER"
       },
       "status": "PASS",
-      "executed_at": "2026-11-30T05:59:57Z",
+      "executed_at": "2026-11-30T12:49:01Z",
       "metrics": {
         "purged_legacy_rows": 0,
         "pruned_expired_rows": 0,
         "hydrated_identities": 0,
         "locked_today": 0,
-        "locked_tomorrow": 106,
-        "graded_this_run": 17,
-        "boxscores_fetched": 45,
+        "locked_tomorrow": 0,
+        "graded_this_run": 0,
+        "boxscores_fetched": 17,
         "total_archive_games": 308,
         "total_graded_games": 148,
         "total_locked_upcoming": 160,
@@ -329,14 +329,14 @@
         "badge": "DATA SUPERVISOR"
       },
       "status": "PASS",
-      "checked_at": "2026-11-30T05:59:57Z",
+      "checked_at": "2026-11-30T12:49:01Z",
       "validated_games": 308,
       "quarantined_this_run": 0,
       "duplicates_removed": 0,
-      "missing_boxscore_graded": 17,
+      "missing_boxscore_graded": 3,
       "missing_odds_locked": 158,
       "warnings": [
-        "17 graded game(s) awaiting ESPN boxscore hydration on next sync."
+        "3 graded game(s) awaiting ESPN boxscore hydration on next sync."
       ],
       "handoff_to": [
         "Dr. Priya Nair (LEAD QUANT)",
@@ -350,7 +350,7 @@
         "badge": "LEAD QUANT"
       },
       "status": "PASS",
-      "executed_at": "2026-11-30T05:59:57Z",
+      "executed_at": "2026-11-30T12:49:01Z",
       "engine_version": "aligniq-v2.0",
       "live_60d": {
         "dataset": "live_60d_pregame_locked",
@@ -1001,7 +1001,7 @@
         "badge": "FINOPS LEAD"
       },
       "status": "PASS",
-      "executed_at": "2026-11-30T05:59:57Z",
+      "executed_at": "2026-11-30T12:49:02Z",
       "plan": {
         "provider": "The Odds API",
         "tier": "Paid 20K Monthly",
@@ -1037,17 +1037,17 @@
         "badge": "DEVOPS / SRE"
       },
       "status": "PASS",
-      "executed_at": "2026-11-30T05:59:57Z",
+      "executed_at": "2026-11-30T12:49:02Z",
       "espn_uptime": {
-        "probes": 29,
-        "healthy": 29,
+        "probes": 28,
+        "healthy": 28,
         "success_rate_pct": 100.0,
         "failed_endpoints": []
       },
       "edge_gateway": {
         "ok": true,
         "url": "https://alighiq-gate.levaun2024.workers.dev/health",
-        "latency_ms": 163,
+        "latency_ms": 221,
         "worker_version": "2.0.0",
         "error": null
       },
@@ -1060,7 +1060,7 @@
       "artifacts": {
         "history.json": {
           "exists": true,
-          "bytes": 1060436,
+          "bytes": 1600047,
           "valid_json": true
         },
         "backtest_report.json": {
@@ -1080,22 +1080,22 @@
         },
         "agent_report.json": {
           "exists": true,
-          "bytes": 922744,
+          "bytes": 792862,
           "valid_json": true
         },
         "analysis_report.json": {
           "exists": true,
-          "bytes": 516050,
+          "bytes": 523938,
           "valid_json": true
         },
         "council_state.json": {
           "exists": true,
-          "bytes": 5254,
+          "bytes": 5256,
           "valid_json": true
         },
         "audit_trail.json": {
           "exists": true,
-          "bytes": 5136,
+          "bytes": 5968,
           "valid_json": true
         }
       },
@@ -1112,7 +1112,7 @@
         "badge": "STAFF ENGINEER"
       },
       "status": "PASS",
-      "executed_at": "2026-11-30T05:59:57Z",
+      "executed_at": "2026-11-30T12:49:02Z",
       "checks": {
         "python_scoring_self_test": true,
         "js_py_version_parity": true,
@@ -1135,7 +1135,7 @@
         "badge": "PRODUCT & UX"
       },
       "status": "PASS",
-      "executed_at": "2026-11-30T05:59:57Z",
+      "executed_at": "2026-11-30T12:49:02Z",
       "ux_score": 100,
       "data_ux_checks": {
         "total_archive_games": 308,
@@ -1143,7 +1143,7 @@
         "missing_logos": 38,
         "missing_chart_pillars": 0,
         "missing_source_links": 0,
-        "graded_boxscore_coverage_pct": 88.5
+        "graded_boxscore_coverage_pct": 98.0
       },
       "frontend_clutter_findings": [],
       "ux_tickets": [],
@@ -1159,7 +1159,7 @@
         "badge": "SECURITY & GOV"
       },
       "status": "PASS",
-      "executed_at": "2026-11-30T05:59:57Z",
+      "executed_at": "2026-11-30T12:49:02Z",
       "checks": {
         "zero_secret_leaks": true,
         "locked_pick_immutability": true,
@@ -1179,7 +1179,7 @@
       },
       "status": "PASS",
       "publish_approved": true,
-      "executed_at": "2026-11-30T05:59:57Z",
+      "executed_at": "2026-11-30T12:49:02Z",
       "critic_refiner_passes": 1,
       "metrics": {
         "input_games": 308,
