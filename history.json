@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0.0",
   "engine_version": "aligniq-v2.0",
-  "updated_at": "2026-12-01T13:44:11Z",
+  "updated_at": "2026-12-01T21:54:20Z",
   "rolling_window_days": 60,
   "purged_legacy_dates": [
     "2026-11-23",
@@ -11,8 +11,8 @@
   ],
   "summary": {
     "total_games": 477,
-    "graded_games": 202,
-    "locked_upcoming": 275,
+    "graded_games": 210,
+    "locked_upcoming": 267,
     "quarantined_total": 0
   },
   "games": [
@@ -41287,11 +41287,114 @@
         "home_b2b": false,
         "away_b2b": false
       },
-      "status": "LOCKED",
-      "result": null,
-      "graded_at": null,
-      "final_score": null,
-      "boxscore": null,
+      "status": "GRADED",
+      "result": "WIN",
+      "graded_at": "2026-12-01T21:54:18Z",
+      "final_score": {
+        "away": 0,
+        "home": 2,
+        "display": "0 - 2",
+        "winner_side": "home",
+        "winner_name": "Coventry City"
+      },
+      "boxscore": {
+        "team_stats": [
+          {
+            "label": "SHOTS",
+            "away": "14",
+            "home": "21"
+          },
+          {
+            "label": "ON GOAL",
+            "away": "2",
+            "home": "8"
+          },
+          {
+            "label": "Penalty Kicks Taken",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Blocked Shots",
+            "away": "4",
+            "home": "3"
+          },
+          {
+            "label": "Possession",
+            "away": "54",
+            "home": "46"
+          },
+          {
+            "label": "Saves",
+            "away": "6",
+            "home": "2"
+          },
+          {
+            "label": "Fouls",
+            "away": "13",
+            "home": "8"
+          },
+          {
+            "label": "Yellow Cards",
+            "away": "2",
+            "home": "0"
+          },
+          {
+            "label": "Red Cards",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Offsides",
+            "away": "2",
+            "home": "2"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Julio Enciso",
+              "position": "M",
+              "category": "Total Shots",
+              "line": "5"
+            },
+            {
+              "name": "Exequiel Palacios",
+              "position": "M",
+              "category": "Accurate Passes",
+              "line": "52"
+            },
+            {
+              "name": "Dara O'Shea",
+              "position": "D",
+              "category": "Defensive Interventions",
+              "line": "14"
+            }
+          ],
+          "home": [
+            {
+              "name": "Brandon Thomas-Asante",
+              "position": "F",
+              "category": "Total Shots",
+              "line": "6"
+            },
+            {
+              "name": "Matt Grimes",
+              "position": "M",
+              "category": "Accurate Passes",
+              "line": "47"
+            },
+            {
+              "name": "Bobby Thomas",
+              "position": "D",
+              "category": "Defensive Interventions",
+              "line": "18"
+            }
+          ]
+        },
+        "notes": "",
+        "fetched_at": "2026-12-01T21:54:18Z"
+      },
       "sources": {
         "espn_gamecast": "https://www.espn.com/soccer/match/_/gameId/401879221",
         "espn_boxscore": "https://www.espn.com/soccer/matchstats/_/gameId/401879221",
@@ -41435,11 +41538,108 @@
         "home_b2b": false,
         "away_b2b": true
       },
-      "status": "LOCKED",
-      "result": null,
-      "graded_at": null,
-      "final_score": null,
-      "boxscore": null,
+      "status": "GRADED",
+      "result": "LOSS",
+      "graded_at": "2026-12-01T21:54:18Z",
+      "final_score": {
+        "away": 57,
+        "home": 109,
+        "display": "57 - 109",
+        "winner_side": "home",
+        "winner_name": "Southern Jaguars"
+      },
+      "boxscore": {
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "34",
+            "home": "67"
+          },
+          {
+            "label": "Three Point %",
+            "away": "31",
+            "home": "40"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "78",
+            "home": "81"
+          },
+          {
+            "label": "Rebounds",
+            "away": "16",
+            "home": "40"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "6",
+            "home": "9"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "10",
+            "home": "31"
+          },
+          {
+            "label": "Assists",
+            "away": "9",
+            "home": "24"
+          },
+          {
+            "label": "Turnovers",
+            "away": "20",
+            "home": "13"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "3",
+            "home": "1"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "20",
+            "home": "13"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Kelen Smith",
+              "position": "G",
+              "category": "Points",
+              "line": "16"
+            },
+            {
+              "name": "Noah Futch",
+              "position": "G",
+              "category": "Assists",
+              "line": "2"
+            },
+            {
+              "name": "Kris Barnett",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "4"
+            }
+          ],
+          "home": [
+            {
+              "name": "Joseph Hunter",
+              "position": "G",
+              "category": "Points",
+              "line": "20"
+            },
+            {
+              "name": "Malik Ferguson",
+              "position": "G",
+              "category": "Assists",
+              "line": "5"
+            }
+          ]
+        },
+        "notes": "Southern beats Champion Christian 109-57 as Joseph Hunter posts 20 points, 10 rebounds",
+        "fetched_at": "2026-12-01T21:54:19Z"
+      },
       "sources": {
         "espn_gamecast": "https://www.espn.com/mens-college-basketball/game/_/gameId/401928361",
         "espn_boxscore": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401928361",
@@ -41583,11 +41783,102 @@
         "home_b2b": false,
         "away_b2b": false
       },
-      "status": "LOCKED",
-      "result": null,
-      "graded_at": null,
-      "final_score": null,
-      "boxscore": null,
+      "status": "GRADED",
+      "result": "LOSS",
+      "graded_at": "2026-12-01T21:54:18Z",
+      "final_score": {
+        "away": 86,
+        "home": 81,
+        "display": "86 - 81",
+        "winner_side": "away",
+        "winner_name": "Murray State Racers"
+      },
+      "boxscore": {
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "45",
+            "home": "41"
+          },
+          {
+            "label": "Three Point %",
+            "away": "47",
+            "home": "42"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "77",
+            "home": "82"
+          },
+          {
+            "label": "Rebounds",
+            "away": "52",
+            "home": "36"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "18",
+            "home": "12"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "34",
+            "home": "24"
+          },
+          {
+            "label": "Assists",
+            "away": "17",
+            "home": "21"
+          },
+          {
+            "label": "Turnovers",
+            "away": "17",
+            "home": "9"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "17",
+            "home": "9"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Halli Poock",
+              "position": "G",
+              "category": "Points",
+              "line": "33"
+            },
+            {
+              "name": "Sharnecce Currie-Jelks",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "14"
+            }
+          ],
+          "home": [
+            {
+              "name": "Hailey Jackson",
+              "position": "F",
+              "category": "Points",
+              "line": "25"
+            },
+            {
+              "name": "Nya Burns",
+              "position": "G",
+              "category": "Assists",
+              "line": "5"
+            }
+          ]
+        },
+        "notes": "",
+        "fetched_at": "2026-12-01T21:54:19Z"
+      },
       "sources": {
         "espn_gamecast": "https://www.espn.com/womens-college-basketball/game/_/gameId/401919713",
         "espn_boxscore": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401919713",
@@ -41731,11 +42022,108 @@
         "home_b2b": false,
         "away_b2b": false
       },
-      "status": "LOCKED",
-      "result": null,
-      "graded_at": null,
-      "final_score": null,
-      "boxscore": null,
+      "status": "GRADED",
+      "result": "WIN",
+      "graded_at": "2026-12-01T21:54:18Z",
+      "final_score": {
+        "away": 33,
+        "home": 111,
+        "display": "33 - 111",
+        "winner_side": "home",
+        "winner_name": "Abilene Christian Wildcats"
+      },
+      "boxscore": {
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "31",
+            "home": "48"
+          },
+          {
+            "label": "Three Point %",
+            "away": "18",
+            "home": "28"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "0",
+            "home": "64"
+          },
+          {
+            "label": "Rebounds",
+            "away": "30",
+            "home": "58"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "7",
+            "home": "30"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "23",
+            "home": "28"
+          },
+          {
+            "label": "Assists",
+            "away": "7",
+            "home": "34"
+          },
+          {
+            "label": "Turnovers",
+            "away": "40",
+            "home": "9"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "40",
+            "home": "9"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Lexi Wishert",
+              "position": "G",
+              "category": "Points",
+              "line": "8"
+            },
+            {
+              "name": "Ashlynn Galvin",
+              "position": "G",
+              "category": "Assists",
+              "line": "2"
+            }
+          ],
+          "home": [
+            {
+              "name": "Meredith Mayes",
+              "position": "C",
+              "category": "Points",
+              "line": "17"
+            },
+            {
+              "name": "Erin Woodson",
+              "position": "G",
+              "category": "Assists",
+              "line": "5"
+            },
+            {
+              "name": "Emma Troxell",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "10"
+            }
+          ]
+        },
+        "notes": "",
+        "fetched_at": "2026-12-01T21:54:19Z"
+      },
       "sources": {
         "espn_gamecast": "https://www.espn.com/womens-college-basketball/game/_/gameId/401918546",
         "espn_boxscore": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401918546",
@@ -41879,11 +42267,114 @@
         "home_b2b": false,
         "away_b2b": false
       },
-      "status": "LOCKED",
-      "result": null,
-      "graded_at": null,
-      "final_score": null,
-      "boxscore": null,
+      "status": "GRADED",
+      "result": "WIN",
+      "graded_at": "2026-12-01T21:54:18Z",
+      "final_score": {
+        "away": 36,
+        "home": 87,
+        "display": "36 - 87",
+        "winner_side": "home",
+        "winner_name": "Iowa State Cyclones"
+      },
+      "boxscore": {
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "20",
+            "home": "49"
+          },
+          {
+            "label": "Three Point %",
+            "away": "31",
+            "home": "29"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "50",
+            "home": "100"
+          },
+          {
+            "label": "Rebounds",
+            "away": "31",
+            "home": "56"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "14",
+            "home": "15"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "17",
+            "home": "41"
+          },
+          {
+            "label": "Assists",
+            "away": "9",
+            "home": "23"
+          },
+          {
+            "label": "Turnovers",
+            "away": "12",
+            "home": "11"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "2",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "12",
+            "home": "11"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Cire Worley",
+              "position": "G",
+              "category": "Points",
+              "line": "9"
+            },
+            {
+              "name": "Sana'a Garrett",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            },
+            {
+              "name": "Niylia Wilkins",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "5"
+            }
+          ],
+          "home": [
+            {
+              "name": "Tjasa Turnsek",
+              "position": "F",
+              "category": "Points",
+              "line": "31"
+            },
+            {
+              "name": "Sienna Harvey",
+              "position": "G",
+              "category": "Assists",
+              "line": "8"
+            },
+            {
+              "name": "Ashleigh Connor",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "7"
+            }
+          ]
+        },
+        "notes": "",
+        "fetched_at": "2026-12-01T21:54:19Z"
+      },
       "sources": {
         "espn_gamecast": "https://www.espn.com/womens-college-basketball/game/_/gameId/401917935",
         "espn_boxscore": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401917935",
@@ -42040,11 +42531,108 @@
         "home_b2b": false,
         "away_b2b": false
       },
-      "status": "LOCKED",
-      "result": null,
-      "graded_at": null,
-      "final_score": null,
-      "boxscore": null,
+      "status": "GRADED",
+      "result": "WIN",
+      "graded_at": "2026-12-01T21:54:18Z",
+      "final_score": {
+        "away": 68,
+        "home": 84,
+        "display": "68 - 84",
+        "winner_side": "home",
+        "winner_name": "West Georgia Wolves"
+      },
+      "boxscore": {
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "37",
+            "home": "49"
+          },
+          {
+            "label": "Three Point %",
+            "away": "29",
+            "home": "26"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "60",
+            "home": "83"
+          },
+          {
+            "label": "Rebounds",
+            "away": "31",
+            "home": "47"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "16",
+            "home": "17"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "15",
+            "home": "30"
+          },
+          {
+            "label": "Assists",
+            "away": "8",
+            "home": "13"
+          },
+          {
+            "label": "Turnovers",
+            "away": "10",
+            "home": "15"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "10",
+            "home": "15"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Yuto Yamanouchi-Williams",
+              "position": "F",
+              "category": "Points",
+              "line": "16"
+            },
+            {
+              "name": "Yesan Warren",
+              "position": "G",
+              "category": "Assists",
+              "line": "5"
+            }
+          ],
+          "home": [
+            {
+              "name": "Chas Lewless",
+              "position": "G",
+              "category": "Points",
+              "line": "20"
+            },
+            {
+              "name": "Micah Smith",
+              "position": "F",
+              "category": "Assists",
+              "line": "4"
+            },
+            {
+              "name": "Aleix Sempere",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "14"
+            }
+          ]
+        },
+        "notes": "Lewless’ 20 lead West Georgia over Southern Indiana 84-68",
+        "fetched_at": "2026-12-01T21:54:19Z"
+      },
       "sources": {
         "espn_gamecast": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917906",
         "espn_boxscore": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401917906",
@@ -42188,11 +42776,114 @@
         "home_b2b": false,
         "away_b2b": true
       },
-      "status": "LOCKED",
-      "result": null,
-      "graded_at": null,
-      "final_score": null,
-      "boxscore": null,
+      "status": "GRADED",
+      "result": "LOSS",
+      "graded_at": "2026-12-01T21:54:18Z",
+      "final_score": {
+        "away": 51,
+        "home": 95,
+        "display": "51 - 95",
+        "winner_side": "home",
+        "winner_name": "Delaware State Hornets"
+      },
+      "boxscore": {
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "37",
+            "home": "54"
+          },
+          {
+            "label": "Three Point %",
+            "away": "30",
+            "home": "57"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "45",
+            "home": "0"
+          },
+          {
+            "label": "Rebounds",
+            "away": "31",
+            "home": "36"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "13",
+            "home": "15"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "18",
+            "home": "21"
+          },
+          {
+            "label": "Assists",
+            "away": "3",
+            "home": "24"
+          },
+          {
+            "label": "Turnovers",
+            "away": "26",
+            "home": "12"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "2",
+            "home": "1"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "26",
+            "home": "12"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Shyann Brooks",
+              "position": "C",
+              "category": "Points",
+              "line": "12"
+            },
+            {
+              "name": "Litzy Lujan-Gonzales",
+              "position": "PG",
+              "category": "Assists",
+              "line": "1"
+            },
+            {
+              "name": "Callie Genece",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "8"
+            }
+          ],
+          "home": [
+            {
+              "name": "Jaida Helm",
+              "position": "G",
+              "category": "Points",
+              "line": "20"
+            },
+            {
+              "name": "Mariah Jones",
+              "position": "G",
+              "category": "Assists",
+              "line": "6"
+            },
+            {
+              "name": "Skye Pepp",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "5"
+            }
+          ]
+        },
+        "notes": "",
+        "fetched_at": "2026-12-01T21:54:19Z"
+      },
       "sources": {
         "espn_gamecast": "https://www.espn.com/womens-college-basketball/game/_/gameId/401930571",
         "espn_boxscore": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401930571",
@@ -42349,11 +43040,102 @@
         "home_b2b": false,
         "away_b2b": false
       },
-      "status": "LOCKED",
-      "result": null,
-      "graded_at": null,
-      "final_score": null,
-      "boxscore": null,
+      "status": "GRADED",
+      "result": "WIN",
+      "graded_at": "2026-12-01T21:54:18Z",
+      "final_score": {
+        "away": 66,
+        "home": 72,
+        "display": "66 - 72",
+        "winner_side": "home",
+        "winner_name": "Temple Owls"
+      },
+      "boxscore": {
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "39",
+            "home": "37"
+          },
+          {
+            "label": "Three Point %",
+            "away": "28",
+            "home": "29"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "89",
+            "home": "81"
+          },
+          {
+            "label": "Rebounds",
+            "away": "32",
+            "home": "42"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "7",
+            "home": "18"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "25",
+            "home": "24"
+          },
+          {
+            "label": "Assists",
+            "away": "18",
+            "home": "10"
+          },
+          {
+            "label": "Turnovers",
+            "away": "19",
+            "home": "14"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "2",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "19",
+            "home": "14"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Jasmine Bascoe",
+              "position": "G",
+              "category": "Points",
+              "line": "18"
+            },
+            {
+              "name": "Kennedy Henry",
+              "position": "G",
+              "category": "Assists",
+              "line": "7"
+            }
+          ],
+          "home": [
+            {
+              "name": "Saniyah Craig",
+              "position": "F",
+              "category": "Points",
+              "line": "20"
+            },
+            {
+              "name": "Shayla Smith",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "13"
+            }
+          ]
+        },
+        "notes": "",
+        "fetched_at": "2026-12-01T21:54:19Z"
+      },
       "sources": {
         "espn_gamecast": "https://www.espn.com/womens-college-basketball/game/_/gameId/401923472",
         "espn_boxscore": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401923472",
@@ -44767,7 +45549,7 @@
           ]
         },
         "notes": "Shamiere Green, Marsai Mason lead Lindenwood to 84-61 victory over Missouri State",
-        "fetched_at": "2026-12-01T13:44:11Z"
+        "fetched_at": "2026-12-01T21:54:20Z"
       },
       "sources": {
         "espn_gamecast": "https://www.espn.com/mens-college-basketball/game/_/gameId/401928625",
@@ -57131,7 +57913,7 @@
           ]
         },
         "notes": "Casmir Chavis’ 13 lead North Texas past Drake 62-47 at Snake River Invitational",
-        "fetched_at": "2026-12-01T13:44:11Z"
+        "fetched_at": "2026-12-01T21:54:20Z"
       },
       "sources": {
         "espn_gamecast": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925830",
@@ -57331,7 +58113,7 @@
           ]
         },
         "notes": "",
-        "fetched_at": "2026-12-01T13:44:11Z"
+        "fetched_at": "2026-12-01T21:54:20Z"
       },
       "sources": {
         "espn_gamecast": "https://www.espn.com/womens-college-basketball/game/_/gameId/401929191",
@@ -67229,7 +68011,7 @@
           ]
         },
         "notes": "",
-        "fetched_at": "2026-12-01T13:44:11Z"
+        "fetched_at": "2026-12-01T21:54:20Z"
       },
       "sources": {
         "espn_gamecast": "https://www.espn.com/womens-college-basketball/game/_/gameId/401919079",
