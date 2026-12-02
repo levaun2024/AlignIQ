@@ -1,6 +1,6 @@
 # council/quants.py — Dr. Priya Nair (LEAD QUANT)
-# 60-day live calibration, factor attribution, +EV/ROI & Quarter-Kelly tracking,
-# CEO-gated walk-forward weight tuning, and the 500+ game ESPN historical backtest engine.
+# 60-day live calibration, factor attribution, Apex 85%+ cohort tracking, +EV/ROI & Quarter-Kelly tracking,
+# CEO-gated walk-forward weight tuning + watchlist, and the 500+ game ESPN historical backtest engine.
 from __future__ import annotations
 
 import math
@@ -192,7 +192,7 @@ def evaluate_dataset(
     *,
     label: str = "live_archive",
 ) -> Dict[str, Any]:
-    """Compute boardroom-grade calibration, ROI, factor attribution, gate audit, and equity curves."""
+    """Compute boardroom-grade calibration, ROI, factor attribution, Apex 85%+ cohort, gate audit, and equity curves."""
     graded = [
         g
         for g in games
@@ -219,6 +219,9 @@ def evaluate_dataset(
         "HIGH":     {"range": "70-74%", "wins": 0, "losses": 0, "conf_sum": 0.0, "profit": 0.0},
         "ELITE":    {"range": "75%+",   "wins": 0, "losses": 0, "conf_sum": 0.0, "profit": 0.0},
     }
+
+    apex_all = {"wins": 0, "losses": 0, "profit": 0.0}
+    apex_unanimous = {"wins": 0, "losses": 0, "profit": 0.0}
 
     pillars_perf: Dict[str, Dict[str, int]] = {
         "gem": {"wins": 0, "losses": 0, "even": 0},
@@ -321,12 +324,21 @@ def evaluate_dataset(
             else:
                 pillars_perf[p_key]["even"] += 1
 
-        if len(directional_sides) == 1 and all(
+        is_unanimous = len(directional_sides) == 1 and all(
             str(leans.get(k) or "even").lower() in ("home", "away") for k in ("gem", "h2h", "ros")
-        ):
+        )
+        if is_unanimous:
             consensus_all_agree["wins" if is_win else "losses"] += 1
         else:
             consensus_split["wins" if is_win else "losses"] += 1
+
+        # Apex 85%+ high-conviction cohort
+        if conf >= 85.0:
+            apex_all["wins" if is_win else "losses"] += 1
+            apex_all["profit"] += profit_1u
+            if is_unanimous:
+                apex_unanimous["wins" if is_win else "losses"] += 1
+                apex_unanimous["profit"] += profit_1u
 
         # +EV / Edge cohort
         ev_val = se.to_num(odds_snap.get("ev_pct"), None)
@@ -463,6 +475,10 @@ def evaluate_dataset(
             "roi_pct": round((c.get("profit", 0.0) / n) * 100.0, 2) if n > 0 else 0.0,
         }
 
+    apex_summary = _cohort_summary(apex_all)
+    apex_unanimous_summary = _cohort_summary(apex_unanimous)
+    apex_summary["unanimous_3pillar"] = apex_unanimous_summary
+
     gate_triggered = dog_gate["triggered"]
     gate_save_rate = round((dog_gate["saved_losses"] / gate_triggered) * 100.0, 1) if gate_triggered > 0 else 0.0
 
@@ -494,6 +510,7 @@ def evaluate_dataset(
             "roi_pct": kelly_roi,
         },
         "calibration_tiers": calibration_tiers,
+        "apex_cohort": apex_summary,
         "factor_attribution": factor_attribution,
         "pillar_consensus": {
             "all_three_agree": _cohort_summary(consensus_all_agree),
@@ -518,7 +535,7 @@ def evaluate_dataset(
     }
 
 
-# --- WALK-FORWARD OUT-OF-SAMPLE WEIGHT OPTIMIZER (CEO APPROVAL GATE) ---
+# --- WALK-FORWARD OUT-OF-SAMPLE WEIGHT OPTIMIZER & WATCHLIST (CEO APPROVAL GATE) ---
 
 
 def _rescore_subset(
@@ -588,16 +605,19 @@ def _rescore_subset(
     }
 
 
-def generate_walk_forward_proposals(
+def evaluate_walk_forward_candidates(
     live_games: List[Dict[str, Any]],
     backtest_games: List[Dict[str, Any]],
     algo_config: Dict[str, Any],
-) -> List[Dict[str, Any]]:
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
     """
     Walk-forward weight optimizer (65% chronological train / 35% holdout).
-    Bounded within +/-10% per pillar; generates CEO approval proposals only when holdout improves.
+    Returns:
+      - proposals: CEO Gate weight-shift proposals crossing strict out-of-sample thresholds
+      - watchlist: Closest bounded +/-10% candidate evaluated per league (for Daily Brief transparency)
     """
     proposals: List[Dict[str, Any]] = []
+    watchlist: List[Dict[str, Any]] = []
     period_tag = now_et().strftime("%Y-%m")
 
     merged_by_id: Dict[str, Dict[str, Any]] = {}
@@ -620,7 +640,27 @@ def generate_walk_forward_proposals(
 
     for lg, lg_games in sorted(by_league.items()):
         chron = sorted(lg_games, key=lambda x: (str(x.get("date") or ""), str(x.get("event_id") or "")))
+        cur_w = dict(league_weights.get(lg, se.LEAGUE_WEIGHTS.get(lg, se.DEFAULT_WEIGHTS)))
+
         if len(chron) < 40:
+            if len(chron) >= 10:
+                watchlist.append(
+                    {
+                        "league": lg,
+                        "sample_games": len(chron),
+                        "holdout_games": 0,
+                        "current_weights": cur_w,
+                        "candidate_weights": cur_w,
+                        "baseline_brier": None,
+                        "candidate_brier": None,
+                        "brier_improvement": 0.0,
+                        "roi_lift_pct": 0.0,
+                        "win_rate_lift_pct": 0.0,
+                        "triggered_proposal": False,
+                        "status": "GATHERING_SAMPLE",
+                        "note": f"Need {40 - len(chron)} more decided {lg} games before walk-forward tuning activates.",
+                    }
+                )
             continue
 
         split_idx = int(len(chron) * 0.65)
@@ -629,12 +669,13 @@ def generate_walk_forward_proposals(
         if len(holdout_set) < 14:
             continue
 
-        cur_w = dict(league_weights.get(lg, se.LEAGUE_WEIGHTS.get(lg, se.DEFAULT_WEIGHTS)))
         base_train = _rescore_subset(train_set, lg, cur_w)
         base_holdout = _rescore_subset(holdout_set, lg, cur_w)
 
         best_cand = None
         best_train_brier = base_train["brier"]
+        closest_cand = None
+        closest_train_brier = 999.0
 
         for d_gem in range(-MAX_WEIGHT_STEP_PCT, MAX_WEIGHT_STEP_PCT + 1, 2):
             c_gem = cur_w["gem"] + d_gem
@@ -652,21 +693,49 @@ def generate_walk_forward_proposals(
 
                 cand_w = {"gem": c_gem, "h2h": c_h2h, "ros": c_ros}
                 res_tr = _rescore_subset(train_set, lg, cand_w)
+                if res_tr["brier"] < closest_train_brier:
+                    closest_train_brier = res_tr["brier"]
+                    closest_cand = (cand_w, res_tr)
                 if res_tr["brier"] < best_train_brier - 0.0005:
                     best_train_brier = res_tr["brier"]
                     best_cand = (cand_w, res_tr)
 
-        if not best_cand:
+        chosen = best_cand or closest_cand
+        if not chosen:
             continue
 
-        cand_w, _ = best_cand
+        cand_w, _ = chosen
         cand_holdout = _rescore_subset(holdout_set, lg, cand_w)
 
         brier_gain = round(base_holdout["brier"] - cand_holdout["brier"], 5)
         roi_gain = round(cand_holdout["roi"] - base_holdout["roi"], 2)
         wr_gain = round(cand_holdout["win_rate"] - base_holdout["win_rate"], 2)
 
-        if brier_gain >= 0.001 and (roi_gain >= 0.5 or wr_gain >= 0.5):
+        triggered = bool(best_cand and brier_gain >= 0.001 and (roi_gain >= 0.5 or wr_gain >= 0.5))
+
+        watchlist.append(
+            {
+                "league": lg,
+                "sample_games": len(chron),
+                "holdout_games": len(holdout_set),
+                "current_weights": cur_w,
+                "candidate_weights": cand_w,
+                "baseline_brier": base_holdout["brier"],
+                "candidate_brier": cand_holdout["brier"],
+                "brier_improvement": brier_gain,
+                "roi_lift_pct": roi_gain,
+                "win_rate_lift_pct": wr_gain,
+                "triggered_proposal": triggered,
+                "status": "PROPOSED_TO_CEO" if triggered else "HOLDING_CURRENT",
+                "note": (
+                    f"Passed holdout gate (Brier {brier_gain:+.4f}, ROI {roi_gain:+.2f}%) — queued in CEO Gate."
+                    if triggered
+                    else f"Current {cur_w['gem']}/{cur_w['h2h']}/{cur_w['ros']} weights held; closest shift {cand_w['gem']}/{cand_w['h2h']}/{cand_w['ros']} yielded holdout Brier {brier_gain:+.4f} & ROI {roi_gain:+.2f}%."
+                ),
+            }
+        )
+
+        if triggered:
             proposals.append(
                 {
                     "proposal_id": f"weight-{lg}-{period_tag}",
@@ -699,6 +768,24 @@ def generate_walk_forward_proposals(
                 }
             )
 
+    watchlist.sort(
+        key=lambda w: (
+            1 if w["triggered_proposal"] else 0,
+            1 if w["sample_games"] >= 40 else 0,
+            float(w["brier_improvement"] or 0.0),
+        ),
+        reverse=True,
+    )
+    return proposals, watchlist
+
+
+def generate_walk_forward_proposals(
+    live_games: List[Dict[str, Any]],
+    backtest_games: List[Dict[str, Any]],
+    algo_config: Dict[str, Any],
+) -> List[Dict[str, Any]]:
+    """Backwards-compatible wrapper returning only CEO Gate weight proposals."""
+    proposals, _ = evaluate_walk_forward_candidates(live_games, backtest_games, algo_config)
     return proposals
 
 
@@ -713,7 +800,6 @@ def _should_refresh_backtest(existing: Any, force: bool) -> bool:
     sample = int(se.to_num(existing.get("summary", {}).get("sample_size"), 0) or 0)
     if sample < MIN_BACKTEST_REQUIRED_GAMES:
         return True
-    # Refresh automatically if Quarter-Kelly staked_units was unpopulated on an older schema
     kelly_staked = float(se.to_num(existing.get("summary", {}).get("quarter_kelly", {}).get("staked_units"), 0.0) or 0.0)
     if kelly_staked <= 0.0:
         return True
@@ -954,7 +1040,7 @@ def run_historical_backtest(
     recent_sample = sorted(records, key=lambda r: (r["date"], r["event_id"]), reverse=True)[:80]
 
     backtest_report = {
-        "schema_version": "2.1.0",
+        "schema_version": "2.2.0",
         "engine_version": se.ENGINE_VERSION,
         "generated_at": iso_utc(),
         "agent": {
@@ -993,7 +1079,7 @@ def run_quant_layer(
     force_backtest: bool = False,
     save_to_disk: bool = True,
 ) -> Dict[str, Any]:
-    """Execute Dr. Priya Nair (Lead Quant) pipeline: CEO approvals -> 60d live eval -> 500+ backtest -> walk-forward proposals."""
+    """Execute Dr. Priya Nair (Lead Quant) pipeline: CEO approvals -> 60d live eval -> 500+ backtest -> walk-forward proposals & watchlist."""
     meta = get_agent_meta("lead_quant")
     algo_config = load_or_init_algo_config()
     algo_config, applied_approvals = apply_ceo_weight_approvals(algo_config)
@@ -1010,7 +1096,7 @@ def run_quant_layer(
         save_to_disk=save_to_disk,
     )
 
-    proposals = generate_walk_forward_proposals(live_games, backtest_records, algo_config)
+    proposals, watchlist = evaluate_walk_forward_candidates(live_games, backtest_records, algo_config)
 
     bt_summary = backtest_report.get("summary") or {}
     bt_met = bool((backtest_report.get("methodology") or {}).get("met_500_threshold"))
@@ -1034,6 +1120,13 @@ def run_quant_layer(
         f"1/4 Kelly ROI {bt_summary.get('quarter_kelly', {}).get('roi_pct', 0):+.2f}%) at 0 Odds API credits."
     )
 
+    apex_bt = bt_summary.get("apex_cohort") or {}
+    if apex_bt.get("games", 0) > 0:
+        highlights.append(
+            f"Apex 85%+ Conviction Cohort (Backtest): {apex_bt.get('wins', 0)}-{apex_bt.get('losses', 0)} "
+            f"({apex_bt.get('win_rate_pct', 0)}% win rate, {apex_bt.get('roi_pct', 0):+.2f}% ROI)."
+        )
+
     if applied_approvals:
         highlights.append(
             f"Applied {len(applied_approvals)} CEO-approved weight update(s) to algo_config.json."
@@ -1041,6 +1134,10 @@ def run_quant_layer(
     if proposals:
         highlights.append(
             f"Prepared {len(proposals)} walk-forward weight proposal(s) for CEO Gate review."
+        )
+    elif watchlist:
+        highlights.append(
+            f"Walk-forward audit scanned {len(watchlist)} league(s); current weights held strong with 0 forced shifts."
         )
 
     quant_report = {
@@ -1060,6 +1157,7 @@ def run_quant_layer(
         },
         "applied_ceo_approvals": applied_approvals,
         "proposals": proposals,
+        "algorithm_shift_watchlist": watchlist,
         "highlights": highlights,
         "handoff_to": ["Claire Mercer (QA CRITIC)", "Sora Takahashi (PRODUCT & UX)"],
     }
