@@ -1,4 +1,4 @@
-// audit_analytics.js — AlignIQ 12-Agent Council, FinOps, Backtest, Daily Brief & Boardroom Dossiers (v5.0)
+// audit_analytics.js — AlignIQ 12-Agent Council, FinOps, Backtest, v2.2 Daily Brief & Day-Scoped Boardroom Dossiers (v6.0)
 (function (global) {
   'use strict';
 
@@ -146,7 +146,9 @@
     dailyCache: {},
     selectedBriefDate: null,
     finopsLive: null,
-    ownerTab: 'council', // 'council' | 'backtest' | 'ceo' | 'daily'
+    ownerTab: 'council', // 'council' | 'daily' | 'backtest' | 'ceo'
+    auditScope: 'DAY',   // 'DAY' | 'ALL'
+    auditDate: null,
     auditFilter: 'ALL',  // 'ALL' | 'WIN' | 'LOSS' | 'LOCKED'
     auditLeague: 'ALL',
     selectedDossierId: null,
@@ -179,6 +181,14 @@
     if (['FAIL', 'BLOCKED', 'CRITICAL', 'LOSS', 'ERROR'].includes(u)) return 'out';
     if (['WARN', 'ACTION_REQUIRED', 'DEGRADED', 'WATCH', 'PENDING', 'DEFERRED'].includes(u)) return 'q';
     return 'ok';
+  }
+
+  function suggestionCardClass(lane) {
+    const l = String(lane || '').toLowerCase();
+    if (l.includes('algo') || l.includes('quant') || l.includes('weight')) return 'algo';
+    if (l.includes('ui') || l.includes('visual') || l.includes('ux')) return 'ui';
+    if (l.includes('finops') || l.includes('sre') || l.includes('reliab')) return 'finops';
+    return 'analytics';
   }
 
   function chartAxisColors() {
@@ -542,7 +552,142 @@
     });
   }
 
-  // --- UPGRADED BOARDROOM EXECUTIVE DAILY BRIEF ---
+  // --- HELPER: FALLBACK DAY RECAP FOR OLDER v2.1.0 DAILY SNAPSHOTS ---
+  function resolveDayRecap(snap, dateStr) {
+    if (snap.day_recap && typeof snap.day_recap === 'object') {
+      return snap.day_recap;
+    }
+
+    const gradedList = Array.isArray(snap.graded_today) && snap.graded_today.length
+      ? snap.graded_today
+      : (state.agentReport?.dossiers || []).filter((d) => String(d.date || '').slice(0, 10) === dateStr && d.status === 'GRADED');
+
+    let wins = 0;
+    let losses = 0;
+    let pushes = 0;
+    const pStats = {
+      h2h: { label: 'Market Odds (H2H)', wins: 0, losses: 0 },
+      ros: { label: 'Form & Rest (ROS)', wins: 0, losses: 0 },
+      gem: { label: 'Pattern Signals (GEM)', wins: 0, losses: 0 }
+    };
+    const consensusAll = { wins: 0, losses: 0 };
+    const consensusSplit = { wins: 0, losses: 0 };
+    const gate = { triggered: 0, saved_losses: 0, missed_upsets: 0 };
+
+    const gamesAndFights = gradedList.map((d) => {
+      const res = String(d.result || '').toUpperCase();
+      if (res === 'WIN') wins += 1;
+      else if (res === 'LOSS') losses += 1;
+      else if (res === 'PUSH') pushes += 1;
+
+      const vh = d.verdict_header || {};
+      const leans = d.pillar_leans || {};
+      const pickedSide = String(vh.picked_side || 'home').toLowerCase();
+      const winnerSide = String(d.final_score?.winner_side || (res === 'WIN' ? pickedSide : pickedSide === 'home' ? 'away' : 'home')).toLowerCase();
+
+      const supporting = [];
+      const dirSides = new Set();
+      ['h2h', 'ros', 'gem'].forEach((k) => {
+        const ln = String(leans[k] || 'even').toLowerCase();
+        if (ln === 'home' || ln === 'away') {
+          dirSides.add(ln);
+          if (ln === winnerSide) pStats[k].wins += 1;
+          else pStats[k].losses += 1;
+          if (ln === pickedSide) {
+            supporting.push(k === 'h2h' ? 'Market Odds' : k === 'ros' ? 'Form & Rest' : 'Signals');
+          }
+        }
+      });
+
+      if (res === 'WIN' || res === 'LOSS') {
+        if (dirSides.size === 1 && Object.values(leans).every((v) => v === 'home' || v === 'away')) {
+          consensusAll[res === 'WIN' ? 'wins' : 'losses'] += 1;
+        } else {
+          consensusSplit[res === 'WIN' ? 'wins' : 'losses'] += 1;
+        }
+        if (vh.dog_gate_triggered) {
+          gate.triggered += 1;
+          if (res === 'WIN') gate.saved_losses += 1;
+          else gate.missed_upsets += 1;
+        }
+      }
+
+      return {
+        event_id: d.event_id,
+        league: d.league,
+        matchup: d.matchup,
+        picked_team_name: vh.picked_team_name || '',
+        confidence_pct: vh.confidence_pct ?? null,
+        confidence_tier: vh.confidence_tier || '',
+        result: res,
+        final_score: d.final_score?.display || '',
+        determining_factors: supporting,
+        boxscore_drivers: d.executive_critique?.decisive_boxscore_drivers || [],
+        outcome_note: d.executive_critique?.outcome_analysis || ''
+      };
+    });
+
+    const decided = wins + losses;
+    const factorAttr = {};
+    Object.entries(pStats).forEach(([k, v]) => {
+      const n = v.wins + v.losses;
+      factorAttr[k] = {
+        label: v.label,
+        wins: v.wins,
+        losses: v.losses,
+        games: n,
+        accuracy_pct: n > 0 ? Math.round((v.wins / n) * 1000) / 10 : 0
+      };
+    });
+
+    return {
+      date: dateStr,
+      record: pushes ? `${wins}-${losses}-${pushes}` : `${wins}-${losses}`,
+      wins,
+      losses,
+      pushes,
+      pending_locked: 0,
+      win_rate_pct: decided > 0 ? Math.round((wins / decided) * 1000) / 10 : null,
+      flat_roi_pct: null,
+      quarter_kelly_roi_pct: null,
+      factor_attribution: factorAttr,
+      pillar_consensus: { all_three_agree: consensusAll, split_pillars: consensusSplit },
+      underdog_gate_audit: gate,
+      games_and_fights: gamesAndFights
+    };
+  }
+
+  function resolveCouncilSuggestions(snap) {
+    if (Array.isArray(snap.council_suggestions) && snap.council_suggestions.length) {
+      return snap.council_suggestions;
+    }
+    const btLeagues = Array.isArray(snap.backtest_500plus?.by_league) ? snap.backtest_500plus.by_league : [];
+    const weakLeague = btLeagues.slice().sort((a, b) => Number(a.win_rate_pct || 0) - Number(b.win_rate_pct || 0))[0];
+    const items = [];
+    if (weakLeague) {
+      items.push({
+        lane: 'Algorithm Shift',
+        owner: 'Dr. Priya Nair (LEAD QUANT)',
+        title: `Monitor ${weakLeague.league} calibration (${weakLeague.win_rate_pct}% WR across ${weakLeague.games} games)`,
+        detail: `Run the next Council pipeline (v2.2.0) to populate Dr. Priya Nair's full per-league walk-forward near-miss watchlist and Apex 85%+ cohort stats.`
+      });
+    }
+    items.push({
+      lane: 'UI & Visuals',
+      owner: 'Sora Takahashi (PRODUCT & UX)',
+      title: 'Team-to-Player & Combat Scouting Cards Live',
+      detail: 'Verify PLV letter grades, diverging splits, and MLB/Fighter visual density across mobile viewports.'
+    });
+    items.push({
+      lane: 'Features & Analytics',
+      owner: 'Elena Rostova (VP ANALYTICS)',
+      title: 'Run Council Now for v2.2.0 Daily Brief Enrichment',
+      detail: 'Triggering the updated council pipeline will backfill day-specific ROI, determining factors, and proactive daily suggestions into archived snapshots.'
+    });
+    return items;
+  }
+
+  // --- UPGRADED v2.2.0 EXECUTIVE DAILY BRIEF (ARCHIVE NAV + DAY BREAKDOWN + WORK LOG + SUGGESTIONS) ---
   async function renderDailyBriefView(container) {
     container.innerHTML = '<div class="empty-card">Loading Elena Rostova\'s executive daily brief...</div>';
 
@@ -555,9 +700,13 @@
       return;
     }
 
-    const activeEntry =
-      reports.find((r) => r.date === state.selectedBriefDate) || reports[0];
+    let activeIndex = reports.findIndex((r) => r.date === state.selectedBriefDate);
+    if (activeIndex === -1) activeIndex = 0;
+    const activeEntry = reports[activeIndex];
     state.selectedBriefDate = activeEntry.date;
+
+    const olderEntry = reports[activeIndex + 1] || null; // reports are sorted newest -> oldest
+    const newerEntry = activeIndex > 0 ? reports[activeIndex - 1] : null;
 
     let snap = state.dailyCache[activeEntry.date];
     if (!snap) {
@@ -569,6 +718,13 @@
     const health = snap.platform_health || state.analysisReport?.executive_summary?.platform_health || { score: 100, grade: 'A+', status: 'OPTIMAL', deductions: [] };
     const live = snap.live_60d || {};
     const bt = snap.backtest_500plus || {};
+    const dayRecap = resolveDayRecap(snap, activeEntry.date);
+    const factorAttr = dayRecap.factor_attribution || {};
+    const dayGames = Array.isArray(dayRecap.games_and_fights) ? dayRecap.games_and_fights : [];
+    const apex = snap.apex_cohort || null;
+    const suggestions = resolveCouncilSuggestions(snap);
+    const algoWatchlist = Array.isArray(snap.algorithm_shift_watchlist) ? snap.algorithm_shift_watchlist : [];
+
     const liveKellyRoi = live.quarter_kelly_roi_pct ?? state.analysisReport?.departments?.lead_quant?.live_60d?.quarter_kelly?.roi_pct ?? 0;
     const btKellyRoi = bt.quarter_kelly_roi_pct ?? state.backtestReport?.summary?.quarter_kelly?.roi_pct ?? 0;
     const leagueRows = Array.isArray(bt.by_league) && bt.by_league.length
@@ -577,66 +733,251 @@
 
     const highlights = Array.isArray(snap.highlights) ? snap.highlights : [];
     const deductions = Array.isArray(health.deductions) ? health.deductions : [];
-    const councilStatuses = Array.isArray(snap.council_statuses) ? snap.council_statuses : [];
-    const gradedToday = Array.isArray(snap.graded_today) ? snap.graded_today : [];
-    const recentFallback = !gradedToday.length
-      ? (state.analysisReport?.recent_graded_dossiers || []).slice(0, 8)
-      : gradedToday;
+    const councilLog = Array.isArray(snap.daily_work_log) && snap.daily_work_log.length
+      ? snap.daily_work_log
+      : Array.isArray(snap.council_statuses)
+        ? snap.council_statuses
+        : [];
 
     const generatedTime = snap.generated_at
       ? new Date(snap.generated_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
       : activeEntry.date;
 
+    const all3 = dayRecap.pillar_consensus?.all_three_agree || { wins: 0, losses: 0 };
+    const splitP = dayRecap.pillar_consensus?.split_pillars || { wins: 0, losses: 0 };
+    const all3N = (all3.wins || 0) + (all3.losses || 0);
+    const splitN = (splitP.wins || 0) + (splitP.losses || 0);
+    const dayGate = dayRecap.underdog_gate_audit || { triggered: 0, saved_losses: 0, missed_upsets: 0 };
+
     container.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:11px;">
-        <!-- EXECUTIVE HEADER + HISTORICAL DATE SELECTOR -->
+        <!-- EXECUTIVE HEADER + < PREV | DATE | NEXT > ARCHIVE BAR -->
         <div class="dossier-card" style="border-left:3px solid var(--accent);">
-          <div class="dossier-card-title" style="flex-wrap:wrap;">
+          <div class="dossier-card-title">
             <div>
               <div style="font-size:13px;font-weight:900;">Elena Rostova · Executive Daily Brief</div>
               <div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">
                 VP ANALYTICS Sign-Off · ${esc(generatedTime)} · QA Gate: <strong style="color:var(--accent);">${esc(snap.qa_status || 'PASS')}</strong>
               </div>
             </div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <select id="brief-date-sel" class="form-input" style="width:auto;height:28px;padding:0 8px;font-size:11px;">
-                ${reports
-                  .map(
-                    (r) => `<option value="${esc(r.date)}" ${r.date === activeEntry.date ? 'selected' : ''}>${esc(r.date)} (${esc(r.health_grade || 'A')})</option>`
-                  )
-                  .join('')}
-              </select>
-            </div>
+            <span class="status-tag ok">v${esc(snap.schema_version || '2.1.0')}</span>
           </div>
 
+          <div class="brief-date-bar">
+            <button type="button" class="brief-nav-btn" id="brief-prev-btn" title="Older archived day" ${olderEntry ? '' : 'disabled'}>‹</button>
+            <select id="brief-date-sel" class="brief-select" aria-label="Archived Daily Brief Date">
+              ${reports
+                .map(
+                  (r) => `<option value="${esc(r.date)}" ${r.date === activeEntry.date ? 'selected' : ''}>${esc(r.date)} · Day ${esc(r.day_record || '—')} · Health ${esc(r.health_grade || 'A')}</option>`
+                )
+                .join('')}
+            </select>
+            <button type="button" class="brief-nav-btn" id="brief-next-btn" title="Newer archived day" ${newerEntry ? '' : 'disabled'}>›</button>
+            ${
+              activeIndex > 0
+                ? '<button type="button" class="today-chip" id="brief-latest-btn" style="height:30px;">Latest</button>'
+                : ''
+            }
+          </div>
+
+          <!-- DAY-SPECIFIC SCORECARD -->
           <div class="metric-grid-4">
             <div class="metric-tile">
-              <div class="metric-tile-lbl">Platform Health</div>
-              <div class="metric-tile-val" style="color:var(--accent);">${esc(health.score ?? 100)}/100</div>
-              <div class="metric-tile-sub">Grade ${esc(health.grade || 'A+')} · ${esc(health.status || 'OPTIMAL')}</div>
+              <div class="metric-tile-lbl">Day Record (${esc(activeEntry.date.slice(5))})</div>
+              <div class="metric-tile-val" style="color:var(--accent);">${esc(dayRecap.record || '0-0')}</div>
+              <div class="metric-tile-sub">${dayRecap.win_rate_pct !== null && dayRecap.win_rate_pct !== undefined ? `${esc(dayRecap.win_rate_pct)}% WR` : 'Pending'}${dayRecap.pending_locked ? ` · ${dayRecap.pending_locked} open` : ''}</div>
             </div>
             <div class="metric-tile">
-              <div class="metric-tile-lbl">Live 60d Locked</div>
-              <div class="metric-tile-val">${esc(live.record || '0-0')}</div>
-              <div class="metric-tile-sub">${esc(live.win_rate_pct ?? 0)}% WR · 1u ${esc(fmtSigned(live.flat_roi_pct ?? 0, '%'))}</div>
+              <div class="metric-tile-lbl">Day ROI (1u / 1/4K)</div>
+              <div class="metric-tile-val" style="color:var(--blue);">${dayRecap.flat_roi_pct !== null && dayRecap.flat_roi_pct !== undefined ? esc(fmtSigned(dayRecap.flat_roi_pct, '%')) : '—'}</div>
+              <div class="metric-tile-sub">1/4K ${dayRecap.quarter_kelly_roi_pct !== null && dayRecap.quarter_kelly_roi_pct !== undefined ? esc(fmtSigned(dayRecap.quarter_kelly_roi_pct, '%')) : '—'}</div>
             </div>
             <div class="metric-tile">
-              <div class="metric-tile-lbl">Backtest (${esc(bt.sample_size || 0)})</div>
-              <div class="metric-tile-val" style="color:var(--blue);">${esc(bt.win_rate_pct ?? 0)}%</div>
-              <div class="metric-tile-sub">1u ${esc(fmtSigned(bt.flat_roi_pct ?? 0, '%'))} · 1/4K ${esc(fmtSigned(btKellyRoi, '%'))}</div>
+              <div class="metric-tile-lbl">Live 60d / Backtest</div>
+              <div class="metric-tile-val">${esc(live.win_rate_pct ?? 0)}%</div>
+              <div class="metric-tile-sub">BT ${esc(bt.sample_size || 0)}: ${esc(bt.win_rate_pct ?? 0)}% · Brier ${esc(bt.brier_score ?? 'N/A')}</div>
             </div>
             <div class="metric-tile">
-              <div class="metric-tile-lbl">CEO Gate Queue</div>
-              <div class="metric-tile-val" style="color:${(snap.pending_ceo_approvals || 0) > 0 ? 'var(--amber)' : 'var(--accent)'};">${esc(snap.pending_ceo_approvals ?? 0)}</div>
-              <div class="metric-tile-sub">${(snap.pending_ceo_approvals || 0) > 0 ? 'Proposals Pending' : 'All Clear'}</div>
+              <div class="metric-tile-lbl">Health / CEO Gate</div>
+              <div class="metric-tile-val" style="color:${(snap.pending_ceo_approvals || 0) > 0 ? 'var(--amber)' : 'var(--accent)'};">${esc(health.score ?? 100)}/100</div>
+              <div class="metric-tile-sub">Grade ${esc(health.grade || 'A+')} · ${esc(snap.pending_ceo_approvals ?? 0)} Gate</div>
             </div>
           </div>
         </div>
 
-        <!-- BOARDROOM EXECUTIVE BRIEFING NOTES -->
+        <!-- DETERMINING WEIGHTING FACTORS (THAT DAY) -->
         <div class="dossier-card">
           <div class="dossier-card-title">
-            <span>Executive Intelligence Summary</span>
+            <span>Determining Weighting Factors (${esc(activeEntry.date)})</span>
+            ${
+              apex && apex.games
+                ? `<span class="edge-chip pos">Apex 85%+: ${esc(apex.wins)}-${esc(apex.losses)} (${esc(apex.win_rate_pct)}%)</span>`
+                : `<span class="edge-chip">Unanimous ${all3N ? `${all3.wins}-${all3.losses}` : '—'} · Split ${splitN ? `${splitP.wins}-${splitP.losses}` : '—'}</span>`
+            }
+          </div>
+          ${
+            ['h2h', 'ros', 'gem']
+              .map((k) => {
+                const p = factorAttr[k] || { label: k.toUpperCase(), wins: 0, losses: 0, accuracy_pct: 0 };
+                const acc = Number(p.accuracy_pct || 0);
+                const col = acc >= 65 ? 'var(--accent)' : acc >= 50 ? 'var(--blue)' : 'var(--rose)';
+                return `
+                  <div class="brief-factor-row">
+                    <div class="brief-factor-top">
+                      <strong>${esc(p.label || k.toUpperCase())}</strong>
+                      <span style="color:var(--text-muted);">${esc(p.wins || 0)}W–${esc(p.losses || 0)}L · <strong style="color:${col};">${esc(acc)}%</strong></span>
+                    </div>
+                    <div class="brief-factor-track">
+                      <div class="brief-factor-fill" style="width:${Math.max(4, Math.min(100, acc))}%;background:${col};"></div>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')
+          }
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">
+            Unanimous 3-Pillar Agreement: <strong>${all3.wins || 0}–${all3.losses || 0}</strong> ·
+            Split Pillars: <strong>${splitP.wins || 0}–${splitP.losses || 0}</strong> ·
+            Underdog Gate Triggered: <strong>${dayGate.triggered || 0}</strong> (Saved ${dayGate.saved_losses || 0} / Missed ${dayGate.missed_upsets || 0})
+          </div>
+        </div>
+
+        <!-- EVERY GAME & FIGHT BREAKDOWN (THAT DAY) -->
+        <div class="dossier-card">
+          <div class="dossier-card-title">
+            <span>Games &amp; Fights Graded on ${esc(activeEntry.date)} (${dayGames.length})</span>
+            <button type="button" class="mini-btn" id="brief-open-all-dossiers" style="height:24px;font-size:10px;">Open Dossiers →</button>
+          </div>
+          ${
+            dayGames.length
+              ? `<div style="display:flex;flex-direction:column;gap:7px;">
+                  ${dayGames
+                    .slice(0, 25)
+                    .map((g) => {
+                      const res = String(g.result || 'LOCKED').toUpperCase();
+                      const factors = Array.isArray(g.determining_factors) && g.determining_factors.length
+                        ? g.determining_factors.join(' + ')
+                        : 'Composite model edge';
+                      const drivers = Array.isArray(g.boxscore_drivers) && g.boxscore_drivers.length
+                        ? g.boxscore_drivers.slice(0, 2).join(' · ')
+                        : g.outcome_note || '';
+                      return `
+                        <div class="brief-game-row">
+                          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                            <div style="min-width:0;">
+                              <span style="color:var(--blue);font-weight:800;font-size:10.5px;">${esc(g.league)}</span>
+                              <strong style="font-size:12px;margin-left:4px;">${esc(g.matchup)}</strong>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                              <span class="status-tag ${statusTagClass(res)}">${esc(res)}${g.final_score ? ' · ' + esc(g.final_score) : ''}</span>
+                              <button type="button" class="mini-btn brief-jump-dossier" data-eid="${esc(g.event_id)}" style="height:24px;font-size:10px;">Dossier →</button>
+                            </div>
+                          </div>
+                          <div style="font-size:11px;color:var(--text-muted);">
+                            Pick: <strong style="color:var(--text);">${esc(g.picked_team_name)}</strong> (${esc(g.confidence_pct ?? '—')}% ${esc(g.confidence_tier || '')}) ·
+                            Drivers: <strong style="color:var(--accent);">${esc(factors)}</strong>
+                          </div>
+                          ${drivers ? `<div style="font-size:10.5px;color:var(--text-dim);line-height:1.35;">${esc(drivers)}</div>` : ''}
+                        </div>
+                      `;
+                    })
+                    .join('')}
+                </div>`
+              : `<div style="font-size:11.5px;color:var(--text-muted);">No games or fights finished grading on ${esc(activeEntry.date)} when this snapshot ran. Late West Coast results auto-update on the next Council run.</div>`
+          }
+        </div>
+
+        <!-- PROACTIVE DAILY IMPROVEMENT SUGGESTIONS HUB -->
+        <div class="dossier-card">
+          <div class="dossier-card-title">
+            <span>Proactive Council Suggestions (UI, Features, Analytics &amp; Algo)</span>
+            <span class="status-tag info">${suggestions.length} Insights</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            ${suggestions
+              .map(
+                (s) => `
+                  <div class="suggestion-card ${suggestionCardClass(s.lane)}">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                      <strong style="font-size:11.5px;color:var(--text);">${esc(s.title)}</strong>
+                      <span class="mini-pill">${esc(s.lane || 'Council')}</span>
+                    </div>
+                    <div style="font-size:11px;color:var(--text-muted);line-height:1.4;">${esc(s.detail || '')}</div>
+                    <div style="font-size:10px;color:var(--text-dim);font-weight:700;">— ${esc(s.owner || 'AlignIQ Council')}</div>
+                  </div>
+                `
+              )
+              .join('')}
+          </div>
+
+          ${
+            algoWatchlist.length
+              ? `<div style="margin-top:4px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:9px;">
+                  <div style="font-size:11px;font-weight:800;color:var(--accent);margin-bottom:5px;">Dr. Priya Nair · Walk-Forward Algorithm Watchlist (Auto-Scheduled Every Run)</div>
+                  <div class="table-scroll">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>League</th>
+                          <th>Current</th>
+                          <th>Closest Shift</th>
+                          <th style="text-align:right;">Holdout Brier Δ</th>
+                          <th style="text-align:right;">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${algoWatchlist
+                          .slice(0, 6)
+                          .map(
+                            (w) => `<tr>
+                              <td><strong>${esc(w.league)}</strong> <span style="color:var(--text-dim);">(${esc(w.sample_games)})</span></td>
+                              <td>${esc(w.current_weights?.gem)}/${esc(w.current_weights?.h2h)}/${esc(w.current_weights?.ros)}</td>
+                              <td>${esc(w.candidate_weights?.gem)}/${esc(w.candidate_weights?.h2h)}/${esc(w.candidate_weights?.ros)}</td>
+                              <td style="text-align:right;color:${Number(w.brier_improvement) > 0 ? 'var(--accent)' : 'var(--text-muted)'};">${esc(fmtSigned(w.brier_improvement, ''))}</td>
+                              <td style="text-align:right;"><span class="status-tag ${w.triggered_proposal ? 'q' : 'info'}">${w.triggered_proposal ? 'CEO GATE' : 'WATCH'}</span></td>
+                            </tr>`
+                          )
+                          .join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>`
+              : ''
+          }
+        </div>
+
+        <!-- WHAT EACH COUNCIL MEMBER DID TODAY (12-AGENT WORK LOG) -->
+        ${
+          councilLog.length
+            ? `<div class="dossier-card">
+                <div class="dossier-card-title">What Each Council Member Did on ${esc(activeEntry.date)} (${councilLog.length} Roles)</div>
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  ${councilLog
+                    .map(
+                      (c) => `<div class="council-log-row">
+                        <div style="min-width:0;flex:1;">
+                          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                            <strong style="font-size:11.5px;">${esc(c.name)}</strong>
+                            <span style="font-size:9.5px;font-weight:800;color:var(--blue);">${esc(c.badge)}</span>
+                          </div>
+                          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;line-height:1.38;">${esc(c.work_done || c.summary || 'Completed scheduled verification.')}</div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                          <span class="status-tag ${statusTagClass(c.status)}">${esc(c.status)}</span>
+                          <button type="button" class="brief-agent-info" data-aid="${esc(c.id)}" style="width:20px;height:20px;border-radius:50%;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:10px;font-weight:800;cursor:pointer;">ⓘ</button>
+                        </div>
+                      </div>`
+                    )
+                    .join('')}
+                </div>
+              </div>`
+            : ''
+        }
+
+        <!-- EXECUTIVE SUMMARY & BENCHMARK CHARTS -->
+        <div class="dossier-card">
+          <div class="dossier-card-title">
+            <span>Executive Intelligence Highlights</span>
             <span class="edge-chip pos">Brier ${esc(bt.brier_score ?? live.brier_score ?? 'N/A')}</span>
           </div>
           ${
@@ -655,7 +996,6 @@
           }
         </div>
 
-        <!-- VISUAL BENCHMARK CHARTS -->
         ${
           leagueRows.length
             ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;">
@@ -671,79 +1011,16 @@
             : ''
         }
 
-        <!-- GRADED PICK TAKEAWAYS (WITH ONE-TAP DOSSIER JUMP) -->
-        <div class="dossier-card">
-          <div class="dossier-card-title">
-            <span>${gradedToday.length ? `Graded on ${esc(activeEntry.date)} (${gradedToday.length})` : `Latest Certified Dossiers (${recentFallback.length})`}</span>
-            <button type="button" class="mini-btn" id="brief-open-all-dossiers" style="height:24px;font-size:10px;">All Dossiers →</button>
-          </div>
-          ${
-            recentFallback.length
-              ? `<div style="display:flex;flex-direction:column;gap:6px;">
-                  ${recentFallback
-                    .slice(0, 8)
-                    .map((d) => {
-                      const res = String(d.result || d.status || 'LOCKED').toUpperCase();
-                      const vh = d.verdict_header || {};
-                      return `
-                        <div class="injury-row">
-                          <div style="min-width:0;">
-                            <div style="font-weight:800;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                              <span style="color:var(--blue);">${esc(d.league)}</span> · ${esc(d.matchup)}
-                            </div>
-                            <div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">
-                              Pick: <strong>${esc(vh.picked_team_name || '')}</strong> (${esc(vh.confidence_pct ?? '')}%)
-                              ${d.final_score?.display ? ` · Final ${esc(d.final_score.display)}` : ''}
-                            </div>
-                          </div>
-                          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                            <span class="status-tag ${statusTagClass(res)}">${esc(res)}</span>
-                            <button type="button" class="mini-btn brief-jump-dossier" data-eid="${esc(d.event_id)}" style="height:25px;font-size:10px;">Dossier →</button>
-                          </div>
-                        </div>
-                      `;
-                    })
-                    .join('')}
-                </div>`
-              : '<div style="font-size:11.5px;color:var(--text-muted);">No graded matchups settled on this snapshot date yet.</div>'
-          }
-        </div>
-
-        <!-- 12-AGENT SIGN-OFF MATRIX -->
-        ${
-          councilStatuses.length
-            ? `<div class="dossier-card">
-                <div class="dossier-card-title">Department Sign-Off Matrix (${councilStatuses.length} Roles)</div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:6px;">
-                  ${councilStatuses
-                    .map(
-                      (c) => `<div style="background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:7px 9px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                        <div style="min-width:0;">
-                          <div style="font-weight:800;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</div>
-                          <div style="font-size:9.5px;color:var(--text-muted);">${esc(c.badge)}</div>
-                        </div>
-                        <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
-                          <span class="status-tag ${statusTagClass(c.status)}">${esc(c.status)}</span>
-                          <button type="button" class="brief-agent-info" data-aid="${esc(c.id)}" style="width:19px;height:19px;border-radius:50%;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:10px;font-weight:800;cursor:pointer;">ⓘ</button>
-                        </div>
-                      </div>`
-                    )
-                    .join('')}
-                </div>
-              </div>`
-            : ''
-        }
-
         <!-- ARCHIVE INDEX -->
         <div class="dossier-card">
-          <div class="dossier-card-title">Executive Snapshot History (${reports.length} Days)</div>
+          <div class="dossier-card-title">Archived Daily Briefs (${reports.length} Days)</div>
           <div style="display:flex;flex-direction:column;gap:5px;font-size:11px;">
             ${reports
-              .slice(0, 10)
+              .slice(0, 14)
               .map(
                 (r) => `<button type="button" class="injury-row brief-hist-pick" data-bdate="${esc(r.date)}" style="width:100%;text-align:left;cursor:pointer;border-color:${r.date === activeEntry.date ? 'var(--accent-border)' : 'var(--border)'};">
                   <strong>${esc(r.date)}</strong>
-                  <span style="color:var(--text-muted);">Health ${esc(r.health_score ?? 'N/A')} (${esc(r.health_grade || 'A')}) · Live ${esc(r.live_record || '0-0')} · QA ${esc(r.qa_status || 'PASS')}</span>
+                  <span style="color:var(--text-muted);">Day ${esc(r.day_record || '—')} · 60d ${esc(r.live_record || '0-0')} · Health ${esc(r.health_score ?? 'N/A')} (${esc(r.health_grade || 'A')})</span>
                 </button>`
               )
               .join('')}
@@ -752,7 +1029,31 @@
       </div>
     `;
 
-    // Bind Daily Brief controls
+    // Bind Daily Brief archive navigation & interactive buttons
+    const prevBtn = container.querySelector('#brief-prev-btn');
+    if (prevBtn && olderEntry) {
+      prevBtn.addEventListener('click', () => {
+        state.selectedBriefDate = olderEntry.date;
+        renderDailyBriefView(container);
+      });
+    }
+
+    const nextBtn = container.querySelector('#brief-next-btn');
+    if (nextBtn && newerEntry) {
+      nextBtn.addEventListener('click', () => {
+        state.selectedBriefDate = newerEntry.date;
+        renderDailyBriefView(container);
+      });
+    }
+
+    const latestBtn = container.querySelector('#brief-latest-btn');
+    if (latestBtn) {
+      latestBtn.addEventListener('click', () => {
+        state.selectedBriefDate = reports[0].date;
+        renderDailyBriefView(container);
+      });
+    }
+
     const dateSel = container.querySelector('#brief-date-sel');
     if (dateSel) {
       dateSel.addEventListener('change', () => {
@@ -778,6 +1079,8 @@
     if (openAllBtn) {
       openAllBtn.addEventListener('click', () => {
         if (typeof window.closeModal === 'function') window.closeModal('owner-analytics-modal');
+        state.auditScope = 'DAY';
+        state.auditDate = activeEntry.date;
         window.openGradedAuditModal();
       });
     }
@@ -1038,7 +1341,7 @@
     const proposals = Array.isArray(ceoGate.all_proposals) ? ceoGate.all_proposals : [];
 
     if (!proposals.length) {
-      container.innerHTML = `<div class="dossier-card" style="color:var(--text-muted);">No pending Quant weight proposals or Engineering/UX tickets right now. All council guardrails are clear.</div>`;
+      container.innerHTML = `<div class="dossier-card" style="color:var(--text-muted);">No pending Quant weight proposals or Engineering/UX tickets right now. Dr. Priya Nair automatically tests walk-forward shifts every scheduled run (05:00, 12:00 &amp; 20:00 UTC) and posts here whenever out-of-sample Brier + ROI improve.</div>`;
       return;
     }
 
@@ -1098,7 +1401,7 @@
     });
   }
 
-  // --- BOARDROOM-LEVEL GRADED PICKS & GAME AUDIT DOSSIER MODAL (#graded-audit-modal) ---
+  // --- BOARDROOM-LEVEL GRADED PICKS & GAME AUDIT DOSSIER MODAL (DATE-SCOPED + ALL 60D TOGGLE) ---
   window.openGradedAuditModal = async function (focusEventId = null) {
     const modal = document.getElementById('graded-audit-modal');
     const body = document.getElementById('graded-audit-body');
@@ -1108,21 +1411,37 @@
     modal.classList.add('open');
     body.innerHTML = '<div class="empty-card">Loading boardroom game dossiers, boxscores &amp; model attribution...</div>';
 
+    const selectedDate =
+      typeof global.getAlignIQSelectedDate === 'function' ? global.getAlignIQSelectedDate() : null;
+
     await loadIntelligenceData(true);
     const dossiers = Array.isArray(state.agentReport?.dossiers) ? state.agentReport.dossiers : [];
+
     if (focusEventId) {
+      state.auditScope = 'ALL';
       state.selectedDossierId = focusEventId;
-    } else if (!state.selectedDossierId && dossiers.length) {
-      const firstGraded = dossiers.find((d) => d.status === 'GRADED');
-      state.selectedDossierId = (firstGraded || dossiers[0]).event_id;
+    } else {
+      state.auditDate = selectedDate || state.auditDate;
+      state.auditScope = state.auditDate ? 'DAY' : 'ALL';
+      const scoped = getScopedDossiers(dossiers);
+      const firstGraded = scoped.find((d) => d.status === 'GRADED') || scoped[0];
+      state.selectedDossierId = firstGraded ? firstGraded.event_id : null;
     }
 
     renderBoardroomAuditModal();
   };
 
+  function getScopedDossiers(allDossiers) {
+    if (state.auditScope === 'DAY' && state.auditDate) {
+      return allDossiers.filter((d) => String(d.date || '').slice(0, 10) === state.auditDate);
+    }
+    return allDossiers;
+  }
+
   function getFilteredDossiers() {
     const all = Array.isArray(state.agentReport?.dossiers) ? state.agentReport.dossiers : [];
-    return all.filter((d) => {
+    const scoped = getScopedDossiers(all);
+    return scoped.filter((d) => {
       if (state.auditLeague !== 'ALL' && String(d.league || '').toUpperCase() !== state.auditLeague) {
         return false;
       }
@@ -1140,22 +1459,54 @@
 
     const ag = state.agentReport || {};
     const allDossiers = Array.isArray(ag.dossiers) ? ag.dossiers : [];
+    const scopedDossiers = getScopedDossiers(allDossiers);
     const filtered = getFilteredDossiers();
+
     const activeDossier =
-      allDossiers.find((d) => d.event_id === state.selectedDossierId) || filtered[0] || allDossiers[0] || null;
+      filtered.find((d) => d.event_id === state.selectedDossierId) ||
+      (state.auditScope === 'ALL' ? allDossiers.find((d) => d.event_id === state.selectedDossierId) : null) ||
+      filtered[0] ||
+      null;
     if (activeDossier) state.selectedDossierId = activeDossier.event_id;
 
-    const leagues = ['ALL', ...new Set(allDossiers.map((d) => String(d.league || '').toUpperCase()).filter(Boolean))];
+    let scopeWins = 0;
+    let scopeLosses = 0;
+    let scopePushes = 0;
+    scopedDossiers.forEach((d) => {
+      if (d.status !== 'GRADED') return;
+      if (d.result === 'WIN') scopeWins += 1;
+      else if (d.result === 'LOSS') scopeLosses += 1;
+      else if (d.result === 'PUSH') scopePushes += 1;
+    });
+    const scopeDecided = scopeWins + scopeLosses;
+    const scopeWr = scopeDecided > 0 ? `${((scopeWins / scopeDecided) * 100).toFixed(1)}%` : '—';
+    const scopeRecStr = scopePushes ? `${scopeWins}–${scopeLosses}–${scopePushes}` : `${scopeWins}–${scopeLosses}`;
+
+    const leagues = ['ALL', ...new Set(scopedDossiers.map((d) => String(d.league || '').toUpperCase()).filter(Boolean))];
+    if (!leagues.includes(state.auditLeague)) state.auditLeague = 'ALL';
 
     body.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:12px;font-size:12px;">
-        <!-- SUMMARY & FILTERS -->
+        <!-- DAY VS ALL-60D SCOPE BAR (ISSUE #2) -->
+        <div class="dossier-scope-bar">
+          <div>
+            <strong>${state.auditScope === 'DAY' && state.auditDate ? `Date: ${esc(state.auditDate)}` : '60-Day Locked Archive'}</strong>
+            <span style="color:var(--accent);font-weight:800;margin-left:6px;">${state.auditScope === 'DAY' ? `${scopeRecStr} (${scopeWr})` : `${esc(ag.record || '0-0')} (${esc(ag.win_rate ?? 0)}%)`}</span>
+          </div>
+          <div style="display:flex;gap:5px;">
+            ${
+              state.auditDate
+                ? `<button type="button" class="mini-btn audit-scope-btn ${state.auditScope === 'DAY' ? 'saved' : ''}" data-scope="DAY" style="height:26px;font-size:10.5px;">${esc(state.auditDate)}</button>`
+                : ''
+            }
+            <button type="button" class="mini-btn audit-scope-btn ${state.auditScope === 'ALL' ? 'saved' : ''}" data-scope="ALL" style="height:26px;font-size:10.5px;">All 60 Days</button>
+          </div>
+        </div>
+
+        <!-- FILTERS -->
         <div class="dossier-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div>
-              <strong>60-Day Locked Record: ${esc(ag.record || '0-0')} (${esc(ag.win_rate ?? 0)}%)</strong>
-              <span style="color:var(--text-muted);font-size:11px;margin-left:6px;">· ${allDossiers.length} certified boardroom dossiers</span>
-            </div>
+            <span style="color:var(--text-muted);font-size:11px;">${filtered.length} dossier(s) matching filter</span>
             <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
               ${['ALL', 'WIN', 'LOSS', 'LOCKED']
                 .map(
@@ -1202,7 +1553,14 @@
                     `;
                   })
                   .join('')
-              : '<span style="color:var(--text-muted);">No dossiers match this filter.</span>'
+              : `<div class="dossier-card" style="width:100%;color:var(--text-muted);">
+                  <div>No boardroom dossiers graded for <strong>${esc(state.auditScope === 'DAY' ? state.auditDate : 'this filter')}</strong> yet.</div>
+                  ${
+                    state.auditScope === 'DAY'
+                      ? '<button type="button" class="mini-btn saved audit-scope-btn" data-scope="ALL" style="width:fit-content;">View All 60 Days →</button>'
+                      : ''
+                  }
+                </div>`
           }
         </div>
 
@@ -1212,6 +1570,16 @@
         </div>
       </div>
     `;
+
+    body.querySelectorAll('.audit-scope-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.auditScope = btn.dataset.scope || 'ALL';
+        state.auditFilter = 'ALL';
+        state.auditLeague = 'ALL';
+        state.selectedDossierId = null;
+        renderBoardroomAuditModal();
+      });
+    });
 
     body.querySelectorAll('.audit-flt-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
