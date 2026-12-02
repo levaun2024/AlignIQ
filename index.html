@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon.png" />
   <link rel="icon" type="image/png" href="icon.png" />
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=15" />
 </head>
 <body>
   <div id="app">
@@ -63,7 +63,7 @@
         <!-- ULTRA-CLEAN TOP BAR -->
         <div class="top-bar">
           <div class="brand-left">
-            <button class="hamburger-btn" onclick="openDrawer()" aria-label="Menu">
+            <button type="button" class="hamburger-btn" onclick="openDrawer()" aria-label="Menu">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
                 <line x1="3" y1="6" x2="21" y2="6"></line>
                 <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -74,15 +74,15 @@
           </div>
           <div class="top-actions">
             <div class="compact-date">
-              <button class="date-arrow" onclick="shiftDate(-1)" aria-label="Previous day">‹</button>
-              <button class="date-label-btn">
+              <button type="button" class="date-arrow" onclick="event.stopPropagation(); shiftDate(-1)" aria-label="Previous day">‹</button>
+              <label class="date-label-btn" for="date-picker" title="Choose date">
                 <span id="date-display">Today</span>
-                <input type="date" id="date-picker" class="date-input-hidden" onchange="onPickDate(this.value)" />
-              </button>
-              <button class="date-arrow" onclick="shiftDate(1)" aria-label="Next day">›</button>
+                <input type="date" id="date-picker" class="date-input-hidden" aria-label="Pick date" onchange="onPickDate(this.value)" />
+              </label>
+              <button type="button" class="date-arrow" onclick="event.stopPropagation(); shiftDate(1)" aria-label="Next day">›</button>
             </div>
-            <button id="today-btn" class="today-chip" style="display:none;" onclick="goToday()">Today</button>
-            <button class="circle-btn" onclick="loadSlate(false)" title="Refresh Slate">↻</button>
+            <button type="button" id="today-btn" class="today-chip" style="display:none;" onclick="event.stopPropagation(); goToday()">Today</button>
+            <button type="button" class="circle-btn" onclick="loadSlate(false)" title="Refresh Slate">↻</button>
           </div>
         </div>
 
@@ -135,13 +135,13 @@
         </div>
       </div>
 
-      <!-- GRADED PICKS & BOARDROOM AUDIT BANNER -->
+      <!-- GRADED PICKS & BOARDROOM AUDIT BANNER (DATE-SCOPED) -->
       <div id="accuracy-banner" onclick="openGradedAuditModal()">
         <div class="acc-left">
-          <strong id="acc-record">Graded Picks: 0–0</strong>
-          <span id="acc-sub">Tap to inspect boardroom dossiers, boxscores &amp; locked odds</span>
+          <strong id="acc-record">Graded Picks (Today): 0–0</strong>
+          <span id="acc-sub">Tap to inspect day dossiers, boxscores &amp; locked odds</span>
         </div>
-        <div class="acc-rate" id="acc-pct">0%</div>
+        <div class="acc-rate" id="acc-pct">—</div>
       </div>
 
       <!-- MAIN FEED -->
@@ -290,6 +290,7 @@
           <button class="tab-btn active" data-tab="odds" onclick="switchTab('odds', this)">Best Odds</button>
           <button class="tab-btn" data-tab="value" onclick="switchTab('value', this)">Value &amp; EV</button>
           <button class="tab-btn" data-tab="props" onclick="switchTab('props', this)">Props</button>
+          <button class="tab-btn" data-tab="scouting" id="tab-scouting-btn" onclick="switchTab('scouting', this)">Scouting</button>
           <button class="tab-btn" data-tab="trends" onclick="switchTab('trends', this)">Model Edge</button>
           <button class="tab-btn" data-tab="gem" onclick="switchTab('gem', this)">Signals</button>
           <button class="tab-btn" data-tab="ros" id="tab-ros-btn" onclick="switchTab('ros', this)">Health</button>
@@ -396,12 +397,13 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="scoring_engine.js?v=2"></script>
-  <script src="app.js?v=15"></script>
+  <script src="player_metrics.js?v=1"></script>
+  <script src="app.js?v=16"></script>
   <script type="module" src="security.js?v=5"></script>
-  <script src="audit_analytics.js?v=5"></script>
+  <script src="audit_analytics.js?v=6"></script>
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=11');
+      navigator.serviceWorker.register('./sw.js?v=12');
     }
   </script>
 </body>
