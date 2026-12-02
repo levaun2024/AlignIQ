@@ -1,9 +1,9 @@
 {
-  "schema_version": "2.1.0",
+  "schema_version": "2.2.0",
   "council_version": "2.0.0",
   "engine_version": "aligniq-v2.0",
-  "run_id": "run-20261201-215412-gh25",
-  "updated_at": "2026-12-01T21:54:21Z",
+  "run_id": "run-20261202-045302-gh26",
+  "updated_at": "2026-12-02T04:53:16Z",
   "report_date": "2026-12-01",
   "signed_off_by": {
     "id": "vp_analytics",
@@ -11,12 +11,12 @@
     "badge": "VP ANALYTICS"
   },
   "qa_publish_approved": true,
-  "record": "139-69-2",
-  "wins": 139,
-  "losses": 69,
+  "record": "195-104-2",
+  "wins": 195,
+  "losses": 104,
   "pushes": 2,
-  "win_rate": 66.83,
-  "sample_size": 208,
+  "win_rate": 65.22,
+  "sample_size": 299,
   "weights": {
     "gem": 10,
     "h2h": 60,
@@ -102,18 +102,18 @@
   },
   "live_60d": {
     "dataset": "live_60d_pregame_locked",
-    "sample_size": 208,
-    "record": "139-69-2",
-    "wins": 139,
-    "losses": 69,
+    "sample_size": 299,
+    "record": "195-104-2",
+    "wins": 195,
+    "losses": 104,
     "pushes": 2,
-    "win_rate_pct": 66.83,
-    "brier_score": 0.2082,
-    "log_loss": 0.6033,
+    "win_rate_pct": 65.22,
+    "brier_score": 0.2108,
+    "log_loss": 0.6095,
     "flat_1u": {
-      "staked_units": 208.0,
-      "profit_units": 33.04,
-      "roi_pct": 15.89
+      "staked_units": 299.0,
+      "profit_units": 48.95,
+      "roi_pct": 16.37
     },
     "priced_ml_only": {
       "games": 66,
@@ -131,92 +131,108 @@
       {
         "tier": "LEAN",
         "range": "50-59%",
-        "games": 97,
-        "wins": 55,
-        "losses": 42,
-        "win_rate_pct": 56.7,
+        "games": 154,
+        "wins": 81,
+        "losses": 73,
+        "win_rate_pct": 52.6,
         "avg_predicted_conf_pct": 54.4,
-        "calibration_error_pct": 2.3,
-        "profit_units": 8.24,
-        "roi_pct": 8.49
+        "calibration_error_pct": -1.8,
+        "profit_units": 0.87,
+        "roi_pct": 0.57
       },
       {
         "tier": "MODERATE",
         "range": "60-69%",
-        "games": 69,
-        "wins": 45,
-        "losses": 24,
-        "win_rate_pct": 65.2,
+        "games": 95,
+        "wins": 68,
+        "losses": 27,
+        "win_rate_pct": 71.6,
         "avg_predicted_conf_pct": 63.8,
-        "calibration_error_pct": 1.4,
-        "profit_units": 7.66,
-        "roi_pct": 11.1
+        "calibration_error_pct": 7.8,
+        "profit_units": 25.57,
+        "roi_pct": 26.91
       },
       {
         "tier": "HIGH",
         "range": "70-74%",
-        "games": 22,
-        "wins": 19,
-        "losses": 3,
-        "win_rate_pct": 86.4,
+        "games": 29,
+        "wins": 25,
+        "losses": 4,
+        "win_rate_pct": 86.2,
         "avg_predicted_conf_pct": 72.1,
-        "calibration_error_pct": 14.3,
-        "profit_units": 9.21,
-        "roi_pct": 41.86
+        "calibration_error_pct": 14.1,
+        "profit_units": 13.66,
+        "roi_pct": 47.12
       },
       {
         "tier": "ELITE",
         "range": "75%+",
-        "games": 20,
-        "wins": 20,
+        "games": 21,
+        "wins": 21,
         "losses": 0,
         "win_rate_pct": 100.0,
-        "avg_predicted_conf_pct": 79.2,
-        "calibration_error_pct": 20.8,
-        "profit_units": 7.94,
-        "roi_pct": 39.7
+        "avg_predicted_conf_pct": 79.3,
+        "calibration_error_pct": 20.7,
+        "profit_units": 8.85,
+        "roi_pct": 42.14
       }
     ],
+    "apex_cohort": {
+      "games": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": 0.0,
+      "profit_units": 0.0,
+      "roi_pct": 0.0,
+      "unanimous_3pillar": {
+        "games": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate_pct": 0.0,
+        "profit_units": 0.0,
+        "roi_pct": 0.0
+      }
+    },
     "factor_attribution": {
       "gem": {
         "label": "Pattern Signals (4-Cipher Gematria)",
-        "directional_games": 63,
-        "even_games": 145,
-        "wins": 33,
-        "losses": 30,
-        "accuracy_pct": 52.38
+        "directional_games": 97,
+        "even_games": 202,
+        "wins": 51,
+        "losses": 46,
+        "accuracy_pct": 52.58
       },
       "h2h": {
         "label": "Market Odds & Consensus Line",
-        "directional_games": 202,
-        "even_games": 6,
-        "wins": 133,
-        "losses": 69,
-        "accuracy_pct": 65.84
+        "directional_games": 288,
+        "even_games": 11,
+        "wins": 189,
+        "losses": 99,
+        "accuracy_pct": 65.62
       },
       "ros": {
         "label": "Form, Rest & Venue Splits",
-        "directional_games": 193,
-        "even_games": 15,
-        "wins": 135,
-        "losses": 58,
-        "accuracy_pct": 69.95
+        "directional_games": 272,
+        "even_games": 27,
+        "wins": 190,
+        "losses": 82,
+        "accuracy_pct": 69.85
       }
     },
     "pillar_consensus": {
       "all_three_agree": {
-        "games": 21,
-        "wins": 15,
-        "losses": 6,
-        "win_rate_pct": 71.43,
+        "games": 38,
+        "wins": 29,
+        "losses": 9,
+        "win_rate_pct": 76.32,
         "profit_units": 0.0,
         "roi_pct": 0.0
       },
       "split_pillars": {
-        "games": 187,
-        "wins": 124,
-        "losses": 63,
-        "win_rate_pct": 66.31,
+        "games": 261,
+        "wins": 166,
+        "losses": 95,
+        "win_rate_pct": 63.6,
         "profit_units": 0.0,
         "roi_pct": 0.0
       }
@@ -231,30 +247,30 @@
         "roi_pct": 25.89
       },
       "non_positive_edge": {
-        "games": 201,
-        "wins": 135,
-        "losses": 66,
-        "win_rate_pct": 67.16,
-        "profit_units": 31.23,
-        "roi_pct": 15.54
+        "games": 292,
+        "wins": 191,
+        "losses": 101,
+        "win_rate_pct": 65.41,
+        "profit_units": 47.14,
+        "roi_pct": 16.14
       }
     },
     "market_role_split": {
       "favorites": {
-        "games": 204,
-        "wins": 136,
-        "losses": 68,
-        "win_rate_pct": 66.67,
-        "profit_units": 31.22,
-        "roi_pct": 15.3
+        "games": 294,
+        "wins": 192,
+        "losses": 102,
+        "win_rate_pct": 65.31,
+        "profit_units": 48.12,
+        "roi_pct": 16.37
       },
       "underdogs": {
-        "games": 4,
+        "games": 5,
         "wins": 3,
-        "losses": 1,
-        "win_rate_pct": 75.0,
-        "profit_units": 1.83,
-        "roi_pct": 45.7
+        "losses": 2,
+        "win_rate_pct": 60.0,
+        "profit_units": 0.83,
+        "roi_pct": 16.56
       }
     },
     "underdog_gate_audit": {
@@ -265,34 +281,44 @@
     },
     "by_league": [
       {
-        "league": "NCAAW",
-        "games": 100,
-        "wins": 64,
-        "losses": 36,
-        "win_rate_pct": 64.0,
-        "profit_units": 22.18,
-        "roi_pct": 22.18,
-        "brier_score": 0.2186
+        "league": "NCAAB",
+        "games": 128,
+        "wins": 88,
+        "losses": 40,
+        "win_rate_pct": 68.75,
+        "profit_units": 22.02,
+        "roi_pct": 17.21,
+        "brier_score": 0.1984
       },
       {
-        "league": "NCAAB",
-        "games": 67,
-        "wins": 49,
-        "losses": 18,
-        "win_rate_pct": 73.13,
-        "profit_units": 8.57,
-        "roi_pct": 12.79,
-        "brier_score": 0.1773
+        "league": "NCAAW",
+        "games": 118,
+        "wins": 76,
+        "losses": 42,
+        "win_rate_pct": 64.41,
+        "profit_units": 27.09,
+        "roi_pct": 22.96,
+        "brier_score": 0.2132
       },
       {
         "league": "NBA",
-        "games": 17,
-        "wins": 10,
+        "games": 23,
+        "wins": 12,
+        "losses": 11,
+        "win_rate_pct": 52.17,
+        "profit_units": -2.35,
+        "roi_pct": -10.21,
+        "brier_score": 0.2545
+      },
+      {
+        "league": "NHL",
+        "games": 14,
+        "wins": 7,
         "losses": 7,
-        "win_rate_pct": 58.82,
-        "profit_units": -0.17,
-        "roi_pct": -0.98,
-        "brier_score": 0.2483
+        "win_rate_pct": 50.0,
+        "profit_units": -1.21,
+        "roi_pct": -8.64,
+        "brier_score": 0.2422
       },
       {
         "league": "NFL",
@@ -303,16 +329,6 @@
         "profit_units": 1.59,
         "roi_pct": 14.49,
         "brier_score": 0.1666
-      },
-      {
-        "league": "NHL",
-        "games": 8,
-        "wins": 4,
-        "losses": 4,
-        "win_rate_pct": 50.0,
-        "profit_units": -0.94,
-        "roi_pct": -11.71,
-        "brier_score": 0.264
       },
       {
         "league": "EPL",
@@ -346,12 +362,12 @@
       },
       {
         "date": "2026-12-01",
-        "games": 8,
-        "wins": 5,
-        "losses": 3,
-        "daily_profit_units": 2.04,
-        "cumulative_profit_units": 33.04,
-        "cumulative_win_rate_pct": 66.83
+        "games": 99,
+        "wins": 61,
+        "losses": 38,
+        "daily_profit_units": 17.95,
+        "cumulative_profit_units": 48.95,
+        "cumulative_win_rate_pct": 65.22
       }
     ]
   },
@@ -370,8 +386,8 @@
   },
   "counts": {
     "total_dossiers": 477,
-    "graded_dossiers": 210,
-    "locked_upcoming": 267
+    "graded_dossiers": 301,
+    "locked_upcoming": 176
   },
   "dossiers": [
     {
@@ -23983,9 +23999,15 @@
         "record": "7-1",
         "home_away_split": "Home 3-0"
       },
-      "status": "LOCKED",
-      "result": null,
-      "final_score": null,
+      "status": "GRADED",
+      "result": "LOSS",
+      "final_score": {
+        "away": 74,
+        "home": 63,
+        "display": "74 - 63",
+        "winner_side": "away",
+        "winner_name": "Duke Blue Devils"
+      },
       "verdict_header": {
         "picked_side": "home",
         "picked_team_name": "Florida Gators",
@@ -24065,11 +24087,82 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "49",
+            "home": "50"
+          },
+          {
+            "label": "Three Point %",
+            "away": "36",
+            "home": "17"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "75",
+            "home": "57"
+          },
+          {
+            "label": "Rebounds",
+            "away": "24",
+            "home": "38"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "4",
+            "home": "11"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "20",
+            "home": "27"
+          },
+          {
+            "label": "Assists",
+            "away": "12",
+            "home": "14"
+          },
+          {
+            "label": "Turnovers",
+            "away": "7",
+            "home": "15"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "7",
+            "home": "15"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Cayden Boozer",
+              "position": "G",
+              "category": "Points",
+              "line": "25"
+            }
+          ],
+          "home": [
+            {
+              "name": "Rueben Chinyelu",
+              "position": "C",
+              "category": "Points",
+              "line": "16"
+            },
+            {
+              "name": "Denzel Aberdeen",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            }
+          ]
         },
         "notes": ""
       },
@@ -24077,9 +24170,13 @@
         "pregame_thesis": "Pre-game model projected Florida Gators over Duke Blue Devils at 58% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form & Rest (30.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Pre-game pick is locked immutably and awaiting final score and ESPN boxscore ingestion.",
-        "decisive_boxscore_drivers": [],
-        "quant_calibration_impact": "Pending final grade before entering Dr. Priya Nair's 60-day calibration ledger."
+        "outcome_analysis": "Projection missed: Duke Blue Devils prevailed (74 - 63) against the 58% model call on Florida Gators. Decisive boxscore swings: Duke won Turnovers (7 vs 15); Duke won Total Turnovers (7 vs 15); Duke won Three Point % (36 vs 17).",
+        "decisive_boxscore_drivers": [
+          "Duke won Turnovers (7 vs 15)",
+          "Duke won Total Turnovers (7 vs 15)",
+          "Duke won Three Point % (36 vs 17)"
+        ],
+        "quant_calibration_impact": "Dissenting pillar(s) (Pattern Signals (10.0% wt)) correctly flagged the upset risk; Dr. Priya Nair logged this game into the 60-day factor attribution ledger."
       },
       "verified_sources": [
         {
@@ -24117,9 +24214,15 @@
         "record": "7-1",
         "home_away_split": "Home 5-0"
       },
-      "status": "LOCKED",
-      "result": null,
-      "final_score": null,
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 68,
+        "home": 69,
+        "display": "68 - 69",
+        "winner_side": "home",
+        "winner_name": "San Diego Toreros"
+      },
       "verdict_header": {
         "picked_side": "home",
         "picked_team_name": "San Diego Toreros",
@@ -24199,11 +24302,100 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "44",
+            "home": "39"
+          },
+          {
+            "label": "Three Point %",
+            "away": "44",
+            "home": "6"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "68",
+            "home": "80"
+          },
+          {
+            "label": "Rebounds",
+            "away": "28",
+            "home": "38"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "6",
+            "home": "14"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "22",
+            "home": "24"
+          },
+          {
+            "label": "Assists",
+            "away": "18",
+            "home": "12"
+          },
+          {
+            "label": "Turnovers",
+            "away": "13",
+            "home": "11"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "1"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "13",
+            "home": "11"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Marcus Adams Jr.",
+              "position": "F",
+              "category": "Points",
+              "line": "19"
+            },
+            {
+              "name": "Isaiah Kerr",
+              "position": "G",
+              "category": "Assists",
+              "line": "6"
+            },
+            {
+              "name": "Manie Joses",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "8"
+            }
+          ],
+          "home": [
+            {
+              "name": "Marqui Worthy Jr.",
+              "position": "G",
+              "category": "Points",
+              "line": "15"
+            },
+            {
+              "name": "Davion Hill",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            },
+            {
+              "name": "Sekou Konneh",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "9"
+            }
+          ]
         },
         "notes": ""
       },
@@ -24211,9 +24403,13 @@
         "pregame_thesis": "Pre-game model projected San Diego Toreros over Hawai'i Rainbow Warriors at 61% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form & Rest (30.0% wt), Pattern Signals (10.0% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Pre-game pick is locked immutably and awaiting final score and ESPN boxscore ingestion.",
-        "decisive_boxscore_drivers": [],
-        "quant_calibration_impact": "Pending final grade before entering Dr. Priya Nair's 60-day calibration ledger."
+        "outcome_analysis": "Thesis validated: San Diego Toreros won (68 - 69). Decisive boxscore swings: San Diego won Offensive Rebounds (14 vs 6); San Diego won Rebounds (38 vs 28); San Diego won Turnovers (11 vs 13).",
+        "decisive_boxscore_drivers": [
+          "San Diego won Offensive Rebounds (14 vs 6)",
+          "San Diego won Rebounds (38 vs 28)",
+          "San Diego won Turnovers (11 vs 13)"
+        ],
+        "quant_calibration_impact": "Unanimous 3-pillar alignment converted cleanly; reinforces current league weight balance."
       },
       "verified_sources": [
         {
@@ -24251,9 +24447,15 @@
         "record": "7-2",
         "home_away_split": "Home 6-0"
       },
-      "status": "LOCKED",
-      "result": null,
-      "final_score": null,
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 71,
+        "home": 81,
+        "display": "71 - 81",
+        "winner_side": "home",
+        "winner_name": "Saint Mary's Gaels"
+      },
       "verdict_header": {
         "picked_side": "home",
         "picked_team_name": "Saint Mary's Gaels",
@@ -24333,11 +24535,94 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "52",
+            "home": "55"
+          },
+          {
+            "label": "Three Point %",
+            "away": "39",
+            "home": "43"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "86",
+            "home": "73"
+          },
+          {
+            "label": "Rebounds",
+            "away": "32",
+            "home": "22"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "13",
+            "home": "7"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "19",
+            "home": "15"
+          },
+          {
+            "label": "Assists",
+            "away": "10",
+            "home": "19"
+          },
+          {
+            "label": "Turnovers",
+            "away": "15",
+            "home": "11"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "15",
+            "home": "11"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Justin Moore",
+              "position": "G",
+              "category": "Points",
+              "line": "31"
+            },
+            {
+              "name": "Riley Dunn",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "7"
+            }
+          ],
+          "home": [
+            {
+              "name": "Mantas Juzenas",
+              "position": "G",
+              "category": "Points",
+              "line": "26"
+            },
+            {
+              "name": "Darius Bivins",
+              "position": "G",
+              "category": "Assists",
+              "line": "7"
+            },
+            {
+              "name": "Vangelis Zougris",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "5"
+            }
+          ]
         },
         "notes": ""
       },
@@ -24345,9 +24630,13 @@
         "pregame_thesis": "Pre-game model projected Saint Mary's Gaels over Hofstra Pride at 68% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form & Rest (30.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Pre-game pick is locked immutably and awaiting final score and ESPN boxscore ingestion.",
-        "decisive_boxscore_drivers": [],
-        "quant_calibration_impact": "Pending final grade before entering Dr. Priya Nair's 60-day calibration ledger."
+        "outcome_analysis": "Thesis validated: Saint Mary's Gaels won (71 - 81). Decisive boxscore swings: Saint Mary's won Assists (19 vs 10); Saint Mary's won Turnovers (11 vs 15); Saint Mary's won Total Turnovers (11 vs 15).",
+        "decisive_boxscore_drivers": [
+          "Saint Mary's won Assists (19 vs 10)",
+          "Saint Mary's won Turnovers (11 vs 15)",
+          "Saint Mary's won Total Turnovers (11 vs 15)"
+        ],
+        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form & Rest (30.0% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
@@ -24385,9 +24674,15 @@
         "record": "9-10",
         "home_away_split": "Home 5-5"
       },
-      "status": "LOCKED",
-      "result": null,
-      "final_score": null,
+      "status": "GRADED",
+      "result": "LOSS",
+      "final_score": {
+        "away": 104,
+        "home": 94,
+        "display": "104 - 94",
+        "winner_side": "away",
+        "winner_name": "LA Clippers"
+      },
       "verdict_header": {
         "picked_side": "home",
         "picked_team_name": "Phoenix Suns",
@@ -24467,11 +24762,100 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "45",
+            "home": "44"
+          },
+          {
+            "label": "Three Point %",
+            "away": "50",
+            "home": "31"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "80",
+            "home": "59"
+          },
+          {
+            "label": "Rebounds",
+            "away": "39",
+            "home": "43"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "9",
+            "home": "11"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "30",
+            "home": "32"
+          },
+          {
+            "label": "Assists",
+            "away": "26",
+            "home": "20"
+          },
+          {
+            "label": "Turnovers",
+            "away": "12",
+            "home": "16"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "3",
+            "home": "1"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "15",
+            "home": "17"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Darius Garland",
+              "position": "G",
+              "category": "Points",
+              "line": "28"
+            },
+            {
+              "name": "Brandon Ingram",
+              "position": "F",
+              "category": "Assists",
+              "line": "9"
+            },
+            {
+              "name": "Kris Dunn",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "7"
+            }
+          ],
+          "home": [
+            {
+              "name": "Dillon Brooks",
+              "position": "F",
+              "category": "Points",
+              "line": "25"
+            },
+            {
+              "name": "Devin Booker",
+              "position": "G",
+              "category": "Assists",
+              "line": "6"
+            },
+            {
+              "name": "Khaman Maluach",
+              "position": "C",
+              "category": "Rebounds",
+              "line": "9"
+            }
+          ]
         },
         "notes": ""
       },
@@ -24479,9 +24863,13 @@
         "pregame_thesis": "Pre-game model projected Phoenix Suns over LA Clippers at 63% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form & Rest (30.0% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Pre-game pick is locked immutably and awaiting final score and ESPN boxscore ingestion.",
-        "decisive_boxscore_drivers": [],
-        "quant_calibration_impact": "Pending final grade before entering Dr. Priya Nair's 60-day calibration ledger."
+        "outcome_analysis": "Projection missed: LA Clippers prevailed (104 - 94) against the 63% model call on Phoenix Suns. Decisive boxscore swings: Clippers won Three Point % (50 vs 31); Clippers won Free Throw % (80 vs 59); Clippers won Turnovers (12 vs 16).",
+        "decisive_boxscore_drivers": [
+          "Clippers won Three Point % (50 vs 31)",
+          "Clippers won Free Throw % (80 vs 59)",
+          "Clippers won Turnovers (12 vs 16)"
+        ],
+        "quant_calibration_impact": "High-variance upset against unanimous 63% projection; adds calibration penalty to NBA Brier score."
       },
       "verified_sources": [
         {

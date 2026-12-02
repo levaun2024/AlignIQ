@@ -8,14 +8,14 @@
     "badge": "CHIEF OF STAFF"
   },
   "last_run": {
-    "run_id": "run-20261201-215412-gh25",
+    "run_id": "run-20261202-045302-gh26",
     "status": "PUBLISHED",
     "publish_approved": true,
     "dry_run": false,
-    "force_backtest": false,
-    "started_at": "2026-12-01T21:54:12Z",
-    "finished_at": "2026-12-01T21:54:21Z",
-    "total_duration_ms": 8420,
+    "force_backtest": true,
+    "started_at": "2026-12-02T04:53:02Z",
+    "finished_at": "2026-12-02T04:53:16Z",
+    "total_duration_ms": 14314,
     "error": null
   },
   "platform_health": {
@@ -45,8 +45,8 @@
       "owner": "Marcus Vance (CHIEF OF STAFF)",
       "status": "OK",
       "attempts": 1,
-      "duration_ms": 18,
-      "completed_at": "2026-12-01T21:54:12Z",
+      "duration_ms": 17,
+      "completed_at": "2026-12-02T04:53:02Z",
       "error": null
     },
     {
@@ -55,8 +55,8 @@
       "owner": "Sam Reyes (DATA WORKER) -> Derrick Cole (DATA SUPERVISOR)",
       "status": "OK",
       "attempts": 1,
-      "duration_ms": 7813,
-      "completed_at": "2026-12-01T21:54:20Z",
+      "duration_ms": 8972,
+      "completed_at": "2026-12-02T04:53:11Z",
       "error": null
     },
     {
@@ -65,8 +65,8 @@
       "owner": "Dr. Priya Nair (LEAD QUANT)",
       "status": "OK",
       "attempts": 1,
-      "duration_ms": 117,
-      "completed_at": "2026-12-01T21:54:20Z",
+      "duration_ms": 4899,
+      "completed_at": "2026-12-02T04:53:15Z",
       "error": null
     },
     {
@@ -75,8 +75,8 @@
       "owner": "Nadia Okafor / Tomas Lind / Devon Brooks / Sora Takahashi / Julian Hayes",
       "status": "OK",
       "attempts": 1,
-      "duration_ms": 324,
-      "completed_at": "2026-12-01T21:54:21Z",
+      "duration_ms": 251,
+      "completed_at": "2026-12-02T04:53:16Z",
       "error": null
     },
     {
@@ -85,8 +85,8 @@
       "owner": "Claire Mercer (QA CRITIC) -> Elena Rostova (VP ANALYTICS)",
       "status": "OK",
       "attempts": 1,
-      "duration_ms": 66,
-      "completed_at": "2026-12-01T21:54:21Z",
+      "duration_ms": 88,
+      "completed_at": "2026-12-02T04:53:16Z",
       "error": null
     },
     {
@@ -95,8 +95,8 @@
       "owner": "Marcus Vance (CHIEF OF STAFF)",
       "status": "OK",
       "attempts": 1,
-      "duration_ms": 82,
-      "completed_at": "2026-12-01T21:54:21Z",
+      "duration_ms": 87,
+      "completed_at": "2026-12-02T04:53:16Z",
       "error": null
     }
   ],
@@ -106,35 +106,35 @@
       "to": "Marcus Vance (CHIEF OF STAFF)",
       "artifact": "owner_approvals.json + baseline history snapshot",
       "status": "OK",
-      "at": "2026-12-01T21:54:12Z"
+      "at": "2026-12-02T04:53:02Z"
     },
     {
       "from": "Sam Reyes (DATA WORKER)",
       "to": "Derrick Cole (DATA SUPERVISOR)",
       "artifact": "history_doc (477 games)",
       "status": "PASS",
-      "at": "2026-12-01T21:54:20Z"
+      "at": "2026-12-02T04:53:11Z"
     },
     {
       "from": "Derrick Cole (DATA SUPERVISOR)",
       "to": "Dr. Priya Nair (LEAD QUANT)",
       "artifact": "validated archive -> backtest_report + calibration + proposals",
       "status": "PASS",
-      "at": "2026-12-01T21:54:20Z"
+      "at": "2026-12-02T04:53:15Z"
     },
     {
       "from": "Operations & Governance Layer",
       "to": "Claire Mercer (QA CRITIC)",
       "artifact": "finops + sre + engineering + ux + governance audits",
       "status": "PASS",
-      "at": "2026-12-01T21:54:21Z"
+      "at": "2026-12-02T04:53:16Z"
     },
     {
       "from": "Claire Mercer (QA CRITIC)",
       "to": "Elena Rostova (VP ANALYTICS)",
       "artifact": "certified dossiers (477)",
       "status": "PASS",
-      "at": "2026-12-01T21:54:21Z"
+      "at": "2026-12-02T04:53:16Z"
     }
   ],
   "qa_verdict": {
@@ -145,7 +145,7 @@
     },
     "status": "PASS",
     "publish_approved": true,
-    "executed_at": "2026-12-01T21:54:21Z",
+    "executed_at": "2026-12-02T04:53:16Z",
     "critic_refiner_passes": 1,
     "metrics": {
       "input_games": 477,
@@ -171,7 +171,7 @@
       "badge": "SECURITY & GOV"
     },
     "status": "PASS",
-    "executed_at": "2026-12-01T21:54:21Z",
+    "executed_at": "2026-12-02T04:53:16Z",
     "checks": {
       "zero_secret_leaks": true,
       "locked_pick_immutability": true,
