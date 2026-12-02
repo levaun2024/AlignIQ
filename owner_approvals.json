@@ -48,9 +48,107 @@
       "qa_transcript": [],
       "decided_by": "levaun2024@gmail.com",
       "decided_at": "2026-12-02T18:48:02.855Z"
+    },
+    "sug-calib-NBA-2026-12": {
+      "proposal_id": "sug-calib-NBA-2026-12",
+      "title": "Tighten NBA Injury & L5 Form Sensitivity (56.1% WR / 41 games)",
+      "decision": "APPROVED",
+      "archived": true,
+      "note": "Approved as proposed by CEO.",
+      "category": "RUNTIME_TUNABLE",
+      "lane": "Algorithm Shift",
+      "owner_agent": "Dr. Priya Nair (LEAD QUANT)",
+      "league": "NBA",
+      "proposed_weights": {
+        "gem": 8,
+        "h2h": 60,
+        "ros": 32
+      },
+      "parameter_patch": {
+        "league": "NBA",
+        "weights": {
+          "gem": 8,
+          "h2h": 60,
+          "ros": 32
+        },
+        "runtime_tunables": {
+          "injury_out_penalty": 3,
+          "injury_cap": 12,
+          "l5_weight": 0.25
+        }
+      },
+      "original_proposal": {
+        "title": "Tighten NBA Injury & L5 Form Sensitivity (56.1% WR / 41 games)",
+        "rationale": "NBA trails overall pace (Brier 0.2468, ROI +7.10%). Raises NBA Form/Rest weight to 32%, increases OUT injury deduction to 3.0 pts (cap 12.0), and sets L5 momentum weight to 25%.",
+        "parameter_patch": {
+          "league": "NBA",
+          "weights": {
+            "gem": 8,
+            "h2h": 60,
+            "ros": 32
+          },
+          "runtime_tunables": {
+            "injury_out_penalty": 3,
+            "injury_cap": 12,
+            "l5_weight": 0.25
+          }
+        }
+      },
+      "qa_transcript": [],
+      "decided_by": "levaun2024@gmail.com",
+      "decided_at": "2026-12-02T18:48:14.488Z"
     }
   },
   "history": [
+    {
+      "proposal_id": "sug-calib-NBA-2026-12",
+      "title": "Tighten NBA Injury & L5 Form Sensitivity (56.1% WR / 41 games)",
+      "decision": "APPROVED",
+      "archived": true,
+      "note": "Approved as proposed by CEO.",
+      "category": "RUNTIME_TUNABLE",
+      "lane": "Algorithm Shift",
+      "owner_agent": "Dr. Priya Nair (LEAD QUANT)",
+      "league": "NBA",
+      "proposed_weights": {
+        "gem": 8,
+        "h2h": 60,
+        "ros": 32
+      },
+      "parameter_patch": {
+        "league": "NBA",
+        "weights": {
+          "gem": 8,
+          "h2h": 60,
+          "ros": 32
+        },
+        "runtime_tunables": {
+          "injury_out_penalty": 3,
+          "injury_cap": 12,
+          "l5_weight": 0.25
+        }
+      },
+      "original_proposal": {
+        "title": "Tighten NBA Injury & L5 Form Sensitivity (56.1% WR / 41 games)",
+        "rationale": "NBA trails overall pace (Brier 0.2468, ROI +7.10%). Raises NBA Form/Rest weight to 32%, increases OUT injury deduction to 3.0 pts (cap 12.0), and sets L5 momentum weight to 25%.",
+        "parameter_patch": {
+          "league": "NBA",
+          "weights": {
+            "gem": 8,
+            "h2h": 60,
+            "ros": 32
+          },
+          "runtime_tunables": {
+            "injury_out_penalty": 3,
+            "injury_cap": 12,
+            "l5_weight": 0.25
+          }
+        }
+      },
+      "qa_transcript": [],
+      "decided_by": "levaun2024@gmail.com",
+      "decided_at": "2026-12-02T18:48:14.488Z"
+    },
     {
       "proposal_id": "sug-algo-watch-NCAAF-2026-12",
       "title": "Walk-Forward Shift Option (NCAAF): 8/68/24 -> 4/64/32",
@@ -140,5 +238,5 @@
       "decided_at": "2026-11-29T08:32:03.239Z"
     }
   ],
-  "updated_at": "2026-12-02T18:48:02.855Z"
+  "updated_at": "2026-12-02T18:48:14.488Z"
 }
