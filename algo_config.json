@@ -1,7 +1,7 @@
 {
-  "schema_version": "2.0.0",
-  "engine_version": "aligniq-v2.0",
-  "updated_at": "2026-11-28T08:05:45.183328+00:00",
+  "schema_version": "2.1.0",
+  "engine_version": "aligniq-v2.1",
+  "updated_at": "2026-12-02T15:30:00.000000+00:00",
   "weights": {
     "gem": 10,
     "h2h": 60,
@@ -29,6 +29,11 @@
       "ros": 30
     },
     "UFC": {
+      "gem": 10,
+      "h2h": 60,
+      "ros": 30
+    },
+    "PFL": {
       "gem": 10,
       "h2h": 60,
       "ros": 30
@@ -78,6 +83,16 @@
       "h2h": 68,
       "ros": 24
     }
+  },
+  "runtime_tunables": {
+    "l5_weight": 0.2,
+    "injury_out_penalty": 2.5,
+    "injury_cap": 10.0,
+    "b2b_penalty": 6.5,
+    "apex_threshold": 85
+  },
+  "ui_overrides": {
+    "default_filter": "all"
   },
   "applied_approval_ids": [],
   "weight_changelog": []

@@ -1,9 +1,11 @@
-// player_metrics.js — AlignIQ Team, Individual Player & Combat Fighter Scouting Engine (v1.0)
+// player_metrics.js — AlignIQ Team, Individual Player & Combat Fighter Scouting Engine (v1.1)
 // 100% 0-Odds-API-Credit architecture powered by public ESPN Site/Web v3 & MLB Stats API endpoints.
 // Renders PLV-style letter grades, diverging split bars with delta arrows, Chart.js radars,
-// MLB strike-zone/movement SVGs, and UFC/PFL/Boxing Fighter Scout Cards.
+// MLB strike-zone/movement SVGs, L5 momentum badges, and UFC/PFL/Boxing/BKFC Fighter Scout Cards.
 (function (global) {
   'use strict';
+
+  const COMBAT_LEAGUES = new Set(['UFC', 'PFL', 'BOXING', 'BKFC']);
 
   const cache = {
     teamStats: new Map(),
@@ -116,10 +118,62 @@
     }
   }
 
+  // --- L5 FORM & ROSTER STATUS HELPERS ---
+
+  function extractSummaryL5Badge(summary, game, side) {
+    const team = side === 'home' ? game.home : game.away;
+    const blocks = Array.isArray(summary?.lastFiveGames) ? summary.lastFiveGames : [];
+    const match = blocks.find((b) => {
+      const tid = String(b.team?.id || '');
+      const tabbr = String(b.team?.abbreviation || '').toUpperCase();
+      return (team.id && tid === String(team.id)) || (team.abbr && tabbr === team.abbr);
+    });
+
+    if (!match || !Array.isArray(match.events) || !match.events.length) {
+      return '';
+    }
+
+    const evs = match.events.slice(0, 5);
+    let wins = 0;
+    let losses = 0;
+    const seq = [];
+
+    evs.forEach((ev) => {
+      const r = String(ev.gameResult || '').toUpperCase();
+      if (r === 'W') {
+        wins += 1;
+        seq.push('W');
+      } else if (r === 'L') {
+        losses += 1;
+        seq.push('L');
+      } else if (r) {
+        seq.push(r);
+      }
+    });
+
+    const total = wins + losses;
+    if (!total) return '';
+    const pct = wins / total;
+    const tagCls = pct >= 0.6 ? 'ok' : pct >= 0.4 ? 'q' : 'out';
+    return `<span class="status-tag ${tagCls}" title="Last ${evs.length}: ${esc(seq.join('-'))}">L${evs.length} ${wins}-${losses}</span>`;
+  }
+
+  function renderPlayerAvailabilityPill(statusStr) {
+    const raw = String(statusStr || 'Active').trim();
+    const low = raw.toLowerCase();
+    if (/out|ir|suspend|injured reserve|pup/.test(low)) {
+      return `<span class="status-tag out">${esc(raw)}</span>`;
+    }
+    if (/quest|doubt|day-to-day|gtd/.test(low)) {
+      return `<span class="status-tag q">${esc(raw)}</span>`;
+    }
+    return `<span class="status-tag ok">Active</span>`;
+  }
+
   // --- ZERO-CREDIT ESPN & MLB STATS API FETCHERS ---
 
   async function fetchTeamStatistics(game, teamId) {
-    if (!teamId || game.isCombat) return null;
+    if (!teamId || game.isCombat || COMBAT_LEAGUES.has(game.league)) return null;
     const key = `${game.sport}:${game.espnLeague}:${teamId}`;
     if (cache.teamStats.has(key)) return cache.teamStats.get(key);
     const url = `https://site.api.espn.com/apis/site/v2/sports/${game.sport}/${game.espnLeague}/teams/${teamId}/statistics`;
@@ -129,7 +183,7 @@
   }
 
   async function fetchTeamRoster(game, teamId) {
-    if (!teamId || game.isCombat) return [];
+    if (!teamId || game.isCombat || COMBAT_LEAGUES.has(game.league)) return [];
     const key = `${game.sport}:${game.espnLeague}:${teamId}`;
     if (cache.roster.has(key)) return cache.roster.get(key);
 
@@ -138,14 +192,36 @@
     const players = [];
     const seen = new Set();
 
+    // Build injury lookup from game summary if available
+    const injByPlayer = new Map();
+    const sumInjGroups = Array.isArray(state.summary?.injuries) ? state.summary.injuries : [];
+    sumInjGroups.forEach((grp) => {
+      (grp.injuries || []).forEach((inj) => {
+        const aid = String(inj.athlete?.id || '');
+        const aname = String(inj.athlete?.displayName || '').toLowerCase();
+        const st = String(inj.status || inj.type?.description || '').trim();
+        if (aid && st) injByPlayer.set(aid, st);
+        if (aname && st) injByPlayer.set(aname, st);
+      });
+    });
+
     const pushAthlete = (a, groupLabel = '') => {
       if (!a || !a.id) return;
       const id = String(a.id);
       if (seen.has(id)) return;
       seen.add(id);
+      const fullName = a.fullName || a.displayName || a.shortName || 'Player';
+      const injStatus =
+        injByPlayer.get(id) ||
+        injByPlayer.get(fullName.toLowerCase()) ||
+        (Array.isArray(a.injuries) && a.injuries[0]?.status) ||
+        a.status?.name ||
+        a.status?.type ||
+        'Active';
+
       players.push({
         id,
-        name: a.fullName || a.displayName || a.shortName || 'Player',
+        name: fullName,
         shortName: a.shortName || a.displayName || 'Player',
         jersey: a.jersey ? `#${a.jersey}` : '',
         position: a.position?.abbreviation || a.position?.name || groupLabel || '',
@@ -154,7 +230,7 @@
         weight: a.displayWeight || '',
         age: a.age || '',
         experience: a.experience?.years !== undefined ? `${a.experience.years} yr` : '',
-        status: a.status?.type || a.status?.name || 'Active',
+        status: String(injStatus || 'Active'),
         group: groupLabel
       });
     };
@@ -485,7 +561,7 @@
   function renderMlbMovementSvg(pitches) {
     const cx = 85;
     const cy = 85;
-    const scale = 2.6; // 24" -> ~62px
+    const scale = 2.6;
     const dots = pitches
       .filter((p) => p.hb !== null && p.ivb !== null)
       .slice(0, 65)
@@ -574,7 +650,16 @@
     const om = oppFlat.map;
     const winPct = team.overallPct !== null ? team.overallPct * 100 : 50;
     const splitPct = team.splitPct !== null ? team.splitPct * 100 : winPct;
-    const formScore = clamp(Math.round(winPct * 0.65 + splitPct * 0.35 + (side === 'home' ? 3 : 0) - ((side === 'home' ? game.homeB2b : game.awayB2b) ? 8 : 0)), 18, 98);
+    const formScore = clamp(
+      Math.round(
+        winPct * 0.65 +
+          splitPct * 0.35 +
+          (side === 'home' ? 3 : 0) -
+          ((side === 'home' ? game.homeB2b : game.awayB2b) ? 8 : 0)
+      ),
+      18,
+      98
+    );
 
     const sport = game.sport;
     if (sport === 'basketball') {
@@ -1065,17 +1150,17 @@
     return { rows, lhbTotal, rhbTotal, total };
   }
 
-  // --- COMBAT SPORTS (UFC, PFL, BOXING) FIGHTER SCOUTING ---
+  // --- COMBAT SPORTS (UFC, PFL, BOXING, BKFC) FIGHTER SCOUTING ---
 
   async function renderCombatScouting(body, game) {
     const fighter = state.side === 'home' ? game.home : game.away;
     const opp = state.side === 'home' ? game.away : game.home;
-    const isBoxing = game.league === 'BOXING';
+    const isBoxing = game.league === 'BOXING' || game.league === 'BKFC';
 
     body.innerHTML = renderScoutControls(game, true) + '<div class="empty-card">Loading fighter scouting metrics &amp; tale of the tape...</div>';
 
     let athOverview = null;
-    if (!isBoxing && fighter.id) {
+    if (!isBoxing && fighter.id && game.espnLeague) {
       const bundle = await fetchAthleteBundle(game, fighter.id);
       athOverview = bundle.overview;
     }
@@ -1131,7 +1216,7 @@
 
     const primaryStats = isBoxing
       ? [
-          { label: 'LEAGUE', value: 'BOXING' },
+          { label: 'LEAGUE', value: game.league },
           { label: 'RECORD', value: fighter.record || 'Pro' },
           { label: 'BEST ML', value: (state.side === 'home' ? game.bestHome?.ml : game.bestAway?.ml) ? fmtMlLocal(state.side === 'home' ? game.bestHome.ml : game.bestAway.ml) : '—' },
           { label: 'FAIR %', value: `${fairProb.toFixed(1)}%` },
@@ -1285,6 +1370,7 @@
     const team = state.side === 'home' ? game.home : game.away;
     const opp = state.side === 'home' ? game.away : game.home;
     const isB2b = state.side === 'home' ? game.homeB2b : game.awayB2b;
+    const l5Badge = extractSummaryL5Badge(state.summary, game, state.side);
 
     body.innerHTML = renderScoutControls(game, false) + `<div class="empty-card">Loading live ${esc(team.name)} metrics &amp; league splits...</div>`;
 
@@ -1317,7 +1403,10 @@
               <div class="scout-meta">${esc(game.league)} · ${esc(team.record)}${team.split ? ' · ' + esc(team.split) : ''}${isB2b ? ' · B2B' : ''}</div>
             </div>
           </div>
-          <button type="button" class="mini-btn saved" onclick="window.AlignIQScouting.setView('players')">Roster →</button>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            ${l5Badge}
+            <button type="button" class="mini-btn saved" onclick="window.AlignIQScouting.setView('players')">Roster →</button>
+          </div>
         </div>
 
         <div class="plv-card">
@@ -1377,12 +1466,13 @@
 
   async function renderRosterView(body, game) {
     const team = state.side === 'home' ? game.home : game.away;
+    const l5Badge = extractSummaryL5Badge(state.summary, game, state.side);
     body.innerHTML = renderScoutControls(game, false) + `<div class="empty-card">Loading ${esc(team.name)} active roster...</div>`;
 
     const roster = await fetchTeamRoster(game, team.id);
     const q = state.rosterQuery.trim().toLowerCase();
     const filtered = q
-      ? roster.filter((p) => `${p.name} ${p.position} ${p.jersey}`.toLowerCase().includes(q))
+      ? roster.filter((p) => `${p.name} ${p.position} ${p.jersey} ${p.status}`.toLowerCase().includes(q))
       : roster;
 
     body.innerHTML = `
@@ -1392,13 +1482,16 @@
         <div class="dossier-card">
           <div class="dossier-card-title">
             <span>${esc(team.name)} Active Roster (${filtered.length})</span>
-            <span style="font-size:10px;color:var(--blue);">Tap any player for PLV Scout Card</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${l5Badge}
+              <span style="font-size:10px;color:var(--blue);">Tap player for PLV Card</span>
+            </div>
           </div>
           <input
             type="search"
             class="form-input"
             style="height:34px;font-size:12px;"
-            placeholder="Filter players by name or position..."
+            placeholder="Filter players by name, position, or status..."
             value="${esc(state.rosterQuery)}"
             oninput="window.AlignIQScouting.filterRoster(this.value)"
           />
@@ -1408,7 +1501,7 @@
                 <tr>
                   <th>Player</th>
                   <th>Pos</th>
-                  <th style="text-align:right;">Size</th>
+                  <th style="text-align:right;">Status</th>
                   <th style="text-align:right;">Action</th>
                 </tr>
               </thead>
@@ -1430,7 +1523,7 @@
                               </div>
                             </td>
                             <td><span class="mini-pill">${esc(p.position || '—')}</span></td>
-                            <td style="text-align:right;color:var(--text-muted);font-size:10.5px;">${esc([p.height, p.weight].filter(Boolean).join(' · ') || '—')}</td>
+                            <td style="text-align:right;">${renderPlayerAvailabilityPill(p.status)}</td>
                             <td style="text-align:right;"><span class="decode-link">Scout →</span></td>
                           </tr>`
                         )
@@ -1447,6 +1540,7 @@
 
   async function renderPlayerScoutCard(body, game, player) {
     const team = state.side === 'home' ? game.home : game.away;
+    const teamL5Badge = extractSummaryL5Badge(state.summary, game, state.side);
     body.innerHTML =
       renderScoutControls(game, false) +
       `<div class="empty-card">Building PLV-style scout card for ${esc(player.name)} (0 Odds API credits)...</div>`;
@@ -1460,7 +1554,7 @@
     const gl = extractRecentGameLog(bundle.gamelog || {});
     const sp = extractSplitsComparison(bundle.splits || {});
 
-    // Special MLB Pitcher Live Pitch-Level Card (Matches PLV Reference Architecture)
+    // Special MLB Pitcher Live Pitch-Level Card
     if (mlbPitches && mlbPitches.length) {
       const pitchSummary = summarizeMlbPitches(mlbPitches);
       const primary = pitchSummary.rows[0];
@@ -1495,7 +1589,7 @@
       body.innerHTML = `
         <div style="display:flex;flex-direction:column;gap:11px;font-size:12px;">
           ${renderScoutControls(game, false)}
-          <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
             <button type="button" class="mini-btn" onclick="window.AlignIQScouting.setView('players')">← Back to ${esc(team.abbr)} Roster</button>
             <span class="status-tag ok">MLB Live Pitch Feed</span>
           </div>
@@ -1508,6 +1602,7 @@
                 <div class="scout-meta">${esc(team.name)} · ${esc(player.position || 'P')} · ${esc([player.height, player.weight].filter(Boolean).join(' · '))}</div>
               </div>
             </div>
+            ${teamL5Badge}
           </div>
 
           <div class="plv-card">
@@ -1574,7 +1669,7 @@
       return;
     }
 
-    // Standard Multi-Sport Individual Player PLV-Style Card (NBA, NFL, NHL, NCAAB, MLB Hitters/Offseason, EPL, MLS)
+    // Standard Multi-Sport Individual Player PLV-Style Card
     const pairs = ov.pairs;
     const byKey = ov.byKey;
 
@@ -1588,9 +1683,7 @@
     const g1 = getVal(['pts', 'avgPoints', 'yds', 'passingYards', 'g', 'avg', 'ops']) || pairs[0];
     const g2 = getVal(['fg%', 'cmp%', 's%', 'obp', 'slg', 'sv%', 'era']) || pairs[1];
     const g3 = getVal(['ast', 'reb', 'td', 'a', 'hr', 'so', 'k', 'tkl']) || pairs[2];
-    const g4 = getVal(['+/-', 'rtg', 'qbr', 'whip', 'per', 'min', 'toi']) || pairs[3];
 
-    // Derive transparent 0-100 ratings from live season metrics + recent game log delta
     const s1 = clamp(Math.round(58 + (g1?.val ? Math.min(34, Math.log10(Math.abs(g1.val) + 1) * 18) : 6)), 35, 95);
     const s2 = clamp(Math.round(g2?.val !== null && g2?.val !== undefined ? (g2.val <= 1 ? g2.val * 140 : g2.val <= 100 ? g2.val * 1.35 : 70) : 62), 35, 95);
     const s3 = clamp(Math.round(54 + (g3?.val ? Math.min(36, Math.log10(Math.abs(g3.val) + 1) * 20) : 8)), 35, 94);
@@ -1615,7 +1708,6 @@
       { label: sportGradeLabels[3], score: s4, sub: gl.rows.length ? `L${gl.rows.length} Log` : 'Trend' }
     ];
 
-    // Build diverging splits (vs LHP/RHP for MLB, or Home vs Away for all other sports)
     const leftSplit = sp.vsLeft || sp.homeRow;
     const rightSplit = sp.vsRight || sp.awayRow;
     const leftTitle = sp.vsLeft ? 'vs Left' : 'Home';
@@ -1650,12 +1742,23 @@
       ? radarPairs.map((p, idx) => clamp(Math.round(52 + (p.val ? Math.min(40, Math.log10(Math.abs(p.val) + 1.2) * 22) : 10) - idx * 2), 30, 96))
       : [s1, s2, s3, s4, 65, 68];
 
+    const logSparkBadges = gl.rows
+      .slice(0, 5)
+      .map((r) => {
+        const isW = String(r.result).toUpperCase() === 'W';
+        return `<span class="status-tag ${isW ? 'ok' : 'out'}" title="${esc(r.opp)} (${esc(r.score)})">${esc(r.result || '—')}</span>`;
+      })
+      .join(' ');
+
     body.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:11px;font-size:12px;">
         ${renderScoutControls(game, false)}
-        <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
           <button type="button" class="mini-btn" onclick="window.AlignIQScouting.setView('players')">← Back to ${esc(team.abbr)} Roster</button>
-          <span class="status-tag info">ESPN Live Stats</span>
+          <div style="display:flex;align-items:center;gap:5px;">
+            ${renderPlayerAvailabilityPill(player.status)}
+            <span class="status-tag info">ESPN Live Stats</span>
+          </div>
         </div>
 
         <div class="scout-header-card">
@@ -1670,6 +1773,7 @@
               <div class="scout-meta">${esc(team.name)} · ${esc(player.position || 'Active')} · ${esc([player.height, player.weight, player.experience].filter(Boolean).join(' · ') || 'Season Profile')}</div>
             </div>
           </div>
+          ${teamL5Badge}
         </div>
 
         <div class="plv-card">
@@ -1694,7 +1798,10 @@
           </div>
 
           <div>
-            <div class="plv-section-hdr" style="margin-bottom:6px;">Recent Game Log (${gl.rows.length})</div>
+            <div class="dossier-card-title" style="margin-bottom:6px;">
+              <span>Recent Game Log (${gl.rows.length})</span>
+              ${logSparkBadges ? `<div style="display:flex;gap:4px;">${logSparkBadges}</div>` : ''}
+            </div>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -1739,7 +1846,7 @@
     if (!state.container || !state.game) return;
     destroyCharts();
     const g = state.game;
-    const isCombat = Boolean(g.isCombat || g.isMma || ['UFC', 'PFL', 'BOXING'].includes(g.league));
+    const isCombat = Boolean(g.isCombat || g.isMma || COMBAT_LEAGUES.has(g.league));
 
     if (isCombat) {
       await renderCombatScouting(state.container, g);
@@ -1762,7 +1869,7 @@
       state.game = game;
       state.summary = summary || null;
       state.side = options.initialSide || state.side || 'away';
-      state.view = options.initialView || (game.isCombat || game.isMma ? 'fighter' : 'team');
+      state.view = options.initialView || (game.isCombat || game.isMma || COMBAT_LEAGUES.has(game.league) ? 'fighter' : 'team');
       state.selectedPlayer = null;
       state.rosterQuery = '';
       await renderCurrent();

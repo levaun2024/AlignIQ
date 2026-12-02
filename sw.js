@@ -1,8 +1,8 @@
-// sw.js — AlignIQ Network-First App-Shell Service Worker (v2.2)
-// Scoped strictly to same-origin static shell files (includes player_metrics.js).
+// sw.js — AlignIQ Network-First App-Shell Service Worker (v2.3)
+// Scoped strictly to same-origin static shell files.
 // Cross-origin APIs (Cloudflare Worker, ESPN, MLB Stats API, Firebase, CDNs) and live JSON reports bypass SW completely.
 
-const CACHE_NAME = 'aligniq-shell-v3';
+const CACHE_NAME = 'aligniq-shell-v4';
 
 const STATIC_EXT_RE = /\.(?:html|css|js|png|svg|ico|webp|woff2?)$/i;
 
@@ -24,7 +24,7 @@ function isCacheableAppShell(request) {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return false;
 
-  // Never intercept live JSON reports, archives, daily briefs, or council state
+  // Never intercept live JSON reports, archives, daily briefs, approvals, or council state
   if (url.pathname.endsWith('.json')) {
     return url.pathname.endsWith('/manifest.json');
   }

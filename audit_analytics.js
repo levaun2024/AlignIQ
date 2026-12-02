@@ -1,4 +1,5 @@
-// audit_analytics.js — AlignIQ 12-Agent Council, FinOps, Backtest, v2.2 Daily Brief & Day-Scoped Boardroom Dossiers (v6.0)
+// audit_analytics.js — AlignIQ 12-Agent Council, FinOps, Backtest, v2.3 Daily Brief,
+// Interactive CEO Gate (Approve / Modify w/ Real-Time Q&A / Decline + Research Archive) & Boardroom Dossiers (v7.0)
 (function (global) {
   'use strict';
 
@@ -9,7 +10,7 @@
       badge: 'CEO · GATE',
       layer: 'Human-in-the-Loop',
       tier_order: 1,
-      responsibilities: 'Final executive approval gate for algorithm weight shifts, schema upgrades, backtest thresholds, and manual production deployments.',
+      responsibilities: 'Final executive approval gate to approve, interactively modify, or decline Council suggestions, algorithm weight shifts, runtime tunables, and manual deployments.',
       receives_from: ['VP Analytics (Elena Rostova)'],
       hands_off_to: ['Chief of Staff (Marcus Vance)', 'Staff Engineer (Devon Brooks)'],
       owned_artifacts: ['owner_approvals.json']
@@ -31,7 +32,7 @@
       badge: 'VP ANALYTICS',
       layer: 'Executive',
       tier_order: 3,
-      responsibilities: 'Signs off on QA-cleared daily boardroom reports, computes overall platform health and ROI scorecards, and routes proposals to the CEO gate.',
+      responsibilities: 'Signs off on QA-cleared daily boardroom reports, computes overall platform health and ROI/CLV scorecards, and routes proposals to the CEO gate.',
       receives_from: ['QA Critic (Claire Mercer)', 'DevOps / SRE (Tomas Lind)', 'FinOps Lead (Nadia Okafor)'],
       hands_off_to: ['CEO Gate (You)'],
       owned_artifacts: ['daily_reports/', 'agent_report.json', 'analysis_report.json']
@@ -53,7 +54,7 @@
       badge: 'LEAD QUANT',
       layer: 'Data Science',
       tier_order: 5,
-      responsibilities: 'Monitors 60-day calibration (Brier score), pillar attribution, +EV% & ROI performance, 500+ game historical backtests, and walk-forward weight proposals.',
+      responsibilities: 'Monitors 60-day calibration (Brier score), Closing Line Value (CLV%), pillar attribution, +EV% & ROI performance, 500+ game historical backtests, and walk-forward weight proposals.',
       receives_from: ['Data Supervisor (Derrick Cole)'],
       hands_off_to: ['QA Critic (Claire Mercer)', 'Product & UX (Sora Takahashi)'],
       owned_artifacts: ['backtest_report.json', 'algo_config.json (proposals)']
@@ -130,7 +131,7 @@
       badge: 'DATA WORKER',
       layer: 'Ingestion',
       tier_order: 12,
-      responsibilities: 'Executes scheduled pre-game slate locking, team-name and logo mapping, ESPN boxscore and performer ingestion, signal scoring, and game grading.',
+      responsibilities: 'Executes scheduled pre-game slate locking (including PFL), L5 form & injury hydration, closing line capture for CLV%, ESPN boxscores, and grading.',
       receives_from: ['Chief of Staff (Marcus Vance)'],
       hands_off_to: ['Data Supervisor (Derrick Cole)', 'Product & UX (Sora Takahashi)'],
       owned_artifacts: ['history.json (raw_ingest)']
@@ -146,10 +147,15 @@
     dailyCache: {},
     selectedBriefDate: null,
     finopsLive: null,
-    ownerTab: 'council', // 'council' | 'daily' | 'backtest' | 'ceo'
-    auditScope: 'DAY',   // 'DAY' | 'ALL'
+    approvalsDoc: null,
+    ownerTab: 'council',        // 'council' | 'daily' | 'backtest' | 'ceo'
+    ceoSubView: 'pending',      // 'pending' | 'archive'
+    archiveFilter: 'ALL',       // 'ALL' | 'APPROVED' | 'MODIFIED' | 'DECLINED'
+    activeModifyId: null,
+    modifyDrafts: {},           // pid -> { weights, tunables, ui, note, qaThread: [] }
+    auditScope: 'DAY',          // 'DAY' | 'ALL'
     auditDate: null,
-    auditFilter: 'ALL',  // 'ALL' | 'WIN' | 'LOSS' | 'LOCKED'
+    auditFilter: 'ALL',         // 'ALL' | 'WIN' | 'LOSS' | 'LOCKED'
     auditLeague: 'ALL',
     selectedDossierId: null,
     charts: {}
@@ -178,7 +184,8 @@
 
   function statusTagClass(st) {
     const u = String(st || '').toUpperCase();
-    if (['FAIL', 'BLOCKED', 'CRITICAL', 'LOSS', 'ERROR'].includes(u)) return 'out';
+    if (['FAIL', 'BLOCKED', 'CRITICAL', 'LOSS', 'ERROR', 'DECLINED', 'REJECTED'].includes(u)) return 'out';
+    if (['MODIFIED'].includes(u)) return 'mod';
     if (['WARN', 'ACTION_REQUIRED', 'DEGRADED', 'WATCH', 'PENDING', 'DEFERRED'].includes(u)) return 'q';
     return 'ok';
   }
@@ -224,18 +231,27 @@
 
   async function loadIntelligenceData(force = false) {
     if (!force && state.agentReport && state.analysisReport) return;
-    const [ag, an, bt, cs, di] = await Promise.all([
+    const [ag, an, bt, cs, di, oa] = await Promise.all([
       fetchJsonQuiet('./agent_report.json'),
       fetchJsonQuiet('./analysis_report.json'),
       fetchJsonQuiet('./backtest_report.json'),
       fetchJsonQuiet('./council_state.json'),
-      fetchJsonQuiet('./daily_reports/index.json')
+      fetchJsonQuiet('./daily_reports/index.json'),
+      fetchJsonQuiet('./owner_approvals.json')
     ]);
     if (ag) state.agentReport = ag;
     if (an) state.analysisReport = an;
     if (bt) state.backtestReport = bt;
     if (cs) state.councilState = cs;
     if (di) state.dailyIndex = di;
+    if (oa) state.approvalsDoc = oa;
+
+    if (window.AlignIQGateway?.getApprovals && window.ALIGNIQ_IS_OWNER) {
+      const liveApp = await window.AlignIQGateway.getApprovals().catch(() => null);
+      if (liveApp && liveApp.ok && liveApp.decisions) {
+        state.approvalsDoc = liveApp;
+      }
+    }
   }
 
   function getCouncilRoster() {
@@ -292,6 +308,131 @@
     pop.style.display = 'flex';
   };
 
+  // --- CEO GATE PROPOSAL RECONCILIATION (WORKS BOTH LIVE & PRE-CRON) ---
+  function getMergedCeoQueue() {
+    const anGate = state.analysisReport?.ceo_gate || {};
+    const decisionsMap = state.approvalsDoc?.decisions && typeof state.approvalsDoc.decisions === 'object'
+      ? state.approvalsDoc.decisions
+      : {};
+    const historyArr = Array.isArray(state.approvalsDoc?.history) ? state.approvalsDoc.history : [];
+
+    // Also pull local immediate overrides so UI reflects decisions before GitHub Pages rebuilds
+    let localOverrides = {};
+    try {
+      localOverrides = JSON.parse(localStorage.getItem('aligniq_ceo_overrides') || '{}') || {};
+    } catch {}
+    const localDecisions = localOverrides.decisions || {};
+
+    const candidates = [];
+    const seen = new Set();
+
+    const addCandidate = (raw) => {
+      if (!raw || typeof raw !== 'object') return;
+      const pid = String(raw.proposal_id || '').trim();
+      if (!pid || seen.has(pid)) return;
+      seen.add(pid);
+
+      const remoteDec = decisionsMap[pid];
+      const localDec = localDecisions[pid];
+      const effectiveDec = localDec || remoteDec || null;
+      const status = String(effectiveDec?.decision || raw.ceo_decision || 'PENDING').toUpperCase();
+
+      candidates.push({
+        ...raw,
+        proposal_id: pid,
+        ceo_decision: status,
+        ceo_note: effectiveDec?.note ?? raw.ceo_note ?? '',
+        decided_at: effectiveDec?.decided_at ?? raw.decided_at ?? null,
+        decided_by: effectiveDec?.decided_by ?? raw.decided_by ?? null,
+        applied_patch: effectiveDec?.parameter_patch || raw.applied_patch || null,
+        qa_transcript: effectiveDec?.qa_transcript || raw.qa_transcript || []
+      });
+    };
+
+    (anGate.all_proposals || []).forEach(addCandidate);
+
+    // Fallback: synthesize structured suggestions from latest cached Daily Brief if analysis_report predates v2.3.0
+    const latestSnap = state.selectedBriefDate ? state.dailyCache[state.selectedBriefDate] : Object.values(state.dailyCache)[0];
+    if (latestSnap && Array.isArray(latestSnap.council_suggestions)) {
+      latestSnap.council_suggestions.forEach((s, idx) => {
+        const pid = s.proposal_id || `sug-brief-${latestSnap.date || 'today'}-${idx + 1}`;
+        addCandidate({
+          proposal_id: pid,
+          category: s.category || 'SUGGESTION',
+          lane: s.lane || 'Council Insight',
+          owner_agent: s.owner_agent || s.owner || 'AlignIQ Council',
+          league: s.league || 'GLOBAL',
+          title: s.title,
+          rationale: s.detail || s.rationale || '',
+          parameter_patch: s.parameter_patch || inferPatchFromSuggestion(s)
+        });
+      });
+    }
+
+    const pending = candidates.filter((c) => c.ceo_decision === 'PENDING');
+    const archived = candidates.filter((c) => c.ceo_decision !== 'PENDING');
+
+    // Merge historical decisions from owner_approvals.json & local archive
+    const mergeArchiveEntry = (h) => {
+      if (!h || typeof h !== 'object') return;
+      const hid = String(h.proposal_id || '').trim();
+      const dec = String(h.decision || '').toUpperCase();
+      if (!hid || dec === 'PENDING' || seen.has(hid)) return;
+      seen.add(hid);
+      archived.push({
+        proposal_id: hid,
+        title: h.title || hid,
+        category: h.category || 'ARCHIVED',
+        lane: h.lane || 'Research Archive',
+        owner_agent: h.owner_agent || 'AlignIQ Council',
+        league: h.league || 'GLOBAL',
+        ceo_decision: dec,
+        ceo_note: h.note || '',
+        decided_at: h.decided_at || null,
+        decided_by: h.decided_by || null,
+        proposed_weights: h.proposed_weights || null,
+        applied_patch: h.parameter_patch || null,
+        original_proposal: h.original_proposal || null,
+        qa_transcript: Array.isArray(h.qa_transcript) ? h.qa_transcript : [],
+        rationale: (h.original_proposal || {}).rationale || h.note || ''
+      });
+    };
+
+    Object.values(localDecisions).forEach(mergeArchiveEntry);
+    historyArr.forEach(mergeArchiveEntry);
+    (anGate.archived_decisions || []).forEach(mergeArchiveEntry);
+
+    archived.sort((a, b) => String(b.decided_at || '').localeCompare(String(a.decided_at || '')));
+
+    return {
+      pending,
+      archived,
+      pending_count: pending.length,
+      archived_count: archived.length
+    };
+  }
+
+  function inferPatchFromSuggestion(s) {
+    const title = String(s.title || '');
+    const mWeights = title.match(/\((\w+)\).*?(\d+)\/(\d+)\/(\d+)\s*->\s*(\d+)\/(\d+)\/(\d+)/);
+    if (mWeights) {
+      return {
+        league: mWeights[1].toUpperCase(),
+        weights: { gem: Number(mWeights[5]), h2h: Number(mWeights[6]), ros: Number(mWeights[7]) }
+      };
+    }
+    if (/apex/i.test(title)) {
+      return { runtime_tunables: { apex_threshold: 85 }, ui_overrides: { default_filter: 'apex' } };
+    }
+    if (/clv|l5/i.test(title)) {
+      return { runtime_tunables: { l5_weight: 0.25 } };
+    }
+    if (/kv cache|finops/i.test(title)) {
+      return { ui_overrides: { owner_auto_bypass_cache: false } };
+    }
+    return { runtime_tunables: { injury_out_penalty: 3.0, injury_cap: 12.0 } };
+  }
+
   // --- OWNER COMMAND CENTER MODAL (#owner-analytics-modal) ---
   window.openOwnerAnalyticsModal = async function (preferredTab) {
     if (!window.ALIGNIQ_IS_OWNER) return;
@@ -303,7 +444,7 @@
 
     destroyAllCharts();
     modal.classList.add('open');
-    body.innerHTML = '<div class="empty-card">Loading 12-Agent Council, FinOps, Daily Brief &amp; 500+ backtest intelligence...</div>';
+    body.innerHTML = '<div class="empty-card">Loading 12-Agent Council, FinOps, Daily Brief, CEO Gate &amp; 500+ backtest intelligence...</div>';
 
     await loadIntelligenceData(true);
     if (window.AlignIQGateway?.getFinOps) {
@@ -371,7 +512,7 @@
     const head = execSum.headline_metrics || {};
     const fin = getMergedFinOps();
     const roster = getCouncilRoster();
-    const ceoGate = an.ceo_gate || { pending_count: 0, all_proposals: [] };
+    const ceoQueue = getMergedCeoQueue();
 
     const btSummary =
       state.backtestReport?.summary ||
@@ -430,7 +571,7 @@
           <button type="button" class="tab-btn ${state.ownerTab === 'council' ? 'active' : ''}" data-otab="council">12-Agent Council (${roster.length})</button>
           <button type="button" class="tab-btn ${state.ownerTab === 'daily' ? 'active' : ''}" data-otab="daily">Daily Brief</button>
           <button type="button" class="tab-btn ${state.ownerTab === 'backtest' ? 'active' : ''}" data-otab="backtest">500+ Backtest &amp; ROI</button>
-          <button type="button" class="tab-btn ${state.ownerTab === 'ceo' ? 'active' : ''}" data-otab="ceo">CEO Gate (${ceoGate.pending_count || 0})</button>
+          <button type="button" class="tab-btn ${state.ownerTab === 'ceo' ? 'active' : ''}" data-otab="ceo">CEO Gate (${ceoQueue.pending_count})</button>
         </div>
 
         <div id="owner-subtab-content"></div>
@@ -552,7 +693,7 @@
     });
   }
 
-  // --- HELPER: FALLBACK DAY RECAP FOR OLDER v2.1.0 DAILY SNAPSHOTS ---
+  // --- HELPER: FALLBACK DAY RECAP FOR OLDER DAILY SNAPSHOTS ---
   function resolveDayRecap(snap, dateStr) {
     if (snap.day_recap && typeof snap.day_recap === 'object') {
       return snap.day_recap;
@@ -619,6 +760,7 @@
         picked_team_name: vh.picked_team_name || '',
         confidence_pct: vh.confidence_pct ?? null,
         confidence_tier: vh.confidence_tier || '',
+        clv_pct: vh.clv_pct ?? null,
         result: res,
         final_score: d.final_score?.display || '',
         determining_factors: supporting,
@@ -650,6 +792,7 @@
       win_rate_pct: decided > 0 ? Math.round((wins / decided) * 1000) / 10 : null,
       flat_roi_pct: null,
       quarter_kelly_roi_pct: null,
+      avg_clv_pct: null,
       factor_attribution: factorAttr,
       pillar_consensus: { all_three_agree: consensusAll, split_pillars: consensusSplit },
       underdog_gate_audit: gate,
@@ -666,28 +809,26 @@
     const items = [];
     if (weakLeague) {
       items.push({
+        proposal_id: `sug-calib-${weakLeague.league}-live`,
         lane: 'Algorithm Shift',
         owner: 'Dr. Priya Nair (LEAD QUANT)',
-        title: `Monitor ${weakLeague.league} calibration (${weakLeague.win_rate_pct}% WR across ${weakLeague.games} games)`,
-        detail: `Run the next Council pipeline (v2.2.0) to populate Dr. Priya Nair's full per-league walk-forward near-miss watchlist and Apex 85%+ cohort stats.`
+        league: weakLeague.league,
+        title: `Tighten ${weakLeague.league} Calibration (${weakLeague.win_rate_pct}% WR across ${weakLeague.games} games)`,
+        detail: `Review ${weakLeague.league} weights, L5 momentum blend, and injury deduction caps in CEO Gate.`
       });
     }
     items.push({
+      proposal_id: 'sug-ui-apex-filter-live',
       lane: 'UI & Visuals',
       owner: 'Sora Takahashi (PRODUCT & UX)',
-      title: 'Team-to-Player & Combat Scouting Cards Live',
-      detail: 'Verify PLV letter grades, diverging splits, and MLB/Fighter visual density across mobile viewports.'
-    });
-    items.push({
-      lane: 'Features & Analytics',
-      owner: 'Elena Rostova (VP ANALYTICS)',
-      title: 'Run Council Now for v2.2.0 Daily Brief Enrichment',
-      detail: 'Triggering the updated council pipeline will backfill day-specific ROI, determining factors, and proactive daily suggestions into archived snapshots.'
+      league: 'GLOBAL',
+      title: 'Apex 85%+ Conviction Spotlight & Roster L5 Badges',
+      detail: 'Approve or modify the Apex 85%+ filter threshold (75–95%) in CEO Gate.'
     });
     return items;
   }
 
-  // --- UPGRADED v2.2.0 EXECUTIVE DAILY BRIEF (ARCHIVE NAV + DAY BREAKDOWN + WORK LOG + SUGGESTIONS) ---
+  // --- EXECUTIVE DAILY BRIEF (v2.3.0) ---
   async function renderDailyBriefView(container) {
     container.innerHTML = '<div class="empty-card">Loading Elena Rostova\'s executive daily brief...</div>';
 
@@ -705,7 +846,7 @@
     const activeEntry = reports[activeIndex];
     state.selectedBriefDate = activeEntry.date;
 
-    const olderEntry = reports[activeIndex + 1] || null; // reports are sorted newest -> oldest
+    const olderEntry = reports[activeIndex + 1] || null;
     const newerEntry = activeIndex > 0 ? reports[activeIndex - 1] : null;
 
     let snap = state.dailyCache[activeEntry.date];
@@ -760,7 +901,7 @@
                 VP ANALYTICS Sign-Off · ${esc(generatedTime)} · QA Gate: <strong style="color:var(--accent);">${esc(snap.qa_status || 'PASS')}</strong>
               </div>
             </div>
-            <span class="status-tag ok">v${esc(snap.schema_version || '2.1.0')}</span>
+            <span class="status-tag ok">v${esc(snap.schema_version || '2.3.0')}</span>
           </div>
 
           <div class="brief-date-bar">
@@ -788,9 +929,9 @@
               <div class="metric-tile-sub">${dayRecap.win_rate_pct !== null && dayRecap.win_rate_pct !== undefined ? `${esc(dayRecap.win_rate_pct)}% WR` : 'Pending'}${dayRecap.pending_locked ? ` · ${dayRecap.pending_locked} open` : ''}</div>
             </div>
             <div class="metric-tile">
-              <div class="metric-tile-lbl">Day ROI (1u / 1/4K)</div>
+              <div class="metric-tile-lbl">Day ROI / CLV</div>
               <div class="metric-tile-val" style="color:var(--blue);">${dayRecap.flat_roi_pct !== null && dayRecap.flat_roi_pct !== undefined ? esc(fmtSigned(dayRecap.flat_roi_pct, '%')) : '—'}</div>
-              <div class="metric-tile-sub">1/4K ${dayRecap.quarter_kelly_roi_pct !== null && dayRecap.quarter_kelly_roi_pct !== undefined ? esc(fmtSigned(dayRecap.quarter_kelly_roi_pct, '%')) : '—'}</div>
+              <div class="metric-tile-sub">${dayRecap.avg_clv_pct !== null && dayRecap.avg_clv_pct !== undefined ? `CLV ${esc(fmtSigned(dayRecap.avg_clv_pct, '%'))}` : `1/4K ${dayRecap.quarter_kelly_roi_pct !== null && dayRecap.quarter_kelly_roi_pct !== undefined ? esc(fmtSigned(dayRecap.quarter_kelly_roi_pct, '%')) : '—'}`}</div>
             </div>
             <div class="metric-tile">
               <div class="metric-tile-lbl">Live 60d / Backtest</div>
@@ -861,6 +1002,7 @@
                       const drivers = Array.isArray(g.boxscore_drivers) && g.boxscore_drivers.length
                         ? g.boxscore_drivers.slice(0, 2).join(' · ')
                         : g.outcome_note || '';
+                      const clvTag = g.clv_pct !== null && g.clv_pct !== undefined ? ` · CLV ${fmtSigned(g.clv_pct, '%')}` : '';
                       return `
                         <div class="brief-game-row">
                           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -874,7 +1016,7 @@
                             </div>
                           </div>
                           <div style="font-size:11px;color:var(--text-muted);">
-                            Pick: <strong style="color:var(--text);">${esc(g.picked_team_name)}</strong> (${esc(g.confidence_pct ?? '—')}% ${esc(g.confidence_tier || '')}) ·
+                            Pick: <strong style="color:var(--text);">${esc(g.picked_team_name)}</strong> (${esc(g.confidence_pct ?? '—')}% ${esc(g.confidence_tier || '')}${esc(clvTag)}) ·
                             Drivers: <strong style="color:var(--accent);">${esc(factors)}</strong>
                           </div>
                           ${drivers ? `<div style="font-size:10.5px;color:var(--text-dim);line-height:1.35;">${esc(drivers)}</div>` : ''}
@@ -887,11 +1029,11 @@
           }
         </div>
 
-        <!-- PROACTIVE DAILY IMPROVEMENT SUGGESTIONS HUB -->
+        <!-- PROACTIVE DAILY IMPROVEMENT SUGGESTIONS HUB (ROUTED TO CEO GATE) -->
         <div class="dossier-card">
           <div class="dossier-card-title">
-            <span>Proactive Council Suggestions (UI, Features, Analytics &amp; Algo)</span>
-            <span class="status-tag info">${suggestions.length} Insights</span>
+            <span>Proactive Council Suggestions (${suggestions.length} Routed to CEO Gate)</span>
+            <button type="button" class="mini-btn saved" id="brief-open-ceo-gate" style="height:25px;font-size:10.5px;">Approve / Modify / Decline →</button>
           </div>
           <div style="display:flex;flex-direction:column;gap:7px;">
             ${suggestions
@@ -902,8 +1044,8 @@
                       <strong style="font-size:11.5px;color:var(--text);">${esc(s.title)}</strong>
                       <span class="mini-pill">${esc(s.lane || 'Council')}</span>
                     </div>
-                    <div style="font-size:11px;color:var(--text-muted);line-height:1.4;">${esc(s.detail || '')}</div>
-                    <div style="font-size:10px;color:var(--text-dim);font-weight:700;">— ${esc(s.owner || 'AlignIQ Council')}</div>
+                    <div style="font-size:11px;color:var(--text-muted);line-height:1.4;">${esc(s.detail || s.rationale || '')}</div>
+                    <div style="font-size:10px;color:var(--text-dim);font-weight:700;">— ${esc(s.owner || s.owner_agent || 'AlignIQ Council')}</div>
                   </div>
                 `
               )
@@ -1029,7 +1171,7 @@
       </div>
     `;
 
-    // Bind Daily Brief archive navigation & interactive buttons
+    // Bind Daily Brief controls
     const prevBtn = container.querySelector('#brief-prev-btn');
     if (prevBtn && olderEntry) {
       prevBtn.addEventListener('click', () => {
@@ -1059,6 +1201,15 @@
       dateSel.addEventListener('change', () => {
         state.selectedBriefDate = dateSel.value;
         renderDailyBriefView(container);
+      });
+    }
+
+    const openCeoBtn = container.querySelector('#brief-open-ceo-gate');
+    if (openCeoBtn) {
+      openCeoBtn.addEventListener('click', () => {
+        state.ownerTab = 'ceo';
+        state.ceoSubView = 'pending';
+        renderOwnerAnalyticsModal();
       });
     }
 
@@ -1162,6 +1313,8 @@
   function renderBacktestAnalyticsView(container) {
     const bt = state.backtestReport || {};
     const sum = bt.summary || state.analysisReport?.departments?.lead_quant?.backtest_500plus?.summary || {};
+    const live60d = state.analysisReport?.departments?.lead_quant?.live_60d || {};
+    const liveClv = live60d.clv_summary || {};
     const meth = bt.methodology || state.analysisReport?.departments?.lead_quant?.backtest_500plus?.methodology || {};
     const tiers = Array.isArray(sum.calibration_tiers) ? sum.calibration_tiers : [];
     const pillars = sum.factor_attribution || {};
@@ -1201,6 +1354,21 @@
             </div>
           </div>
         </div>
+
+        ${
+          liveClv.tracked_games
+            ? `<div class="dossier-card">
+                <div class="dossier-card-title">
+                  <span>Live 60d Closing Line Value (CLV%) Telemetry</span>
+                  <span class="edge-chip pos">Avg CLV ${esc(fmtSigned(liveClv.avg_clv_pct, '%'))}</span>
+                </div>
+                <div style="font-size:11px;color:var(--text-muted);">
+                  Tracked across <strong>${esc(liveClv.tracked_games)}</strong> live games ·
+                  Beat Closing Line: <strong>${esc(liveClv.positive_clv_rate_pct ?? 0)}%</strong> (${esc(liveClv.positive_clv_games ?? 0)} games)
+                </div>
+              </div>`
+            : ''
+        }
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:10px;">
           <div class="chart-panel">
@@ -1335,38 +1503,326 @@
     }
   }
 
-  // --- CEO APPROVAL GATE VIEW ---
-  function renderCeoGateView(container) {
-    const ceoGate = state.analysisReport?.ceo_gate || { all_proposals: [] };
-    const proposals = Array.isArray(ceoGate.all_proposals) ? ceoGate.all_proposals : [];
+  // --- CEO APPROVAL GATE: APPROVE / MODIFY (REAL-TIME Q&A + ALIGNED EDITOR) / DECLINE + RESEARCH ARCHIVE ---
 
-    if (!proposals.length) {
-      container.innerHTML = `<div class="dossier-card" style="color:var(--text-muted);">No pending Quant weight proposals or Engineering/UX tickets right now. Dr. Priya Nair automatically tests walk-forward shifts every scheduled run (05:00, 12:00 &amp; 20:00 UTC) and posts here whenever out-of-sample Brier + ROI improve.</div>`;
+  function ensureModifyDraft(proposal) {
+    const pid = proposal.proposal_id;
+    if (state.modifyDrafts[pid]) return state.modifyDrafts[pid];
+
+    const patch = proposal.parameter_patch || {};
+    const league = String(patch.league || proposal.league || 'GLOBAL').toUpperCase();
+    const baseLeagueW =
+      (state.agentReport?.league_weights && state.agentReport.league_weights[league]) ||
+      state.agentReport?.weights ||
+      { gem: 10, h2h: 60, ros: 30 };
+
+    const initWeights = patch.weights
+      ? { gem: Number(patch.weights.gem), h2h: Number(patch.weights.h2h), ros: Number(patch.weights.ros) }
+      : proposal.proposed_weights
+        ? { gem: Number(proposal.proposed_weights.gem), h2h: Number(proposal.proposed_weights.h2h), ros: Number(proposal.proposed_weights.ros) }
+        : { gem: Number(baseLeagueW.gem ?? 10), h2h: Number(baseLeagueW.h2h ?? 60), ros: Number(baseLeagueW.ros ?? 30) };
+
+    const baseTunables = {
+      l5_weight: 0.2,
+      injury_out_penalty: 2.5,
+      injury_cap: 10.0,
+      b2b_penalty: 6.5,
+      apex_threshold: 85,
+      ...(state.agentReport?.runtime_tunables || {}),
+      ...(patch.runtime_tunables || {})
+    };
+
+    const baseUi = {
+      default_filter: 'all',
+      owner_auto_bypass_cache: false,
+      ...(state.agentReport?.ui_overrides || {}),
+      ...(patch.ui_overrides || {})
+    };
+
+    const hasWeights = Boolean(patch.weights || proposal.proposed_weights || proposal.category === 'WEIGHT_TUNING');
+    const hasTunables = Boolean(patch.runtime_tunables || proposal.category === 'RUNTIME_TUNABLE');
+    const hasUi = Boolean(patch.ui_overrides || proposal.category === 'UI_CONFIG' || proposal.category === 'FINOPS_POLICY');
+
+    state.modifyDrafts[pid] = {
+      league,
+      hasWeights,
+      hasTunables,
+      hasUi,
+      weights: initWeights,
+      tunables: baseTunables,
+      ui: baseUi,
+      note: '',
+      qaThread: [
+        {
+          role: 'advisor',
+          text: `Ready to simulate adjustments for "${proposal.title}". Ask a question about Brier score, win rate, ROI, injury penalties, or Apex thresholds—or tune the aligned sliders below.`,
+          at: new Date().toISOString()
+        }
+      ]
+    };
+    return state.modifyDrafts[pid];
+  }
+
+  function simulateWeightsOnArchive(league, candidateWeights) {
+    const Scoring = global.AlignIQScoring;
+    const btPool = Array.isArray(state.backtestReport?.scored_games_archive) && state.backtestReport.scored_games_archive.length
+      ? state.backtestReport.scored_games_archive
+      : Array.isArray(state.backtestReport?.scored_games_sample)
+        ? state.backtestReport.scored_games_sample
+        : [];
+    const livePool = Array.isArray(state.agentReport?.dossiers) ? state.agentReport.dossiers : [];
+
+    const byId = new Map();
+    btPool.forEach((g) => {
+      if (g && g.event_id && g.status === 'GRADED' && g.pillars?.home && g.pillars?.away) {
+        byId.set(String(g.event_id), g);
+      }
+    });
+    livePool.forEach((d) => {
+      if (d && d.event_id && d.status === 'GRADED' && d.pillars?.home && d.pillars?.away) {
+        byId.set(String(d.event_id), d);
+      }
+    });
+
+    const targetLg = String(league || 'GLOBAL').toUpperCase();
+    const games = Array.from(byId.values()).filter((g) => targetLg === 'GLOBAL' || String(g.league || '').toUpperCase() === targetLg);
+
+    if (!games.length || !Scoring) {
+      return null;
+    }
+
+    const curW =
+      (targetLg !== 'GLOBAL' && state.agentReport?.league_weights?.[targetLg]) ||
+      state.agentReport?.weights ||
+      { gem: 10, h2h: 60, ros: 30 };
+
+    const evalVec = (wVec) => {
+      let wins = 0;
+      let losses = 0;
+      let brierSum = 0;
+      let profit = 0;
+
+      games.forEach((g) => {
+        const hp = g.pillars.home;
+        const ap = g.pillars.away;
+        const winnerSide = String(g.final_score?.winner_side || '').toLowerCase();
+        if (winnerSide !== 'home' && winnerSide !== 'away') return;
+
+        const scored = Scoring.scoreMatchup(
+          { gem: hp.raw_gem ?? hp.rawGem ?? 0, h2h: hp.raw_h2h ?? hp.rawH2H ?? 50, ros: hp.raw_ros ?? hp.rawRos ?? 50, lineMove: hp.line_move ?? 0 },
+          { gem: ap.raw_gem ?? ap.rawGem ?? 0, h2h: ap.raw_h2h ?? ap.rawH2H ?? 50, ros: ap.raw_ros ?? ap.rawRos ?? 50, lineMove: ap.line_move ?? 0 },
+          { weights: wVec, league: g.league, fairHomeProb: g.odds_snapshot?.fair_home_prob ?? null }
+        );
+
+        const isWin = scored.pick === winnerSide;
+        if (isWin) wins += 1;
+        else losses += 1;
+
+        const p = Math.max(0.01, Math.min(0.99, scored.pregameConfidence / 100));
+        brierSum += Math.pow(p - (isWin ? 1 : 0), 2);
+
+        const ml = scored.pick === 'home' ? g.odds_snapshot?.home_ml : g.odds_snapshot?.away_ml;
+        if (isWin) {
+          const m = Number(ml);
+          profit += Number.isFinite(m) && m !== 0 ? (m > 0 ? m / 100 : 100 / Math.abs(m)) : 100 / 110;
+        } else {
+          profit -= 1;
+        }
+      });
+
+      const n = wins + losses;
+      return {
+        n,
+        wins,
+        losses,
+        wr: n ? ((wins / n) * 100).toFixed(1) : '0.0',
+        brier: n ? (brierSum / n).toFixed(4) : 'N/A',
+        roi: n ? ((profit / n) * 100).toFixed(2) : '0.00'
+      };
+    };
+
+    return {
+      league: targetLg,
+      baseline: evalVec(curW),
+      modified: evalVec(candidateWeights),
+      curW,
+      candW: candidateWeights
+    };
+  }
+
+  function buildAdvisorAnswer(proposal, draft, questionText) {
+    const q = String(questionText || '').trim();
+    const low = q.toLowerCase();
+
+    // Parse custom inline weight test like "8/52/40" if CEO asked about specific numbers
+    const inlineW = q.match(/(\d{1,2})\s*\/\s*(\d{2})\s*\/\s*(\d{2})/);
+    let testW = draft.weights;
+    if (inlineW) {
+      const g = Number(inlineW[1]);
+      const h = Number(inlineW[2]);
+      const r = Number(inlineW[3]);
+      if (g + h + r === 100) {
+        testW = { gem: g, h2h: h, ros: r };
+        draft.weights = testW;
+      }
+    }
+
+    // Parse inline Apex threshold like "82%" or "80"
+    const inlinePct = q.match(/\b(7[5-9]|8[0-9]|9[0-5])\s*%?/);
+    const testApex = inlinePct ? Number(inlinePct[1]) : Number(draft.tunables.apex_threshold || 85);
+
+    if (/apex|threshold|tier|filter|how many games|locks/i.test(low)) {
+      const slateInfo = typeof global.getAlignIQSlateSummary === 'function'
+        ? global.getAlignIQSlateSummary(testApex)
+        : null;
+      const btTiers = state.backtestReport?.summary?.calibration_tiers || [];
+      const elite = btTiers.find((t) => t.tier === 'ELITE') || {};
+      const liveCountStr = slateInfo
+        ? `On today's live slate (${slateInfo.total} games), ${slateInfo.apexCount} game(s) qualify at >=${testApex}% CONF and ${slateInfo.highCount} at >=70% CONF.`
+        : `Setting Apex threshold to ${testApex}% filters the main feed to top-conviction locks.`;
+      return `${liveCountStr} In the 500+ game backtest, ELITE (75%+) picks hit ${elite.win_rate_pct ?? 85}% (${elite.wins ?? 0}-${elite.losses ?? 0}, ${fmtSigned(elite.roi_pct ?? 0, '%')} ROI). Lowering Apex toward 80–82% increases daily volume while keeping elite selectivity.`;
+    }
+
+    if (/injur|out|doubt|l5|form|streak|nhl|nba|ros/i.test(low)) {
+      const btLeagues = state.backtestReport?.summary?.by_league || [];
+      const lgRow = btLeagues.find((r) => r.league === draft.league) || btLeagues[0] || {};
+      return `Current draft sets L5 momentum blend to ${Math.round(Number(draft.tunables.l5_weight) * 100)}%, OUT injury deduction to -${draft.tunables.injury_out_penalty} pts/player, and max injury cap to -${draft.tunables.injury_cap} pts. For ${lgRow.league || draft.league}, historical accuracy is ${lgRow.win_rate_pct ?? 'N/A'}% (Brier ${lgRow.brier_score ?? 'N/A'}). Raising OUT penalty to 3.0–3.5 pts penalizes teams missing top scorers or starting goalies without letting multi-injury bench lists exceed the ${draft.tunables.injury_cap}-pt cap.`;
+    }
+
+    if (/kv|cache|credit|quota|burn|finops|cost/i.test(low)) {
+      const fin = getMergedFinOps();
+      return `You currently have ${Number(fin.remaining).toLocaleString()} of ${Number(fin.quota).toLocaleString()} Odds API credits remaining (${fin.daysRemaining} days left in cycle, cache hit ratio ${fin.hitRatioPct}%). Keeping Owner auto-bypass OFF routes date navigation through the shared 15-minute Cloudflare KV cache (0 credits per repeat view) while preserving the manual Refresh button.`;
+    }
+
+    // Default / Weight Simulation Answer (Dr. Priya Nair live backtest check)
+    const sim = simulateWeightsOnArchive(draft.league, testW);
+    if (sim && sim.baseline.n > 0) {
+      const bDiff = (Number(sim.baseline.brier) - Number(sim.modified.brier)).toFixed(4);
+      const rDiff = (Number(sim.modified.roi) - Number(sim.baseline.roi)).toFixed(2);
+      return `Simulated ${sim.league} (${sim.baseline.n} graded games): shifting from ${sim.curW.gem}/${sim.curW.h2h}/${sim.curW.ros} to ${sim.candW.gem}/${sim.candW.h2h}/${sim.candW.ros} yields ${sim.modified.wr}% WR (${sim.modified.wins}-${sim.modified.losses}, vs ${sim.baseline.wr}% baseline), Brier ${sim.modified.brier} (${Number(bDiff) >= 0 ? '+' : ''}${bDiff} improvement), and ${sim.modified.roi}% Flat ROI (${Number(rDiff) >= 0 ? '+' : ''}${rDiff}% delta). All changes remain strictly scoped to "${proposal.title}".`;
+    }
+
+    return `This modification stays scoped to "${proposal.title}" (${draft.league}). Adjust the aligned sliders below and click "Apply Modified Suggestion" to update the live app immediately and archive your decision + Q&A notes.`;
+  }
+
+  function renderCeoGateView(container) {
+    const queue = getMergedCeoQueue();
+    let localActive = false;
+    try {
+      const raw = JSON.parse(localStorage.getItem('aligniq_ceo_overrides') || '{}');
+      localActive = Boolean(raw && Object.keys(raw.decisions || {}).length);
+    } catch {}
+
+    container.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <!-- SUB-VIEW SWITCHER: PENDING PROPOSALS VS RESEARCH ARCHIVE -->
+        <div class="ceo-gate-toolbar">
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="mini-btn ceo-subview-btn ${state.ceoSubView === 'pending' ? 'saved' : ''}" data-cview="pending" style="height:28px;">
+              Pending (${queue.pending_count})
+            </button>
+            <button type="button" class="mini-btn ceo-subview-btn ${state.ceoSubView === 'archive' ? 'saved' : ''}" data-cview="archive" style="height:28px;">
+              Research Archive (${queue.archived_count})
+            </button>
+          </div>
+          <span style="font-size:10.5px;color:var(--text-muted);">Approve · Modify (Q&amp;A) · Decline</span>
+        </div>
+
+        ${
+          localActive
+            ? `<div class="ceo-live-banner">
+                <span>⚡ Live CEO Gate overrides are active on this device's slate &amp; model.</span>
+                <button type="button" class="mini-btn" id="ceo-reset-local-btn" style="height:25px;font-size:10px;">Reset Local Overrides</button>
+              </div>`
+            : ''
+        }
+
+        <div id="ceo-gate-list"></div>
+      </div>
+    `;
+
+    container.querySelectorAll('.ceo-subview-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.ceoSubView = btn.dataset.cview || 'pending';
+        renderCeoGateView(container);
+      });
+    });
+
+    const resetBtn = container.querySelector('#ceo-reset-local-btn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        if (typeof global.resetCeoRuntimeOverrides === 'function') {
+          global.resetCeoRuntimeOverrides();
+        } else {
+          localStorage.removeItem('aligniq_ceo_overrides');
+        }
+        renderCeoGateView(container);
+      });
+    }
+
+    const listEl = container.querySelector('#ceo-gate-list');
+    if (state.ceoSubView === 'archive') {
+      renderCeoResearchArchive(listEl, queue.archived);
+    } else {
+      renderCeoPendingList(listEl, queue.pending, container);
+    }
+  }
+
+  function formatPatchSummary(patch) {
+    if (!patch || typeof patch !== 'object') return '';
+    const parts = [];
+    if (patch.weights) {
+      const lg = patch.league || 'GLOBAL';
+      parts.push(`${lg} Weights: ${patch.weights.gem}% Sig / ${patch.weights.h2h}% Odds / ${patch.weights.ros}% Form`);
+    }
+    if (patch.runtime_tunables) {
+      const t = patch.runtime_tunables;
+      if (t.l5_weight !== undefined) parts.push(`L5 Weight ${Math.round(Number(t.l5_weight) * 100)}%`);
+      if (t.injury_out_penalty !== undefined) parts.push(`OUT Penalty -${t.injury_out_penalty}`);
+      if (t.injury_cap !== undefined) parts.push(`Injury Cap -${t.injury_cap}`);
+      if (t.apex_threshold !== undefined) parts.push(`Apex >=${t.apex_threshold}%`);
+    }
+    if (patch.ui_overrides) {
+      const u = patch.ui_overrides;
+      if (u.default_filter) parts.push(`Default Filter: ${u.default_filter.toUpperCase()}`);
+      if (u.owner_auto_bypass_cache === false) parts.push('15m KV Cache Enforced');
+    }
+    return parts.join(' · ');
+  }
+
+  function renderCeoPendingList(listEl, pendingProposals, rootContainer) {
+    if (!pendingProposals.length) {
+      listEl.innerHTML = `<div class="dossier-card" style="color:var(--text-muted);">All current Council proposals have been reviewed! Switch to <strong>Research Archive</strong> above to inspect your Approved, Modified, and Declined decisions.</div>`;
       return;
     }
 
-    container.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:9px;">
-        ${proposals
+    listEl.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        ${pendingProposals
           .map((p) => {
-            const dec = String(p.ceo_decision || 'PENDING').toUpperCase();
-            const pw = p.proposed_weights
-              ? `Proposed Weights: <strong>${esc(p.proposed_weights.gem)}% Sig / ${esc(p.proposed_weights.h2h)}% Odds / ${esc(p.proposed_weights.ros)}% Form</strong>`
-              : '';
+            const pid = p.proposal_id;
+            const isModifying = state.activeModifyId === pid;
+            const patchTxt = formatPatchSummary(p.parameter_patch || (p.proposed_weights ? { league: p.league, weights: p.proposed_weights } : null));
+            const draft = isModifying ? ensureModifyDraft(p) : null;
+
             return `
-              <div class="dossier-card">
+              <div class="dossier-card" data-pid="${esc(pid)}">
                 <div class="dossier-card-title">
                   <span>${esc(p.title)}</span>
-                  <span class="status-tag ${statusTagClass(dec)}">${esc(dec)}</span>
+                  <span class="mini-pill">${esc(p.lane || p.category || 'Council')}</span>
                 </div>
-                <div style="font-size:11px;color:var(--blue);font-weight:700;">${esc(p.owner_agent || '')} · ${esc(p.execution_type || '')}</div>
-                <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">${esc(p.rationale || '')}</div>
-                ${pw ? `<div style="font-size:11.5px;color:var(--accent);">${pw}</div>` : ''}
-                <div style="display:flex;gap:6px;margin-top:2px;flex-wrap:wrap;">
-                  <button type="button" class="icon-btn accent ceo-decide-btn" data-pid="${esc(p.proposal_id)}" data-cat="${esc(p.category || '')}" data-lg="${esc(p.league || '')}" data-weights="${esc(p.proposed_weights ? JSON.stringify(p.proposed_weights) : '')}" data-decision="APPROVED" style="height:29px;font-size:11px;">Approve</button>
-                  <button type="button" class="icon-btn ceo-decide-btn" data-pid="${esc(p.proposal_id)}" data-decision="DEFERRED" style="height:29px;font-size:11px;">Defer</button>
-                  <button type="button" class="icon-btn ceo-decide-btn" data-pid="${esc(p.proposal_id)}" data-decision="REJECTED" style="height:29px;font-size:11px;border-color:#ef4444;color:#fca5a5;">Reject</button>
+                <div style="font-size:11px;color:var(--blue);font-weight:700;">${esc(p.owner_agent || p.owner || '')} · Scope: ${esc(p.league || 'GLOBAL')}</div>
+                <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">${esc(p.detail || p.rationale || '')}</div>
+                ${patchTxt ? `<div style="font-size:11px;color:var(--accent);font-weight:700;">Proposed Update: ${esc(patchTxt)}</div>` : ''}
+
+                <!-- 3-BUTTON CEO ACTION BAR: APPROVE | MODIFY | DECLINE -->
+                <div class="ceo-action-row">
+                  <button type="button" class="ceo-btn-approve ceo-act-approve" data-pid="${esc(pid)}">✓ Approve</button>
+                  <button type="button" class="ceo-btn-modify ceo-act-modify" data-pid="${esc(pid)}">${isModifying ? '▲ Close Studio' : '✎ Modify'}</button>
+                  <button type="button" class="ceo-btn-decline ceo-act-decline" data-pid="${esc(pid)}">✕ Decline</button>
                 </div>
+
+                ${isModifying && draft ? renderModifyStudioHtml(p, draft) : ''}
               </div>
             `;
           })
@@ -1374,29 +1830,506 @@
       </div>
     `;
 
-    container.querySelectorAll('.ceo-decide-btn').forEach((btn) => {
+    // Bind Approve
+    listEl.querySelectorAll('.ceo-act-approve').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        if (!window.AlignIQGateway?.submitApproval) return;
+        const pid = btn.dataset.pid;
+        const prop = pendingProposals.find((x) => x.proposal_id === pid);
+        if (!prop) return;
         btn.disabled = true;
-        let parsedWeights = null;
-        if (btn.dataset.weights) {
-          try {
-            parsedWeights = JSON.parse(btn.dataset.weights);
-          } catch {}
+        btn.textContent = 'Applying...';
+        const patch = prop.parameter_patch || (prop.proposed_weights ? { league: prop.league || 'GLOBAL', weights: prop.proposed_weights } : {});
+        await commitCeoDecision(prop, 'APPROVED', patch, 'Approved as proposed by CEO.', [], rootContainer);
+      });
+    });
+
+    // Bind Modify toggle
+    listEl.querySelectorAll('.ceo-act-modify').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pid = btn.dataset.pid;
+        state.activeModifyId = state.activeModifyId === pid ? null : pid;
+        renderCeoGateView(rootContainer);
+      });
+    });
+
+    // Bind Decline
+    listEl.querySelectorAll('.ceo-act-decline').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const pid = btn.dataset.pid;
+        const prop = pendingProposals.find((x) => x.proposal_id === pid);
+        if (!prop) return;
+        const draft = state.modifyDrafts[pid];
+        const note = draft?.note || 'Declined by CEO — archived for research tracking.';
+        btn.disabled = true;
+        btn.textContent = 'Archiving...';
+        await commitCeoDecision(prop, 'DECLINED', null, note, draft?.qaThread || [], rootContainer);
+      });
+    });
+
+    // Bind Active Modify Studio controls
+    if (state.activeModifyId) {
+      const activeProp = pendingProposals.find((x) => x.proposal_id === state.activeModifyId);
+      if (activeProp) {
+        bindModifyStudioEvents(listEl, activeProp, rootContainer);
+      }
+    }
+  }
+
+  function renderModifyStudioHtml(proposal, draft) {
+    const pid = proposal.proposal_id;
+    const quickChips = draft.hasWeights
+      ? [
+          `Simulate ${draft.league} at ${draft.weights.gem}/${draft.weights.h2h}/${draft.weights.ros}`,
+          `What if we shift +4% toward Form/Rest in ${draft.league}?`,
+          `How does injury & L5 sensitivity impact ${draft.league}?`
+        ]
+      : draft.hasTunables
+        ? [
+            `How many games today qualify at Apex ${draft.tunables.apex_threshold}%?`,
+            `What if we raise OUT injury penalty to 3.5 pts?`,
+            `How does L5 weight at ${Math.round(draft.tunables.l5_weight * 100)}% affect recent accuracy?`
+          ]
+        : [
+            `How many games today qualify at Apex 82% vs 85%?`,
+            `How does KV cache discipline affect our 20K quota?`
+          ];
+
+    return `
+      <div class="ceo-modify-studio">
+        <div class="dossier-card-title" style="color:var(--purple);">
+          <span>✎ CEO Modification &amp; Q&amp;A Studio (Aligned to ${esc(draft.league)})</span>
+          <span class="status-tag mod">Live Simulator</span>
+        </div>
+
+        <!-- REAL-TIME Q&A THREAD -->
+        <div class="ceo-qa-thread" id="ceo-qa-thread-${esc(pid)}">
+          ${draft.qaThread
+            .map(
+              (m) => `<div class="ceo-qa-msg ${m.role === 'ceo' ? 'ceo' : 'advisor'}">
+                <strong>${m.role === 'ceo' ? 'You (CEO):' : 'Council Quant Advisor:'}</strong> ${esc(m.text)}
+              </div>`
+            )
+            .join('')}
+        </div>
+
+        <div class="ceo-qa-chips">
+          ${quickChips
+            .map(
+              (q) => `<button type="button" class="ceo-qa-chip" data-q="${esc(q)}">${esc(q)}</button>`
+            )
+            .join('')}
+        </div>
+
+        <div class="ceo-qa-input-row">
+          <input
+            type="text"
+            id="ceo-qa-in-${esc(pid)}"
+            class="form-input"
+            style="height:34px;font-size:11.5px;"
+            placeholder="Ask a question before modifying (e.g. Test 8/52/40 or Apex 82%)..."
+          />
+          <button type="button" class="icon-btn accent" id="ceo-qa-ask-${esc(pid)}" style="height:34px;">Ask</button>
+        </div>
+
+        <!-- ALIGNED PARAMETER CONTROLS -->
+        <div class="ceo-param-grid">
+          ${
+            draft.hasWeights
+              ? `
+                <div style="font-size:10.5px;font-weight:800;color:var(--text-muted);text-transform:uppercase;">
+                  Aligned Pillar Weights for ${esc(draft.league)} (Auto-Balanced to 100%)
+                </div>
+                <div class="ceo-slider-row">
+                  <div class="ceo-slider-top"><span>Market Odds (H2H)</span><strong id="lbl-h2h-${esc(pid)}">${draft.weights.h2h}%</strong></div>
+                  <input type="range" id="sl-h2h-${esc(pid)}" min="45" max="75" step="1" value="${draft.weights.h2h}" />
+                </div>
+                <div class="ceo-slider-row">
+                  <div class="ceo-slider-top"><span>Form, Rest &amp; Injuries (ROS)</span><strong id="lbl-ros-${esc(pid)}">${draft.weights.ros}%</strong></div>
+                  <input type="range" id="sl-ros-${esc(pid)}" min="15" max="45" step="1" value="${draft.weights.ros}" />
+                </div>
+                <div class="ceo-slider-row">
+                  <div class="ceo-slider-top"><span>Pattern Signals (4-Cipher)</span><strong id="lbl-gem-${esc(pid)}">${draft.weights.gem}%</strong></div>
+                  <input type="range" id="sl-gem-${esc(pid)}" min="4" max="20" step="1" value="${draft.weights.gem}" />
+                </div>
+              `
+              : ''
+          }
+
+          ${
+            draft.hasTunables
+              ? `
+                <div style="font-size:10.5px;font-weight:800;color:var(--text-muted);text-transform:uppercase;">
+                  Aligned Runtime Calibration Tunables
+                </div>
+                <div class="ceo-slider-row">
+                  <div class="ceo-slider-top"><span>L5 Recent Form Weight</span><strong id="lbl-l5-${esc(pid)}">${Math.round(draft.tunables.l5_weight * 100)}%</strong></div>
+                  <input type="range" id="sl-l5-${esc(pid)}" min="0" max="40" step="5" value="${Math.round(draft.tunables.l5_weight * 100)}" />
+                </div>
+                <div class="ceo-slider-row">
+                  <div class="ceo-slider-top"><span>OUT Injury Deduction / Player</span><strong id="lbl-inj-${esc(pid)}">-${draft.tunables.injury_out_penalty} pts</strong></div>
+                  <input type="range" id="sl-inj-${esc(pid)}" min="0" max="5" step="0.5" value="${draft.tunables.injury_out_penalty}" />
+                </div>
+                <div class="ceo-slider-row">
+                  <div class="ceo-slider-top"><span>Max Injury Deduction Cap</span><strong id="lbl-cap-${esc(pid)}">-${draft.tunables.injury_cap} pts</strong></div>
+                  <input type="range" id="sl-cap-${esc(pid)}" min="2" max="16" step="1" value="${draft.tunables.injury_cap}" />
+                </div>
+                <div class="ceo-slider-row">
+                  <div class="ceo-slider-top"><span>Apex Conviction Threshold</span><strong id="lbl-apex-${esc(pid)}">${draft.tunables.apex_threshold}%</strong></div>
+                  <input type="range" id="sl-apex-${esc(pid)}" min="75" max="95" step="1" value="${draft.tunables.apex_threshold}" />
+                </div>
+              `
+              : ''
+          }
+
+          ${
+            draft.hasUi && !draft.hasTunables && !draft.hasWeights
+              ? `
+                <div style="font-size:10.5px;font-weight:800;color:var(--text-muted);text-transform:uppercase;">
+                  Aligned UI &amp; Gateway Parameters
+                </div>
+                <div class="form-grid">
+                  <div class="form-group" style="margin:0;">
+                    <label>Default Feed Filter</label>
+                    <select id="sel-uiflt-${esc(pid)}" class="form-input" style="height:34px;font-size:11.5px;">
+                      <option value="all" ${draft.ui.default_filter === 'all' ? 'selected' : ''}>All Matchups</option>
+                      <option value="apex" ${draft.ui.default_filter === 'apex' ? 'selected' : ''}>Apex 85%+</option>
+                      <option value="high" ${draft.ui.default_filter === 'high' ? 'selected' : ''}>Top Locks 70%+</option>
+                      <option value="upcoming" ${draft.ui.default_filter === 'upcoming' ? 'selected' : ''}>Upcoming</option>
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin:0;">
+                    <label>15m KV Cache Mode</label>
+                    <select id="sel-uikv-${esc(pid)}" class="form-input" style="height:34px;font-size:11.5px;">
+                      <option value="0" ${!draft.ui.owner_auto_bypass_cache ? 'selected' : ''}>Shared KV Cache (Save Credits)</option>
+                      <option value="1" ${draft.ui.owner_auto_bypass_cache ? 'selected' : ''}>Force Live on Load</option>
+                    </select>
+                  </div>
+                </div>
+              `
+              : ''
+          }
+
+          <div class="form-group" style="margin:2px 0 0;">
+            <label>CEO Modification Note (Archived for Research)</label>
+            <input
+              type="text"
+              id="ceo-mod-note-${esc(pid)}"
+              class="form-input"
+              style="height:34px;font-size:11.5px;"
+              placeholder="Optional note explaining why you tuned these parameters..."
+              value="${esc(draft.note)}"
+            />
+          </div>
+        </div>
+
+        <div class="ceo-apply-bar">
+          <button type="button" class="primary-btn" id="ceo-apply-mod-${esc(pid)}" style="height:36px;font-size:12px;">
+            ✓ Apply Modified Suggestion Live &amp; Archive
+          </button>
+          <button type="button" class="secondary-btn" id="ceo-cancel-mod-${esc(pid)}" style="height:36px;width:auto;padding:0 12px;font-size:11.5px;">
+            Cancel
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function rebalanceWeights100(weights, changedKey, newVal) {
+    const bounds = {
+      gem: [4, 20],
+      h2h: [45, 75],
+      ros: [15, 45]
+    };
+    const w = { ...weights };
+    const [minV, maxV] = bounds[changedKey];
+    w[changedKey] = Math.max(minV, Math.min(maxV, Math.round(newVal)));
+
+    const others = ['h2h', 'ros', 'gem'].filter((k) => k !== changedKey);
+    let rem = 100 - w[changedKey];
+    const [k1, k2] = others;
+    const [min1, max1] = bounds[k1];
+    const [min2, max2] = bounds[k2];
+
+    let v1 = Math.max(min1, Math.min(max1, w[k1]));
+    let v2 = rem - v1;
+    if (v2 < min2) {
+      v2 = min2;
+      v1 = Math.max(min1, Math.min(max1, rem - v2));
+    } else if (v2 > max2) {
+      v2 = max2;
+      v1 = Math.max(min1, Math.min(max1, rem - v2));
+    }
+    w[k1] = v1;
+    w[k2] = 100 - w[changedKey] - v1;
+    return w;
+  }
+
+  function bindModifyStudioEvents(listEl, proposal, rootContainer) {
+    const pid = proposal.proposal_id;
+    const draft = ensureModifyDraft(proposal);
+
+    const askQuestion = (qText) => {
+      const cleanQ = String(qText || '').trim();
+      if (!cleanQ) return;
+      draft.qaThread.push({ role: 'ceo', text: cleanQ, at: new Date().toISOString() });
+      const answer = buildAdvisorAnswer(proposal, draft, cleanQ);
+      draft.qaThread.push({ role: 'advisor', text: answer, at: new Date().toISOString() });
+      renderCeoGateView(rootContainer);
+    };
+
+    listEl.querySelectorAll('.ceo-qa-chip').forEach((chip) => {
+      chip.addEventListener('click', () => askQuestion(chip.dataset.q));
+    });
+
+    const askBtn = listEl.querySelector(`#ceo-qa-ask-${CSS.escape(pid)}`);
+    const askIn = listEl.querySelector(`#ceo-qa-in-${CSS.escape(pid)}`);
+    if (askBtn && askIn) {
+      askBtn.addEventListener('click', () => askQuestion(askIn.value));
+      askIn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          askQuestion(askIn.value);
         }
-        const res = await window.AlignIQGateway.submitApproval({
-          proposal_id: btn.dataset.pid,
-          decision: btn.dataset.decision,
-          category: btn.dataset.cat || null,
-          league: btn.dataset.lg || null,
-          proposed_weights: parsedWeights
+      });
+    }
+
+    // Weight sliders with auto-100% balancing
+    ['h2h', 'ros', 'gem'].forEach((k) => {
+      const sl = listEl.querySelector(`#sl-${k}-${CSS.escape(pid)}`);
+      if (!sl) return;
+      sl.addEventListener('input', () => {
+        draft.weights = rebalanceWeights100(draft.weights, k, Number(sl.value));
+        ['h2h', 'ros', 'gem'].forEach((pk) => {
+          const sEl = listEl.querySelector(`#sl-${pk}-${CSS.escape(pid)}`);
+          const lEl = listEl.querySelector(`#lbl-${pk}-${CSS.escape(pid)}`);
+          if (sEl) sEl.value = draft.weights[pk];
+          if (lEl) lEl.textContent = `${draft.weights[pk]}%`;
         });
-        if (res.ok) {
-          await loadIntelligenceData(true);
-          renderOwnerSubtab();
-        } else {
-          btn.disabled = false;
+      });
+    });
+
+    // Tunable sliders
+    const slL5 = listEl.querySelector(`#sl-l5-${CSS.escape(pid)}`);
+    if (slL5) {
+      slL5.addEventListener('input', () => {
+        draft.tunables.l5_weight = Number(slL5.value) / 100;
+        const lbl = listEl.querySelector(`#lbl-l5-${CSS.escape(pid)}`);
+        if (lbl) lbl.textContent = `${slL5.value}%`;
+      });
+    }
+
+    const slInj = listEl.querySelector(`#sl-inj-${CSS.escape(pid)}`);
+    if (slInj) {
+      slInj.addEventListener('input', () => {
+        draft.tunables.injury_out_penalty = Number(slInj.value);
+        const lbl = listEl.querySelector(`#lbl-inj-${CSS.escape(pid)}`);
+        if (lbl) lbl.textContent = `-${slInj.value} pts`;
+      });
+    }
+
+    const slCap = listEl.querySelector(`#sl-cap-${CSS.escape(pid)}`);
+    if (slCap) {
+      slCap.addEventListener('input', () => {
+        draft.tunables.injury_cap = Number(slCap.value);
+        const lbl = listEl.querySelector(`#lbl-cap-${CSS.escape(pid)}`);
+        if (lbl) lbl.textContent = `-${slCap.value} pts`;
+      });
+    }
+
+    const slApex = listEl.querySelector(`#sl-apex-${CSS.escape(pid)}`);
+    if (slApex) {
+      slApex.addEventListener('input', () => {
+        draft.tunables.apex_threshold = Number(slApex.value);
+        const lbl = listEl.querySelector(`#lbl-apex-${CSS.escape(pid)}`);
+        if (lbl) lbl.textContent = `${slApex.value}%`;
+      });
+    }
+
+    const selUiFlt = listEl.querySelector(`#sel-uiflt-${CSS.escape(pid)}`);
+    if (selUiFlt) {
+      selUiFlt.addEventListener('change', () => {
+        draft.ui.default_filter = selUiFlt.value;
+      });
+    }
+
+    const selUiKv = listEl.querySelector(`#sel-uikv-${CSS.escape(pid)}`);
+    if (selUiKv) {
+      selUiKv.addEventListener('change', () => {
+        draft.ui.owner_auto_bypass_cache = selUiKv.value === '1';
+      });
+    }
+
+    const noteIn = listEl.querySelector(`#ceo-mod-note-${CSS.escape(pid)}`);
+    if (noteIn) {
+      noteIn.addEventListener('input', () => {
+        draft.note = noteIn.value;
+      });
+    }
+
+    const cancelBtn = listEl.querySelector(`#ceo-cancel-mod-${CSS.escape(pid)}`);
+    if (cancelBtn) {
+      cancelBtn.addEventListener('click', () => {
+        state.activeModifyId = null;
+        renderCeoGateView(rootContainer);
+      });
+    }
+
+    const applyBtn = listEl.querySelector(`#ceo-apply-mod-${CSS.escape(pid)}`);
+    if (applyBtn) {
+      applyBtn.addEventListener('click', async () => {
+        applyBtn.disabled = true;
+        applyBtn.textContent = 'Applying Live...';
+        const finalPatch = {};
+        if (draft.hasWeights) {
+          finalPatch.league = draft.league;
+          finalPatch.weights = { ...draft.weights };
         }
+        if (draft.hasTunables) {
+          finalPatch.runtime_tunables = { ...draft.tunables };
+        }
+        if (draft.hasUi) {
+          finalPatch.ui_overrides = { ...draft.ui };
+        }
+        const finalNote = draft.note.trim() || `Modified by CEO (${formatPatchSummary(finalPatch)}).`;
+        await commitCeoDecision(proposal, 'MODIFIED', finalPatch, finalNote, draft.qaThread, rootContainer);
+      });
+    }
+  }
+
+  async function commitCeoDecision(proposal, decision, parameterPatch, note, qaTranscript, rootContainer) {
+    const pid = proposal.proposal_id;
+    const nowIso = new Date().toISOString();
+
+    // 1. Apply immediately in real time on client (localStorage + app.js live re-score)
+    if ((decision === 'APPROVED' || decision === 'MODIFIED') && parameterPatch) {
+      if (typeof global.applyCeoRuntimePatch === 'function') {
+        global.applyCeoRuntimePatch(parameterPatch, {
+          proposal_id: pid,
+          title: proposal.title,
+          decision,
+          note,
+          decided_at: nowIso
+        });
+      }
+    }
+
+    // Record locally immediately so UI moves item to Research Archive without delay
+    try {
+      const store = JSON.parse(localStorage.getItem('aligniq_ceo_overrides') || '{}') || {};
+      store.decisions = store.decisions || {};
+      store.decisions[pid] = {
+        proposal_id: pid,
+        title: proposal.title,
+        decision,
+        note,
+        category: proposal.category || null,
+        lane: proposal.lane || null,
+        owner_agent: proposal.owner_agent || proposal.owner || null,
+        league: parameterPatch?.league || proposal.league || 'GLOBAL',
+        proposed_weights: parameterPatch?.weights || proposal.proposed_weights || null,
+        parameter_patch: parameterPatch || null,
+        original_proposal: {
+          title: proposal.title,
+          rationale: proposal.detail || proposal.rationale || '',
+          parameter_patch: proposal.parameter_patch || null
+        },
+        qa_transcript: qaTranscript || [],
+        decided_by: 'CEO',
+        decided_at: nowIso
+      };
+      localStorage.setItem('aligniq_ceo_overrides', JSON.stringify(store));
+    } catch {}
+
+    // 2. Persist durably to GitHub owner_approvals.json via Cloudflare Worker
+    if (window.AlignIQGateway?.submitApproval) {
+      await window.AlignIQGateway.submitApproval({
+        proposal_id: pid,
+        title: proposal.title,
+        decision,
+        note,
+        category: proposal.category || null,
+        lane: proposal.lane || null,
+        owner_agent: proposal.owner_agent || proposal.owner || null,
+        league: parameterPatch?.league || proposal.league || 'GLOBAL',
+        proposed_weights: parameterPatch?.weights || proposal.proposed_weights || null,
+        parameter_patch: parameterPatch || null,
+        original_proposal: {
+          title: proposal.title,
+          rationale: proposal.detail || proposal.rationale || '',
+          parameter_patch: proposal.parameter_patch || null
+        },
+        qa_transcript: qaTranscript || []
+      }).catch(() => null);
+    }
+
+    state.activeModifyId = null;
+    renderCeoGateView(rootContainer);
+  }
+
+  function renderCeoResearchArchive(listEl, archivedList) {
+    const filtered = state.archiveFilter === 'ALL'
+      ? archivedList
+      : archivedList.filter((a) => String(a.ceo_decision || '').toUpperCase() === state.archiveFilter);
+
+    listEl.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          ${['ALL', 'APPROVED', 'MODIFIED', 'DECLINED']
+            .map(
+              (f) => `<button type="button" class="mini-btn ceo-arch-flt ${state.archiveFilter === f ? 'saved' : ''}" data-flt="${f}" style="height:26px;font-size:10.5px;">${f}</button>`
+            )
+            .join('')}
+        </div>
+
+        ${
+          filtered.length
+            ? filtered
+                .map((item) => {
+                  const dec = String(item.ceo_decision || '').toUpperCase();
+                  const patchSummary = formatPatchSummary(item.applied_patch || (item.proposed_weights ? { league: item.league, weights: item.proposed_weights } : null));
+                  const dt = item.decided_at ? new Date(item.decided_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+                  const qaCount = Array.isArray(item.qa_transcript) ? item.qa_transcript.filter((m) => m.role === 'ceo').length : 0;
+
+                  return `
+                    <div class="ceo-archive-card">
+                      <div class="dossier-card-title">
+                        <span>${esc(item.title)}</span>
+                        <span class="status-tag ${statusTagClass(dec)}">${esc(dec)}</span>
+                      </div>
+                      <div style="font-size:10.5px;color:var(--text-muted);">
+                        ${esc(item.owner_agent || 'Council')} · ${esc(item.league || 'GLOBAL')}${dt ? ` · Decided ${esc(dt)}` : ''}
+                      </div>
+                      ${patchSummary ? `<div><span class="ceo-diff-pill">${esc(patchSummary)}</span></div>` : ''}
+                      ${item.ceo_note ? `<div style="font-size:11px;color:var(--text-muted);"><strong>CEO Note:</strong> ${esc(item.ceo_note)}</div>` : ''}
+                      ${
+                        qaCount > 0
+                          ? `<details style="font-size:11px;color:var(--blue);margin-top:2px;">
+                              <summary style="cursor:pointer;font-weight:700;">View Archived Q&amp;A Research Thread (${qaCount} question${qaCount === 1 ? '' : 's'})</summary>
+                              <div style="display:flex;flex-direction:column;gap:5px;margin-top:6px;">
+                                ${item.qa_transcript
+                                  .map(
+                                    (m) => `<div class="ceo-qa-msg ${m.role === 'ceo' ? 'ceo' : 'advisor'}">
+                                      <strong>${m.role === 'ceo' ? 'CEO:' : 'Advisor:'}</strong> ${esc(m.text)}
+                                    </div>`
+                                  )
+                                  .join('')}
+                              </div>
+                            </details>`
+                          : ''
+                      }
+                    </div>
+                  `;
+                })
+                .join('')
+            : `<div class="dossier-card" style="color:var(--text-muted);">No archived ${esc(state.archiveFilter === 'ALL' ? '' : state.archiveFilter + ' ')}decisions recorded yet. Every Approved, Modified, and Declined suggestion is permanently logged here for research.</div>`
+        }
+      </div>
+    `;
+
+    listEl.querySelectorAll('.ceo-arch-flt').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.archiveFilter = btn.dataset.flt || 'ALL';
+        renderCeoResearchArchive(listEl, archivedList);
       });
     });
   }
@@ -1487,7 +2420,7 @@
 
     body.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:12px;font-size:12px;">
-        <!-- DAY VS ALL-60D SCOPE BAR (ISSUE #2) -->
+        <!-- DAY VS ALL-60D SCOPE BAR -->
         <div class="dossier-scope-bar">
           <div>
             <strong>${state.auditScope === 'DAY' && state.auditDate ? `Date: ${esc(state.auditDate)}` : '60-Day Locked Archive'}</strong>
@@ -1634,6 +2567,7 @@
               Locked Pick: <strong style="color:var(--accent);">${esc(vh.picked_team_name)}</strong>
               (${esc(vh.confidence_pct)}% · ${esc(vh.confidence_tier)})
               ${vh.picked_ml_display && vh.picked_ml_display !== 'N/A' ? ` · ML <strong>${esc(vh.picked_ml_display)}</strong>` : ''}
+              ${vh.clv_pct !== null && vh.clv_pct !== undefined ? ` · CLV <strong>${esc(fmtSigned(vh.clv_pct, '%'))}</strong>` : ''}
               ${vh.spread ? ` · Line <strong>${esc(vh.spread)}</strong>` : ''}
               ${vh.edge_pct !== null && vh.edge_pct !== undefined ? ` · Edge <strong>${esc(fmtSigned(vh.edge_pct, '%'))}</strong>` : ''}
             </div>
@@ -1785,6 +2719,10 @@
         bars.push('No-Vig Fair %');
         vals.push(prChart.no_vig_market_pct);
       }
+      if (prChart.closing_market_pct !== null && prChart.closing_market_pct !== undefined) {
+        bars.push('Closing Fair %');
+        vals.push(prChart.closing_market_pct);
+      }
       if (prChart.book_implied_pct !== null && prChart.book_implied_pct !== undefined) {
         bars.push('Book Implied %');
         vals.push(prChart.book_implied_pct);
@@ -1798,7 +2736,7 @@
             {
               label: prChart.picked_team || 'Pick',
               data: vals,
-              backgroundColor: ['#00d285', '#38bdf8', '#f59e0b'],
+              backgroundColor: ['#00d285', '#38bdf8', '#a78bfa', '#f59e0b'],
               borderRadius: 4
             }
           ]

@@ -1,4 +1,4 @@
-# council/registry.py — AlignIQ 12-Agent Roster, League Config & Shared Primitives (v2.0)
+# council/registry.py — AlignIQ 12-Agent Roster, League Config & Shared Primitives (v2.1)
 from __future__ import annotations
 
 import json
@@ -19,7 +19,7 @@ try:
 except Exception:
     ET_TZ = timezone(timedelta(hours=-5))
 
-COUNCIL_VERSION: str = "2.0.0"
+COUNCIL_VERSION: str = "2.1.0"
 
 # --- REPOSITORY PATHS ---
 REPO_ROOT: Path = Path(__file__).resolve().parent.parent
@@ -42,6 +42,8 @@ LEGACY_PURGE_DATES: Tuple[str, ...] = (
     "2026-11-26",
 )
 
+COMBAT_LEAGUES: Tuple[str, ...] = ("UFC", "PFL", "BOXING", "BKFC")
+
 ROLLING_ARCHIVE_DAYS: int = 60
 ODDS_MONTHLY_QUOTA: int = 20000
 
@@ -55,8 +57,8 @@ AGENT_ROSTER: List[Dict[str, Any]] = [
         "layer": "Human-in-the-Loop",
         "tier_order": 1,
         "responsibilities": (
-            "Final executive approval gate for algorithm weight shifts, schema upgrades, "
-            "backtest thresholds, and manual production deployments."
+            "Final executive approval gate to approve, interactively modify, or decline Council "
+            "suggestions, algorithm weight shifts, runtime tunables, and manual deployments."
         ),
         "receives_from": ["VP Analytics (Elena Rostova)"],
         "hands_off_to": ["Chief of Staff (Marcus Vance)", "Staff Engineer (Devon Brooks)"],
@@ -84,7 +86,7 @@ AGENT_ROSTER: List[Dict[str, Any]] = [
         "tier_order": 3,
         "responsibilities": (
             "Signs off on QA-cleared daily boardroom reports, computes overall platform health "
-            "and ROI scorecards, and routes actionable weight or code proposals to the CEO gate."
+            "and ROI/CLV scorecards, and routes actionable proposals to the CEO gate."
         ),
         "receives_from": [
             "QA Critic (Claire Mercer)",
@@ -115,7 +117,7 @@ AGENT_ROSTER: List[Dict[str, Any]] = [
         "layer": "Data Science",
         "tier_order": 5,
         "responsibilities": (
-            "Monitors 60-day calibration (Brier score), pillar attribution (Signals, Market Odds, Form/Rest), "
+            "Monitors 60-day calibration (Brier score), Closing Line Value (CLV%), pillar attribution, "
             "+EV% & ROI performance, 500+ game historical backtests, and walk-forward weight proposals."
         ),
         "receives_from": ["Data Supervisor (Derrick Cole)"],
@@ -217,8 +219,8 @@ AGENT_ROSTER: List[Dict[str, Any]] = [
         "layer": "Ingestion",
         "tier_order": 12,
         "responsibilities": (
-            "Executes scheduled pre-game slate locking, team-name and logo mapping, ESPN boxscore "
-            "and top-performer ingestion, 4-cipher signal scoring, and final game grading."
+            "Executes scheduled pre-game slate locking (including PFL), L5 form & injury hydration, "
+            "closing line capture for CLV%, ESPN boxscore ingestion, and final game grading."
         ),
         "receives_from": ["Chief of Staff (Marcus Vance)"],
         "hands_off_to": ["Data Supervisor (Derrick Cole)", "Product & UX (Sora Takahashi)"],
@@ -323,6 +325,14 @@ LEAGUE_CONFIG: Dict[str, Dict[str, Any]] = {
         "boxscore_path": "mma/fightcenter/_/id/{event_id}",
         "backtest_priority": 4,
     },
+    "PFL": {
+        "sport": "mma",
+        "espn_league": "pfl",
+        "odds_key": "mma_mixed_martial_arts",
+        "gamecast_path": "mma/fightcenter/_/id/{event_id}",
+        "boxscore_path": "mma/fightcenter/_/id/{event_id}",
+        "backtest_priority": 4,
+    },
 }
 
 
@@ -416,7 +426,7 @@ def fetch_json(
     headers: Optional[Dict[str, str]] = None,
 ) -> Tuple[Optional[Any], Optional[str]]:
     req_headers = {
-        "User-Agent": "AlignIQ-Council/2.0 (+https://github.com/levaun2024/AlignIQ)",
+        "User-Agent": "AlignIQ-Council/2.1 (+https://github.com/levaun2024/AlignIQ)",
         "Accept": "application/json",
         **(headers or {}),
     }

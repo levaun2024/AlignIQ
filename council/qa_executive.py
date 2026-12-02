@@ -1,8 +1,7 @@
 # council/qa_executive.py — Claire Mercer (QA CRITIC) & Elena Rostova (VP ANALYTICS)
 # Hard publish gate with Critic-Refiner remediation passes, boardroom-level game
-# dossier generator, CEO proposal queue reconciler, and v2.2.0 executive daily brief publisher
-# (per-day factor attribution, itemized game/fight recaps, auto-finalized yesterday archive,
-# 12-agent daily work log, and proactive multi-lane improvement suggestions).
+# dossier generator (with CLV%, L5 & injury telemetry), CEO proposal queue reconciler
+# (Approve / Modify / Decline + Research Archive), and v2.3.0 executive daily brief publisher.
 from __future__ import annotations
 
 import json
@@ -14,6 +13,7 @@ from council.registry import (
     AGENT_REPORT_FILE,
     AGENT_ROSTER,
     ANALYSIS_REPORT_FILE,
+    COMBAT_LEAGUES,
     COUNCIL_VERSION,
     DAILY_REPORTS_DIR,
     LEGACY_PURGE_DATES,
@@ -24,12 +24,12 @@ from council.registry import (
     is_raw_id_or_placeholder,
     iso_utc,
     load_json,
+    now_et,
     save_json,
 )
 
 MAX_CRITIC_REFINER_PASSES: int = 2
 MAX_DAILY_ARCHIVE_INDEX: int = 90
-COMBAT_LEAGUES: Tuple[str, ...] = ("UFC", "PFL", "BOXING")
 
 
 # --- BOARDROOM-LEVEL GAME AUDIT DOSSIER BUILDER ---
@@ -115,7 +115,7 @@ def _identify_decisive_boxscore_drivers(rec: Dict[str, Any]) -> List[str]:
 
 
 def _build_executive_critique(rec: Dict[str, Any]) -> Dict[str, Any]:
-    """Generate a boardroom-grade plain-English breakdown of the pick, outcome drivers, and quant takeaway."""
+    """Generate a boardroom-grade plain-English breakdown of the pick, CLV, outcome drivers, and quant takeaway."""
     away_name = (rec.get("away_team") or {}).get("name") or ""
     home_name = (rec.get("home_team") or {}).get("name") or ""
     picked_name = rec.get("picked_team_name") or ""
@@ -132,7 +132,7 @@ def _build_executive_critique(rec: Dict[str, Any]) -> Dict[str, Any]:
     opposing_pillars: List[str] = []
     pillar_names = {
         "h2h": f"Market Odds ({weights.get('h2h', 60)}% wt)",
-        "ros": f"Form & Rest ({weights.get('ros', 30)}% wt)",
+        "ros": f"Form, Rest & Injuries ({weights.get('ros', 30)}% wt)",
         "gem": f"Pattern Signals ({weights.get('gem', 10)}% wt)",
     }
     for key in ("h2h", "ros", "gem"):
@@ -145,6 +145,7 @@ def _build_executive_critique(rec: Dict[str, Any]) -> Dict[str, Any]:
     fair_pct = odds.get("fair_pick_prob_pct")
     edge_pct = odds.get("edge_pct")
     ev_pct = se.to_num(odds.get("ev_pct"), 0.0) or 0.0
+    clv_pct = se.to_num(odds.get("clv_pct"), None)
     picked_ml_str = _format_ml(odds.get("picked_ml"))
 
     thesis_parts = [
@@ -160,7 +161,9 @@ def _build_executive_critique(rec: Dict[str, Any]) -> Dict[str, Any]:
     if fair_pct is not None:
         market_context_parts.append(f"No-Vig market consensus priced {picked_name} at {fair_pct}%")
     if picked_ml_str != "N/A":
-        market_context_parts.append(f"consensus ML {picked_ml_str}")
+        market_context_parts.append(f"locked ML {picked_ml_str}")
+    if clv_pct is not None:
+        market_context_parts.append(f"Closing Line Value {clv_pct:+.2f}% CLV")
     if edge_pct is not None:
         market_context_parts.append(f"model edge {edge_pct:+.1f}%")
     if ev_pct != 0.0:
@@ -169,6 +172,10 @@ def _build_executive_critique(rec: Dict[str, Any]) -> Dict[str, Any]:
         market_context_parts.append(f"{home_name} on a back-to-back")
     if odds.get("away_b2b"):
         market_context_parts.append(f"{away_name} on a back-to-back")
+    if int(se.to_num(odds.get("home_injury_out"), 0) or 0) > 0:
+        market_context_parts.append(f"{home_name} had {int(odds['home_injury_out'])} OUT")
+    if int(se.to_num(odds.get("away_injury_out"), 0) or 0) > 0:
+        market_context_parts.append(f"{away_name} had {int(odds['away_injury_out'])} OUT")
     market_context = (". ".join(market_context_parts) + ".") if market_context_parts else "Standard pre-game market baseline."
 
     status = str(rec.get("status") or "LOCKED").upper()
@@ -228,7 +235,7 @@ def _build_executive_critique(rec: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def build_boardroom_dossier(rec: Dict[str, Any]) -> Dict[str, Any]:
-    """Assemble a self-contained, executive-ready dossier for a single matchup (Chart.js + Boxscore + Sources)."""
+    """Assemble a self-contained, executive-ready dossier for a single matchup (Chart.js + Boxscore + CLV + Sources)."""
     away = rec.get("away_team") if isinstance(rec.get("away_team"), dict) else {}
     home = rec.get("home_team") if isinstance(rec.get("home_team"), dict) else {}
     pillars = rec.get("pillars") if isinstance(rec.get("pillars"), dict) else {}
@@ -283,9 +290,11 @@ def build_boardroom_dossier(rec: Dict[str, Any]) -> Dict[str, Any]:
             "picked_team": rec.get("picked_team_name"),
             "model_confidence_pct": pregame_conf,
             "no_vig_market_pct": fair_pick_pct,
+            "closing_market_pct": se.to_num(odds.get("closing_fair_pick_pct"), None),
             "book_implied_pct": market_imp_pct,
             "edge_pct": odds.get("edge_pct"),
             "ev_pct": odds.get("ev_pct"),
+            "clv_pct": se.to_num(odds.get("clv_pct"), None),
         },
     }
 
@@ -314,10 +323,14 @@ def build_boardroom_dossier(rec: Dict[str, Any]) -> Dict[str, Any]:
             "confidence_pct": pregame_conf,
             "confidence_tier": rec.get("confidence_tier") or se.classify_confidence_tier(pregame_conf),
             "fair_pick_prob_pct": fair_pick_pct,
+            "closing_fair_pick_pct": se.to_num(odds.get("closing_fair_pick_pct"), None),
+            "clv_pct": se.to_num(odds.get("clv_pct"), None),
             "edge_pct": odds.get("edge_pct"),
             "ev_pct": odds.get("ev_pct"),
             "picked_ml": odds.get("picked_ml"),
             "picked_ml_display": _format_ml(odds.get("picked_ml")),
+            "closing_ml": odds.get("closing_ml"),
+            "closing_ml_display": _format_ml(odds.get("closing_ml")),
             "spread": odds.get("spread"),
             "over_under": odds.get("over_under"),
             "quarter_kelly_units": odds.get("quarter_kelly_units"),
@@ -336,6 +349,10 @@ def build_boardroom_dossier(rec: Dict[str, Any]) -> Dict[str, Any]:
             "home_split": home.get("home_away_split") or "",
             "away_b2b": bool(odds.get("away_b2b")),
             "home_b2b": bool(odds.get("home_b2b")),
+            "away_l5_pct": odds.get("away_l5_pct"),
+            "home_l5_pct": odds.get("home_l5_pct"),
+            "away_injury_out": int(se.to_num(odds.get("away_injury_out"), 0) or 0),
+            "home_injury_out": int(se.to_num(odds.get("home_injury_out"), 0) or 0),
             "odds_source": odds.get("source") or "ESPN Consensus",
             "vig_pct": odds.get("vig_pct"),
         },
@@ -554,11 +571,11 @@ class QACriticGate:
         return working, dossiers, qa_report
 
 
-# --- ELENA ROSTOVA (VP ANALYTICS — EXECUTIVE SIGN-OFF & v2.2.0 PUBLISHER) ---
+# --- ELENA ROSTOVA (VP ANALYTICS — EXECUTIVE SIGN-OFF & v2.3.0 PUBLISHER) ---
 
 
 class VPAnalytics:
-    """Elena Rostova — Compiles v2.2.0 daily briefs, per-day factor breakdowns, work logs, and suggestions."""
+    """Elena Rostova — Routes all daily suggestions into CEO Gate (Approve/Modify/Decline) & publishes v2.3.0 reports."""
 
     def __init__(self) -> None:
         self.meta = get_agent_meta("vp_analytics")
@@ -628,48 +645,12 @@ class VPAnalytics:
             "deductions": deductions,
         }
 
-    def _build_ceo_proposal_queue(
-        self,
-        *,
-        quant_report: Dict[str, Any],
-        ops_reports: Dict[str, Any],
-    ) -> Dict[str, Any]:
-        approvals_doc = load_json(OWNER_APPROVALS_FILE, default={}) or {}
-        decisions = approvals_doc.get("decisions") if isinstance(approvals_doc.get("decisions"), dict) else {}
-
-        raw_proposals: List[Dict[str, Any]] = []
-        raw_proposals.extend(quant_report.get("proposals") or [])
-        raw_proposals.extend((ops_reports.get("engineering_report") or {}).get("engineering_queue") or [])
-        raw_proposals.extend((ops_reports.get("ux_report") or {}).get("ux_tickets") or [])
-
-        enriched: List[Dict[str, Any]] = []
-        pending_count = 0
-        for p in raw_proposals:
-            pid = str(p.get("proposal_id") or "")
-            ceo_entry = decisions.get(pid) if isinstance(decisions.get(pid), dict) else None
-            ceo_decision = str(ceo_entry.get("decision") or "PENDING").upper() if ceo_entry else "PENDING"
-            if ceo_decision == "PENDING":
-                pending_count += 1
-            item = dict(p)
-            item["ceo_decision"] = ceo_decision
-            item["ceo_note"] = (ceo_entry.get("note") or "") if ceo_entry else ""
-            item["decided_at"] = (ceo_entry.get("decided_at") or None) if ceo_entry else None
-            enriched.append(item)
-
-        return {
-            "pending_count": pending_count,
-            "total_count": len(enriched),
-            "agent_auto": [p for p in enriched if p.get("execution_type") == "AGENT_AUTO"],
-            "owner_code": [p for p in enriched if p.get("execution_type") == "OWNER_CODE"],
-            "all_proposals": enriched,
-        }
-
     def _build_day_recap(
         self,
         dossiers: List[Dict[str, Any]],
         target_date: str,
     ) -> Dict[str, Any]:
-        """Compile day-specific W-L-P, ROI, determining weighting factors, and itemized game/fight recaps."""
+        """Compile day-specific W-L-P, ROI, CLV%, determining weighting factors, and itemized game/fight recaps."""
         day_dossiers = [
             d for d in dossiers if str(d.get("date") or "")[:10] == target_date
         ]
@@ -687,10 +668,11 @@ class VPAnalytics:
         flat_staked = 0.0
         kelly_profit = 0.0
         kelly_staked = 0.0
+        clv_vals: List[float] = []
 
         pillar_stats: Dict[str, Dict[str, Any]] = {
             "h2h": {"label": "Market Odds & Consensus (H2H)", "wins": 0, "losses": 0},
-            "ros": {"label": "Form, Rest & Splits (ROS)", "wins": 0, "losses": 0},
+            "ros": {"label": "Form, Rest & Injuries (ROS)", "wins": 0, "losses": 0},
             "gem": {"label": "Pattern Signals (4-Cipher)", "wins": 0, "losses": 0},
         }
         consensus_all = {"wins": 0, "losses": 0}
@@ -704,6 +686,10 @@ class VPAnalytics:
             leans = d.get("pillar_leans") if isinstance(d.get("pillar_leans"), dict) else {}
             final_score = d.get("final_score") if isinstance(d.get("final_score"), dict) else {}
             crit = d.get("executive_critique") if isinstance(d.get("executive_critique"), dict) else {}
+
+            clv_v = se.to_num(vh.get("clv_pct"), None)
+            if clv_v is not None:
+                clv_vals.append(float(clv_v))
 
             picked_side = str(vh.get("picked_side") or "home").lower()
             winner_side = str(final_score.get("winner_side") or "").lower()
@@ -763,6 +749,7 @@ class VPAnalytics:
                     "picked_team_name": vh.get("picked_team_name") or "",
                     "confidence_pct": vh.get("confidence_pct"),
                     "confidence_tier": vh.get("confidence_tier") or "",
+                    "clv_pct": clv_v,
                     "result": res,
                     "final_score": final_score.get("display") or "",
                     "determining_factors": supporting_labels,
@@ -793,6 +780,7 @@ class VPAnalytics:
             "win_rate_pct": round((wins / decided) * 100.0, 1) if decided > 0 else None,
             "flat_roi_pct": round((flat_profit / flat_staked) * 100.0, 2) if flat_staked > 0 else None,
             "quarter_kelly_roi_pct": round((kelly_profit / kelly_staked) * 100.0, 2) if kelly_staked > 0 else None,
+            "avg_clv_pct": round(sum(clv_vals) / len(clv_vals), 2) if clv_vals else None,
             "factor_attribution": factor_out,
             "pillar_consensus": {
                 "all_three_agree": consensus_all,
@@ -808,59 +796,102 @@ class VPAnalytics:
         day_recap: Dict[str, Any],
         quant_report: Dict[str, Any],
         ops_reports: Dict[str, Any],
-        ceo_queue: Dict[str, Any],
+        algo_config: Dict[str, Any],
         target_date: str,
-    ) -> List[Dict[str, str]]:
-        """Always generate concrete multi-lane improvement suggestions (Algo, UI, Analytics, FinOps)."""
-        suggestions: List[Dict[str, str]] = []
+    ) -> List[Dict[str, Any]]:
+        """Generate structured multi-lane proposals with deterministic IDs & tunable parameter_patch payloads for CEO Gate."""
+        suggestions: List[Dict[str, Any]] = []
+        period_tag = now_et().strftime("%Y-%m")
         live_60d = quant_report.get("live_60d") or {}
         bt_500 = (quant_report.get("backtest_500plus") or {}).get("summary") or {}
         watchlist = quant_report.get("algorithm_shift_watchlist") or []
+        cur_tunables = se.get_runtime_tunables(algo_config.get("runtime_tunables"))
+        league_weights = algo_config.get("league_weights") or se.LEAGUE_WEIGHTS
 
         # 1. Algorithm Shift & Calibration (Dr. Priya Nair)
         quant_proposals = quant_report.get("proposals") or []
         if quant_proposals:
-            top_p = quant_proposals[0]
-            suggestions.append(
-                {
-                    "lane": "Algorithm Shift",
-                    "owner": "Dr. Priya Nair (LEAD QUANT)",
-                    "title": f"CEO Sign-Off Ready: {top_p.get('title', 'League Weight Rebalance')}",
-                    "detail": str(top_p.get("rationale") or "Validated walk-forward improvement awaiting CEO approval."),
-                }
-            )
+            for qp in quant_proposals[:2]:
+                item = dict(qp)
+                item.setdefault("lane", "Algorithm Shift")
+                item.setdefault("detail", item.get("rationale") or "")
+                item.setdefault("owner", item.get("owner_agent") or "Dr. Priya Nair (LEAD QUANT)")
+                item.setdefault(
+                    "parameter_patch",
+                    {"league": item.get("league", "GLOBAL"), "weights": item.get("proposed_weights")},
+                )
+                suggestions.append(item)
         elif watchlist:
             top_w = watchlist[0]
-            cw = top_w.get("current_weights") or {}
-            nw = top_w.get("candidate_weights") or {}
+            lg = str(top_w.get("league") or "NBA").upper()
+            cw = top_w.get("current_weights") or league_weights.get(lg, se.DEFAULT_WEIGHTS)
+            nw = top_w.get("candidate_weights") or cw
             suggestions.append(
                 {
+                    "proposal_id": f"sug-algo-watch-{lg}-{period_tag}",
+                    "category": "WEIGHT_TUNING",
                     "lane": "Algorithm Shift",
+                    "execution_type": "AGENT_AUTO",
+                    "owner_agent": "Dr. Priya Nair (LEAD QUANT)",
                     "owner": "Dr. Priya Nair (LEAD QUANT)",
-                    "title": f"Walk-Forward Watch ({top_w.get('league')}): Holding {cw.get('gem')}/{cw.get('h2h')}/{cw.get('ros')}",
+                    "league": lg,
+                    "title": f"Walk-Forward Shift Option ({lg}): {cw.get('gem')}/{cw.get('h2h')}/{cw.get('ros')} -> {nw.get('gem')}/{nw.get('h2h')}/{nw.get('ros')}",
+                    "current_weights": cw,
+                    "proposed_weights": nw,
+                    "parameter_patch": {"league": lg, "weights": nw},
                     "detail": str(
                         top_w.get("note")
-                        or f"Closest candidate {nw.get('gem')}/{nw.get('h2h')}/{nw.get('ros')} did not clear the out-of-sample Brier + ROI gate; monitoring automatically every run."
+                        or f"Closest bounded candidate {nw.get('gem')}/{nw.get('h2h')}/{nw.get('ros')} for {lg}; approve as-is, modify weights in Q&A Studio, or decline."
+                    ),
+                    "rationale": str(
+                        top_w.get("note")
+                        or f"Evaluated across {top_w.get('sample_games', 0)} {lg} games ({top_w.get('holdout_games', 0)} holdout)."
                     ),
                 }
             )
 
         bt_leagues = bt_500.get("by_league") or []
         weak_leagues = [
-            lg for lg in bt_leagues if int(lg.get("games", 0)) >= 10 and float(lg.get("win_rate_pct", 100)) < 68.0
+            lg for lg in bt_leagues if int(lg.get("games", 0)) >= 10 and float(lg.get("win_rate_pct", 100)) < 70.0
         ]
         if weak_leagues:
             weak_leagues.sort(key=lambda x: float(x.get("win_rate_pct", 100)))
             wl = weak_leagues[0]
+            w_lg = str(wl["league"]).upper()
+            cur_lw = league_weights.get(w_lg, se.DEFAULT_WEIGHTS)
+            prop_lw = {
+                "gem": max(4, int(cur_lw.get("gem", 10)) - 2),
+                "h2h": int(cur_lw.get("h2h", 55)),
+                "ros": min(45, int(cur_lw.get("ros", 35)) + 2),
+            }
+            patch_tunables = {
+                "injury_out_penalty": min(5.0, round(float(cur_tunables["injury_out_penalty"]) + 0.5, 2)),
+                "injury_cap": min(16.0, round(float(cur_tunables["injury_cap"]) + 2.0, 1)),
+                "l5_weight": min(0.35, round(float(cur_tunables["l5_weight"]) + 0.05, 2)),
+            }
             suggestions.append(
                 {
+                    "proposal_id": f"sug-calib-{w_lg}-{period_tag}",
+                    "category": "RUNTIME_TUNABLE",
                     "lane": "Algorithm Shift",
+                    "execution_type": "AGENT_AUTO",
+                    "owner_agent": "Dr. Priya Nair (LEAD QUANT)",
                     "owner": "Dr. Priya Nair (LEAD QUANT)",
-                    "title": f"Tighten {wl['league']} Feature Calibration ({wl['win_rate_pct']}% WR / {wl['games']} games)",
+                    "league": w_lg,
+                    "title": f"Tighten {w_lg} Injury & L5 Form Sensitivity ({wl['win_rate_pct']}% WR / {wl['games']} games)",
+                    "current_weights": cur_lw,
+                    "proposed_weights": prop_lw,
+                    "parameter_patch": {
+                        "league": w_lg,
+                        "weights": prop_lw,
+                        "runtime_tunables": patch_tunables,
+                    },
                     "detail": (
-                        f"{wl['league']} trails the overall backtest pace (Brier {wl.get('brier_score')}, ROI {wl.get('roi_pct', 0):+.2f}%). "
-                        f"Adding goalie/starter confirmation or sport-specific rest penalties is the highest-leverage next accuracy upgrade."
+                        f"{w_lg} trails overall pace (Brier {wl.get('brier_score')}, ROI {wl.get('roi_pct', 0):+.2f}%). "
+                        f"Raises {w_lg} Form/Rest weight to {prop_lw['ros']}%, increases OUT injury deduction to {patch_tunables['injury_out_penalty']} pts "
+                        f"(cap {patch_tunables['injury_cap']}), and sets L5 momentum weight to {int(patch_tunables['l5_weight'] * 100)}%."
                     ),
+                    "rationale": f"Targets {w_lg} parity variance by weighting confirmed scratches and L5 momentum higher.",
                 }
             )
 
@@ -868,26 +899,32 @@ class VPAnalytics:
         ux_rep = ops_reports.get("ux_report") or {}
         ux_tickets = ux_rep.get("ux_tickets") or []
         if ux_tickets:
-            t0 = ux_tickets[0]
-            suggestions.append(
-                {
-                    "lane": "UI & Visuals",
-                    "owner": "Sora Takahashi (PRODUCT & UX)",
-                    "title": str(t0.get("title") or "UX Polish Ticket Queued"),
-                    "detail": str(t0.get("rationale") or "Review active UX audit ticket in the CEO Gate tab."),
-                }
-            )
+            t0 = dict(ux_tickets[0])
+            t0.setdefault("lane", "UI & Visuals")
+            t0.setdefault("detail", t0.get("rationale") or "")
+            t0.setdefault("owner", t0.get("owner_agent") or "Sora Takahashi (PRODUCT & UX)")
+            suggestions.append(t0)
         else:
             day_cnt = len(day_recap.get("games_and_fights") or [])
             suggestions.append(
                 {
+                    "proposal_id": f"sug-ui-apex-filter-{period_tag}",
+                    "category": "UI_CONFIG",
                     "lane": "UI & Visuals",
+                    "execution_type": "AGENT_AUTO",
+                    "owner_agent": "Sora Takahashi (PRODUCT & UX)",
                     "owner": "Sora Takahashi (PRODUCT & UX)",
-                    "title": "Add Quick Tier & Confidence Filtering to Scouting + Daily Brief",
+                    "league": "GLOBAL",
+                    "title": f"Activate Apex {cur_tunables['apex_threshold']}%+ Conviction Spotlight & Roster L5 Badges",
+                    "parameter_patch": {
+                        "runtime_tunables": {"apex_threshold": int(cur_tunables["apex_threshold"])},
+                        "ui_overrides": {"default_filter": "apex"},
+                    },
                     "detail": (
-                        f"UX score is {ux_rep.get('ux_score', 100)}/100 with {day_cnt} settled game(s) logged on {target_date}. "
-                        f"Next visual upgrade: add L5 sparklines inside roster rows and a 1-tap Apex 85%+ badge filter on the main feed."
+                        f"UX score is {ux_rep.get('ux_score', 100)}/100 ({day_cnt} settled game(s) on {target_date}). "
+                        f"Approve to default the live feed to Apex {cur_tunables['apex_threshold']}%+ locks, or Modify to tune the threshold (75–95%) or keep All Matchups default."
                     ),
+                    "rationale": "Surfaces highest-conviction unanimous locks immediately upon opening the app.",
                 }
             )
 
@@ -897,26 +934,36 @@ class VPAnalytics:
         priced_n = int((live_60d.get("priced_ml_only") or {}).get("games") or 0)
         total_n = int(live_60d.get("sample_size") or 0)
         if eng_tickets:
-            e0 = eng_tickets[0]
-            suggestions.append(
-                {
-                    "lane": "Features & Analytics",
-                    "owner": "Devon Brooks (STAFF ENGINEER)",
-                    "title": str(e0.get("title") or "Engineering Maintenance Ticket"),
-                    "detail": str(e0.get("rationale") or "Queued for owner review in CEO Gate."),
-                }
-            )
+            e0 = dict(eng_tickets[0])
+            e0.setdefault("lane", "Features & Analytics")
+            e0.setdefault("detail", e0.get("rationale") or "")
+            e0.setdefault("owner", e0.get("owner_agent") or "Devon Brooks (STAFF ENGINEER)")
+            suggestions.append(e0)
         else:
             ml_cov = round((priced_n / total_n) * 100.0, 1) if total_n > 0 else 0.0
+            clv_avg = (live_60d.get("clv_summary") or {}).get("avg_clv_pct")
+            clv_note = f"Current Avg CLV: {clv_avg:+.2f}%." if clv_avg is not None else "Closing line snapshots active for upcoming slates."
             suggestions.append(
                 {
+                    "proposal_id": f"sug-analytics-clv-l5-{period_tag}",
+                    "category": "RUNTIME_TUNABLE",
                     "lane": "Features & Analytics",
+                    "execution_type": "AGENT_AUTO",
+                    "owner_agent": "Elena Rostova (VP ANALYTICS)",
                     "owner": "Elena Rostova (VP ANALYTICS)",
-                    "title": f"Closing Line Value (CLV) Tracking & ML Coverage ({ml_cov}% Priced)",
+                    "league": "GLOBAL",
+                    "title": f"Boost L5 Momentum & Closing Line Value Weighting ({ml_cov}% ML Coverage)",
+                    "parameter_patch": {
+                        "runtime_tunables": {
+                            "l5_weight": min(0.35, round(float(cur_tunables["l5_weight"]) + 0.05, 2)),
+                            "injury_out_penalty": float(cur_tunables["injury_out_penalty"]),
+                        }
+                    },
                     "detail": (
-                        f"{priced_n}/{total_n} live graded games captured posted pre-game moneylines. "
-                        f"Recording closing sharp consensus right before tip-off will unlock true CLV tracking alongside flat/Kelly ROI."
+                        f"{priced_n}/{total_n} live graded games captured pre-game moneylines. {clv_note} "
+                        f"Approving increases recent L5 form blend from {int(cur_tunables['l5_weight'] * 100)}% to {int(min(0.35, float(cur_tunables['l5_weight']) + 0.05) * 100)}% across all leagues."
                     ),
+                    "rationale": "Improves responsiveness to hot/cold streaks and tracks pre-tip market beat via CLV%.",
                 }
             )
 
@@ -927,17 +974,108 @@ class VPAnalytics:
         run_credits = ((fin_rep.get("backend_pipeline_cost") or {}).get("total_run_credits")) or 0
         suggestions.append(
             {
+                "proposal_id": f"sug-finops-kv-guard-{period_tag}",
+                "category": "FINOPS_POLICY",
                 "lane": "FinOps & Reliability",
+                "execution_type": "AGENT_AUTO",
+                "owner_agent": "Nadia Okafor & Tomas Lind",
                 "owner": "Nadia Okafor & Tomas Lind",
-                "title": f"Zero-Credit Backend Verified ({run_credits} Credits · ESPN {espn_up}% Uptime)",
+                "league": "GLOBAL",
+                "title": f"Enforce Shared KV Cache Discipline ({run_credits} Backend Credits · ESPN {espn_up}% Uptime)",
+                "parameter_patch": {
+                    "ui_overrides": {"owner_auto_bypass_cache": False},
+                },
                 "detail": (
                     "PFL shares UFC's cached odds payload at 0 extra credits, and Team/Player Scouting runs 100% on free ESPN + MLB Stats endpoints. "
-                    "Keep 15-minute Cloudflare KV TTL active during heavy weekend slates to stay well under the 20,000-credit monthly quota."
+                    "Approving locks Owner date navigation onto the 15-minute Cloudflare KV cache (manual refresh still available)."
                 ),
+                "rationale": "Protects the 20,000-credit monthly Odds API quota from date-arrow cache bypasses.",
             }
         )
 
         return suggestions[:6]
+
+    def _build_ceo_proposal_queue(
+        self,
+        *,
+        all_candidates: List[Dict[str, Any]],
+    ) -> Dict[str, Any]:
+        """Reconcile all proposals & daily suggestions against owner_approvals.json (Approve / Modify / Decline + Archive)."""
+        approvals_doc = load_json(OWNER_APPROVALS_FILE, default={}) or {}
+        decisions = approvals_doc.get("decisions") if isinstance(approvals_doc.get("decisions"), dict) else {}
+        raw_history = approvals_doc.get("history") if isinstance(approvals_doc.get("history"), list) else []
+
+        seen_ids: Set[str] = set()
+        enriched: List[Dict[str, Any]] = []
+        pending_list: List[Dict[str, Any]] = []
+        archived_list: List[Dict[str, Any]] = []
+
+        for p in all_candidates:
+            pid = str(p.get("proposal_id") or "").strip()
+            if not pid or pid in seen_ids:
+                continue
+            seen_ids.add(pid)
+
+            ceo_entry = decisions.get(pid) if isinstance(decisions.get(pid), dict) else None
+            ceo_decision = str(ceo_entry.get("decision") or "PENDING").upper() if ceo_entry else "PENDING"
+
+            item = dict(p)
+            item["ceo_decision"] = ceo_decision
+            item["ceo_note"] = (ceo_entry.get("note") or "") if ceo_entry else ""
+            item["decided_at"] = (ceo_entry.get("decided_at") or None) if ceo_entry else None
+            item["decided_by"] = (ceo_entry.get("decided_by") or None) if ceo_entry else None
+            if ceo_entry and isinstance(ceo_entry.get("parameter_patch"), dict):
+                item["applied_patch"] = ceo_entry["parameter_patch"]
+            if ceo_entry and isinstance(ceo_entry.get("qa_transcript"), list):
+                item["qa_transcript"] = ceo_entry["qa_transcript"]
+
+            enriched.append(item)
+            if ceo_decision == "PENDING":
+                pending_list.append(item)
+            else:
+                archived_list.append(item)
+
+        # Include any prior historical decisions from owner_approvals.json not in today's active candidate list
+        for h_entry in raw_history:
+            if not isinstance(h_entry, dict):
+                continue
+            hid = str(h_entry.get("proposal_id") or "").strip()
+            h_dec = str(h_entry.get("decision") or "").upper()
+            if not hid or h_dec == "PENDING" or hid in seen_ids:
+                continue
+            seen_ids.add(hid)
+            archived_list.append(
+                {
+                    "proposal_id": hid,
+                    "title": h_entry.get("title") or hid,
+                    "category": h_entry.get("category") or "ARCHIVED",
+                    "lane": h_entry.get("lane") or "Research Archive",
+                    "owner_agent": h_entry.get("owner_agent") or "AlignIQ Council",
+                    "league": h_entry.get("league") or "GLOBAL",
+                    "ceo_decision": h_dec,
+                    "ceo_note": h_entry.get("note") or "",
+                    "decided_at": h_entry.get("decided_at"),
+                    "decided_by": h_entry.get("decided_by"),
+                    "proposed_weights": h_entry.get("proposed_weights"),
+                    "applied_patch": h_entry.get("parameter_patch"),
+                    "original_proposal": h_entry.get("original_proposal"),
+                    "qa_transcript": h_entry.get("qa_transcript") or [],
+                    "rationale": (h_entry.get("original_proposal") or {}).get("rationale") or h_entry.get("note") or "",
+                }
+            )
+
+        archived_list.sort(key=lambda x: str(x.get("decided_at") or ""), reverse=True)
+
+        return {
+            "pending_count": len(pending_list),
+            "archived_count": len(archived_list),
+            "total_count": len(enriched),
+            "pending_proposals": pending_list,
+            "archived_decisions": archived_list[:120],
+            "agent_auto": [p for p in enriched if p.get("execution_type") == "AGENT_AUTO"],
+            "owner_code": [p for p in enriched if p.get("execution_type") == "OWNER_CODE"],
+            "all_proposals": enriched,
+        }
 
     def _build_council_status_board(
         self,
@@ -963,8 +1101,8 @@ class VPAnalytics:
         dept_map: Dict[str, Tuple[str, str, str]] = {
             "ceo_gate": (
                 "ACTION_REQUIRED" if ceo_queue["pending_count"] > 0 else "CLEAR",
-                f"{ceo_queue['pending_count']} proposal(s) awaiting CEO sign-off.",
-                f"Reviewed approval ledger (`owner_approvals.json`); {ceo_queue['pending_count']} pending item(s) queued for executive sign-off.",
+                f"{ceo_queue['pending_count']} pending · {ceo_queue['archived_count']} archived decision(s).",
+                f"Reconciled CEO Gate queue (`owner_approvals.json`): {ceo_queue['pending_count']} active proposal(s) ready to Approve/Modify/Decline and {ceo_queue['archived_count']} archived for research.",
             ),
             "chief_of_staff": (
                 "PASS",
@@ -973,8 +1111,8 @@ class VPAnalytics:
             ),
             "vp_analytics": (
                 vp_status,
-                f"Published v2.2.0 daily brief ({day_recap.get('record', '0-0')} today) & boardroom dossiers.",
-                f"Signed off on {day_recap.get('date')} daily brief ({day_recap.get('record', '0-0')}), finalized yesterday's archive, and compiled proactive council suggestions.",
+                f"Published v2.3.0 daily brief ({day_recap.get('record', '0-0')} today) & routed {ceo_queue['pending_count']} CEO Gate item(s).",
+                f"Signed off on {day_recap.get('date')} daily brief ({day_recap.get('record', '0-0')}), finalized yesterday's archive, and routed structured suggestions to CEO Gate.",
             ),
             "data_supervisor": (
                 supervisor_report.get("status", "PASS"),
@@ -984,7 +1122,7 @@ class VPAnalytics:
             "lead_quant": (
                 quant_report.get("status", "PASS"),
                 (quant_report.get("highlights") or ["Calibration updated."])[0],
-                f"Recomputed 60-day Brier/ROI & Apex 85%+ cohort, ran walk-forward checks across {len(watchlist)} league(s), and generated {len(quant_report.get('proposals') or [])} CEO weight proposal(s).",
+                f"Recomputed 60-day Brier/ROI/CLV% & Apex 85%+ cohort, ran leakage-free walk-forward checks across {len(watchlist)} league(s), and prepared CEO Gate proposals.",
             ),
             "staff_engineer": (
                 eng_rep.get("status", "PASS"),
@@ -1023,7 +1161,7 @@ class VPAnalytics:
             "data_worker": (
                 worker_report.get("status", "PASS"),
                 f"Locked {w_metrics.get('locked_today', 0)} today / {w_metrics.get('locked_tomorrow', 0)} tomorrow; graded {w_metrics.get('graded_this_run', 0)}.",
-                f"Ingested ESPN scoreboards & boxscores: locked {w_metrics.get('locked_today', 0)} today and {w_metrics.get('locked_tomorrow', 0)} tomorrow; graded {w_metrics.get('graded_this_run', 0)} completed matchup(s).",
+                f"Ingested ESPN scoreboards, L5 form & injuries (including PFL): locked {w_metrics.get('locked_today', 0)} today and {w_metrics.get('locked_tomorrow', 0)} tomorrow; graded {w_metrics.get('graded_this_run', 0)} completed matchup(s).",
             ),
         }
 
@@ -1046,7 +1184,7 @@ class VPAnalytics:
         dossiers: List[Dict[str, Any]],
         save_to_disk: bool = True,
     ) -> Dict[str, Any]:
-        """Publish agent_report.json, analysis_report.json, and v2.2.0 daily_reports/YYYY-MM-DD.json (today + finalized yesterday)."""
+        """Publish agent_report.json, analysis_report.json, and v2.3.0 daily_reports/YYYY-MM-DD.json (today + finalized yesterday)."""
         today_str = et_date_str(0)
         yesterday_str = et_date_str(-1)
 
@@ -1055,12 +1193,34 @@ class VPAnalytics:
             quant_report=quant_report,
             ops_reports=ops_reports,
         )
-        ceo_queue = self._build_ceo_proposal_queue(
-            quant_report=quant_report,
-            ops_reports=ops_reports,
-        )
 
         day_recap_today = self._build_day_recap(dossiers, today_str)
+
+        suggestions_today = self._build_proactive_suggestions(
+            day_recap=day_recap_today,
+            quant_report=quant_report,
+            ops_reports=ops_reports,
+            algo_config=algo_config,
+            target_date=today_str,
+        )
+
+        # Combine structured daily suggestions + any remaining quant/engineering/UX tickets into CEO Gate
+        combined_candidates: List[Dict[str, Any]] = []
+        combined_candidates.extend(suggestions_today)
+        combined_candidates.extend(quant_report.get("proposals") or [])
+        combined_candidates.extend((ops_reports.get("engineering_report") or {}).get("engineering_queue") or [])
+        combined_candidates.extend((ops_reports.get("ux_report") or {}).get("ux_tickets") or [])
+
+        ceo_queue = self._build_ceo_proposal_queue(all_candidates=combined_candidates)
+
+        # Tag each suggestion with its current CEO decision status
+        decision_lookup = {
+            p["proposal_id"]: p.get("ceo_decision", "PENDING")
+            for p in ceo_queue.get("all_proposals") or []
+        }
+        for s in suggestions_today:
+            s["ceo_decision"] = decision_lookup.get(s.get("proposal_id"), "PENDING")
+
         vp_status = "PASS" if qa_report.get("publish_approved") else "BLOCKED"
         council_board = self._build_council_status_board(
             worker_report=worker_report,
@@ -1086,14 +1246,6 @@ class VPAnalytics:
         apex_bt = bt_500.get("apex_cohort") or {}
         apex_primary = apex_live if int(apex_live.get("games") or 0) >= 5 else apex_bt
 
-        suggestions_today = self._build_proactive_suggestions(
-            day_recap=day_recap_today,
-            quant_report=quant_report,
-            ops_reports=ops_reports,
-            ceo_queue=ceo_queue,
-            target_date=today_str,
-        )
-
         daily_work_log = [
             {
                 "id": a["id"],
@@ -1108,7 +1260,7 @@ class VPAnalytics:
 
         # 1. agent_report.json
         agent_report = {
-            "schema_version": "2.2.0",
+            "schema_version": "2.3.0",
             "council_version": COUNCIL_VERSION,
             "engine_version": se.ENGINE_VERSION,
             "run_id": run_id,
@@ -1124,6 +1276,8 @@ class VPAnalytics:
             "sample_size": live_60d.get("sample_size", 0),
             "weights": algo_config.get("weights", se.DEFAULT_WEIGHTS),
             "league_weights": algo_config.get("league_weights", se.LEAGUE_WEIGHTS),
+            "runtime_tunables": algo_config.get("runtime_tunables", se.DEFAULT_RUNTIME_TUNABLES),
+            "ui_overrides": algo_config.get("ui_overrides", {"default_filter": "all"}),
             "platform_health": health,
             "live_60d": live_60d,
             "backtest_500plus_summary": {
@@ -1146,7 +1300,7 @@ class VPAnalytics:
 
         # 2. analysis_report.json
         analysis_report = {
-            "schema_version": "2.2.0",
+            "schema_version": "2.3.0",
             "council_version": COUNCIL_VERSION,
             "engine_version": se.ENGINE_VERSION,
             "run_id": run_id,
@@ -1162,6 +1316,7 @@ class VPAnalytics:
                     "live_60d_win_rate_pct": live_60d.get("win_rate_pct", 0.0),
                     "live_60d_roi_pct": (live_60d.get("flat_1u") or {}).get("roi_pct", 0.0),
                     "live_60d_kelly_roi_pct": (live_60d.get("quarter_kelly") or {}).get("roi_pct", 0.0),
+                    "live_60d_avg_clv_pct": (live_60d.get("clv_summary") or {}).get("avg_clv_pct"),
                     "backtest_sample_size": bt_500.get("sample_size", 0),
                     "backtest_win_rate_pct": bt_500.get("win_rate_pct", 0.0),
                     "backtest_brier_score": bt_500.get("brier_score"),
@@ -1188,9 +1343,9 @@ class VPAnalytics:
             "upcoming_locked_dossiers": locked_dossiers[:40],
         }
 
-        def _assemble_snapshot(target_date: str, day_recap: Dict[str, Any], suggestions: List[Dict[str, str]]) -> Dict[str, Any]:
+        def _assemble_snapshot(target_date: str, day_recap: Dict[str, Any], suggestions: List[Dict[str, Any]]) -> Dict[str, Any]:
             return {
-                "schema_version": "2.2.0",
+                "schema_version": "2.3.0",
                 "date": target_date,
                 "run_id": run_id,
                 "generated_at": iso_utc(),
@@ -1207,6 +1362,7 @@ class VPAnalytics:
                     "record": live_60d.get("record", "0-0"),
                     "win_rate_pct": live_60d.get("win_rate_pct", 0.0),
                     "brier_score": live_60d.get("brier_score"),
+                    "avg_clv_pct": (live_60d.get("clv_summary") or {}).get("avg_clv_pct"),
                     "flat_roi_pct": (live_60d.get("flat_1u") or {}).get("roi_pct", 0.0),
                     "flat_profit_units": (live_60d.get("flat_1u") or {}).get("profit_units", 0.0),
                     "quarter_kelly_roi_pct": (live_60d.get("quarter_kelly") or {}).get("roi_pct", 0.0),
@@ -1246,7 +1402,7 @@ class VPAnalytics:
                 "recent_graded": graded_dossiers[:10],
             }
 
-        # 3. Enriched v2.2.0 Executive Daily Brief (today)
+        # 3. Enriched v2.3.0 Executive Daily Brief (today)
         daily_snapshot = _assemble_snapshot(today_str, day_recap_today, suggestions_today)
 
         if save_to_disk and qa_report.get("publish_approved"):
@@ -1263,7 +1419,7 @@ class VPAnalytics:
                 has_yest_games = bool(yest_recap["games_and_fights"] or yest_recap["pending_locked"])
                 if yest_path.exists():
                     existing_yest = load_json(yest_path, default={}) or {}
-                    existing_yest["schema_version"] = "2.2.0"
+                    existing_yest["schema_version"] = "2.3.0"
                     existing_yest["day_recap"] = yest_recap
                     existing_yest["graded_today"] = [
                         d for d in graded_dossiers if str(d.get("date") or "")[:10] == yesterday_str
@@ -1272,28 +1428,12 @@ class VPAnalytics:
                     existing_yest.setdefault(
                         "algorithm_shift_watchlist", (quant_report.get("algorithm_shift_watchlist") or [])[:8]
                     )
-                    existing_yest.setdefault(
-                        "council_suggestions",
-                        self._build_proactive_suggestions(
-                            day_recap=yest_recap,
-                            quant_report=quant_report,
-                            ops_reports=ops_reports,
-                            ceo_queue=ceo_queue,
-                            target_date=yesterday_str,
-                        ),
-                    )
+                    existing_yest.setdefault("council_suggestions", suggestions_today)
                     existing_yest.setdefault("daily_work_log", daily_work_log)
                     existing_yest["finalized_at"] = iso_utc()
                     save_json(yest_path, existing_yest)
                 elif has_yest_games:
-                    yest_suggestions = self._build_proactive_suggestions(
-                        day_recap=yest_recap,
-                        quant_report=quant_report,
-                        ops_reports=ops_reports,
-                        ceo_queue=ceo_queue,
-                        target_date=yesterday_str,
-                    )
-                    save_json(yest_path, _assemble_snapshot(yesterday_str, yest_recap, yest_suggestions))
+                    save_json(yest_path, _assemble_snapshot(yesterday_str, yest_recap, suggestions_today))
 
             for legacy_date in LEGACY_PURGE_DATES:
                 old_file = DAILY_REPORTS_DIR / f"{legacy_date}.json"
@@ -1329,7 +1469,7 @@ class VPAnalytics:
             save_json(
                 DAILY_REPORTS_DIR / "index.json",
                 {
-                    "schema_version": "2.2.0",
+                    "schema_version": "2.3.0",
                     "updated_at": iso_utc(),
                     "reports": index_entries[:MAX_DAILY_ARCHIVE_INDEX],
                 },

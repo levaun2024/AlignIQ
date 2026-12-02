@@ -1,16 +1,24 @@
-# scoring_engine.py — AlignIQ Canonical Quantitative Scoring Engine (v2.0)
-# Single source of truth for backend grading, 500+ game backtests, and Quant calibration.
+# scoring_engine.py — AlignIQ Canonical Quantitative Scoring Engine (v2.1)
+# Single source of truth for backend grading, 500+ game backtests, CEO runtime overrides, and calibration.
 # Mirrored 1-to-1 with scoring_engine.js for zero frontend/backend drift.
 
 import math
 from typing import Any, Dict, Optional
 
-ENGINE_VERSION: str = "aligniq-v2.0"
+ENGINE_VERSION: str = "aligniq-v2.1"
 
 DEFAULT_WEIGHTS: Dict[str, int] = {
     "gem": 10,
     "h2h": 60,
     "ros": 30,
+}
+
+DEFAULT_RUNTIME_TUNABLES: Dict[str, Any] = {
+    "l5_weight": 0.20,
+    "injury_out_penalty": 2.5,
+    "injury_cap": 10.0,
+    "b2b_penalty": 6.5,
+    "apex_threshold": 85,
 }
 
 LEAGUE_WEIGHTS: Dict[str, Dict[str, int]] = {
@@ -19,6 +27,7 @@ LEAGUE_WEIGHTS: Dict[str, Dict[str, int]] = {
     "MLB":    {"gem": 10, "h2h": 60, "ros": 30},
     "WNBA":   {"gem": 10, "h2h": 60, "ros": 30},
     "UFC":    {"gem": 10, "h2h": 60, "ros": 30},
+    "PFL":    {"gem": 10, "h2h": 60, "ros": 30},
     "BOXING": {"gem": 10, "h2h": 60, "ros": 30},
     "BKFC":   {"gem": 10, "h2h": 60, "ros": 30},
     "NHL":    {"gem": 10, "h2h": 55, "ros": 35},
@@ -81,6 +90,96 @@ def get_league_weights(
         "h2h": max(0.0, float(to_num(merged.get("h2h"), DEFAULT_WEIGHTS["h2h"]))),
         "ros": max(0.0, float(to_num(merged.get("ros"), DEFAULT_WEIGHTS["ros"]))),
     }
+
+
+def get_runtime_tunables(overrides: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Resolve bounded runtime tunables matching scoring_engine.js 1-to-1."""
+    src = overrides if isinstance(overrides, dict) else {}
+    return {
+        "l5_weight": round_to(
+            clamp(to_num(src.get("l5_weight", src.get("l5Weight")), DEFAULT_RUNTIME_TUNABLES["l5_weight"]), 0.0, 0.45),
+            4,
+        ),
+        "injury_out_penalty": round_to(
+            clamp(
+                to_num(src.get("injury_out_penalty", src.get("injuryOutPenalty")), DEFAULT_RUNTIME_TUNABLES["injury_out_penalty"]),
+                0.0,
+                6.0,
+            ),
+            4,
+        ),
+        "injury_cap": round_to(
+            clamp(to_num(src.get("injury_cap", src.get("injuryCap")), DEFAULT_RUNTIME_TUNABLES["injury_cap"]), 0.0, 20.0),
+            4,
+        ),
+        "b2b_penalty": round_to(
+            clamp(to_num(src.get("b2b_penalty", src.get("b2bPenalty")), DEFAULT_RUNTIME_TUNABLES["b2b_penalty"]), 0.0, 15.0),
+            4,
+        ),
+        "apex_threshold": int(
+            js_round(
+                clamp(
+                    to_num(src.get("apex_threshold", src.get("apexThreshold")), DEFAULT_RUNTIME_TUNABLES["apex_threshold"]),
+                    75.0,
+                    95.0,
+                )
+            )
+        ),
+    }
+
+
+# --- CANONICAL FORM, REST, L5 MOMENTUM & INJURY COMPOSITE (ROS) ---
+
+
+def compute_ros_score(
+    params: Optional[Dict[str, Any]],
+    tunable_overrides: Optional[Dict[str, Any]] = None,
+) -> float:
+    """Compute Form, Rest, L5 Momentum & Capped Injury ROS pillar score (10-95), matching JS 1-to-1."""
+    p = params if isinstance(params, dict) else {}
+    t = get_runtime_tunables(tunable_overrides)
+
+    overall_raw = to_num(p.get("overall_pct", p.get("overallPct")), None)
+    split_raw = to_num(p.get("split_pct", p.get("splitPct")), None)
+    l5_raw = to_num(p.get("l5_pct", p.get("l5Pct")), None)
+    net_margin = to_num(p.get("net_margin", p.get("netMargin")), None)
+    margin_scale = max(0.5, float(to_num(p.get("margin_scale", p.get("marginScale")), 12.0) or 12.0))
+
+    base_pct = clamp(overall_raw, 0.0, 1.0) if overall_raw is not None else 0.5
+    season_blend = (
+        base_pct * 0.65 + clamp(split_raw, 0.0, 1.0) * 0.35
+        if split_raw is not None
+        else base_pct
+    )
+
+    l5_w = float(t["l5_weight"])
+    form_pct = (
+        season_blend * (1.0 - l5_w) + clamp(l5_raw, 0.0, 1.0) * l5_w
+        if l5_raw is not None
+        else season_blend
+    )
+
+    score = 22.0 + form_pct * 58.0
+
+    if net_margin is not None:
+        score += clamp((float(net_margin) / margin_scale) * 5.0, -5.0, 5.0)
+
+    is_home = bool(p.get("is_home", p.get("isHome", False)))
+    is_combat = bool(p.get("is_combat", p.get("isCombat", False)))
+    is_b2b = bool(p.get("is_b2b", p.get("isB2b", False)))
+
+    if is_home and not is_combat:
+        score += 3.0
+    if is_b2b:
+        score -= float(t["b2b_penalty"])
+
+    out_cnt = max(0.0, float(to_num(p.get("injury_out_count", p.get("injuryOutCount")), 0.0) or 0.0))
+    doubt_cnt = max(0.0, float(to_num(p.get("injury_doubtful_count", p.get("injuryDoubtfulCount")), 0.0) or 0.0))
+    inj_pen = float(t["injury_out_penalty"])
+    raw_inj = out_cnt * inj_pen + doubt_cnt * (inj_pen * 0.4)
+    score -= min(float(t["injury_cap"]), raw_inj)
+
+    return round_to(clamp(score, 10.0, 95.0), 1)
 
 
 # --- ODDS, NO-VIG, +EV & KELLY UTILITIES ---
@@ -382,12 +481,22 @@ def score_matchup(
 
 
 def run_self_test() -> None:
-    """Quick QA sanity check confirming null safety, gating, and odds math."""
-    # 1. Null-safe sparse input (e.g., early NCAAW board)
-    sparse = score_matchup({"gem": None, "h2h": None, "ros": None}, {"gem": 10, "h2h": 50, "ros": 50}, league="NCAAW")
+    """Quick QA sanity check confirming null safety, ROS tunables, gating, and odds math."""
+    # 1. Null-safe sparse input & PFL league weight resolution
+    sparse = score_matchup({"gem": None, "h2h": None, "ros": None}, {"gem": 10, "h2h": 50, "ros": 50}, league="PFL")
     assert 50 <= sparse["pregame_confidence"] <= 96
+    assert sparse["weights_used"] == {"gem": 10.0, "h2h": 60.0, "ros": 30.0}
 
-    # 2. Longshot underdog blocked by Underdog Agreement Gate
+    # 2. Canonical ROS composite: combat home suppression + capped injury deduction
+    combat_home = compute_ros_score({"overall_pct": 0.6, "is_home": True, "is_combat": True})
+    combat_away = compute_ros_score({"overall_pct": 0.6, "is_home": False, "is_combat": True})
+    assert combat_home == combat_away
+
+    injured_ros = compute_ros_score({"overall_pct": 0.6, "injury_out_count": 6})
+    uninjured_ros = compute_ros_score({"overall_pct": 0.6, "injury_out_count": 0})
+    assert round_to(uninjured_ros - injured_ros, 1) == DEFAULT_RUNTIME_TUNABLES["injury_cap"]
+
+    # 3. Longshot underdog blocked by Underdog Agreement Gate
     gated = score_matchup(
         {"gem": 100, "h2h": 43, "ros": 95},
         {"gem": 0, "h2h": 45, "ros": 20},
@@ -396,7 +505,7 @@ def run_self_test() -> None:
     assert gated["dog_gate_triggered"] is True
     assert gated["pick"] == "away"
 
-    # 3. Live close-market underdog approved with dual agreement
+    # 4. Live close-market underdog approved with dual agreement
     live_dog = score_matchup(
         {"gem": 80, "h2h": 47, "ros": 78},
         {"gem": 15, "h2h": 53, "ros": 52},
@@ -406,7 +515,7 @@ def run_self_test() -> None:
     assert live_dog["is_underdog_pick"] is True
     assert live_dog["pick"] == "home"
 
-    # 4. No-vig & +EV math check
+    # 5. No-vig & +EV math check
     nv = compute_no_vig_probabilities(-110, -110)
     assert nv["valid"] is True and nv["home_prob"] == 0.5
     assert compute_ev_pct(0.55, -110) > 0.0

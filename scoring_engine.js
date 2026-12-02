@@ -1,16 +1,24 @@
-// scoring_engine.js — AlignIQ Canonical Quantitative Scoring Engine (v2.0)
-// Single source of truth for frontend projections, live cards, and boardroom audit math.
+// scoring_engine.js — AlignIQ Canonical Quantitative Scoring Engine (v2.1)
+// Single source of truth for frontend projections, live cards, CEO runtime overrides, and audit math.
 // Mirrored 1-to-1 with scoring_engine.py for zero frontend/backend drift.
 
 (function (global) {
   'use strict';
 
-  const ENGINE_VERSION = 'aligniq-v2.0';
+  const ENGINE_VERSION = 'aligniq-v2.1';
 
   const DEFAULT_WEIGHTS = Object.freeze({
     gem: 10,
     h2h: 60,
     ros: 30
+  });
+
+  const DEFAULT_RUNTIME_TUNABLES = Object.freeze({
+    l5_weight: 0.20,
+    injury_out_penalty: 2.5,
+    injury_cap: 10.0,
+    b2b_penalty: 6.5,
+    apex_threshold: 85
   });
 
   const LEAGUE_WEIGHTS = Object.freeze({
@@ -19,6 +27,7 @@
     MLB:    Object.freeze({ gem: 10, h2h: 60, ros: 30 }),
     WNBA:   Object.freeze({ gem: 10, h2h: 60, ros: 30 }),
     UFC:    Object.freeze({ gem: 10, h2h: 60, ros: 30 }),
+    PFL:    Object.freeze({ gem: 10, h2h: 60, ros: 30 }),
     BOXING: Object.freeze({ gem: 10, h2h: 60, ros: 30 }),
     BKFC:   Object.freeze({ gem: 10, h2h: 60, ros: 30 }),
     NHL:    Object.freeze({ gem: 10, h2h: 55, ros: 35 }),
@@ -31,7 +40,7 @@
   });
 
   function toNum(val, fallback) {
-    if (val === null || val === undefined || val === '') return fallback;
+    if (val === null || val === undefined || val === '' || typeof val === 'boolean') return fallback;
     const n = Number(val);
     return Number.isFinite(n) ? n : fallback;
   }
@@ -58,6 +67,59 @@
       h2h: Math.max(0, toNum(merged.h2h, DEFAULT_WEIGHTS.h2h)),
       ros: Math.max(0, toNum(merged.ros, DEFAULT_WEIGHTS.ros))
     };
+  }
+
+  function getRuntimeTunables(overrides) {
+    const src = overrides && typeof overrides === 'object' ? overrides : {};
+    return {
+      l5_weight: clamp(toNum(src.l5_weight ?? src.l5Weight, DEFAULT_RUNTIME_TUNABLES.l5_weight), 0, 0.45),
+      injury_out_penalty: clamp(toNum(src.injury_out_penalty ?? src.injuryOutPenalty, DEFAULT_RUNTIME_TUNABLES.injury_out_penalty), 0, 6),
+      injury_cap: clamp(toNum(src.injury_cap ?? src.injuryCap, DEFAULT_RUNTIME_TUNABLES.injury_cap), 0, 20),
+      b2b_penalty: clamp(toNum(src.b2b_penalty ?? src.b2bPenalty, DEFAULT_RUNTIME_TUNABLES.b2b_penalty), 0, 15),
+      apex_threshold: Math.round(clamp(toNum(src.apex_threshold ?? src.apexThreshold, DEFAULT_RUNTIME_TUNABLES.apex_threshold), 75, 95))
+    };
+  }
+
+  // --- CANONICAL FORM, REST, L5 MOMENTUM & INJURY COMPOSITE (ROS) ---
+
+  function computeRosScore(params, tunableOverrides) {
+    const p = params && typeof params === 'object' ? params : {};
+    const t = getRuntimeTunables(tunableOverrides);
+
+    const overallRaw = toNum(p.overallPct ?? p.overall_pct, null);
+    const splitRaw = toNum(p.splitPct ?? p.split_pct, null);
+    const l5Raw = toNum(p.l5Pct ?? p.l5_pct, null);
+    const netMargin = toNum(p.netMargin ?? p.net_margin, null);
+    const marginScale = Math.max(0.5, toNum(p.marginScale ?? p.margin_scale, 12.0));
+
+    const basePct = overallRaw !== null ? clamp(overallRaw, 0, 1) : 0.5;
+    const seasonBlend = splitRaw !== null
+      ? basePct * 0.65 + clamp(splitRaw, 0, 1) * 0.35
+      : basePct;
+
+    const formPct = l5Raw !== null
+      ? seasonBlend * (1 - t.l5_weight) + clamp(l5Raw, 0, 1) * t.l5_weight
+      : seasonBlend;
+
+    let score = 22.0 + formPct * 58.0;
+
+    if (netMargin !== null) {
+      score += clamp((netMargin / marginScale) * 5.0, -5.0, 5.0);
+    }
+
+    const isHome = Boolean(p.isHome ?? p.is_home);
+    const isCombat = Boolean(p.isCombat ?? p.is_combat);
+    const isB2b = Boolean(p.isB2b ?? p.is_b2b);
+
+    if (isHome && !isCombat) score += 3.0;
+    if (isB2b) score -= t.b2b_penalty;
+
+    const outCnt = Math.max(0, toNum(p.injuryOutCount ?? p.injury_out_count, 0));
+    const doubtCnt = Math.max(0, toNum(p.injuryDoubtfulCount ?? p.injury_doubtful_count, 0));
+    const rawInj = outCnt * t.injury_out_penalty + doubtCnt * (t.injury_out_penalty * 0.4);
+    score -= Math.min(t.injury_cap, rawInj);
+
+    return roundTo(clamp(score, 10.0, 95.0), 1);
   }
 
   // --- ODDS, NO-VIG, +EV & KELLY UTILITIES ---
@@ -140,13 +202,11 @@
 
   // --- PILLAR NORMALIZATION ---
 
-  // Stretch compressed market/H2H score (36–68) onto a full 0–100 scale
   function normalizeH2H(rawH2H) {
     const val = toNum(rawH2H, 50);
     return clamp(((val - 36) / 32) * 100, 0, 100);
   }
 
-  // Soft-scale Gematria signals so low-volume hits cannot hijack heavy favorites
   function scaleGematria(rawGem) {
     const val = toNum(rawGem, 0);
     return clamp(val * 0.85, 0, 100);
@@ -176,7 +236,6 @@
     const h = home || {};
     const a = away || {};
 
-    // Support both legacy (home, away, {gem, h2h, ros}) and v2 (home, away, options) calls
     const isLegacyWeights =
       optionsOrWeights &&
       typeof optionsOrWeights === 'object' &&
@@ -194,8 +253,8 @@
     const rawAwayH2H = clamp(toNum(a.h2h, 50), 0, 100);
     const rawHomeRos = scaleRos(h.ros);
     const rawAwayRos = scaleRos(a.ros);
-    const homeLineMove = toNum(h.lineMove, 0);
-    const awayLineMove = toNum(a.lineMove, 0);
+    const homeLineMove = toNum(h.lineMove ?? h.line_move, 0);
+    const awayLineMove = toNum(a.lineMove ?? a.line_move, 0);
 
     const hGem = roundTo(scaleGematria(rawHomeGem), 2);
     const aGem = roundTo(scaleGematria(rawAwayGem), 2);
@@ -226,7 +285,7 @@
     let dogGateTriggered = false;
     let dogGateReason = 'Market favorite aligned across weighted pillars.';
 
-    if (marketDog && pick === marketDog) {
+    if (marketDog && pick == marketDog) {
       const dogH2H = pick === 'home' ? rawHomeH2H : rawAwayH2H;
       const dogRos = pick === 'home' ? rawHomeRos : rawAwayRos;
       const favRos = pick === 'home' ? rawAwayRos : rawHomeRos;
@@ -257,7 +316,7 @@
     const pickScore = pick === 'home' ? homeScore : awayScore;
     const oppScore = pick === 'home' ? awayScore : homeScore;
     const scoreMargin = roundTo(pickScore - oppScore, 2);
-    const confidenceDiff = roundTo(Math.abs(homeScore - awayScore), 2);
+    const confidenceDiff = roundTo(abs(homeScore - awayScore), 2);
 
     // Unified canonical pre-game confidence (50–96%), identical in Python & JS
     const pregameConfidence = clamp(Math.round(50 + Math.max(0, scoreMargin) * 0.5), 50, 96);
@@ -320,15 +379,22 @@
     };
   }
 
+  function abs(x) {
+    return Math.abs(x);
+  }
+
   global.ALIGNIQ_WEIGHTS = { ...DEFAULT_WEIGHTS };
   global.AlignIQScoring = Object.freeze({
     ENGINE_VERSION,
     DEFAULT_WEIGHTS,
+    DEFAULT_RUNTIME_TUNABLES,
     LEAGUE_WEIGHTS,
     toNum,
     clamp,
     roundTo,
     getLeagueWeights,
+    getRuntimeTunables,
+    computeRosScore,
     americanToDecimal,
     americanToImplied,
     americanToCents,

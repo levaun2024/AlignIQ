@@ -1,6 +1,7 @@
 # council/quants.py — Dr. Priya Nair (LEAD QUANT)
-# 60-day live calibration, factor attribution, Apex 85%+ cohort tracking, +EV/ROI & Quarter-Kelly tracking,
-# CEO-gated walk-forward weight tuning + watchlist, and the 500+ game ESPN historical backtest engine.
+# 60-day live calibration, Closing Line Value (CLV%) telemetry, factor attribution, Apex 85%+ cohort tracking,
+# +EV/ROI & Quarter-Kelly tracking, CEO-gated walk-forward weight tuning (APPROVED + MODIFIED),
+# and the leakage-free 500+ game ESPN historical backtest engine.
 from __future__ import annotations
 
 import math
@@ -11,6 +12,7 @@ from council.data_worker import (
     _compute_pillar_inputs,
     _extract_espn_odds,
     _extract_team_identity,
+    _parse_record_win_pct,
     _strip_internal_team_fields,
 )
 from council.registry import (
@@ -43,14 +45,14 @@ BACKTEST_LEAGUES: Tuple[str, ...] = (
     "MLS",
 )
 
-DEFAULT_BACKTEST_TARGET_GAMES: int = 550
+DEFAULT_BACKTEST_TARGET_GAMES: int = 560
 MIN_BACKTEST_REQUIRED_GAMES: int = 500
-MAX_BACKTEST_LOOKBACK_DAYS: int = 45
+MAX_BACKTEST_LOOKBACK_DAYS: int = 50
 BACKTEST_REFRESH_DAYS: int = 7
 MAX_WEIGHT_STEP_PCT: int = 10
 
 
-# --- ALGO CONFIG & CEO APPROVAL APPLICATION ---
+# --- ALGO CONFIG & CEO APPROVAL APPLICATION (APPROVED + MODIFIED) ---
 
 
 def load_or_init_algo_config() -> Dict[str, Any]:
@@ -75,6 +77,9 @@ def load_or_init_algo_config() -> Dict[str, Any]:
         "ros": int(round(se.to_num(base_w.get("ros"), se.DEFAULT_WEIGHTS["ros"]) or se.DEFAULT_WEIGHTS["ros"])),
     }
 
+    runtime_tunables = se.get_runtime_tunables(raw.get("runtime_tunables"))
+    ui_overrides = raw.get("ui_overrides") if isinstance(raw.get("ui_overrides"), dict) else {"default_filter": "all"}
+
     applied_ids = raw.get("applied_approval_ids")
     if not isinstance(applied_ids, list):
         applied_ids = []
@@ -84,18 +89,31 @@ def load_or_init_algo_config() -> Dict[str, Any]:
         changelog = []
 
     return {
-        "schema_version": "2.0.0",
+        "schema_version": "2.1.0",
         "engine_version": se.ENGINE_VERSION,
         "updated_at": raw.get("updated_at") or iso_utc(),
         "weights": global_weights,
         "league_weights": league_weights,
+        "runtime_tunables": runtime_tunables,
+        "ui_overrides": ui_overrides,
         "applied_approval_ids": applied_ids,
-        "weight_changelog": changelog[:50],
+        "weight_changelog": changelog[:80],
     }
 
 
+def _validate_weight_vec(vec: Any) -> Optional[Dict[str, int]]:
+    if not isinstance(vec, dict):
+        return None
+    gem = int(round(se.to_num(vec.get("gem"), -1) or -1))
+    h2h = int(round(se.to_num(vec.get("h2h"), -1) or -1))
+    ros = int(round(se.to_num(vec.get("ros"), -1) or -1))
+    if gem < 0 or h2h < 0 or ros < 0 or (gem + h2h + ros) != 100:
+        return None
+    return {"gem": gem, "h2h": h2h, "ros": ros}
+
+
 def apply_ceo_weight_approvals(algo_config: Dict[str, Any]) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
-    """Apply CEO-approved weight adjustments from owner_approvals.json (never silently)."""
+    """Apply CEO-approved or CEO-modified proposals from owner_approvals.json (never silently)."""
     approvals = load_json(OWNER_APPROVALS_FILE, default={})
     if not isinstance(approvals, dict):
         return algo_config, []
@@ -112,40 +130,59 @@ def apply_ceo_weight_approvals(algo_config: Dict[str, Any]) -> Tuple[Dict[str, A
             continue
         if pid in applied_set:
             continue
-        if str(entry.get("decision") or "").upper() != "APPROVED":
+
+        decision = str(entry.get("decision") or "").upper()
+        if decision not in ("APPROVED", "MODIFIED"):
             continue
 
-        proposed = entry.get("proposed_weights")
-        if not isinstance(proposed, dict):
+        patch = entry.get("parameter_patch") if isinstance(entry.get("parameter_patch"), dict) else {}
+        changed_anything = False
+
+        # 1. Apply weight vector update (either top-level proposed_weights or patch.weights)
+        raw_weights = patch.get("weights") if isinstance(patch.get("weights"), dict) else entry.get("proposed_weights")
+        new_vec = _validate_weight_vec(raw_weights)
+        league = str(patch.get("league") or entry.get("league") or "GLOBAL").upper()
+        prev_vec = None
+
+        if new_vec is not None:
+            if league == "GLOBAL":
+                prev_vec = dict(algo_config["weights"])
+                algo_config["weights"] = new_vec
+            else:
+                prev_vec = dict(algo_config["league_weights"].get(league, se.DEFAULT_WEIGHTS))
+                algo_config["league_weights"][league] = new_vec
+            changed_anything = True
+
+        # 2. Apply runtime_tunables patch (injury penalties, L5 weight, apex threshold, B2B)
+        raw_tunables = patch.get("runtime_tunables") if isinstance(patch.get("runtime_tunables"), dict) else None
+        if raw_tunables:
+            merged_tunables = {**(algo_config.get("runtime_tunables") or {}), **raw_tunables}
+            algo_config["runtime_tunables"] = se.get_runtime_tunables(merged_tunables)
+            changed_anything = True
+
+        # 3. Apply UI overrides patch (default feed filter, etc.)
+        raw_ui = patch.get("ui_overrides") if isinstance(patch.get("ui_overrides"), dict) else None
+        if raw_ui:
+            algo_config["ui_overrides"] = {**(algo_config.get("ui_overrides") or {}), **raw_ui}
+            changed_anything = True
+
+        if not changed_anything:
             continue
-
-        gem = int(round(se.to_num(proposed.get("gem"), -1) or -1))
-        h2h = int(round(se.to_num(proposed.get("h2h"), -1) or -1))
-        ros = int(round(se.to_num(proposed.get("ros"), -1) or -1))
-        if gem < 0 or h2h < 0 or ros < 0 or (gem + h2h + ros) != 100:
-            continue
-
-        league = str(entry.get("league") or "GLOBAL").upper()
-        new_vec = {"gem": gem, "h2h": h2h, "ros": ros}
-
-        if league == "GLOBAL":
-            prev_vec = dict(algo_config["weights"])
-            algo_config["weights"] = new_vec
-        else:
-            prev_vec = dict(algo_config["league_weights"].get(league, se.DEFAULT_WEIGHTS))
-            algo_config["league_weights"][league] = new_vec
 
         change_record = {
             "proposal_id": pid,
+            "decision": decision,
             "league": league,
             "previous_weights": prev_vec,
             "new_weights": new_vec,
+            "parameter_patch": patch or None,
+            "note": str(entry.get("note") or ""),
             "approved_by": entry.get("decided_by") or "CEO",
             "applied_at": iso_utc(),
         }
         algo_config["applied_approval_ids"].append(pid)
         algo_config["weight_changelog"].insert(0, change_record)
-        algo_config["weight_changelog"] = algo_config["weight_changelog"][:50]
+        algo_config["weight_changelog"] = algo_config["weight_changelog"][:80]
         algo_config["updated_at"] = iso_utc()
         newly_applied.append(change_record)
 
@@ -161,7 +198,7 @@ def _derive_effective_ml(
 ) -> Tuple[int, str]:
     """
     Resolve effective pricing odds for +EV and Quarter-Kelly sizing:
-      1. Real posted closing moneyline if available
+      1. Real posted closing/locked moneyline if available
       2. Vig-adjusted sportsbook moneyline derived from spread/fair probability (~4.5% hold)
       3. Standard -110 line fallback (matching flat 1u pricing)
     """
@@ -192,7 +229,7 @@ def evaluate_dataset(
     *,
     label: str = "live_archive",
 ) -> Dict[str, Any]:
-    """Compute boardroom-grade calibration, ROI, factor attribution, Apex 85%+ cohort, gate audit, and equity curves."""
+    """Compute boardroom-grade calibration, CLV%, ROI, factor attribution, Apex 85%+ cohort, and equity curves."""
     graded = [
         g
         for g in games
@@ -212,6 +249,11 @@ def evaluate_dataset(
     kelly_profit_units = 0.0
     kelly_staked_units = 0.0
     kelly_bets = 0
+
+    # Closing Line Value (CLV%) tracking
+    clv_values: List[float] = []
+    clv_pos = {"wins": 0, "losses": 0, "profit": 0.0}
+    clv_neg = {"wins": 0, "losses": 0, "profit": 0.0}
 
     tiers: Dict[str, Dict[str, Any]] = {
         "LEAN":     {"range": "50-59%", "wins": 0, "losses": 0, "conf_sum": 0.0, "profit": 0.0},
@@ -284,6 +326,14 @@ def evaluate_dataset(
                 priced_wins += 1
             else:
                 priced_losses += 1
+
+        # CLV cohort tracking
+        clv_val = se.to_num(odds_snap.get("clv_pct"), None)
+        if clv_val is not None:
+            clv_values.append(float(clv_val))
+            c_bucket = clv_pos if clv_val > 0 else clv_neg
+            c_bucket["wins" if is_win else "losses"] += 1
+            c_bucket["profit"] += profit_1u
 
         raw_q_units = odds_snap.get("quarter_kelly_units")
         if raw_q_units is None:
@@ -412,7 +462,7 @@ def evaluate_dataset(
     pillar_labels = {
         "gem": "Pattern Signals (4-Cipher Gematria)",
         "h2h": "Market Odds & Consensus Line",
-        "ros": "Form, Rest & Venue Splits",
+        "ros": "Form, Rest, Injuries & Venue Splits",
     }
     factor_attribution: Dict[str, Any] = {}
     for p_key, p_stats in pillars_perf.items():
@@ -476,11 +526,22 @@ def evaluate_dataset(
         }
 
     apex_summary = _cohort_summary(apex_all)
-    apex_unanimous_summary = _cohort_summary(apex_unanimous)
-    apex_summary["unanimous_3pillar"] = apex_unanimous_summary
+    apex_summary["unanimous_3pillar"] = _cohort_summary(apex_unanimous)
+
+    clv_n = len(clv_values)
+    pos_clv_n = sum(1 for v in clv_values if v > 0)
+    clv_summary = {
+        "tracked_games": clv_n,
+        "avg_clv_pct": round(sum(clv_values) / clv_n, 2) if clv_n > 0 else None,
+        "positive_clv_games": pos_clv_n,
+        "positive_clv_rate_pct": round((pos_clv_n / clv_n) * 100.0, 1) if clv_n > 0 else None,
+        "positive_clv_cohort": _cohort_summary(clv_pos),
+        "non_positive_clv_cohort": _cohort_summary(clv_neg),
+    }
 
     gate_triggered = dog_gate["triggered"]
     gate_save_rate = round((dog_gate["saved_losses"] / gate_triggered) * 100.0, 1) if gate_triggered > 0 else 0.0
+    priced_decided = priced_wins + priced_losses
 
     return {
         "dataset": label,
@@ -498,7 +559,8 @@ def evaluate_dataset(
             "roi_pct": flat_roi,
         },
         "priced_ml_only": {
-            "games": priced_wins + priced_losses,
+            "games": priced_decided,
+            "coverage_pct": round((priced_decided / decided) * 100.0, 1) if decided > 0 else 0.0,
             "record": f"{priced_wins}-{priced_losses}",
             "profit_units": round(priced_profit_units, 2),
             "roi_pct": priced_roi,
@@ -509,6 +571,7 @@ def evaluate_dataset(
             "profit_units": round(kelly_profit_units, 2),
             "roi_pct": kelly_roi,
         },
+        "clv_summary": clv_summary,
         "calibration_tiers": calibration_tiers,
         "apex_cohort": apex_summary,
         "factor_attribution": factor_attribution,
@@ -612,9 +675,7 @@ def evaluate_walk_forward_candidates(
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
     """
     Walk-forward weight optimizer (65% chronological train / 35% holdout).
-    Returns:
-      - proposals: CEO Gate weight-shift proposals crossing strict out-of-sample thresholds
-      - watchlist: Closest bounded +/-10% candidate evaluated per league (for Daily Brief transparency)
+    Evaluates the full backtest archive + live 60d archive without 80-game truncation.
     """
     proposals: List[Dict[str, Any]] = []
     watchlist: List[Dict[str, Any]] = []
@@ -643,7 +704,7 @@ def evaluate_walk_forward_candidates(
         cur_w = dict(league_weights.get(lg, se.LEAGUE_WEIGHTS.get(lg, se.DEFAULT_WEIGHTS)))
 
         if len(chron) < 40:
-            if len(chron) >= 10:
+            if len(chron) >= 8:
                 watchlist.append(
                     {
                         "league": lg,
@@ -740,12 +801,14 @@ def evaluate_walk_forward_candidates(
                 {
                     "proposal_id": f"weight-{lg}-{period_tag}",
                     "category": "WEIGHT_TUNING",
+                    "lane": "Algorithm Shift",
                     "execution_type": "AGENT_AUTO",
                     "owner_agent": "Dr. Priya Nair (LEAD QUANT)",
                     "league": lg,
                     "title": f"Rebalance {lg} Pillar Weights ({cur_w['gem']}/{cur_w['h2h']}/{cur_w['ros']} -> {cand_w['gem']}/{cand_w['h2h']}/{cand_w['ros']})",
                     "current_weights": cur_w,
                     "proposed_weights": cand_w,
+                    "parameter_patch": {"league": lg, "weights": cand_w},
                     "sample_games": len(chron),
                     "train_games": len(train_set),
                     "holdout_games": len(holdout_set),
@@ -789,7 +852,30 @@ def generate_walk_forward_proposals(
     return proposals
 
 
-# --- 500+ GAME ESPN HISTORICAL BACKTEST ENGINE (0 ODDS API CREDITS) ---
+# --- LEAKAGE-FREE 500+ GAME ESPN HISTORICAL BACKTEST ENGINE (0 ODDS API CREDITS) ---
+
+
+def _adjust_record_for_pregame_leakage(
+    record_str: str,
+    won_this_game: Optional[bool],
+) -> Optional[float]:
+    """Strip the game's own outcome from current scoreboard W-L so historical backtests avoid lookahead leakage."""
+    import re
+
+    m = re.match(r"^\s*(\d+)\s*-\s*(\d+)(?:\s*-\s*(\d+))?", str(record_str or ""))
+    if not m:
+        return None
+    w = int(m.group(1))
+    l = int(m.group(2))
+    t = int(m.group(3) or 0)
+    if won_this_game is True and w > 0:
+        w -= 1
+    elif won_this_game is False and l > 0:
+        l -= 1
+    total = w + l + t
+    if total <= 0:
+        return 0.5
+    return (w + 0.5 * t) / total
 
 
 def _should_refresh_backtest(existing: Any, force: bool) -> bool:
@@ -799,6 +885,10 @@ def _should_refresh_backtest(existing: Any, force: bool) -> bool:
         return True
     sample = int(se.to_num(existing.get("summary", {}).get("sample_size"), 0) or 0)
     if sample < MIN_BACKTEST_REQUIRED_GAMES:
+        return True
+    # Ensure full archive (not 80-game truncated sample) is cached for walk-forward tuning
+    full_archive = existing.get("scored_games_archive")
+    if not isinstance(full_archive, list) or len(full_archive) < MIN_BACKTEST_REQUIRED_GAMES:
         return True
     kelly_staked = float(se.to_num(existing.get("summary", {}).get("quarter_kelly", {}).get("staked_units"), 0.0) or 0.0)
     if kelly_staked <= 0.0:
@@ -820,19 +910,21 @@ def run_historical_backtest(
 ) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
     """
     Pull 500+ completed matches from ESPN historical scoreboards (0 Odds API credits),
-    score every matchup through canonical scoring_engine.py, and build backtest_report.json.
+    strip post-game record leakage, score every matchup through scoring_engine.py,
+    and persist the full archive for walk-forward optimization.
     """
     existing = load_json(BACKTEST_REPORT_FILE, default=None)
     if not _should_refresh_backtest(existing, force_refresh):
-        cached_records = existing.get("scored_games_sample") or []
+        cached_records = existing.get("scored_games_archive") or existing.get("scored_games_sample") or []
         return existing, cached_records
 
     league_weights = algo_config.get("league_weights") or {}
     global_weights = algo_config.get("weights") or None
+    runtime_tunables = se.get_runtime_tunables(algo_config.get("runtime_tunables"))
 
     sb_cache: Dict[Tuple[str, str], Optional[Dict[str, Any]]] = {}
     http_requests = 0
-    max_http_requests = 160
+    max_http_requests = 175
 
     def get_sb(lg: str, d_str: str) -> Optional[Dict[str, Any]]:
         nonlocal http_requests
@@ -930,13 +1022,31 @@ def run_historical_backtest(
                 if is_raw_id_or_placeholder(home_id["name"]) or is_raw_id_or_placeholder(away_id["name"]):
                     continue
 
+                # Strip post-game record leakage by backing out this game's own result
+                home_won = True if h_pts > a_pts else (False if h_pts < a_pts else None)
+                away_won = True if a_pts > h_pts else (False if a_pts < h_pts else None)
+                adj_h_ov = _adjust_record_for_pregame_leakage(home_id["record"], home_won)
+                adj_a_ov = _adjust_record_for_pregame_leakage(away_id["record"], away_won)
+                if adj_h_ov is not None:
+                    home_id["_overall_pct"] = adj_h_ov
+                if adj_a_ov is not None:
+                    away_id["_overall_pct"] = adj_a_ov
+
                 venue = str((comp.get("venue") or {}).get("fullName") or "").strip()
                 home_b2b = bool(home_id["id"] and home_id["id"] in b2b_ids)
                 away_b2b = bool(away_id["id"] and away_id["id"] in b2b_ids)
 
                 odds = _extract_espn_odds(comp, home_id["abbr"], away_id["abbr"])
                 home_in, away_in, _ = _compute_pillar_inputs(
-                    home_id, away_id, odds, d_str, venue, home_b2b, away_b2b
+                    home_id,
+                    away_id,
+                    odds,
+                    d_str,
+                    venue,
+                    home_b2b,
+                    away_b2b,
+                    is_combat=False,
+                    runtime_tunables=runtime_tunables,
                 )
 
                 scored = se.score_matchup(
@@ -1037,10 +1147,33 @@ def run_historical_backtest(
     date_min = min((r["date"] for r in records), default="")
     date_max = max((r["date"] for r in records), default="")
 
-    recent_sample = sorted(records, key=lambda r: (r["date"], r["event_id"]), reverse=True)[:80]
+    chron_desc = sorted(records, key=lambda r: (r["date"], r["event_id"]), reverse=True)
+    recent_sample = chron_desc[:80]
+
+    # Compact archive stored in full so cached runs retain all 550+ games for walk-forward tuning
+    compact_archive = [
+        {
+            "event_id": r["event_id"],
+            "league": r["league"],
+            "date": r["date"],
+            "status": r["status"],
+            "result": r["result"],
+            "pregame_confidence": r["pregame_confidence"],
+            "confidence_tier": r["confidence_tier"],
+            "picked_side": r["picked_side"],
+            "final_score": r["final_score"],
+            "pillars": r["pillars"],
+            "odds_snapshot": {
+                "home_ml": r["odds_snapshot"].get("home_ml"),
+                "away_ml": r["odds_snapshot"].get("away_ml"),
+                "fair_home_prob": r["odds_snapshot"].get("fair_home_prob"),
+            },
+        }
+        for r in chron_desc
+    ]
 
     backtest_report = {
-        "schema_version": "2.2.0",
+        "schema_version": "2.3.0",
         "engine_version": se.ENGINE_VERSION,
         "generated_at": iso_utc(),
         "agent": {
@@ -1049,7 +1182,7 @@ def run_historical_backtest(
             "badge": "LEAD QUANT",
         },
         "methodology": {
-            "source": "ESPN Historical Scoreboards & Consensus Lines",
+            "source": "ESPN Historical Scoreboards & Consensus Lines (Post-Game Record Leakage Stripped)",
             "odds_api_credits_used": 0,
             "leagues_tested": list(BACKTEST_LEAGUES),
             "date_range": {"start": date_min, "end": date_max},
@@ -1058,10 +1191,11 @@ def run_historical_backtest(
             "target_min_games": MIN_BACKTEST_REQUIRED_GAMES,
             "met_500_threshold": summary["sample_size"] >= MIN_BACKTEST_REQUIRED_GAMES,
             "pricing_basis": pricing_mode_counts,
-            "isolation_note": "Strictly isolated from live pre-game history.json archive.",
+            "isolation_note": "Strictly isolated from live pre-game history.json archive; full compact archive retained for walk-forward optimizer.",
         },
         "summary": summary,
         "scored_games_sample": recent_sample,
+        "scored_games_archive": compact_archive,
     }
 
     if save_to_disk:
@@ -1103,10 +1237,14 @@ def run_quant_layer(
 
     highlights: List[str] = []
     if live_eval["sample_size"] > 0:
+        clv_txt = ""
+        avg_clv = (live_eval.get("clv_summary") or {}).get("avg_clv_pct")
+        if avg_clv is not None:
+            clv_txt = f", Avg CLV {avg_clv:+.2f}%"
         highlights.append(
             f"Live pre-game archive: {live_eval['record']} ({live_eval['win_rate_pct']}% win rate, "
             f"Brier {live_eval['brier_score']}, Flat ROI {live_eval['flat_1u']['roi_pct']:+.2f}%, "
-            f"1/4 Kelly ROI {live_eval['quarter_kelly']['roi_pct']:+.2f}%)."
+            f"1/4 Kelly ROI {live_eval['quarter_kelly']['roi_pct']:+.2f}%{clv_txt})."
         )
     else:
         highlights.append(
@@ -1129,7 +1267,7 @@ def run_quant_layer(
 
     if applied_approvals:
         highlights.append(
-            f"Applied {len(applied_approvals)} CEO-approved weight update(s) to algo_config.json."
+            f"Applied {len(applied_approvals)} CEO-approved/modified update(s) to algo_config.json."
         )
     if proposals:
         highlights.append(
@@ -1154,6 +1292,7 @@ def run_quant_layer(
         "active_weights": {
             "global": algo_config["weights"],
             "by_league": algo_config["league_weights"],
+            "runtime_tunables": algo_config["runtime_tunables"],
         },
         "applied_ceo_approvals": applied_approvals,
         "proposals": proposals,
