@@ -1,7 +1,8 @@
-// app.js — AlignIQ Live Multi-Sport Intelligence Engine (v15.0)
-// Consumes canonical window.AlignIQScoring (scoring_engine.js), v14 styles.css, and v2.1 Council reports.
-// Features: Split Best Odds & Value & EV tabs, 1-tap specific-outcome bet-slip deep links,
-// platform-aware iOS App Store / Android Play Store / Website routing, and read-only Council weights.
+// app.js — AlignIQ Live Multi-Sport Intelligence Engine (v16.0)
+// Consumes canonical window.AlignIQScoring (scoring_engine.js), window.AlignIQScouting (player_metrics.js),
+// v15 styles.css, and v2.2 Council reports.
+// Features: Team->Player & UFC/PFL/Boxing Fighter Scouting Cards, Date-Scoped Graded Picks banner,
+// Split Best Odds & Value & EV tabs, 1-tap bet-slip deep links, and read-only Council weights.
 (function (global) {
   'use strict';
 
@@ -19,7 +20,9 @@
     { key: 'WNBA', label: 'WNBA', sport: 'basketball', espn: 'wnba', oddsKey: 'basketball_wnba', path: 'wnba/game/_/gameId/{id}', box: 'wnba/boxscore/_/gameId/{id}', inj: 'https://www.espn.com/wnba/injuries', stand: 'https://www.espn.com/wnba/standings' },
     { key: 'EPL', label: 'EPL', sport: 'soccer', espn: 'eng.1', oddsKey: 'soccer_epl', path: 'soccer/match/_/gameId/{id}', box: 'soccer/matchstats/_/gameId/{id}', inj: 'https://www.espn.com/soccer/league/_/name/eng.1', stand: 'https://www.espn.com/soccer/table/_/league/eng.1' },
     { key: 'MLS', label: 'MLS', sport: 'soccer', espn: 'usa.1', oddsKey: 'soccer_usa_mls', path: 'soccer/match/_/gameId/{id}', box: 'soccer/matchstats/_/gameId/{id}', inj: 'https://www.espn.com/soccer/league/_/name/usa.1', stand: 'https://www.espn.com/soccer/table/_/league/usa.1' },
-    { key: 'UFC', label: 'UFC', sport: 'mma', espn: 'ufc', oddsKey: 'mma_mixed_martial_arts', path: 'mma/fightcenter/_/id/{id}', box: 'mma/fightcenter/_/id/{id}', inj: 'https://www.espn.com/mma/', stand: 'https://www.espn.com/mma/rankings' }
+    { key: 'UFC', label: 'UFC', sport: 'mma', espn: 'ufc', oddsKey: 'mma_mixed_martial_arts', isCombat: true, isMma: true, path: 'mma/fightcenter/_/id/{id}', box: 'mma/fightcenter/_/id/{id}', inj: 'https://www.espn.com/mma/', stand: 'https://www.espn.com/mma/rankings' },
+    { key: 'PFL', label: 'PFL', sport: 'mma', espn: 'pfl', oddsKey: 'mma_mixed_martial_arts', isCombat: true, isMma: true, path: 'mma/fightcenter/_/id/{id}', box: 'mma/fightcenter/_/id/{id}', inj: 'https://www.espn.com/mma/', stand: 'https://www.espn.com/mma/rankings' },
+    { key: 'BOXING', label: 'Boxing', sport: 'boxing', espn: null, oddsKey: 'boxing_boxing', isCombat: true, isMma: false, oddsDriven: true, path: 'boxing/', box: 'boxing/', inj: 'https://www.espn.com/boxing/', stand: 'https://www.espn.com/boxing/story/_/id/21675272/espn-boxing-rankings' }
   ];
 
   // Verified US Sportsbooks & Prediction Exchanges with Official iOS App Store, Google Play Store & Web URLs
@@ -158,11 +161,13 @@
     filterMode: 'all',
     games: [],
     yesterdayTeamIds: new Set(),
-    oddsByLeague: {},
+    oddsByKey: {},
     summaryCache: {},
     propsCache: {},
     selectedGameId: null,
     activeDetailTab: 'odds',
+    scoutInitialSide: 'away',
+    scoutInitialView: 'team',
     healthTeamFilter: 'ALL',
     healthZoneFilter: 'ALL',
     activeToolsTab: 'slip',
@@ -172,8 +177,15 @@
     councilLeagueWeights: {},
     agentReport: null,
     algoConfig: null,
+    historyGamesCache: null,
+    historyLoading: false,
     detailCharts: {},
     loading: false
+  };
+
+  // Expose selected date for audit_analytics.js (Issue #2)
+  global.getAlignIQSelectedDate = function () {
+    return state.selectedDate;
   };
 
   // --- PLATFORM & DEEP-LINK HELPERS ---
@@ -192,7 +204,6 @@
   function resolveBookMeta(bookKey, titleFallback) {
     const k = String(bookKey || '').toLowerCase().trim();
     if (BOOK_REGISTRY[k]) return { key: k, ...BOOK_REGISTRY[k] };
-    // Match by normalized title if API uses an alternate key
     const normTitle = String(titleFallback || k).toLowerCase();
     for (const [rk, meta] of Object.entries(BOOK_REGISTRY)) {
       if (normTitle.includes(meta.name.toLowerCase()) || normTitle.includes(rk)) {
@@ -269,6 +280,9 @@
       } catch {}
       delete state.detailCharts[k];
     });
+    if (global.AlignIQScouting && typeof global.AlignIQScouting.destroyCharts === 'function') {
+      global.AlignIQScouting.destroyCharts();
+    }
   }
 
   function getTodayEtStr(offsetDays = 0) {
@@ -278,6 +292,17 @@
     const y = etNow.getFullYear();
     const m = String(etNow.getMonth() + 1).padStart(2, '0');
     const d = String(etNow.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function etDateFromIsoUtc(isoUtc) {
+    if (!isoUtc) return '';
+    const dt = new Date(isoUtc);
+    if (Number.isNaN(dt.getTime())) return '';
+    const et = new Date(dt.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+    const y = et.getFullYear();
+    const m = String(et.getMonth() + 1).padStart(2, '0');
+    const d = String(et.getDate()).padStart(2, '0');
     return `${y}-${m}-${d}`;
   }
 
@@ -334,6 +359,16 @@
     const lastA = ka.split(' ').pop();
     const lastB = kb.split(' ').pop();
     return Boolean(lastA && lastA.length >= 4 && lastA === lastB);
+  }
+
+  function initialsForName(name) {
+    return String(name || '')
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((w) => w[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 4) || 'FTR';
   }
 
   function loadSlip() {
@@ -465,7 +500,25 @@
     };
   }
 
-  // --- COUNCIL REPORT & READ-ONLY WEIGHT SYNC ---
+  // --- COUNCIL REPORT, HISTORY FALLBACK & READ-ONLY WEIGHT SYNC ---
+
+  async function ensureHistoryCacheLoaded() {
+    if (state.historyGamesCache !== null || state.historyLoading) return;
+    state.historyLoading = true;
+    try {
+      const res = await fetch(`./history.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (res.ok) {
+        const doc = await res.json();
+        state.historyGamesCache = Array.isArray(doc?.games) ? doc.games : [];
+      } else {
+        state.historyGamesCache = [];
+      }
+    } catch {
+      state.historyGamesCache = [];
+    }
+    state.historyLoading = false;
+    updateAccuracyBanner();
+  }
 
   async function syncCouncilMetadata() {
     try {
@@ -497,24 +550,70 @@
     syncReadOnlyWeights();
   }
 
+  // ISSUE #2 FIX: Strictly scope Graded Picks banner to state.selectedDate
   function updateAccuracyBanner() {
     const recEl = document.getElementById('acc-record');
     const pctEl = document.getElementById('acc-pct');
     const subEl = document.getElementById('acc-sub');
     if (!recEl || !pctEl) return;
 
+    const targetDate = state.selectedDate;
+    const dateLabel = formatDisplayDate(targetDate);
     const rep = state.agentReport || {};
     const bt = rep.backtest_500plus_summary || {};
-    const wins = Number(rep.wins ?? 0);
-    const losses = Number(rep.losses ?? 0);
-    const wr = Number(rep.win_rate ?? 0);
 
-    recEl.textContent = `Graded Picks: ${wins}–${losses}`;
-    pctEl.textContent = `${wr}%`;
+    // Combine agent_report dossiers and history.json archive deduplicated by event_id
+    const byId = new Map();
+    if (Array.isArray(state.historyGamesCache)) {
+      state.historyGamesCache.forEach((g) => {
+        if (g && g.event_id) byId.set(String(g.event_id), g);
+      });
+    }
+    if (Array.isArray(rep.dossiers)) {
+      rep.dossiers.forEach((d) => {
+        if (d && d.event_id) byId.set(String(d.event_id), d);
+      });
+    }
+
+    const allRecords = Array.from(byId.values());
+    const dayRecords = allRecords.filter((r) => String(r.date || '').slice(0, 10) === targetDate);
+
+    // Lazily fetch full history.json if this date isn't in the latest 180 dossiers yet
+    if (!dayRecords.length && state.historyGamesCache === null && !state.historyLoading) {
+      ensureHistoryCacheLoaded();
+    }
+
+    let wins = 0;
+    let losses = 0;
+    let pushes = 0;
+    let pending = 0;
+
+    dayRecords.forEach((r) => {
+      const st = String(r.status || '').toUpperCase();
+      const res = String(r.result || '').toUpperCase();
+      if (st === 'GRADED' && (res === 'WIN' || res === 'LOSS' || res === 'PUSH')) {
+        if (res === 'WIN') wins += 1;
+        else if (res === 'LOSS') losses += 1;
+        else pushes += 1;
+      } else if (st === 'LOCKED') {
+        pending += 1;
+      }
+    });
+
+    const decided = wins + losses;
+    const wrStr = decided > 0 ? `${((wins / decided) * 100).toFixed(1)}%` : '—';
+    const recText = pushes > 0 ? `${wins}–${losses}–${pushes}` : `${wins}–${losses}`;
+
+    recEl.textContent = `Graded Picks (${dateLabel}): ${recText}`;
+    pctEl.textContent = wrStr;
+
     if (subEl) {
-      subEl.textContent = bt.sample_size
-        ? `500+ Backtest (${bt.sample_size} games): ${bt.win_rate_pct}% WR · Tap for boardroom dossiers`
-        : 'Tap to inspect boardroom dossiers, boxscores & locked odds';
+      const parts = [];
+      if (pending > 0) parts.push(`${pending} locked/pending`);
+      else if (decided === 0) parts.push('No games graded on this date yet');
+      if (bt.sample_size) parts.push(`500+ Backtest: ${bt.win_rate_pct}% WR`);
+      parts.push(`Tap for ${dateLabel} dossiers`);
+      subEl.textContent = parts.join(' · ');
     }
   }
 
@@ -567,9 +666,10 @@
     if (panel) panel.classList.toggle('open');
   };
 
-  // --- ESPN & ODDS API INGESTION (WITH 0-CREDIT DEEP LINKS) ---
+  // --- ESPN & ODDS API INGESTION (WITH 0-CREDIT DEEP LINKS + PFL/BOXING) ---
 
   async function fetchEspnScoreboard(leagueObj, isoDate) {
+    if (!leagueObj.espn) return null;
     const yyyymmdd = isoDate.replace(/-/g, '');
     let url = `https://site.api.espn.com/apis/site/v2/sports/${leagueObj.sport}/${leagueObj.espn}/scoreboard?dates=${yyyymmdd}&limit=200`;
     if (leagueObj.groups) url += `&groups=${leagueObj.groups}`;
@@ -582,9 +682,9 @@
     }
   }
 
-  async function fetchLeagueOdds(leagueObj, bypassCache = false) {
-    if (!leagueObj.oddsKey) return [];
-    const url = `https://api.the-odds-api.com/v4/sports/${leagueObj.oddsKey}/odds/?regions=us,us2,us_ex&markets=h2h,spreads,totals&oddsFormat=american&includeLinks=true&includeSids=true`;
+  async function fetchOddsByKey(oddsKey, bypassCache = false) {
+    if (!oddsKey) return [];
+    const url = `https://api.the-odds-api.com/v4/sports/${oddsKey}/odds/?regions=us,us2,us_ex&markets=h2h,spreads,totals&oddsFormat=american&includeLinks=true&includeSids=true`;
     try {
       const headers = {};
       if (bypassCache && global.ALIGNIQ_IS_OWNER) {
@@ -600,6 +700,7 @@
   }
 
   async function fetchGameSummary(g) {
+    if (!g || g.league === 'BOXING' || !g.espnLeague) return null;
     if (state.summaryCache[g.id]) return state.summaryCache[g.id];
     const url = `https://site.api.espn.com/apis/site/v2/sports/${g.sport}/${g.espnLeague}/summary?event=${g.espnEventId}`;
     try {
@@ -628,17 +729,12 @@
       const ath = compTeam.athlete || {};
       const name = cleanTeamTitle(ath.fullName || ath.displayName || '');
       const short = cleanTeamTitle(ath.shortName || name);
-      const abbr = name
-        .split(/\s+/)
-        .map((w) => w[0])
-        .join('')
-        .toUpperCase()
-        .slice(0, 4);
+      const abbr = initialsForName(name);
       const logo = (ath.headshot || {}).href || (ath.flag || {}).href || '';
       const recs = compTeam.records || [];
       const overall = (recs[0] && recs[0].summary) || '0-0';
       return {
-        id: String(compTeam.id || ath.id || ''),
+        id: String(ath.id || compTeam.id || ''),
         name,
         short,
         abbr,
@@ -771,7 +867,7 @@
       }
     }
 
-    const espnOdds = (espnComp.odds && espnComp.odds[0]) || null;
+    const espnOdds = (espnComp && espnComp.odds && espnComp.odds[0]) || null;
     if (espnOdds && !seenKeys.has('espnbet') && !seenKeys.has('thescorebet')) {
       const hMl = Number(espnOdds.homeTeamOdds?.moneyLine ?? espnOdds.moneyline?.home?.close?.odds ?? NaN);
       const aMl = Number(espnOdds.awayTeamOdds?.moneyLine ?? espnOdds.moneyline?.away?.close?.odds ?? NaN);
@@ -825,7 +921,7 @@
       const base = team.overallPct !== null ? team.overallPct : 0.5;
       const blended = team.splitPct !== null ? base * 0.65 + team.splitPct * 0.35 : base;
       let score = 22 + blended * 58;
-      if (isHome) score += 3;
+      if (isHome && !game.isCombat) score += 3;
       if (isB2b) score -= 6.5;
       return Math.max(10, Math.min(95, Math.round(score * 10) / 10));
     };
@@ -841,7 +937,7 @@
     } else {
       const hBase = game.home.overallPct ?? 0.5;
       const aBase = game.away.overallPct ?? 0.5;
-      const diff = (hBase - aBase) * 14 + 1.2;
+      const diff = (hBase - aBase) * 14 + (game.isCombat ? 0 : 1.2);
       homeH2H = Math.max(38, Math.min(66, 52 + diff));
       awayH2H = Math.max(38, Math.min(66, 52 - diff));
     }
@@ -894,18 +990,19 @@
     const feedEl = document.getElementById('games-feed');
     if (badgeEl) badgeEl.textContent = 'Syncing...';
     if (!silent && feedEl && !state.games.length) {
-      feedEl.innerHTML = '<div class="empty-card">Syncing live markets, injuries &amp; quantitative projections...</div>';
+      feedEl.innerHTML = '<div class="empty-card">Syncing live markets, scouting rosters &amp; quantitative projections...</div>';
     }
 
     await syncCouncilMetadata();
 
     const activeLeagues = LEAGUES.filter((l) => l.key !== 'ALL');
+    const espnLeagues = activeLeagues.filter((l) => Boolean(l.espn));
     const yesterdayIso = shiftIsoDate(state.selectedDate, -1);
 
     const [todayBoards, yesterdayBoards] = await Promise.all([
-      Promise.all(activeLeagues.map((lg) => fetchEspnScoreboard(lg, state.selectedDate))),
+      Promise.all(espnLeagues.map((lg) => fetchEspnScoreboard(lg, state.selectedDate))),
       Promise.all(
-        activeLeagues.map((lg) =>
+        espnLeagues.map((lg) =>
           ['NBA', 'NHL', 'NCAAB', 'NCAAW', 'MLB', 'WNBA'].includes(lg.key)
             ? fetchEspnScoreboard(lg, yesterdayIso)
             : Promise.resolve(null)
@@ -927,22 +1024,37 @@
     });
     state.yesterdayTeamIds = yestIds;
 
-    const leaguesWithGames = activeLeagues.filter((_, idx) => (todayBoards[idx]?.events || []).length > 0);
-    const bypassCache = !silent && Boolean(global.ALIGNIQ_IS_OWNER);
+    // Deduplicate Odds API fetches by oddsKey (PFL reuses UFC's mma_mixed_martial_arts at 0 extra cost)
+    const neededOddsKeys = new Set();
+    espnLeagues.forEach((lg, idx) => {
+      if ((todayBoards[idx]?.events || []).length > 0 && lg.oddsKey) {
+        neededOddsKeys.add(lg.oddsKey);
+      }
+    });
 
-    const oddsResults = await Promise.all(
-      leaguesWithGames.map((lg) => fetchLeagueOdds(lg, bypassCache))
-    );
-    leaguesWithGames.forEach((lg, idx) => {
-      state.oddsByLeague[lg.key] = oddsResults[idx] || [];
+    // Include Boxing odds on Today or future dates (protected by 15-min Cloudflare KV cache)
+    const isTodayOrFuture = state.selectedDate >= getTodayEtStr(0);
+    const boxingMeta = LEAGUES.find((l) => l.key === 'BOXING');
+    if (isTodayOrFuture && boxingMeta?.oddsKey) {
+      neededOddsKeys.add(boxingMeta.oddsKey);
+    }
+
+    const bypassCache = !silent && Boolean(global.ALIGNIQ_IS_OWNER);
+    const keysToFetch = Array.from(neededOddsKeys);
+    const oddsResults = await Promise.all(keysToFetch.map((ok) => fetchOddsByKey(ok, bypassCache)));
+    keysToFetch.forEach((ok, idx) => {
+      state.oddsByKey[ok] = oddsResults[idx] || [];
     });
 
     const assembled = [];
-    activeLeagues.forEach((lg, idx) => {
+
+    // 1. Assemble ESPN-backed leagues (Team Sports + UFC + PFL)
+    espnLeagues.forEach((lg, idx) => {
       const sb = todayBoards[idx];
       if (!sb || !Array.isArray(sb.events)) return;
-      const isMma = lg.key === 'UFC';
-      const oddsList = state.oddsByLeague[lg.key] || [];
+      const isMma = Boolean(lg.isMma);
+      const isCombat = Boolean(lg.isCombat);
+      const oddsList = state.oddsByKey[lg.oddsKey] || [];
 
       sb.events.forEach((ev) => {
         const evId = String(ev.id || '');
@@ -978,7 +1090,7 @@
           const homeSignals = scoreTeamSignals(home.name, state.selectedDate, venue);
           const awaySignals = scoreTeamSignals(away.name, state.selectedDate, venue);
 
-          const uniqueId = isMma ? `ufc-${evId}-${comp.id}` : evId;
+          const uniqueId = isMma ? `${lg.key.toLowerCase()}-${evId}-${comp.id}` : evId;
           const gamecastUrl = `https://www.espn.com/${lg.path.replace('{id}', evId)}`;
           const boxscoreUrl = `https://www.espn.com/${lg.box.replace('{id}', evId)}`;
           const consensusSpread = offers.find((o) => o.spread)?.spread || '';
@@ -993,7 +1105,9 @@
             espnLeague: lg.espn,
             oddsKey: lg.oddsKey,
             isMma,
+            isCombat,
             date: state.selectedDate,
+            exactDateMatch: true,
             tipoffUtc: comp.date || '',
             venue,
             broadcast: ((comp.broadcasts && comp.broadcasts[0]?.names) || []).join(', '),
@@ -1001,8 +1115,8 @@
             statusDetail,
             home,
             away,
-            homeB2b: Boolean(home.id && yestIds.has(home.id)),
-            awayB2b: Boolean(away.id && yestIds.has(away.id)),
+            homeB2b: !isCombat && Boolean(home.id && yestIds.has(home.id)),
+            awayB2b: !isCombat && Boolean(away.id && yestIds.has(away.id)),
             offers,
             bestHome,
             bestAway,
@@ -1023,6 +1137,96 @@
       });
     });
 
+    // 2. Assemble Odds-API-backed Boxing bouts (exact date in All Sports; upcoming card visible in Boxing tab)
+    if (isTodayOrFuture && boxingMeta) {
+      const boxEvents = state.oddsByKey[boxingMeta.oddsKey] || [];
+      const nowMs = Date.now();
+      boxEvents.slice(0, 30).forEach((ev) => {
+        if (!ev || !ev.home_team || !ev.away_team) return;
+        const boutDate = etDateFromIsoUtc(ev.commence_time) || state.selectedDate;
+        const exactDateMatch = boutDate === state.selectedDate;
+        const startMs = new Date(ev.commence_time || 0).getTime();
+        const isLive = Number.isFinite(startMs) && startMs <= nowMs && nowMs - startMs < 4 * 3600 * 1000;
+
+        const home = {
+          id: `box-h-${ev.id}`,
+          name: cleanTeamTitle(ev.home_team),
+          short: cleanTeamTitle(ev.home_team),
+          abbr: initialsForName(ev.home_team),
+          logo: '',
+          record: 'Pro Boxing',
+          split: '',
+          overallPct: null,
+          splitPct: null,
+          score: ''
+        };
+        const away = {
+          id: `box-a-${ev.id}`,
+          name: cleanTeamTitle(ev.away_team),
+          short: cleanTeamTitle(ev.away_team),
+          abbr: initialsForName(ev.away_team),
+          logo: '',
+          record: 'Pro Boxing',
+          split: '',
+          overallPct: null,
+          splitPct: null,
+          score: ''
+        };
+
+        const offers = buildBookOffers(ev, null, home, away);
+        const bestHome = findBestOffer(offers, 'home');
+        const bestAway = findBestOffer(offers, 'away');
+        const noVig = Scoring.computeNoVigProbabilities(bestHome?.ml, bestAway?.ml);
+
+        const homeSignals = scoreTeamSignals(home.name, boutDate, '');
+        const awaySignals = scoreTeamSignals(away.name, boutDate, '');
+
+        const statusDetail = isLive
+          ? 'Fight Night Live'
+          : exactDateMatch
+            ? formatTipoff(ev.commence_time) || 'Scheduled'
+            : `${formatDisplayDate(boutDate)} · ${formatTipoff(ev.commence_time) || 'Card'}`;
+
+        const gameObj = {
+          id: `boxing-${ev.id}`,
+          espnEventId: ev.id,
+          league: 'BOXING',
+          leagueMeta: boxingMeta,
+          sport: 'boxing',
+          espnLeague: null,
+          oddsKey: boxingMeta.oddsKey,
+          isMma: false,
+          isCombat: true,
+          date: boutDate,
+          exactDateMatch,
+          tipoffUtc: ev.commence_time || '',
+          venue: 'Boxing Fight Card',
+          broadcast: '',
+          statusState: isLive ? 'in' : 'pre',
+          statusDetail,
+          home,
+          away,
+          homeB2b: false,
+          awayB2b: false,
+          offers,
+          bestHome,
+          bestAway,
+          noVig,
+          consensusSpread: offers.find((o) => o.spread)?.spread || '',
+          consensusTotal: offers.find((o) => o.total)?.total || '',
+          homeSignals,
+          awaySignals,
+          homeLineMove: 0,
+          awayLineMove: 0,
+          gamecastUrl: 'https://www.espn.com/boxing/',
+          boxscoreUrl: 'https://www.espn.com/boxing/'
+        };
+
+        computeGameScore(gameObj);
+        assembled.push(gameObj);
+      });
+    }
+
     assembled.sort((a, b) => {
       const rank = (g) => (g.statusState === 'in' ? 0 : g.statusState === 'pre' ? 1 : 2);
       if (rank(a) !== rank(b)) return rank(a) - rank(b);
@@ -1036,9 +1240,10 @@
     renderFeed();
     renderNumerologyPills();
 
-    const liveCnt = assembled.filter((g) => g.statusState === 'in').length;
+    const todaySlate = assembled.filter((g) => g.exactDateMatch);
+    const liveCnt = todaySlate.filter((g) => g.statusState === 'in').length;
     if (badgeEl) {
-      badgeEl.textContent = liveCnt > 0 ? `${liveCnt} Live · ${assembled.length} Games` : `${assembled.length} Matchups`;
+      badgeEl.textContent = liveCnt > 0 ? `${liveCnt} Live · ${todaySlate.length} Games` : `${todaySlate.length} Matchups`;
     }
     const subEl = document.getElementById('feed-sub');
     if (subEl) {
@@ -1052,7 +1257,7 @@
     const bar = document.getElementById('sports-bar');
     if (!bar) return;
 
-    const counts = { ALL: state.games.length };
+    const counts = { ALL: state.games.filter((g) => g.exactDateMatch).length };
     state.games.forEach((g) => {
       counts[g.league] = (counts[g.league] || 0) + 1;
     });
@@ -1060,7 +1265,7 @@
     bar.innerHTML = LEAGUES.map((lg) => {
       const cnt = counts[lg.key] || 0;
       const active = state.selectedLeague === lg.key ? 'active' : '';
-      return `<button class="sport-pill ${active}" onclick="selectLeague('${lg.key}')">${esc(lg.label)} <span style="opacity:0.7;">${cnt}</span></button>`;
+      return `<button type="button" class="sport-pill ${active}" onclick="selectLeague('${lg.key}')">${esc(lg.label)} <span style="opacity:0.7;">${cnt}</span></button>`;
     }).join('');
   }
 
@@ -1081,6 +1286,7 @@
   window.shiftDate = function (delta) {
     state.selectedDate = shiftIsoDate(state.selectedDate, delta);
     syncDateControls();
+    updateAccuracyBanner();
     window.loadSlate(false);
   };
 
@@ -1088,12 +1294,14 @@
     if (!val) return;
     state.selectedDate = val;
     syncDateControls();
+    updateAccuracyBanner();
     window.loadSlate(false);
   };
 
   window.goToday = function () {
     state.selectedDate = getTodayEtStr(0);
     syncDateControls();
+    updateAccuracyBanner();
     window.loadSlate(false);
   };
 
@@ -1116,7 +1324,11 @@
 
     const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
     const filtered = state.games.filter((g) => {
-      if (state.selectedLeague !== 'ALL' && g.league !== state.selectedLeague) return false;
+      if (state.selectedLeague === 'ALL') {
+        if (!g.exactDateMatch) return false;
+      } else if (g.league !== state.selectedLeague) {
+        return false;
+      }
       if (state.filterMode === 'high' && (g.scored?.pregameConfidence || 0) < 70) return false;
       if (state.filterMode === 'live' && g.statusState !== 'in') return false;
       if (state.filterMode === 'upcoming' && g.statusState !== 'pre') return false;
@@ -1174,7 +1386,10 @@
       const cleanName = cleanTeamTitle(team.name);
 
       return `
-        <div class="team-row ${isPick ? 'picked' : ''}">
+        <div
+          class="team-row scoutable ${isPick ? 'picked' : ''}"
+          title="Tap to inspect ${esc(cleanName)} ${g.isCombat ? 'fighter' : 'team & player'} scouting metrics"
+          onclick="event.stopPropagation(); openGameScouting('${esc(g.id)}', '${side}')">
           <div class="team-left">
             ${team.logo ? `<img class="team-logo" src="${esc(team.logo)}" alt="" loading="lazy" />` : `<div class="team-logo placeholder">${esc(team.abbr.slice(0, 3))}</div>`}
             <div class="team-meta">
@@ -1234,7 +1449,7 @@
             <div class="pick-summary ${isHigh ? 'high' : ''}">
               Pick: <strong>${esc(pickedTeam.short || pickedTeam.name)}</strong> · ${bestLineText}
             </div>
-            <span class="decode-link">+EV, Body Map &amp; Sources →</span>
+            <span class="decode-link">Scout, +EV &amp; Body Map →</span>
           </div>
           <div class="pick-progress-track">
             <div class="pick-progress-fill ${isHigh ? 'high' : ''}" style="width:${Math.max(12, Math.min(100, sc.confidence))}%;"></div>
@@ -1243,6 +1458,7 @@
 
         <div class="card-footer" onclick="event.stopPropagation()">
           <div class="card-actions">
+            <button type="button" class="mini-btn" onclick="openGameScouting('${esc(g.id)}', '${sc.pick}')">${g.isCombat ? 'Fighter Card' : 'Scout Team'}</button>
             <button type="button" class="mini-btn" onclick="openSourceBox('${esc(g.id)}')">Sources</button>
             <button type="button" class="mini-btn ${inSlip ? 'saved' : ''}" onclick="toggleSlipLeg('${esc(g.id)}')">${inSlip ? '★ Saved' : '☆ Slip'}</button>
           </div>
@@ -1256,25 +1472,34 @@
 
   // --- BOARDROOM-GRADE GAME DETAIL MODAL ---
 
-  window.openGameDetail = function (gameId) {
+  window.openGameScouting = function (gameId, side = 'away') {
+    window.openGameDetail(gameId, 'scouting', side);
+  };
+
+  window.openGameDetail = function (gameId, initialTab = 'odds', scoutSide = 'away') {
     const g = state.games.find((item) => item.id === gameId);
     if (!g) return;
     destroyDetailCharts();
     state.selectedGameId = gameId;
-    state.activeDetailTab = 'odds';
+    state.activeDetailTab = initialTab || 'odds';
+    state.scoutInitialSide = scoutSide === 'home' ? 'home' : 'away';
+    state.scoutInitialView = g.isCombat ? 'fighter' : 'team';
     state.healthTeamFilter = 'ALL';
     state.healthZoneFilter = 'ALL';
 
     const titleEl = document.getElementById('detail-title');
     if (titleEl) {
-      titleEl.textContent = g.isMma ? `${g.away.name} vs ${g.home.name}` : `${g.away.name} @ ${g.home.name}`;
+      titleEl.textContent = g.isCombat ? `${g.away.name} vs ${g.home.name}` : `${g.away.name} @ ${g.home.name}`;
     }
 
     const rosBtn = document.getElementById('tab-ros-btn');
-    if (rosBtn) rosBtn.textContent = g.isMma ? 'Weight Cut' : 'Health';
+    if (rosBtn) rosBtn.textContent = g.isCombat ? 'Weight Cut' : 'Health';
+
+    const scoutBtn = document.getElementById('tab-scouting-btn');
+    if (scoutBtn) scoutBtn.textContent = g.isCombat ? 'Fighters' : 'Scouting';
 
     document.querySelectorAll('#detail-tabs .tab-btn').forEach((b) => {
-      b.classList.toggle('active', b.dataset.tab === 'odds');
+      b.classList.toggle('active', b.dataset.tab === state.activeDetailTab);
     });
 
     const modal = document.getElementById('detail-modal');
@@ -1305,6 +1530,8 @@
       await renderValueTab(body, g);
     } else if (tab === 'props') {
       await renderPropsTab(body, g);
+    } else if (tab === 'scouting') {
+      await renderScoutingTab(body, g);
     } else if (tab === 'trends') {
       await renderModelEdgeTab(body, g);
     } else if (tab === 'gem') {
@@ -1314,6 +1541,18 @@
     } else if (tab === 'news') {
       await renderNewsTab(body, g);
     }
+  }
+
+  async function renderScoutingTab(body, g) {
+    if (!global.AlignIQScouting || typeof global.AlignIQScouting.renderScoutingTab !== 'function') {
+      body.innerHTML = '<div class="empty-card">Scouting module (`player_metrics.js`) is loading. Refresh once if needed.</div>';
+      return;
+    }
+    const summary = await fetchGameSummary(g);
+    await global.AlignIQScouting.renderScoutingTab(body, g, summary, {
+      initialSide: state.scoutInitialSide,
+      initialView: state.scoutInitialView
+    });
   }
 
   function extractEspnPredictor(summary) {
@@ -1435,7 +1674,7 @@
     `;
   }
 
-  // --- TAB 2: VALUE & EV (MOVED FROM BEST ODDS: 4-TILE KPI STRIP + ARB WINDOW + BENCHMARK CHART) ---
+  // --- TAB 2: VALUE & EV ---
 
   async function renderValueTab(body, g) {
     const summary = await fetchGameSummary(g);
@@ -1572,7 +1811,7 @@
     }
   }
 
-  // --- TAB 3: PROPS (WITH CLICKABLE OUTCOME LINKS) + ESPN TEAM LEADERS ---
+  // --- TAB 3: PROPS ---
 
   async function renderPropsTab(body, g) {
     body.innerHTML = '<div class="empty-card">Loading player props, DFS lines &amp; team statistical leaders...</div>';
@@ -1580,12 +1819,12 @@
     const summary = await fetchGameSummary(g);
     const leadersHtml = renderEspnLeadersHtml(summary);
 
-    if (g.isMma) {
+    if (g.isCombat) {
       body.innerHTML = `
         <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
           <div class="dossier-card">
-            <div class="dossier-card-title">Fight Props &amp; Method Markets</div>
-            <div style="color:var(--text-muted);">Round totals and method-of-victory props appear automatically when US sportsbooks post alternate fight markets.</div>
+            <div class="dossier-card-title">${esc(g.league)} Fight Props &amp; Method Markets</div>
+            <div style="color:var(--text-muted);">Round totals and method-of-victory props appear automatically when US sportsbooks post alternate fight markets. Open the <strong>Fighters</strong> tab for full fighter grades and target splits.</div>
           </div>
           ${leadersHtml}
         </div>
@@ -1748,7 +1987,7 @@
     `;
   }
 
-  // --- TAB 4: MODEL EDGE ---
+  // --- TAB 5: MODEL EDGE ---
 
   async function renderModelEdgeTab(body, g) {
     const summary = await fetchGameSummary(g);
@@ -1887,7 +2126,7 @@
     }
   }
 
-  // --- TAB 5: SIGNALS ---
+  // --- TAB 6: SIGNALS ---
 
   function renderSignalsTab(body, g) {
     const dm = computeDateNumerology(g.date);
@@ -2007,7 +2246,7 @@
     }
   }
 
-  // --- TAB 6: HEALTH (SVG BODY WEAK-POINT MAP + LIVE ESPN INJURIES + REST/SPLITS) ---
+  // --- TAB 7: HEALTH / WEIGHT CUT ---
 
   function extractEspnInjuries(summary, g) {
     const rawGroups = Array.isArray(summary?.injuries) ? summary.injuries : [];
@@ -2096,13 +2335,13 @@
   };
 
   async function renderHealthTab(body, g) {
-    if (g.isMma) {
+    if (g.isCombat) {
       const aRisk = g.awaySignals.score >= 55 ? 'Elevated Cut Watch' : 'Standard Camp Weight';
       const hRisk = g.homeSignals.score >= 55 ? 'Elevated Cut Watch' : 'Standard Camp Weight';
       body.innerHTML = `
         <div style="display:flex;flex-direction:column;gap:11px;font-size:12px;">
           <div class="dossier-card">
-            <div class="dossier-card-title">Fighter Weight-Cut &amp; Readiness Gauge</div>
+            <div class="dossier-card-title">${esc(g.league)} Weight-Cut &amp; Camp Readiness Gauge</div>
             <div class="injury-row">
               <div><strong>${esc(g.away.name)}</strong><div style="font-size:10.5px;color:var(--text-muted);">Record: ${esc(g.away.record)}</div></div>
               <span class="status-tag ${g.awaySignals.score >= 55 ? 'q' : 'ok'}">${esc(aRisk)}</span>
@@ -2115,8 +2354,8 @@
           <div class="dossier-card">
             <div class="dossier-card-title">Official Fight Center &amp; Weigh-In Resources</div>
             <div class="resource-grid">
-              <a class="resource-link" href="${esc(safeUrl(g.gamecastUrl))}" target="_blank" rel="noopener noreferrer">ESPN Fight Center ↗</a>
-              <a class="resource-link" href="${esc(safeUrl(g.leagueMeta.stand))}" target="_blank" rel="noopener noreferrer">UFC Rankings ↗</a>
+              <a class="resource-link" href="${esc(safeUrl(g.gamecastUrl))}" target="_blank" rel="noopener noreferrer">ESPN ${esc(g.league)} Center ↗</a>
+              <a class="resource-link" href="${esc(safeUrl(g.leagueMeta.stand))}" target="_blank" rel="noopener noreferrer">${esc(g.league)} Rankings ↗</a>
             </div>
           </div>
         </div>
@@ -2215,7 +2454,7 @@
     `;
   }
 
-  // --- TAB 7: NEWS & MULTI-SOURCE RESEARCH HUB ---
+  // --- TAB 8: NEWS & MULTI-SOURCE RESEARCH HUB ---
 
   async function renderNewsTab(body, g) {
     body.innerHTML = '<div class="empty-card">Loading live ESPN wire stories, game conditions &amp; verified sources...</div>';
@@ -2310,7 +2549,7 @@
     if (!g || !pop || !list) return;
 
     const qNews = encodeURIComponent(`${g.away.name} vs ${g.home.name} ${g.league} injury lineup`);
-    if (title) title.textContent = `${g.away.abbr} @ ${g.home.abbr} · Verified Sources`;
+    if (title) title.textContent = `${g.away.abbr} ${g.isCombat ? 'vs' : '@'} ${g.home.abbr} · Verified Sources`;
     list.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:8px;padding:12px;font-size:12px;">
         <a href="${esc(safeUrl(g.gamecastUrl))}" target="_blank" rel="noopener noreferrer" class="drawer-item" style="text-decoration:none;">🏟️ ESPN Official Gamecast ↗</a>
@@ -2332,7 +2571,7 @@
     const g = state.games.find((item) => item.id === state.selectedGameId);
     if (!g) return;
     const picked = g.scored.pick === 'home' ? g.home.name : g.away.name;
-    const text = `AlignIQ (${g.league}): ${g.away.name} @ ${g.home.name} — Pick: ${picked} (${g.scored.confidence}% CONF)`;
+    const text = `AlignIQ (${g.league}): ${g.away.name} ${g.isCombat ? 'vs' : '@'} ${g.home.name} — Pick: ${picked} (${g.scored.confidence}% CONF)`;
     if (navigator.share) {
       try {
         await navigator.share({ title: 'AlignIQ Projection', text, url: g.gamecastUrl });
@@ -2357,7 +2596,7 @@
       state.slip.push({
         id: g.id,
         league: g.league,
-        matchup: `${g.away.abbr} @ ${g.home.abbr}`,
+        matchup: `${g.away.abbr} ${g.isCombat ? 'vs' : '@'} ${g.home.abbr}`,
         pick: picked.name,
         ml: g.bestPickOffer?.ml ?? -110,
         book: g.bestPickOffer?.book || 'Consensus',
@@ -2640,6 +2879,9 @@
 
   window.getHelpAnswer = function (q) {
     const text = String(q || '').toLowerCase();
+    if (/scout|player|fighter|pfl|boxing|plv|grade/.test(text)) {
+      return 'Tap any team or fighter row (or open the Scouting / Fighters tab inside a matchup) to view PLV-style letter grades, diverging split bars, 6-axis radars, MLB pitch profiles, and active player rosters at 0 Odds API credits.';
+    }
     if (/conf|confidence|tier|lock/.test(text)) {
       return 'Confidence scores range from 50% to 96% pre-game using canonical weighted Market Odds, Form/Rest splits, and 4-cipher Pattern Signals. Picks at 70%+ appear in Top Locks.';
     }
@@ -2659,9 +2901,9 @@
       return 'Tap any matchup card and open the Health tab to view the interactive Body Weak-Point Map plotted live from ESPN injury reports, plus B2B fatigue and home/road split comparisons.';
     }
     if (/dossier|audit|grade|record/.test(text)) {
-      return 'Tap the Graded Picks banner at the top of the feed to inspect Boardroom Audit Dossiers with Chart.js pillar attribution, official ESPN boxscores, and locked pre-game odds.';
+      return 'The Graded Picks banner tracks wins and losses strictly for the date you are viewing. Tap it to open Boardroom Audit Dossiers filtered to that day (with a 1-tap toggle for all 60 days).';
     }
-    return 'Ask me about Best Odds deep links, the Value & EV tab, confidence tiers, council-locked weights, the Body Weak-Point Map, or Boardroom Audit Dossiers.';
+    return 'Ask me about Team & Player Scouting cards, Best Odds deep links, the Value & EV tab, confidence tiers, council-locked weights, the Body Weak-Point Map, or Boardroom Audit Dossiers.';
   };
 
   function renderSettingsTab() {
@@ -2682,7 +2924,7 @@
     body.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;">
         <div style="display:flex;gap:6px;">
-          <input id="help-q-input" class="form-input" placeholder="Ask about Best Odds links, Value &amp; EV, Body Map, or Dossiers..." />
+          <input id="help-q-input" class="form-input" placeholder="Ask about Scouting cards, Best Odds links, Value &amp; EV, or Dossiers..." />
           <button type="button" class="primary-btn" style="width:auto;padding:0 14px;" onclick="askHelpBox()">Ask</button>
         </div>
         <div id="help-a-box" class="dossier-card" style="line-height:1.45;color:var(--text-muted);">
