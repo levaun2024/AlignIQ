@@ -1,7 +1,7 @@
 {
   "schema_version": "2.1.0",
   "engine_version": "aligniq-v2.1",
-  "updated_at": "2026-12-02T15:30:00.000000+00:00",
+  "updated_at": "2026-12-02T21:56:56Z",
   "weights": {
     "gem": 10,
     "h2h": 60,
@@ -9,9 +9,9 @@
   },
   "league_weights": {
     "NBA": {
-      "gem": 10,
+      "gem": 8,
       "h2h": 60,
-      "ros": 30
+      "ros": 32
     },
     "NFL": {
       "gem": 10,
@@ -69,9 +69,9 @@
       "ros": 35
     },
     "NCAAF": {
-      "gem": 8,
-      "h2h": 68,
-      "ros": 24
+      "gem": 4,
+      "h2h": 64,
+      "ros": 32
     },
     "NCAAB": {
       "gem": 8,
@@ -85,15 +85,112 @@
     }
   },
   "runtime_tunables": {
-    "l5_weight": 0.2,
-    "injury_out_penalty": 2.5,
-    "injury_cap": 10.0,
+    "l5_weight": 0.25,
+    "injury_out_penalty": 3.0,
+    "injury_cap": 12.0,
     "b2b_penalty": 6.5,
     "apex_threshold": 85
   },
   "ui_overrides": {
-    "default_filter": "all"
+    "default_filter": "apex",
+    "owner_auto_bypass_cache": false
   },
-  "applied_approval_ids": [],
-  "weight_changelog": []
+  "applied_approval_ids": [
+    "sug-algo-watch-NCAAF-2026-12",
+    "sug-calib-NBA-2026-12",
+    "sug-finops-kv-guard-2026-12",
+    "sug-ui-apex-filter-2026-12"
+  ],
+  "weight_changelog": [
+    {
+      "proposal_id": "sug-ui-apex-filter-2026-12",
+      "decision": "APPROVED",
+      "league": "GLOBAL",
+      "previous_weights": null,
+      "new_weights": null,
+      "parameter_patch": {
+        "runtime_tunables": {
+          "apex_threshold": 85
+        },
+        "ui_overrides": {
+          "default_filter": "apex"
+        }
+      },
+      "note": "Approved as proposed by CEO.",
+      "approved_by": "levaun2024@gmail.com",
+      "applied_at": "2026-12-02T21:56:56Z"
+    },
+    {
+      "proposal_id": "sug-finops-kv-guard-2026-12",
+      "decision": "APPROVED",
+      "league": "GLOBAL",
+      "previous_weights": null,
+      "new_weights": null,
+      "parameter_patch": {
+        "ui_overrides": {
+          "owner_auto_bypass_cache": false
+        }
+      },
+      "note": "Approved as proposed by CEO.",
+      "approved_by": "levaun2024@gmail.com",
+      "applied_at": "2026-12-02T21:56:56Z"
+    },
+    {
+      "proposal_id": "sug-calib-NBA-2026-12",
+      "decision": "APPROVED",
+      "league": "NBA",
+      "previous_weights": {
+        "gem": 10,
+        "h2h": 60,
+        "ros": 30
+      },
+      "new_weights": {
+        "gem": 8,
+        "h2h": 60,
+        "ros": 32
+      },
+      "parameter_patch": {
+        "league": "NBA",
+        "weights": {
+          "gem": 8,
+          "h2h": 60,
+          "ros": 32
+        },
+        "runtime_tunables": {
+          "injury_out_penalty": 3,
+          "injury_cap": 12,
+          "l5_weight": 0.25
+        }
+      },
+      "note": "Approved as proposed by CEO.",
+      "approved_by": "levaun2024@gmail.com",
+      "applied_at": "2026-12-02T21:56:56Z"
+    },
+    {
+      "proposal_id": "sug-algo-watch-NCAAF-2026-12",
+      "decision": "APPROVED",
+      "league": "NCAAF",
+      "previous_weights": {
+        "gem": 8,
+        "h2h": 68,
+        "ros": 24
+      },
+      "new_weights": {
+        "gem": 4,
+        "h2h": 64,
+        "ros": 32
+      },
+      "parameter_patch": {
+        "league": "NCAAF",
+        "weights": {
+          "gem": 4,
+          "h2h": 64,
+          "ros": 32
+        }
+      },
+      "note": "Approved as proposed by CEO.",
+      "approved_by": "levaun2024@gmail.com",
+      "applied_at": "2026-12-02T21:56:56Z"
+    }
+  ]
 }

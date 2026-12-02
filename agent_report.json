@@ -2,8 +2,8 @@
   "schema_version": "2.3.0",
   "council_version": "2.1.0",
   "engine_version": "aligniq-v2.1",
-  "run_id": "run-20261202-161514-gh29",
-  "updated_at": "2026-12-02T16:15:22Z",
+  "run_id": "run-20261202-215651-gh30",
+  "updated_at": "2026-12-02T21:56:57Z",
   "report_date": "2026-12-02",
   "signed_off_by": {
     "id": "vp_analytics",
@@ -11,12 +11,12 @@
     "badge": "VP ANALYTICS"
   },
   "qa_publish_approved": true,
-  "record": "199-107-2",
-  "wins": 199,
-  "losses": 107,
-  "pushes": 2,
-  "win_rate": 65.03,
-  "sample_size": 306,
+  "record": "212-113-3",
+  "wins": 212,
+  "losses": 113,
+  "pushes": 3,
+  "win_rate": 65.23,
+  "sample_size": 325,
   "weights": {
     "gem": 10,
     "h2h": 60,
@@ -24,9 +24,9 @@
   },
   "league_weights": {
     "NBA": {
-      "gem": 10,
+      "gem": 8,
       "h2h": 60,
-      "ros": 30
+      "ros": 32
     },
     "NFL": {
       "gem": 10,
@@ -84,9 +84,9 @@
       "ros": 35
     },
     "NCAAF": {
-      "gem": 8,
-      "h2h": 68,
-      "ros": 24
+      "gem": 4,
+      "h2h": 64,
+      "ros": 32
     },
     "NCAAB": {
       "gem": 8,
@@ -100,14 +100,15 @@
     }
   },
   "runtime_tunables": {
-    "l5_weight": 0.2,
-    "injury_out_penalty": 2.5,
-    "injury_cap": 10.0,
+    "l5_weight": 0.25,
+    "injury_out_penalty": 3.0,
+    "injury_cap": 12.0,
     "b2b_penalty": 6.5,
     "apex_threshold": 85
   },
   "ui_overrides": {
-    "default_filter": "all"
+    "default_filter": "apex",
+    "owner_auto_bypass_cache": false
   },
   "platform_health": {
     "score": 95,
@@ -119,31 +120,31 @@
   },
   "live_60d": {
     "dataset": "live_60d_pregame_locked",
-    "sample_size": 306,
-    "record": "199-107-2",
-    "wins": 199,
-    "losses": 107,
-    "pushes": 2,
-    "win_rate_pct": 65.03,
-    "brier_score": 0.2114,
-    "log_loss": 0.6106,
+    "sample_size": 325,
+    "record": "212-113-3",
+    "wins": 212,
+    "losses": 113,
+    "pushes": 3,
+    "win_rate_pct": 65.23,
+    "brier_score": 0.2094,
+    "log_loss": 0.6065,
     "flat_1u": {
-      "staked_units": 306.0,
-      "profit_units": 49.59,
-      "roi_pct": 16.21
+      "staked_units": 325.0,
+      "profit_units": 54.22,
+      "roi_pct": 16.68
     },
     "priced_ml_only": {
-      "games": 66,
-      "coverage_pct": 21.6,
-      "record": "49-17",
-      "profit_units": 3.22,
-      "roi_pct": 4.89
+      "games": 69,
+      "coverage_pct": 21.2,
+      "record": "52-17",
+      "profit_units": 4.76,
+      "roi_pct": 6.9
     },
     "quarter_kelly": {
-      "bets_sized": 7,
-      "staked_units": 25.3,
-      "profit_units": 9.99,
-      "roi_pct": 39.47
+      "bets_sized": 9,
+      "staked_units": 32.66,
+      "profit_units": 14.54,
+      "roi_pct": 44.53
     },
     "clv_summary": {
       "tracked_games": 0,
@@ -171,50 +172,50 @@
       {
         "tier": "LEAN",
         "range": "50-59%",
-        "games": 158,
-        "wins": 83,
-        "losses": 75,
-        "win_rate_pct": 52.5,
-        "avg_predicted_conf_pct": 54.3,
-        "calibration_error_pct": -1.8,
-        "profit_units": 0.69,
-        "roi_pct": 0.44
+        "games": 165,
+        "wins": 84,
+        "losses": 81,
+        "win_rate_pct": 50.9,
+        "avg_predicted_conf_pct": 54.4,
+        "calibration_error_pct": -3.5,
+        "profit_units": -4.4,
+        "roi_pct": -2.67
       },
       {
         "tier": "MODERATE",
         "range": "60-69%",
-        "games": 98,
-        "wins": 70,
+        "games": 106,
+        "wins": 78,
         "losses": 28,
-        "win_rate_pct": 71.4,
+        "win_rate_pct": 73.6,
         "avg_predicted_conf_pct": 63.8,
-        "calibration_error_pct": 7.6,
-        "profit_units": 26.38,
-        "roi_pct": 26.92
+        "calibration_error_pct": 9.8,
+        "profit_units": 33.07,
+        "roi_pct": 31.2
       },
       {
         "tier": "HIGH",
         "range": "70-74%",
-        "games": 29,
-        "wins": 25,
+        "games": 32,
+        "wins": 28,
         "losses": 4,
-        "win_rate_pct": 86.2,
-        "avg_predicted_conf_pct": 72.1,
-        "calibration_error_pct": 14.1,
-        "profit_units": 13.66,
-        "roi_pct": 47.12
+        "win_rate_pct": 87.5,
+        "avg_predicted_conf_pct": 72.2,
+        "calibration_error_pct": 15.3,
+        "profit_units": 15.78,
+        "roi_pct": 49.33
       },
       {
         "tier": "ELITE",
         "range": "75%+",
-        "games": 21,
-        "wins": 21,
+        "games": 22,
+        "wins": 22,
         "losses": 0,
         "win_rate_pct": 100.0,
-        "avg_predicted_conf_pct": 79.3,
-        "calibration_error_pct": 20.7,
-        "profit_units": 8.85,
-        "roi_pct": 42.14
+        "avg_predicted_conf_pct": 79.1,
+        "calibration_error_pct": 20.9,
+        "profit_units": 9.76,
+        "roi_pct": 44.36
       }
     ],
     "apex_cohort": {
@@ -236,73 +237,73 @@
     "factor_attribution": {
       "gem": {
         "label": "Pattern Signals (4-Cipher Gematria)",
-        "directional_games": 100,
-        "even_games": 206,
-        "wins": 54,
-        "losses": 46,
-        "accuracy_pct": 54.0
+        "directional_games": 108,
+        "even_games": 217,
+        "wins": 56,
+        "losses": 52,
+        "accuracy_pct": 51.85
       },
       "h2h": {
         "label": "Market Odds & Consensus Line",
-        "directional_games": 295,
+        "directional_games": 314,
         "even_games": 11,
-        "wins": 193,
-        "losses": 102,
-        "accuracy_pct": 65.42
+        "wins": 206,
+        "losses": 108,
+        "accuracy_pct": 65.61
       },
       "ros": {
         "label": "Form, Rest, Injuries & Venue Splits",
-        "directional_games": 279,
+        "directional_games": 298,
         "even_games": 27,
-        "wins": 194,
-        "losses": 85,
-        "accuracy_pct": 69.53
+        "wins": 208,
+        "losses": 90,
+        "accuracy_pct": 69.8
       }
     },
     "pillar_consensus": {
       "all_three_agree": {
-        "games": 40,
-        "wins": 31,
-        "losses": 9,
-        "win_rate_pct": 77.5,
+        "games": 44,
+        "wins": 32,
+        "losses": 12,
+        "win_rate_pct": 72.73,
         "profit_units": 0.0,
         "roi_pct": 0.0
       },
       "split_pillars": {
-        "games": 266,
-        "wins": 168,
-        "losses": 98,
-        "win_rate_pct": 63.16,
+        "games": 281,
+        "wins": 180,
+        "losses": 101,
+        "win_rate_pct": 64.06,
         "profit_units": 0.0,
         "roi_pct": 0.0
       }
     },
     "ev_cohorts": {
       "positive_edge": {
-        "games": 7,
-        "wins": 4,
+        "games": 9,
+        "wins": 6,
         "losses": 3,
-        "win_rate_pct": 57.14,
-        "profit_units": 1.81,
-        "roi_pct": 25.89
+        "win_rate_pct": 66.67,
+        "profit_units": 3.05,
+        "roi_pct": 33.84
       },
       "non_positive_edge": {
-        "games": 299,
-        "wins": 195,
-        "losses": 104,
-        "win_rate_pct": 65.22,
-        "profit_units": 47.78,
-        "roi_pct": 15.98
+        "games": 316,
+        "wins": 206,
+        "losses": 110,
+        "win_rate_pct": 65.19,
+        "profit_units": 51.17,
+        "roi_pct": 16.19
       }
     },
     "market_role_split": {
       "favorites": {
-        "games": 301,
-        "wins": 196,
-        "losses": 105,
-        "win_rate_pct": 65.12,
-        "profit_units": 48.76,
-        "roi_pct": 16.2
+        "games": 320,
+        "wins": 209,
+        "losses": 111,
+        "win_rate_pct": 65.31,
+        "profit_units": 53.39,
+        "roi_pct": 16.68
       },
       "underdogs": {
         "games": 5,
@@ -322,23 +323,23 @@
     "by_league": [
       {
         "league": "NCAAB",
-        "games": 130,
-        "wins": 90,
-        "losses": 40,
-        "win_rate_pct": 69.23,
-        "profit_units": 23.84,
-        "roi_pct": 18.34,
-        "brier_score": 0.1972
+        "games": 133,
+        "wins": 91,
+        "losses": 42,
+        "win_rate_pct": 68.42,
+        "profit_units": 22.75,
+        "roi_pct": 17.11,
+        "brier_score": 0.1982
       },
       {
         "league": "NCAAW",
-        "games": 118,
-        "wins": 76,
-        "losses": 42,
-        "win_rate_pct": 64.41,
-        "profit_units": 27.09,
-        "roi_pct": 22.96,
-        "brier_score": 0.2132
+        "games": 131,
+        "wins": 85,
+        "losses": 46,
+        "win_rate_pct": 64.89,
+        "profit_units": 31.27,
+        "roi_pct": 23.87,
+        "brier_score": 0.2101
       },
       {
         "league": "NBA",
@@ -372,13 +373,13 @@
       },
       {
         "league": "EPL",
-        "games": 5,
-        "wins": 3,
+        "games": 8,
+        "wins": 6,
         "losses": 2,
-        "win_rate_pct": 60.0,
-        "profit_units": 1.8,
-        "roi_pct": 36.05,
-        "brier_score": 0.2817
+        "win_rate_pct": 75.0,
+        "profit_units": 3.34,
+        "roi_pct": 41.73,
+        "brier_score": 0.2109
       }
     ],
     "daily_trend": [
@@ -408,6 +409,15 @@
         "daily_profit_units": 18.58,
         "cumulative_profit_units": 49.59,
         "cumulative_win_rate_pct": 65.03
+      },
+      {
+        "date": "2026-12-02",
+        "games": 19,
+        "wins": 13,
+        "losses": 6,
+        "daily_profit_units": 4.63,
+        "cumulative_profit_units": 54.22,
+        "cumulative_win_rate_pct": 65.23
       }
     ]
   },
@@ -426,8 +436,8 @@
   },
   "counts": {
     "total_dossiers": 588,
-    "graded_dossiers": 308,
-    "locked_upcoming": 280
+    "graded_dossiers": 328,
+    "locked_upcoming": 260
   },
   "dossiers": [
     {
@@ -24215,9 +24225,15 @@
         "record": "6-2",
         "home_away_split": "Home 4-1"
       },
-      "status": "LOCKED",
-      "result": null,
-      "final_score": null,
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 46,
+        "home": 90,
+        "display": "46 - 90",
+        "winner_side": "home",
+        "winner_name": "Tulsa Golden Hurricane"
+      },
       "verdict_header": {
         "picked_side": "home",
         "picked_team_name": "Tulsa Golden Hurricane",
@@ -24307,11 +24323,94 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "25",
+            "home": "51"
+          },
+          {
+            "label": "Three Point %",
+            "away": "17",
+            "home": "44"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "70",
+            "home": "71"
+          },
+          {
+            "label": "Rebounds",
+            "away": "29",
+            "home": "47"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "10",
+            "home": "12"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "19",
+            "home": "35"
+          },
+          {
+            "label": "Assists",
+            "away": "6",
+            "home": "20"
+          },
+          {
+            "label": "Turnovers",
+            "away": "19",
+            "home": "13"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "2",
+            "home": "1"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "19",
+            "home": "13"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Jordyn Anderson",
+              "position": "G",
+              "category": "Points",
+              "line": "13"
+            },
+            {
+              "name": "Parker Stevenson",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "5"
+            }
+          ],
+          "home": [
+            {
+              "name": "Jaelynn Scott",
+              "position": "G",
+              "category": "Points",
+              "line": "15"
+            },
+            {
+              "name": "Laura Di Stefano",
+              "position": "F",
+              "category": "Assists",
+              "line": "4"
+            },
+            {
+              "name": "Dora Toman",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "7"
+            }
+          ]
         },
         "notes": ""
       },
@@ -24319,9 +24418,13 @@
         "pregame_thesis": "Pre-game model projected Tulsa Golden Hurricane over Oklahoma Baptist Bison at 61% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Pre-game pick is locked immutably and awaiting final score and ESPN boxscore ingestion.",
-        "decisive_boxscore_drivers": [],
-        "quant_calibration_impact": "Pending final grade before entering Dr. Priya Nair's 60-day calibration ledger."
+        "outcome_analysis": "Thesis validated: Tulsa Golden Hurricane won (46 - 90). Decisive boxscore swings: Tulsa won Assists (20 vs 6); Tulsa won Three Point % (44 vs 17); Tulsa won Field Goal % (51 vs 25).",
+        "decisive_boxscore_drivers": [
+          "Tulsa won Assists (20 vs 6)",
+          "Tulsa won Three Point % (44 vs 17)",
+          "Tulsa won Field Goal % (51 vs 25)"
+        ],
+        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
