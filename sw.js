@@ -1,10 +1,22 @@
-// sw.js — AlignIQ Network-First App-Shell Service Worker (v2.0)
-// Scoped strictly to same-origin static shell files.
-// Cross-origin APIs (Cloudflare Worker, ESPN, Firebase, CDNs) and live JSON reports bypass SW completely.
+// sw.js — AlignIQ Network-First App-Shell Service Worker (v2.2)
+// Scoped strictly to same-origin static shell files (includes player_metrics.js).
+// Cross-origin APIs (Cloudflare Worker, ESPN, MLB Stats API, Firebase, CDNs) and live JSON reports bypass SW completely.
 
-const CACHE_NAME = 'aligniq-shell-v2';
+const CACHE_NAME = 'aligniq-shell-v3';
 
 const STATIC_EXT_RE = /\.(?:html|css|js|png|svg|ico|webp|woff2?)$/i;
+
+const CORE_SHELL_PATHS = [
+  './',
+  './index.html',
+  './styles.css',
+  './scoring_engine.js',
+  './player_metrics.js',
+  './app.js',
+  './security.js',
+  './audit_analytics.js',
+  './manifest.json'
+];
 
 function isCacheableAppShell(request) {
   if (request.method !== 'GET') return false;
@@ -12,7 +24,7 @@ function isCacheableAppShell(request) {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return false;
 
-  // Never intercept live JSON reports, archives, or council state
+  // Never intercept live JSON reports, archives, daily briefs, or council state
   if (url.pathname.endsWith('.json')) {
     return url.pathname.endsWith('/manifest.json');
   }
@@ -25,8 +37,27 @@ function isCacheableAppShell(request) {
   return STATIC_EXT_RE.test(url.pathname);
 }
 
-self.addEventListener('install', () => {
-  self.skipWaiting();
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE_NAME)
+      .then((cache) =>
+        Promise.all(
+          CORE_SHELL_PATHS.map((path) =>
+            fetch(path, { cache: 'no-store' })
+              .then((res) => {
+                if (res && res.ok && res.type === 'basic') {
+                  const u = new URL(path, self.location.href);
+                  return cache.put(`${u.origin}${u.pathname}`, res.clone());
+                }
+                return null;
+              })
+              .catch(() => null)
+          )
+        )
+      )
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (event) => {
