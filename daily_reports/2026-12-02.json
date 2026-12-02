@@ -1,18 +1,20 @@
 {
-  "schema_version": "2.2.0",
+  "schema_version": "2.3.0",
   "date": "2026-12-02",
-  "run_id": "run-20261202-134105-gh28",
-  "generated_at": "2026-12-02T13:41:14Z",
+  "run_id": "run-20261202-161514-gh29",
+  "generated_at": "2026-12-02T16:15:22Z",
   "signed_off_by": {
     "id": "vp_analytics",
     "name": "Elena Rostova",
     "badge": "VP ANALYTICS"
   },
   "platform_health": {
-    "score": 100,
+    "score": 95,
     "grade": "A+",
     "status": "OPTIMAL",
-    "deductions": []
+    "deductions": [
+      "-5: Pending engineering cleanup ticket(s)"
+    ]
   },
   "qa_status": "PASS",
   "day_recap": {
@@ -25,6 +27,7 @@
     "win_rate_pct": null,
     "flat_roi_pct": null,
     "quarter_kelly_roi_pct": null,
+    "avg_clv_pct": null,
     "factor_attribution": {
       "h2h": {
         "label": "Market Odds & Consensus (H2H)",
@@ -34,7 +37,7 @@
         "accuracy_pct": 0.0
       },
       "ros": {
-        "label": "Form, Rest & Splits (ROS)",
+        "label": "Form, Rest & Injuries (ROS)",
         "wins": 0,
         "losses": 0,
         "games": 0,
@@ -66,49 +69,72 @@
     "games_and_fights": []
   },
   "apex_cohort": {
-    "games": 1,
-    "wins": 1,
+    "games": 0,
+    "wins": 0,
     "losses": 0,
-    "win_rate_pct": 100.0,
-    "profit_units": 0.91,
-    "roi_pct": 90.91,
+    "win_rate_pct": 0.0,
+    "profit_units": 0.0,
+    "roi_pct": 0.0,
     "unanimous_3pillar": {
-      "games": 1,
-      "wins": 1,
+      "games": 0,
+      "wins": 0,
       "losses": 0,
-      "win_rate_pct": 100.0,
-      "profit_units": 0.91,
-      "roi_pct": 90.91
+      "win_rate_pct": 0.0,
+      "profit_units": 0.0,
+      "roi_pct": 0.0
     }
   },
   "algorithm_shift_watchlist": [
     {
-      "league": "NCAAW",
-      "sample_games": 118,
-      "holdout_games": 42,
+      "league": "NCAAF",
+      "sample_games": 53,
+      "holdout_games": 19,
       "current_weights": {
         "gem": 8,
         "h2h": 68,
         "ros": 24
       },
       "candidate_weights": {
-        "gem": 6,
-        "h2h": 74,
-        "ros": 20
+        "gem": 4,
+        "h2h": 64,
+        "ros": 32
       },
-      "baseline_brier": 0.20374,
-      "candidate_brier": 0.20311,
-      "brier_improvement": 0.00063,
+      "baseline_brier": 0.19169,
+      "candidate_brier": 0.18929,
+      "brier_improvement": 0.0024,
       "roi_lift_pct": 0.0,
       "win_rate_lift_pct": 0.0,
       "triggered_proposal": false,
       "status": "HOLDING_CURRENT",
-      "note": "Current 8/68/24 weights held; closest shift 6/74/20 yielded holdout Brier +0.0006 & ROI +0.00%."
+      "note": "Current 8/68/24 weights held; closest shift 4/64/32 yielded holdout Brier +0.0024 & ROI +0.00%."
+    },
+    {
+      "league": "NCAAW",
+      "sample_games": 196,
+      "holdout_games": 69,
+      "current_weights": {
+        "gem": 8,
+        "h2h": 68,
+        "ros": 24
+      },
+      "candidate_weights": {
+        "gem": 4,
+        "h2h": 62,
+        "ros": 34
+      },
+      "baseline_brier": 0.21495,
+      "candidate_brier": 0.21396,
+      "brier_improvement": 0.00099,
+      "roi_lift_pct": 0.0,
+      "win_rate_lift_pct": 0.0,
+      "triggered_proposal": false,
+      "status": "HOLDING_CURRENT",
+      "note": "Current 8/68/24 weights held; closest shift 4/62/34 yielded holdout Brier +0.0010 & ROI +0.00%."
     },
     {
       "league": "NCAAB",
-      "sample_games": 130,
-      "holdout_games": 46,
+      "sample_games": 207,
+      "holdout_games": 73,
       "current_weights": {
         "gem": 8,
         "h2h": 68,
@@ -119,28 +145,51 @@
         "h2h": 70,
         "ros": 26
       },
-      "baseline_brier": 0.21927,
-      "candidate_brier": 0.21883,
-      "brier_improvement": 0.00044,
+      "baseline_brier": 0.22435,
+      "candidate_brier": 0.22342,
+      "brier_improvement": 0.00093,
       "roi_lift_pct": 0.0,
       "win_rate_lift_pct": 0.0,
       "triggered_proposal": false,
       "status": "HOLDING_CURRENT",
-      "note": "Current 8/68/24 weights held; closest shift 4/70/26 yielded holdout Brier +0.0004 & ROI +0.00%."
+      "note": "Current 8/68/24 weights held; closest shift 4/70/26 yielded holdout Brier +0.0009 & ROI +0.00%."
     },
     {
       "league": "NBA",
-      "sample_games": 25,
-      "holdout_games": 0,
+      "sample_games": 41,
+      "holdout_games": 15,
       "current_weights": {
         "gem": 10,
         "h2h": 60,
         "ros": 30
       },
       "candidate_weights": {
+        "gem": 6,
+        "h2h": 54,
+        "ros": 40
+      },
+      "baseline_brier": 0.27896,
+      "candidate_brier": 0.28265,
+      "brier_improvement": -0.00369,
+      "roi_lift_pct": 12.73,
+      "win_rate_lift_pct": 6.67,
+      "triggered_proposal": false,
+      "status": "HOLDING_CURRENT",
+      "note": "Current 10/60/30 weights held; closest shift 6/54/40 yielded holdout Brier -0.0037 & ROI +12.73%."
+    },
+    {
+      "league": "EPL",
+      "sample_games": 10,
+      "holdout_games": 0,
+      "current_weights": {
         "gem": 10,
-        "h2h": 60,
-        "ros": 30
+        "h2h": 55,
+        "ros": 35
+      },
+      "candidate_weights": {
+        "gem": 10,
+        "h2h": 55,
+        "ros": 35
       },
       "baseline_brier": null,
       "candidate_brier": null,
@@ -149,7 +198,7 @@
       "win_rate_lift_pct": 0.0,
       "triggered_proposal": false,
       "status": "GATHERING_SAMPLE",
-      "note": "Need 15 more decided NBA games before walk-forward tuning activates."
+      "note": "Need 30 more decided EPL games before walk-forward tuning activates."
     },
     {
       "league": "NFL",
@@ -176,7 +225,7 @@
     },
     {
       "league": "NHL",
-      "sample_games": 17,
+      "sample_games": 36,
       "holdout_games": 0,
       "current_weights": {
         "gem": 10,
@@ -195,39 +244,128 @@
       "win_rate_lift_pct": 0.0,
       "triggered_proposal": false,
       "status": "GATHERING_SAMPLE",
-      "note": "Need 23 more decided NHL games before walk-forward tuning activates."
+      "note": "Need 4 more decided NHL games before walk-forward tuning activates."
     }
   ],
   "council_suggestions": [
     {
+      "proposal_id": "sug-algo-watch-NCAAF-2026-12",
+      "category": "WEIGHT_TUNING",
       "lane": "Algorithm Shift",
+      "execution_type": "AGENT_AUTO",
+      "owner_agent": "Dr. Priya Nair (LEAD QUANT)",
       "owner": "Dr. Priya Nair (LEAD QUANT)",
-      "title": "Walk-Forward Watch (NCAAW): Holding 8/68/24",
-      "detail": "Current 8/68/24 weights held; closest shift 6/74/20 yielded holdout Brier +0.0006 & ROI +0.00%."
+      "league": "NCAAF",
+      "title": "Walk-Forward Shift Option (NCAAF): 8/68/24 -> 4/64/32",
+      "current_weights": {
+        "gem": 8,
+        "h2h": 68,
+        "ros": 24
+      },
+      "proposed_weights": {
+        "gem": 4,
+        "h2h": 64,
+        "ros": 32
+      },
+      "parameter_patch": {
+        "league": "NCAAF",
+        "weights": {
+          "gem": 4,
+          "h2h": 64,
+          "ros": 32
+        }
+      },
+      "detail": "Current 8/68/24 weights held; closest shift 4/64/32 yielded holdout Brier +0.0024 & ROI +0.00%.",
+      "rationale": "Current 8/68/24 weights held; closest shift 4/64/32 yielded holdout Brier +0.0024 & ROI +0.00%.",
+      "ceo_decision": "PENDING"
     },
     {
+      "proposal_id": "sug-calib-NBA-2026-12",
+      "category": "RUNTIME_TUNABLE",
       "lane": "Algorithm Shift",
+      "execution_type": "AGENT_AUTO",
+      "owner_agent": "Dr. Priya Nair (LEAD QUANT)",
       "owner": "Dr. Priya Nair (LEAD QUANT)",
-      "title": "Tighten NHL Feature Calibration (52.78% WR / 36 games)",
-      "detail": "NHL trails the overall backtest pace (Brier 0.2421, ROI +0.76%). Adding goalie/starter confirmation or sport-specific rest penalties is the highest-leverage next accuracy upgrade."
+      "league": "NBA",
+      "title": "Tighten NBA Injury & L5 Form Sensitivity (56.1% WR / 41 games)",
+      "current_weights": {
+        "gem": 10,
+        "h2h": 60,
+        "ros": 30
+      },
+      "proposed_weights": {
+        "gem": 8,
+        "h2h": 60,
+        "ros": 32
+      },
+      "parameter_patch": {
+        "league": "NBA",
+        "weights": {
+          "gem": 8,
+          "h2h": 60,
+          "ros": 32
+        },
+        "runtime_tunables": {
+          "injury_out_penalty": 3.0,
+          "injury_cap": 12.0,
+          "l5_weight": 0.25
+        }
+      },
+      "detail": "NBA trails overall pace (Brier 0.2468, ROI +7.10%). Raises NBA Form/Rest weight to 32%, increases OUT injury deduction to 3.0 pts (cap 12.0), and sets L5 momentum weight to 25%.",
+      "rationale": "Targets NBA parity variance by weighting confirmed scratches and L5 momentum higher.",
+      "ceo_decision": "PENDING"
     },
     {
+      "proposal_id": "sug-ui-apex-filter-2026-12",
+      "category": "UI_CONFIG",
       "lane": "UI & Visuals",
+      "execution_type": "AGENT_AUTO",
+      "owner_agent": "Sora Takahashi (PRODUCT & UX)",
       "owner": "Sora Takahashi (PRODUCT & UX)",
-      "title": "Add Quick Tier & Confidence Filtering to Scouting + Daily Brief",
-      "detail": "UX score is 100/100 with 0 settled game(s) logged on 2026-12-02. Next visual upgrade: add L5 sparklines inside roster rows and a 1-tap Apex 85%+ badge filter on the main feed."
+      "league": "GLOBAL",
+      "title": "Activate Apex 85%+ Conviction Spotlight & Roster L5 Badges",
+      "parameter_patch": {
+        "runtime_tunables": {
+          "apex_threshold": 85
+        },
+        "ui_overrides": {
+          "default_filter": "apex"
+        }
+      },
+      "detail": "UX score is 100/100 (0 settled game(s) on 2026-12-02). Approve to default the live feed to Apex 85%+ locks, or Modify to tune the threshold (75–95%) or keep All Matchups default.",
+      "rationale": "Surfaces highest-conviction unanimous locks immediately upon opening the app.",
+      "ceo_decision": "PENDING"
     },
     {
+      "proposal_id": "eng-index-mobile-meta",
+      "category": "ENGINEERING",
+      "execution_type": "OWNER_CODE",
+      "owner_agent": "Devon Brooks (STAFF ENGINEER)",
+      "severity": "LOW",
+      "title": "Add mobile-web-app-capable meta tag to index.html",
+      "rationale": "Eliminates deprecated apple-mobile-web-app-capable console warning in modern browsers.",
       "lane": "Features & Analytics",
-      "owner": "Elena Rostova (VP ANALYTICS)",
-      "title": "Closing Line Value (CLV) Tracking & ML Coverage (21.6% Priced)",
-      "detail": "66/306 live graded games captured posted pre-game moneylines. Recording closing sharp consensus right before tip-off will unlock true CLV tracking alongside flat/Kelly ROI."
+      "detail": "Eliminates deprecated apple-mobile-web-app-capable console warning in modern browsers.",
+      "owner": "Devon Brooks (STAFF ENGINEER)",
+      "ceo_decision": "PENDING"
     },
     {
+      "proposal_id": "sug-finops-kv-guard-2026-12",
+      "category": "FINOPS_POLICY",
       "lane": "FinOps & Reliability",
+      "execution_type": "AGENT_AUTO",
+      "owner_agent": "Nadia Okafor & Tomas Lind",
       "owner": "Nadia Okafor & Tomas Lind",
-      "title": "Zero-Credit Backend Verified (0 Credits · ESPN 100.0% Uptime)",
-      "detail": "PFL shares UFC's cached odds payload at 0 extra credits, and Team/Player Scouting runs 100% on free ESPN + MLB Stats endpoints. Keep 15-minute Cloudflare KV TTL active during heavy weekend slates to stay well under the 20,000-credit monthly quota."
+      "league": "GLOBAL",
+      "title": "Enforce Shared KV Cache Discipline (0 Backend Credits · ESPN 100.0% Uptime)",
+      "parameter_patch": {
+        "ui_overrides": {
+          "owner_auto_bypass_cache": false
+        }
+      },
+      "detail": "PFL shares UFC's cached odds payload at 0 extra credits, and Team/Player Scouting runs 100% on free ESPN + MLB Stats endpoints. Approving locks Owner date navigation onto the 15-minute Cloudflare KV cache (manual refresh still available).",
+      "rationale": "Protects the 20,000-credit monthly Odds API quota from date-arrow cache bypasses.",
+      "ceo_decision": "PENDING"
     }
   ],
   "daily_work_log": [
@@ -235,25 +373,25 @@
       "id": "ceo_gate",
       "name": "You",
       "badge": "CEO · GATE",
-      "status": "CLEAR",
-      "summary": "0 proposal(s) awaiting CEO sign-off.",
-      "work_done": "Reviewed approval ledger (`owner_approvals.json`); 0 pending item(s) queued for executive sign-off."
+      "status": "ACTION_REQUIRED",
+      "summary": "5 pending · 1 archived decision(s).",
+      "work_done": "Reconciled CEO Gate queue (`owner_approvals.json`): 5 active proposal(s) ready to Approve/Modify/Decline and 1 archived for research."
     },
     {
       "id": "chief_of_staff",
       "name": "Marcus Vance",
       "badge": "CHIEF OF STAFF",
       "status": "PASS",
-      "summary": "Orchestrated DAG run run-20261202-134105-gh28 across all 12 council roles.",
-      "work_done": "Executed deterministic 12-agent pipeline run `run-20261202-134105-gh28`, validated typed handoffs, and synced durable council state."
+      "summary": "Orchestrated DAG run run-20261202-161514-gh29 across all 12 council roles.",
+      "work_done": "Executed deterministic 12-agent pipeline run `run-20261202-161514-gh29`, validated typed handoffs, and synced durable council state."
     },
     {
       "id": "vp_analytics",
       "name": "Elena Rostova",
       "badge": "VP ANALYTICS",
       "status": "PASS",
-      "summary": "Published v2.2.0 daily brief (0-0 today) & boardroom dossiers.",
-      "work_done": "Signed off on 2026-12-02 daily brief (0-0), finalized yesterday's archive, and compiled proactive council suggestions."
+      "summary": "Published v2.3.0 daily brief (0-0 today) & routed 5 CEO Gate item(s).",
+      "work_done": "Signed off on 2026-12-02 daily brief (0-0), finalized yesterday's archive, and routed structured suggestions to CEO Gate."
     },
     {
       "id": "data_supervisor",
@@ -269,15 +407,15 @@
       "badge": "LEAD QUANT",
       "status": "PASS",
       "summary": "Live pre-game archive: 199-107-2 (65.03% win rate, Brier 0.2114, Flat ROI +16.21%, 1/4 Kelly ROI +39.47%).",
-      "work_done": "Recomputed 60-day Brier/ROI & Apex 85%+ cohort, ran walk-forward checks across 5 league(s), and generated 0 CEO weight proposal(s)."
+      "work_done": "Recomputed 60-day Brier/ROI/CLV% & Apex 85%+ cohort, ran leakage-free walk-forward checks across 7 league(s), and prepared CEO Gate proposals."
     },
     {
       "id": "staff_engineer",
       "name": "Devon Brooks",
       "badge": "STAFF ENGINEER",
-      "status": "PASS",
-      "summary": "JS/PY parity: OK; 0 ticket(s).",
-      "work_done": "Verified JS/Python `scoring_engine` parity (PASS) and audited schema contracts (0 ticket(s))."
+      "status": "WARN",
+      "summary": "JS/PY parity: OK; 1 ticket(s).",
+      "work_done": "Verified JS/Python `scoring_engine` parity (PASS) and audited schema contracts (1 ticket(s))."
     },
     {
       "id": "devops_sre",
@@ -325,7 +463,7 @@
       "badge": "DATA WORKER",
       "status": "PASS",
       "summary": "Locked 0 today / 0 tomorrow; graded 0.",
-      "work_done": "Ingested ESPN scoreboards & boxscores: locked 0 today and 0 tomorrow; graded 0 completed matchup(s)."
+      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL): locked 0 today and 0 tomorrow; graded 0 completed matchup(s)."
     }
   ],
   "live_60d": {
@@ -333,70 +471,71 @@
     "record": "199-107-2",
     "win_rate_pct": 65.03,
     "brier_score": 0.2114,
+    "avg_clv_pct": null,
     "flat_roi_pct": 16.21,
     "flat_profit_units": 49.59,
     "quarter_kelly_roi_pct": 39.47,
     "quarter_kelly_profit_units": 9.99
   },
   "backtest_500plus": {
-    "sample_size": 545,
-    "record": "422-123-5",
-    "win_rate_pct": 77.43,
-    "brier_score": 0.1881,
-    "flat_roi_pct": 47.82,
-    "flat_profit_units": 260.64,
-    "quarter_kelly_roi_pct": 70.97,
-    "quarter_kelly_profit_units": 1096.63,
+    "sample_size": 554,
+    "record": "367-187-6",
+    "win_rate_pct": 66.25,
+    "brier_score": 0.2129,
+    "flat_roi_pct": 26.47,
+    "flat_profit_units": 146.64,
+    "quarter_kelly_roi_pct": 46.51,
+    "quarter_kelly_profit_units": 687.09,
     "by_league": [
       {
-        "league": "NCAAW",
-        "games": 205,
-        "wins": 165,
-        "losses": 40,
-        "win_rate_pct": 80.49,
-        "profit_units": 110.0,
-        "roi_pct": 53.66,
-        "brier_score": 0.1776
+        "league": "NCAAB",
+        "games": 206,
+        "wins": 141,
+        "losses": 65,
+        "win_rate_pct": 68.45,
+        "profit_units": 63.18,
+        "roi_pct": 30.67,
+        "brier_score": 0.2094
       },
       {
-        "league": "NCAAB",
-        "games": 196,
-        "wins": 158,
-        "losses": 38,
-        "win_rate_pct": 80.61,
-        "profit_units": 105.64,
-        "roi_pct": 53.9,
-        "brier_score": 0.1816
+        "league": "NCAAW",
+        "games": 195,
+        "wins": 127,
+        "losses": 68,
+        "win_rate_pct": 65.13,
+        "profit_units": 47.46,
+        "roi_pct": 24.34,
+        "brier_score": 0.2058
       },
       {
         "league": "NCAAF",
         "games": 53,
-        "wins": 40,
-        "losses": 13,
-        "win_rate_pct": 75.47,
-        "profit_units": 23.36,
-        "roi_pct": 44.08,
-        "brier_score": 0.1873
+        "wins": 35,
+        "losses": 18,
+        "win_rate_pct": 66.04,
+        "profit_units": 13.82,
+        "roi_pct": 26.07,
+        "brier_score": 0.2092
+      },
+      {
+        "league": "NBA",
+        "games": 41,
+        "wins": 23,
+        "losses": 18,
+        "win_rate_pct": 56.1,
+        "profit_units": 2.91,
+        "roi_pct": 7.1,
+        "brier_score": 0.2468
       },
       {
         "league": "NHL",
         "games": 36,
-        "wins": 19,
-        "losses": 17,
-        "win_rate_pct": 52.78,
-        "profit_units": 0.27,
-        "roi_pct": 0.76,
-        "brier_score": 0.2421
-      },
-      {
-        "league": "NBA",
-        "games": 33,
-        "wins": 22,
-        "losses": 11,
-        "win_rate_pct": 66.67,
-        "profit_units": 9.0,
-        "roi_pct": 27.27,
-        "brier_score": 0.223
+        "wins": 23,
+        "losses": 13,
+        "win_rate_pct": 63.89,
+        "profit_units": 7.91,
+        "roi_pct": 21.97,
+        "brier_score": 0.2358
       },
       {
         "league": "NFL",
@@ -406,17 +545,17 @@
         "win_rate_pct": 90.91,
         "profit_units": 8.09,
         "roi_pct": 73.55,
-        "brier_score": 0.159
+        "brier_score": 0.175
       },
       {
         "league": "EPL",
-        "games": 6,
+        "games": 7,
         "wins": 3,
-        "losses": 3,
-        "win_rate_pct": 50.0,
-        "profit_units": -0.27,
-        "roi_pct": -4.54,
-        "brier_score": 0.2698
+        "losses": 4,
+        "win_rate_pct": 42.86,
+        "profit_units": -1.27,
+        "roi_pct": -18.18,
+        "brier_score": 0.277
       },
       {
         "league": "MLS",
@@ -426,39 +565,39 @@
         "win_rate_pct": 100.0,
         "profit_units": 4.55,
         "roi_pct": 90.91,
-        "brier_score": 0.2247
+        "brier_score": 0.2228
       }
     ],
     "underdog_gate_audit": {
-      "triggered": 12,
-      "saved_losses": 8,
-      "missed_upsets": 4,
-      "save_rate_pct": 66.7
+      "triggered": 19,
+      "saved_losses": 4,
+      "missed_upsets": 15,
+      "save_rate_pct": 21.1
     },
     "factor_attribution": {
       "gem": {
         "label": "Pattern Signals (4-Cipher Gematria)",
-        "directional_games": 156,
-        "even_games": 389,
+        "directional_games": 152,
+        "even_games": 402,
         "wins": 75,
-        "losses": 81,
-        "accuracy_pct": 48.08
+        "losses": 77,
+        "accuracy_pct": 49.34
       },
       "h2h": {
         "label": "Market Odds & Consensus Line",
-        "directional_games": 522,
-        "even_games": 23,
-        "wins": 408,
-        "losses": 114,
-        "accuracy_pct": 78.16
+        "directional_games": 525,
+        "even_games": 29,
+        "wins": 348,
+        "losses": 177,
+        "accuracy_pct": 66.29
       },
       "ros": {
-        "label": "Form, Rest & Venue Splits",
-        "directional_games": 513,
-        "even_games": 32,
-        "wins": 408,
-        "losses": 105,
-        "accuracy_pct": 79.53
+        "label": "Form, Rest, Injuries & Venue Splits",
+        "directional_games": 508,
+        "even_games": 46,
+        "wins": 381,
+        "losses": 127,
+        "accuracy_pct": 75.0
       }
     }
   },
@@ -467,34 +606,33 @@
     "monthly_quota": 20000,
     "days_remaining": 29
   },
-  "pending_ceo_approvals": 0,
+  "pending_ceo_approvals": 5,
   "highlights": [
     "Live pre-game archive: 199-107-2 (65.03% win rate, Brier 0.2114, Flat ROI +16.21%, 1/4 Kelly ROI +39.47%).",
-    "500+ Game Historical Backtest: 545 matches tested (422-123-5, 77.43% win rate, Brier 0.1881, Flat ROI +47.82%, 1/4 Kelly ROI +70.97%) at 0 Odds API credits.",
-    "Apex 85%+ Conviction Cohort (Backtest): 1-0 (100.0% win rate, +90.91% ROI).",
-    "Walk-forward audit scanned 5 league(s); current weights held strong with 0 forced shifts."
+    "500+ Game Historical Backtest: 554 matches tested (367-187-6, 66.25% win rate, Brier 0.2129, Flat ROI +26.47%, 1/4 Kelly ROI +46.51%) at 0 Odds API credits.",
+    "Walk-forward audit scanned 7 league(s); current weights held strong with 0 forced shifts."
   ],
   "council_statuses": [
     {
       "id": "ceo_gate",
       "name": "You",
       "badge": "CEO · GATE",
-      "status": "CLEAR",
-      "summary": "0 proposal(s) awaiting CEO sign-off."
+      "status": "ACTION_REQUIRED",
+      "summary": "5 pending · 1 archived decision(s)."
     },
     {
       "id": "chief_of_staff",
       "name": "Marcus Vance",
       "badge": "CHIEF OF STAFF",
       "status": "PASS",
-      "summary": "Orchestrated DAG run run-20261202-134105-gh28 across all 12 council roles."
+      "summary": "Orchestrated DAG run run-20261202-161514-gh29 across all 12 council roles."
     },
     {
       "id": "vp_analytics",
       "name": "Elena Rostova",
       "badge": "VP ANALYTICS",
       "status": "PASS",
-      "summary": "Published v2.2.0 daily brief (0-0 today) & boardroom dossiers."
+      "summary": "Published v2.3.0 daily brief (0-0 today) & routed 5 CEO Gate item(s)."
     },
     {
       "id": "data_supervisor",
@@ -514,8 +652,8 @@
       "id": "staff_engineer",
       "name": "Devon Brooks",
       "badge": "STAFF ENGINEER",
-      "status": "PASS",
-      "summary": "JS/PY parity: OK; 0 ticket(s)."
+      "status": "WARN",
+      "summary": "JS/PY parity: OK; 1 ticket(s)."
     },
     {
       "id": "devops_sre",
@@ -603,10 +741,14 @@
         "confidence_pct": 52,
         "confidence_tier": "LEAN",
         "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
         "edge_pct": null,
         "ev_pct": 0.0,
         "picked_ml": null,
         "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
         "spread": "PK",
         "over_under": null,
         "quarter_kelly_units": 0.0,
@@ -654,9 +796,11 @@
           "picked_team": "Portland Trail Blazers",
           "model_confidence_pct": 52,
           "no_vig_market_pct": null,
+          "closing_market_pct": null,
           "book_implied_pct": null,
           "edge_pct": null,
-          "ev_pct": 0.0
+          "ev_pct": 0.0,
+          "clv_pct": null
         }
       },
       "pillar_leans": {
@@ -671,6 +815,10 @@
         "home_split": "Home 6-2",
         "away_b2b": false,
         "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
         "odds_source": "Form-Derived Baseline",
         "vig_pct": 0.0
       },
@@ -773,7 +921,7 @@
         "notes": ""
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Portland Trail Blazers over Minnesota Timberwolves at 52% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form & Rest (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected Portland Trail Blazers over Minnesota Timberwolves at 52% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Projection missed: Minnesota Timberwolves prevailed (113 - 104) against the 52% model call on Portland Trail Blazers. Decisive boxscore swings: Timberwolves won Three Point % (45 vs 21); Timberwolves won Team Turnovers (1 vs 2); Timberwolves won Total Turnovers (8 vs 14).",
@@ -836,10 +984,14 @@
         "confidence_pct": 65,
         "confidence_tier": "MODERATE",
         "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
         "edge_pct": null,
         "ev_pct": 0.0,
         "picked_ml": null,
         "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
         "spread": "PK",
         "over_under": null,
         "quarter_kelly_units": 0.0,
@@ -887,9 +1039,11 @@
           "picked_team": "Golden State Warriors",
           "model_confidence_pct": 65,
           "no_vig_market_pct": null,
+          "closing_market_pct": null,
           "book_implied_pct": null,
           "edge_pct": null,
-          "ev_pct": 0.0
+          "ev_pct": 0.0,
+          "clv_pct": null
         }
       },
       "pillar_leans": {
@@ -904,6 +1058,10 @@
         "home_split": "Home 9-1",
         "away_b2b": false,
         "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
         "odds_source": "Form-Derived Baseline",
         "vig_pct": 0.0
       },
@@ -1000,7 +1158,7 @@
         "notes": "Ace Bailey scores season-best 26 points as Jazz rally from 21 down to beat Warriors 114-110"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Golden State Warriors over Utah Jazz at 65% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form & Rest (30.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
+        "pregame_thesis": "Pre-game model projected Golden State Warriors over Utah Jazz at 65% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Projection missed: Utah Jazz prevailed (114 - 110) against the 65% model call on Golden State Warriors. Decisive boxscore swings: Jazz won Three Point % (39 vs 25); Jazz won Defensive Rebounds (36 vs 27); Jazz won Assists (31 vs 25).",
@@ -1063,10 +1221,14 @@
         "confidence_pct": 59,
         "confidence_tier": "LEAN",
         "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
         "edge_pct": null,
         "ev_pct": 0.0,
         "picked_ml": null,
         "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
         "spread": "PK",
         "over_under": null,
         "quarter_kelly_units": 0.0,
@@ -1114,9 +1276,11 @@
           "picked_team": "Minnesota Wild",
           "model_confidence_pct": 59,
           "no_vig_market_pct": null,
+          "closing_market_pct": null,
           "book_implied_pct": null,
           "edge_pct": null,
-          "ev_pct": 0.0
+          "ev_pct": 0.0,
+          "clv_pct": null
         }
       },
       "pillar_leans": {
@@ -1131,6 +1295,10 @@
         "home_split": "Home 5-7-1",
         "away_b2b": false,
         "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
         "odds_source": "Form-Derived Baseline",
         "vig_pct": 0.0
       },
@@ -1215,7 +1383,7 @@
         "notes": "Kirill Kaprizov lifts Wild over Ducks 5-4 in OT after Stian Solberg's late tying goal"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Minnesota Wild over Anaheim Ducks at 59% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form & Rest (30.0% wt), Pattern Signals (10.0% wt).",
+        "pregame_thesis": "Pre-game model projected Minnesota Wild over Anaheim Ducks at 59% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt), Pattern Signals (10.0% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Minnesota Wild won (5 - 4). Decisive boxscore swings: Wild won Blocked Shots (17 vs 11); Wild won Shots (29 vs 26).",
@@ -1277,10 +1445,14 @@
         "confidence_pct": 55,
         "confidence_tier": "LEAN",
         "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
         "edge_pct": null,
         "ev_pct": 0.0,
         "picked_ml": null,
         "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
         "spread": "PK",
         "over_under": null,
         "quarter_kelly_units": 0.0,
@@ -1328,9 +1500,11 @@
           "picked_team": "Vegas Golden Knights",
           "model_confidence_pct": 55,
           "no_vig_market_pct": null,
+          "closing_market_pct": null,
           "book_implied_pct": null,
           "edge_pct": null,
-          "ev_pct": 0.0
+          "ev_pct": 0.0,
+          "clv_pct": null
         }
       },
       "pillar_leans": {
@@ -1345,6 +1519,10 @@
         "home_split": "Home 3-8-0",
         "away_b2b": false,
         "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
         "odds_source": "Form-Derived Baseline",
         "vig_pct": 0.0
       },
@@ -1429,7 +1607,7 @@
         "notes": "Adrian Kempe's shootout winner sends the Kings past the Golden Knights 4-3"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Vegas Golden Knights over Los Angeles Kings at 55% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form & Rest (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected Vegas Golden Knights over Los Angeles Kings at 55% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Projection missed: Los Angeles Kings prevailed (3 - 4) against the 55% model call on Vegas Golden Knights. Decisive boxscore swings: Kings won Blocked Shots (19 vs 10); Kings won Hits (21 vs 15); Kings won Power Play Opportunities (4 vs 3).",
@@ -1492,10 +1670,14 @@
         "confidence_pct": 65,
         "confidence_tier": "MODERATE",
         "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
         "edge_pct": null,
         "ev_pct": 0.0,
         "picked_ml": null,
         "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
         "spread": "PK",
         "over_under": null,
         "quarter_kelly_units": 0.0,
@@ -1543,9 +1725,11 @@
           "picked_team": "UCLA Bruins",
           "model_confidence_pct": 65,
           "no_vig_market_pct": null,
+          "closing_market_pct": null,
           "book_implied_pct": null,
           "edge_pct": null,
-          "ev_pct": 0.0
+          "ev_pct": 0.0,
+          "clv_pct": null
         }
       },
       "pillar_leans": {
@@ -1560,6 +1744,10 @@
         "home_split": "Home 5-0",
         "away_b2b": false,
         "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
         "odds_source": "Form-Derived Baseline",
         "vig_pct": 0.0
       },
@@ -1650,7 +1838,7 @@
         "notes": "Perry's 14 lead No. 14 UCLA past Oregon 88-73"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected UCLA Bruins over Oregon Ducks at 65% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form & Rest (30.0% wt), Pattern Signals (10.0% wt).",
+        "pregame_thesis": "Pre-game model projected UCLA Bruins over Oregon Ducks at 65% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt), Pattern Signals (10.0% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: UCLA Bruins won (73 - 88). Decisive boxscore swings: UCLA won Team Turnovers (0 vs 1); UCLA won Offensive Rebounds (16 vs 8); UCLA won Turnovers (9 vs 15).",
@@ -1713,10 +1901,14 @@
         "confidence_pct": 67,
         "confidence_tier": "MODERATE",
         "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
         "edge_pct": null,
         "ev_pct": 0.0,
         "picked_ml": null,
         "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
         "spread": "PK",
         "over_under": null,
         "quarter_kelly_units": 0.0,
@@ -1764,9 +1956,11 @@
           "picked_team": "Seattle U Redhawks",
           "model_confidence_pct": 67,
           "no_vig_market_pct": null,
+          "closing_market_pct": null,
           "book_implied_pct": null,
           "edge_pct": null,
-          "ev_pct": 0.0
+          "ev_pct": 0.0,
+          "clv_pct": null
         }
       },
       "pillar_leans": {
@@ -1781,6 +1975,10 @@
         "home_split": "Home 2-2",
         "away_b2b": false,
         "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
         "odds_source": "Form-Derived Baseline",
         "vig_pct": 0.0
       },
@@ -1883,7 +2081,7 @@
         "notes": "Larane, Williams and Boston score 13 apiece as Seattle U beats Norfolk State 89-38"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Seattle U Redhawks over Norfolk State Spartans at 67% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form & Rest (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected Seattle U Redhawks over Norfolk State Spartans at 67% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Seattle U Redhawks won (38 - 89). Decisive boxscore swings: Seattle U won Three Point % (33 vs 10); Seattle U won Defensive Rebounds (36 vs 17); Seattle U won Field Goal % (52 vs 25).",
@@ -1892,7 +2090,7 @@
           "Seattle U won Defensive Rebounds (36 vs 17)",
           "Seattle U won Field Goal % (52 vs 25)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form & Rest (30.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
@@ -1946,10 +2144,14 @@
         "confidence_pct": 51,
         "confidence_tier": "LEAN",
         "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
         "edge_pct": null,
         "ev_pct": 0.0,
         "picked_ml": null,
         "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
         "spread": "PK",
         "over_under": null,
         "quarter_kelly_units": 0.0,
@@ -1997,9 +2199,11 @@
           "picked_team": "Dallas Stars",
           "model_confidence_pct": 51,
           "no_vig_market_pct": null,
+          "closing_market_pct": null,
           "book_implied_pct": null,
           "edge_pct": null,
-          "ev_pct": 0.0
+          "ev_pct": 0.0,
+          "clv_pct": null
         }
       },
       "pillar_leans": {
@@ -2014,6 +2218,10 @@
         "home_split": "Home 7-5-1",
         "away_b2b": false,
         "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
         "odds_source": "Form-Derived Baseline",
         "vig_pct": 0.0
       },
@@ -2098,7 +2306,7 @@
         "notes": "Wyatt Johnston has a hat trick to lead the Stars to a 4-2 win over the Kraken"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Dallas Stars over Seattle Kraken at 51% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form & Rest (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected Dallas Stars over Seattle Kraken at 51% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Dallas Stars won (4 - 2). Decisive boxscore swings: Stars won Shots (34 vs 16); Stars won Takeaways (6 vs 3); Stars won Faceoffs Won (30 vs 25).",
@@ -2107,7 +2315,7 @@
           "Stars won Takeaways (6 vs 3)",
           "Stars won Faceoffs Won (30 vs 25)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form & Rest (30.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
@@ -2161,10 +2369,14 @@
         "confidence_pct": 58,
         "confidence_tier": "LEAN",
         "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
         "edge_pct": null,
         "ev_pct": 0.0,
         "picked_ml": null,
         "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
         "spread": "PK",
         "over_under": null,
         "quarter_kelly_units": 0.0,
@@ -2212,9 +2424,11 @@
           "picked_team": "Florida Gators",
           "model_confidence_pct": 58,
           "no_vig_market_pct": null,
+          "closing_market_pct": null,
           "book_implied_pct": null,
           "edge_pct": null,
-          "ev_pct": 0.0
+          "ev_pct": 0.0,
+          "clv_pct": null
         }
       },
       "pillar_leans": {
@@ -2229,6 +2443,10 @@
         "home_split": "Home 3-0",
         "away_b2b": false,
         "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
         "odds_source": "Form-Derived Baseline",
         "vig_pct": 0.0
       },
@@ -2313,7 +2531,7 @@
         "notes": ""
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Florida Gators over Duke Blue Devils at 58% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form & Rest (30.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
+        "pregame_thesis": "Pre-game model projected Florida Gators over Duke Blue Devils at 58% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Projection missed: Duke Blue Devils prevailed (74 - 63) against the 58% model call on Florida Gators. Decisive boxscore swings: Duke won Turnovers (7 vs 15); Duke won Total Turnovers (7 vs 15); Duke won Three Point % (36 vs 17).",
@@ -2376,10 +2594,14 @@
         "confidence_pct": 61,
         "confidence_tier": "MODERATE",
         "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
         "edge_pct": null,
         "ev_pct": 0.0,
         "picked_ml": null,
         "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
         "spread": "PK",
         "over_under": null,
         "quarter_kelly_units": 0.0,
@@ -2427,9 +2649,11 @@
           "picked_team": "San Diego Toreros",
           "model_confidence_pct": 61,
           "no_vig_market_pct": null,
+          "closing_market_pct": null,
           "book_implied_pct": null,
           "edge_pct": null,
-          "ev_pct": 0.0
+          "ev_pct": 0.0,
+          "clv_pct": null
         }
       },
       "pillar_leans": {
@@ -2444,6 +2668,10 @@
         "home_split": "Home 5-0",
         "away_b2b": false,
         "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
         "odds_source": "Form-Derived Baseline",
         "vig_pct": 0.0
       },
@@ -2546,7 +2774,7 @@
         "notes": ""
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected San Diego Toreros over Hawai'i Rainbow Warriors at 61% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form & Rest (30.0% wt), Pattern Signals (10.0% wt).",
+        "pregame_thesis": "Pre-game model projected San Diego Toreros over Hawai'i Rainbow Warriors at 61% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt), Pattern Signals (10.0% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: San Diego Toreros won (68 - 69). Decisive boxscore swings: San Diego won Offensive Rebounds (14 vs 6); San Diego won Rebounds (38 vs 28); San Diego won Turnovers (11 vs 13).",
@@ -2609,10 +2837,14 @@
         "confidence_pct": 68,
         "confidence_tier": "MODERATE",
         "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
         "edge_pct": null,
         "ev_pct": 0.0,
         "picked_ml": null,
         "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
         "spread": "PK",
         "over_under": null,
         "quarter_kelly_units": 0.0,
@@ -2660,9 +2892,11 @@
           "picked_team": "Saint Mary's Gaels",
           "model_confidence_pct": 68,
           "no_vig_market_pct": null,
+          "closing_market_pct": null,
           "book_implied_pct": null,
           "edge_pct": null,
-          "ev_pct": 0.0
+          "ev_pct": 0.0,
+          "clv_pct": null
         }
       },
       "pillar_leans": {
@@ -2677,6 +2911,10 @@
         "home_split": "Home 6-0",
         "away_b2b": false,
         "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
         "odds_source": "Form-Derived Baseline",
         "vig_pct": 0.0
       },
@@ -2773,7 +3011,7 @@
         "notes": ""
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Saint Mary's Gaels over Hofstra Pride at 68% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form & Rest (30.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
+        "pregame_thesis": "Pre-game model projected Saint Mary's Gaels over Hofstra Pride at 68% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Saint Mary's Gaels won (71 - 81). Decisive boxscore swings: Saint Mary's won Assists (19 vs 10); Saint Mary's won Turnovers (11 vs 15); Saint Mary's won Total Turnovers (11 vs 15).",
@@ -2782,7 +3020,7 @@
           "Saint Mary's won Turnovers (11 vs 15)",
           "Saint Mary's won Total Turnovers (11 vs 15)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form & Rest (30.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
