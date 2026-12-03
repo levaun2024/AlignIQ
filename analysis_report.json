@@ -2,8 +2,8 @@
   "schema_version": "2.3.0",
   "council_version": "2.1.0",
   "engine_version": "aligniq-v2.1",
-  "run_id": "run-20261203-134457-gh32",
-  "generated_at": "2026-12-03T13:45:09Z",
+  "run_id": "run-20261203-215242-gh33",
+  "generated_at": "2026-12-03T21:52:50Z",
   "report_date": "2026-12-03",
   "executive_summary": {
     "signed_off_by": {
@@ -22,9 +22,9 @@
     "qa_status": "PASS",
     "publish_approved": true,
     "headline_metrics": {
-      "live_60d_record": "311-161-5",
-      "live_60d_win_rate_pct": 65.89,
-      "live_60d_roi_pct": 20.51,
+      "live_60d_record": "315-164-5",
+      "live_60d_win_rate_pct": 65.76,
+      "live_60d_roi_pct": 20.34,
       "live_60d_kelly_roi_pct": 38.25,
       "live_60d_avg_clv_pct": 0.4,
       "backtest_sample_size": 554,
@@ -35,7 +35,7 @@
       "pending_ceo_approvals": 1
     },
     "highlights": [
-      "Live pre-game archive: 311-161-5 (65.89% win rate, Brier 0.2131, Flat ROI +20.51%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%).",
+      "Live pre-game archive: 315-164-5 (65.76% win rate, Brier 0.2129, Flat ROI +20.34%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%).",
       "500+ Game Historical Backtest: 554 matches tested (367-187-6, 66.25% win rate, Brier 0.2129, Flat ROI +26.47%, 1/4 Kelly ROI +46.51%) at 0 Odds API credits.",
       "Walk-forward audit scanned 8 league(s); current weights held strong with 0 forced shifts."
     ]
@@ -81,8 +81,8 @@
         "audit_trail.json"
       ],
       "status": "PASS",
-      "last_run_summary": "Orchestrated DAG run run-20261203-134457-gh32 across all 12 council roles.",
-      "work_done": "Executed deterministic 12-agent pipeline run `run-20261203-134457-gh32`, validated typed handoffs, and synced durable council state."
+      "last_run_summary": "Orchestrated DAG run run-20261203-215242-gh33 across all 12 council roles.",
+      "work_done": "Executed deterministic 12-agent pipeline run `run-20261203-215242-gh33`, validated typed handoffs, and synced durable council state."
     },
     {
       "id": "vp_analytics",
@@ -105,8 +105,8 @@
         "analysis_report.json"
       ],
       "status": "PASS",
-      "last_run_summary": "Published v2.3.0 daily brief (0-0 today) & routed 1 CEO Gate item(s).",
-      "work_done": "Signed off on 2026-12-03 daily brief (0-0), finalized yesterday's archive, and routed structured suggestions to CEO Gate."
+      "last_run_summary": "Published v2.3.0 daily brief (4-3 today) & routed 1 CEO Gate item(s).",
+      "work_done": "Signed off on 2026-12-03 daily brief (4-3), finalized yesterday's archive, and routed structured suggestions to CEO Gate."
     },
     {
       "id": "data_supervisor",
@@ -148,7 +148,7 @@
         "algo_config.json (proposals)"
       ],
       "status": "PASS",
-      "last_run_summary": "Live pre-game archive: 311-161-5 (65.89% win rate, Brier 0.2131, Flat ROI +20.51%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%).",
+      "last_run_summary": "Live pre-game archive: 315-164-5 (65.76% win rate, Brier 0.2129, Flat ROI +20.34%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%).",
       "work_done": "Recomputed 60-day Brier/ROI/CLV% & Apex 85%+ cohort, ran leakage-free walk-forward checks across 8 league(s), and prepared CEO Gate proposals."
     },
     {
@@ -299,8 +299,8 @@
         "history.json (raw_ingest)"
       ],
       "status": "PASS",
-      "last_run_summary": "Locked 0 today / 0 tomorrow; graded 0.",
-      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL): locked 0 today and 0 tomorrow; graded 0 completed matchup(s)."
+      "last_run_summary": "Locked 0 today / 0 tomorrow; graded 7.",
+      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL): locked 0 today and 0 tomorrow; graded 7 completed matchup(s)."
     }
   ],
   "ceo_gate": {
@@ -418,7 +418,7 @@
             "default_filter": "apex"
           }
         },
-        "detail": "UX score is 100/100 (0 settled game(s) on 2026-12-03). Approve to default the live feed to Apex 85%+ locks, or Modify to tune the threshold (75–95%) or keep All Matchups default.",
+        "detail": "UX score is 100/100 (7 settled game(s) on 2026-12-03). Approve to default the live feed to Apex 85%+ locks, or Modify to tune the threshold (75–95%) or keep All Matchups default.",
         "rationale": "Surfaces highest-conviction unanimous locks immediately upon opening the app.",
         "ceo_decision": "APPROVED",
         "ceo_note": "Approved as proposed by CEO.",
@@ -676,7 +676,7 @@
             "default_filter": "apex"
           }
         },
-        "detail": "UX score is 100/100 (0 settled game(s) on 2026-12-03). Approve to default the live feed to Apex 85%+ locks, or Modify to tune the threshold (75–95%) or keep All Matchups default.",
+        "detail": "UX score is 100/100 (7 settled game(s) on 2026-12-03). Approve to default the live feed to Apex 85%+ locks, or Modify to tune the threshold (75–95%) or keep All Matchups default.",
         "rationale": "Surfaces highest-conviction unanimous locks immediately upon opening the app.",
         "ceo_decision": "APPROVED",
         "ceo_note": "Approved as proposed by CEO.",
@@ -845,7 +845,7 @@
             "default_filter": "apex"
           }
         },
-        "detail": "UX score is 100/100 (0 settled game(s) on 2026-12-03). Approve to default the live feed to Apex 85%+ locks, or Modify to tune the threshold (75–95%) or keep All Matchups default.",
+        "detail": "UX score is 100/100 (7 settled game(s) on 2026-12-03). Approve to default the live feed to Apex 85%+ locks, or Modify to tune the threshold (75–95%) or keep All Matchups default.",
         "rationale": "Surfaces highest-conviction unanimous locks immediately upon opening the app.",
         "ceo_decision": "APPROVED",
         "ceo_note": "Approved as proposed by CEO.",
@@ -916,18 +916,18 @@
         "badge": "DATA WORKER"
       },
       "status": "PASS",
-      "executed_at": "2026-12-03T13:45:08Z",
+      "executed_at": "2026-12-03T21:52:49Z",
       "metrics": {
         "purged_legacy_rows": 0,
         "pruned_expired_rows": 0,
         "hydrated_identities": 0,
         "locked_today": 0,
         "locked_tomorrow": 0,
-        "graded_this_run": 0,
-        "boxscores_fetched": 65,
+        "graded_this_run": 7,
+        "boxscores_fetched": 30,
         "total_archive_games": 634,
-        "total_graded_games": 477,
-        "total_locked_upcoming": 157,
+        "total_graded_games": 484,
+        "total_locked_upcoming": 150,
         "odds_api_credits_used": 0
       },
       "api_errors": [],
@@ -943,14 +943,14 @@
         "badge": "DATA SUPERVISOR"
       },
       "status": "PASS",
-      "checked_at": "2026-12-03T13:45:08Z",
+      "checked_at": "2026-12-03T21:52:49Z",
       "validated_games": 634,
       "quarantined_this_run": 0,
       "duplicates_removed": 0,
-      "missing_boxscore_graded": 23,
-      "missing_odds_locked": 148,
+      "missing_boxscore_graded": 4,
+      "missing_odds_locked": 141,
       "warnings": [
-        "23 graded game(s) awaiting ESPN boxscore hydration on next sync."
+        "4 graded game(s) awaiting ESPN boxscore hydration on next sync."
       ],
       "handoff_to": [
         "Dr. Priya Nair (LEAD QUANT)",
@@ -964,26 +964,26 @@
         "badge": "LEAD QUANT"
       },
       "status": "PASS",
-      "executed_at": "2026-12-03T13:45:08Z",
+      "executed_at": "2026-12-03T21:52:50Z",
       "engine_version": "aligniq-v2.1",
       "live_60d": {
         "dataset": "live_60d_pregame_locked",
-        "sample_size": 472,
-        "record": "311-161-5",
-        "wins": 311,
-        "losses": 161,
+        "sample_size": 479,
+        "record": "315-164-5",
+        "wins": 315,
+        "losses": 164,
         "pushes": 5,
-        "win_rate_pct": 65.89,
-        "brier_score": 0.2131,
-        "log_loss": 0.6152,
+        "win_rate_pct": 65.76,
+        "brier_score": 0.2129,
+        "log_loss": 0.6146,
         "flat_1u": {
-          "staked_units": 472.0,
-          "profit_units": 96.79,
-          "roi_pct": 20.51
+          "staked_units": 479.0,
+          "profit_units": 97.43,
+          "roi_pct": 20.34
         },
         "priced_ml_only": {
           "games": 74,
-          "coverage_pct": 15.7,
+          "coverage_pct": 15.4,
           "record": "55-19",
           "profit_units": 6.06,
           "roi_pct": 8.19
@@ -1020,26 +1020,26 @@
           {
             "tier": "LEAN",
             "range": "50-59%",
-            "games": 249,
-            "wins": 137,
-            "losses": 112,
-            "win_rate_pct": 55.0,
+            "games": 253,
+            "wins": 138,
+            "losses": 115,
+            "win_rate_pct": 54.5,
             "avg_predicted_conf_pct": 54.4,
-            "calibration_error_pct": 0.6,
-            "profit_units": 13.36,
-            "roi_pct": 5.36
+            "calibration_error_pct": 0.1,
+            "profit_units": 11.27,
+            "roi_pct": 4.45
           },
           {
             "tier": "MODERATE",
             "range": "60-69%",
-            "games": 158,
-            "wins": 115,
+            "games": 160,
+            "wins": 117,
             "losses": 43,
-            "win_rate_pct": 72.8,
+            "win_rate_pct": 73.1,
             "avg_predicted_conf_pct": 63.7,
-            "calibration_error_pct": 9.1,
-            "profit_units": 51.71,
-            "roi_pct": 32.73
+            "calibration_error_pct": 9.4,
+            "profit_units": 53.53,
+            "roi_pct": 33.45
           },
           {
             "tier": "HIGH",
@@ -1056,72 +1056,72 @@
           {
             "tier": "ELITE",
             "range": "75%+",
-            "games": 27,
-            "wins": 26,
+            "games": 28,
+            "wins": 27,
             "losses": 1,
-            "win_rate_pct": 96.3,
-            "avg_predicted_conf_pct": 79.1,
-            "calibration_error_pct": 17.2,
-            "profit_units": 12.4,
-            "roi_pct": 45.91
+            "win_rate_pct": 96.4,
+            "avg_predicted_conf_pct": 79.3,
+            "calibration_error_pct": 17.1,
+            "profit_units": 13.3,
+            "roi_pct": 47.52
           }
         ],
         "apex_cohort": {
-          "games": 0,
-          "wins": 0,
+          "games": 1,
+          "wins": 1,
           "losses": 0,
-          "win_rate_pct": 0.0,
-          "profit_units": 0.0,
-          "roi_pct": 0.0,
+          "win_rate_pct": 100.0,
+          "profit_units": 0.91,
+          "roi_pct": 90.91,
           "unanimous_3pillar": {
-            "games": 0,
-            "wins": 0,
+            "games": 1,
+            "wins": 1,
             "losses": 0,
-            "win_rate_pct": 0.0,
-            "profit_units": 0.0,
-            "roi_pct": 0.0
+            "win_rate_pct": 100.0,
+            "profit_units": 0.91,
+            "roi_pct": 90.91
           }
         },
         "factor_attribution": {
           "gem": {
             "label": "Pattern Signals (4-Cipher Gematria)",
-            "directional_games": 167,
-            "even_games": 305,
-            "wins": 80,
-            "losses": 87,
-            "accuracy_pct": 47.9
+            "directional_games": 171,
+            "even_games": 308,
+            "wins": 82,
+            "losses": 89,
+            "accuracy_pct": 47.95
           },
           "h2h": {
             "label": "Market Odds & Consensus Line",
-            "directional_games": 453,
+            "directional_games": 460,
             "even_games": 19,
-            "wins": 302,
-            "losses": 151,
-            "accuracy_pct": 66.67
+            "wins": 307,
+            "losses": 153,
+            "accuracy_pct": 66.74
           },
           "ros": {
             "label": "Form, Rest, Injuries & Venue Splits",
-            "directional_games": 435,
-            "even_games": 37,
-            "wins": 303,
-            "losses": 132,
-            "accuracy_pct": 69.66
+            "directional_games": 441,
+            "even_games": 38,
+            "wins": 306,
+            "losses": 135,
+            "accuracy_pct": 69.39
           }
         },
         "pillar_consensus": {
           "all_three_agree": {
-            "games": 66,
-            "wins": 47,
+            "games": 67,
+            "wins": 48,
             "losses": 19,
-            "win_rate_pct": 71.21,
+            "win_rate_pct": 71.64,
             "profit_units": 0.0,
             "roi_pct": 0.0
           },
           "split_pillars": {
-            "games": 406,
-            "wins": 264,
-            "losses": 142,
-            "win_rate_pct": 65.02,
+            "games": 412,
+            "wins": 267,
+            "losses": 145,
+            "win_rate_pct": 64.81,
             "profit_units": 0.0,
             "roi_pct": 0.0
           }
@@ -1136,30 +1136,30 @@
             "roi_pct": 31.06
           },
           "non_positive_edge": {
-            "games": 458,
-            "wins": 302,
-            "losses": 156,
-            "win_rate_pct": 65.94,
-            "profit_units": 92.44,
-            "roi_pct": 20.18
+            "games": 465,
+            "wins": 306,
+            "losses": 159,
+            "win_rate_pct": 65.81,
+            "profit_units": 93.08,
+            "roi_pct": 20.02
           }
         },
         "market_role_split": {
           "favorites": {
-            "games": 467,
-            "wins": 308,
-            "losses": 159,
-            "win_rate_pct": 65.95,
-            "profit_units": 95.96,
-            "roi_pct": 20.55
+            "games": 473,
+            "wins": 312,
+            "losses": 161,
+            "win_rate_pct": 65.96,
+            "profit_units": 97.6,
+            "roi_pct": 20.63
           },
           "underdogs": {
-            "games": 5,
+            "games": 6,
             "wins": 3,
-            "losses": 2,
-            "win_rate_pct": 60.0,
-            "profit_units": 0.83,
-            "roi_pct": 16.56
+            "losses": 3,
+            "win_rate_pct": 50.0,
+            "profit_units": -0.17,
+            "roi_pct": -2.86
           }
         },
         "underdog_gate_audit": {
@@ -1181,13 +1181,13 @@
           },
           {
             "league": "NCAAW",
-            "games": 191,
-            "wins": 124,
-            "losses": 67,
-            "win_rate_pct": 64.92,
-            "profit_units": 45.73,
-            "roi_pct": 23.94,
-            "brier_score": 0.214
+            "games": 198,
+            "wins": 128,
+            "losses": 70,
+            "win_rate_pct": 64.65,
+            "profit_units": 46.36,
+            "roi_pct": 23.42,
+            "brier_score": 0.2133
           },
           {
             "league": "NBA",
@@ -1276,6 +1276,15 @@
             "daily_profit_units": 47.2,
             "cumulative_profit_units": 96.79,
             "cumulative_win_rate_pct": 65.89
+          },
+          {
+            "date": "2026-12-03",
+            "games": 7,
+            "wins": 4,
+            "losses": 3,
+            "daily_profit_units": 0.64,
+            "cumulative_profit_units": 97.43,
+            "cumulative_win_rate_pct": 65.76
           }
         ]
       },
@@ -1784,8 +1793,8 @@
         },
         {
           "league": "NCAAW",
-          "sample_games": 269,
-          "holdout_games": 95,
+          "sample_games": 276,
+          "holdout_games": 97,
           "current_weights": {
             "gem": 4,
             "h2h": 62,
@@ -1796,9 +1805,9 @@
             "h2h": 64,
             "ros": 32
           },
-          "baseline_brier": 0.20661,
-          "candidate_brier": 0.20607,
-          "brier_improvement": 0.00054,
+          "baseline_brier": 0.21048,
+          "candidate_brier": 0.20995,
+          "brier_improvement": 0.00053,
           "roi_lift_pct": 0.0,
           "win_rate_lift_pct": 0.0,
           "triggered_proposal": false,
@@ -1922,7 +1931,7 @@
         }
       ],
       "highlights": [
-        "Live pre-game archive: 311-161-5 (65.89% win rate, Brier 0.2131, Flat ROI +20.51%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%).",
+        "Live pre-game archive: 315-164-5 (65.76% win rate, Brier 0.2129, Flat ROI +20.34%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%).",
         "500+ Game Historical Backtest: 554 matches tested (367-187-6, 66.25% win rate, Brier 0.2129, Flat ROI +26.47%, 1/4 Kelly ROI +46.51%) at 0 Odds API credits.",
         "Walk-forward audit scanned 8 league(s); current weights held strong with 0 forced shifts."
       ],
@@ -1938,7 +1947,7 @@
         "badge": "FINOPS LEAD"
       },
       "status": "PASS",
-      "executed_at": "2026-12-03T13:45:09Z",
+      "executed_at": "2026-12-03T21:52:50Z",
       "plan": {
         "provider": "The Odds API",
         "tier": "Paid 20K Monthly",
@@ -1974,7 +1983,7 @@
         "badge": "DEVOPS / SRE"
       },
       "status": "PASS",
-      "executed_at": "2026-12-03T13:45:09Z",
+      "executed_at": "2026-12-03T21:52:50Z",
       "espn_uptime": {
         "probes": 30,
         "healthy": 30,
@@ -1984,7 +1993,7 @@
       "edge_gateway": {
         "ok": true,
         "url": "https://alighiq-gate.levaun2024.workers.dev/health",
-        "latency_ms": 148,
+        "latency_ms": 291,
         "worker_version": "2.1.0",
         "error": null
       },
@@ -1997,7 +2006,7 @@
       "artifacts": {
         "history.json": {
           "exists": true,
-          "bytes": 3610981,
+          "bytes": 3751335,
           "valid_json": true
         },
         "backtest_report.json": {
@@ -2022,7 +2031,7 @@
         },
         "analysis_report.json": {
           "exists": true,
-          "bytes": 590389,
+          "bytes": 589535,
           "valid_json": true
         },
         "council_state.json": {
@@ -2032,7 +2041,7 @@
         },
         "audit_trail.json": {
           "exists": true,
-          "bytes": 16803,
+          "bytes": 17644,
           "valid_json": true
         }
       },
@@ -2049,7 +2058,7 @@
         "badge": "STAFF ENGINEER"
       },
       "status": "WARN",
-      "executed_at": "2026-12-03T13:45:09Z",
+      "executed_at": "2026-12-03T21:52:50Z",
       "checks": {
         "python_scoring_self_test": true,
         "js_py_version_parity": true,
@@ -2082,7 +2091,7 @@
         "badge": "PRODUCT & UX"
       },
       "status": "PASS",
-      "executed_at": "2026-12-03T13:45:09Z",
+      "executed_at": "2026-12-03T21:52:50Z",
       "ux_score": 100,
       "data_ux_checks": {
         "total_archive_games": 634,
@@ -2090,7 +2099,7 @@
         "missing_logos": 60,
         "missing_chart_pillars": 0,
         "missing_source_links": 0,
-        "graded_boxscore_coverage_pct": 95.2
+        "graded_boxscore_coverage_pct": 99.2
       },
       "frontend_clutter_findings": [],
       "ux_tickets": [],
@@ -2106,7 +2115,7 @@
         "badge": "SECURITY & GOV"
       },
       "status": "PASS",
-      "executed_at": "2026-12-03T13:45:09Z",
+      "executed_at": "2026-12-03T21:52:50Z",
       "checks": {
         "zero_secret_leaks": true,
         "locked_pick_immutability": true,
@@ -2126,7 +2135,7 @@
       },
       "status": "PASS",
       "publish_approved": true,
-      "executed_at": "2026-12-03T13:45:09Z",
+      "executed_at": "2026-12-03T21:52:50Z",
       "critic_refiner_passes": 1,
       "metrics": {
         "input_games": 634,
@@ -2147,6 +2156,1665 @@
     }
   },
   "recent_graded_dossiers": [
+    {
+      "event_id": "401923344",
+      "league": "NCAAW",
+      "date": "2026-12-03",
+      "tipoff_utc": "2026-12-03T17:00Z",
+      "venue": "Fertitta Center",
+      "matchup": "Texas Southern Tigers @ Houston Cougars",
+      "away_team": {
+        "id": "2640",
+        "name": "Texas Southern Tigers",
+        "short": "Texas Southern",
+        "abbr": "TXSO",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2640.png",
+        "record": "0-9",
+        "home_away_split": "Away 0-7"
+      },
+      "home_team": {
+        "id": "248",
+        "name": "Houston Cougars",
+        "short": "Houston",
+        "abbr": "HOU",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/248.png",
+        "record": "8-1",
+        "home_away_split": "Home 6-0"
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 49,
+        "home": 78,
+        "display": "49 - 78",
+        "winner_side": "home",
+        "winner_name": "Houston Cougars"
+      },
+      "verdict_header": {
+        "picked_side": "home",
+        "picked_team_name": "Houston Cougars",
+        "opponent_team_name": "Texas Southern Tigers",
+        "confidence_pct": 86,
+        "confidence_tier": "ELITE",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.0",
+        "weights_at_pick": {
+          "gem": 10.0,
+          "h2h": 60.0,
+          "ros": 30.0
+        },
+        "locked_at": "2026-12-02T07:04:15Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Pattern Signals (10.0%)",
+            "Market Odds (60.0%)",
+            "Form & Rest (30.0%)"
+          ],
+          "away_label": "Texas Southern",
+          "home_label": "Houston",
+          "away_weighted": [
+            1.53,
+            4.42,
+            6.6
+          ],
+          "home_weighted": [
+            4.51,
+            55.58,
+            23.64
+          ],
+          "away_normalized": [
+            15.3,
+            7.4,
+            22.0
+          ],
+          "home_normalized": [
+            45.1,
+            92.6,
+            78.8
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Houston Cougars",
+          "model_confidence_pct": 86,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "home",
+        "h2h": "home",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "0-9",
+        "home_record": "8-1",
+        "away_split": "Away 0-7",
+        "home_split": "Home 6-0",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "29",
+            "home": "51"
+          },
+          {
+            "label": "Three Point %",
+            "away": "6",
+            "home": "44"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "57",
+            "home": "54"
+          },
+          {
+            "label": "Rebounds",
+            "away": "31",
+            "home": "54"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "9",
+            "home": "11"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "22",
+            "home": "43"
+          },
+          {
+            "label": "Assists",
+            "away": "6",
+            "home": "18"
+          },
+          {
+            "label": "Turnovers",
+            "away": "14",
+            "home": "20"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "14",
+            "home": "20"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Kaitlyn Adams",
+              "position": "F",
+              "category": "Points",
+              "line": "18"
+            },
+            {
+              "name": "Michaela Bogans",
+              "position": "G",
+              "category": "Assists",
+              "line": "2"
+            },
+            {
+              "name": "Marianah Achol",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "6"
+            }
+          ],
+          "home": [
+            {
+              "name": "Esmeralda Enriquez",
+              "position": "G",
+              "category": "Points",
+              "line": "23"
+            },
+            {
+              "name": "Marta Llompart",
+              "position": "G",
+              "category": "Assists",
+              "line": "8"
+            },
+            {
+              "name": "Elodie Lutbert",
+              "position": "C",
+              "category": "Rebounds",
+              "line": "17"
+            }
+          ]
+        },
+        "notes": ""
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Houston Cougars over Texas Southern Tigers at 86% confidence (ELITE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt), Pattern Signals (10.0% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: Houston Cougars won (49 - 78). Decisive boxscore swings: Houston won Three Point % (44 vs 6); Houston won Assists (18 vs 6); Houston won Defensive Rebounds (43 vs 22).",
+        "decisive_boxscore_drivers": [
+          "Houston won Three Point % (44 vs 6)",
+          "Houston won Assists (18 vs 6)",
+          "Houston won Defensive Rebounds (43 vs 22)"
+        ],
+        "quant_calibration_impact": "Unanimous 3-pillar alignment converted cleanly; reinforces current league weight balance."
+      },
+      "verified_sources": [
+        {
+          "label": "ESPN Official Gamecast",
+          "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401923344"
+        },
+        {
+          "label": "ESPN Official Boxscore",
+          "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401923344"
+        }
+      ]
+    },
+    {
+      "event_id": "401918801",
+      "league": "NCAAW",
+      "date": "2026-12-03",
+      "tipoff_utc": "2026-12-03T17:00Z",
+      "venue": "Scheels Center",
+      "matchup": "Concordia (MN) Cobbers @ North Dakota State Bison",
+      "away_team": {
+        "id": "2152",
+        "name": "Concordia (MN) Cobbers",
+        "short": "Concordia (MN)",
+        "abbr": "CCMN",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2152.png",
+        "record": "0-0",
+        "home_away_split": ""
+      },
+      "home_team": {
+        "id": "2449",
+        "name": "North Dakota State Bison",
+        "short": "N Dakota St",
+        "abbr": "NDSU",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2449.png",
+        "record": "3-5",
+        "home_away_split": "Home 1-1"
+      },
+      "status": "GRADED",
+      "result": "LOSS",
+      "final_score": {
+        "away": 31,
+        "home": 92,
+        "display": "31 - 92",
+        "winner_side": "home",
+        "winner_name": "North Dakota State Bison"
+      },
+      "verdict_header": {
+        "picked_side": "away",
+        "picked_team_name": "Concordia (MN) Cobbers",
+        "opponent_team_name": "North Dakota State Bison",
+        "confidence_pct": 52,
+        "confidence_tier": "LEAN",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.0",
+        "weights_at_pick": {
+          "gem": 10.0,
+          "h2h": 60.0,
+          "ros": 30.0
+        },
+        "locked_at": "2026-12-02T07:04:15Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Pattern Signals (10.0%)",
+            "Market Odds (60.0%)",
+            "Form & Rest (30.0%)"
+          ],
+          "away_label": "Concordia (MN)",
+          "home_label": "N Dakota St",
+          "away_weighted": [
+            3.4,
+            31.03,
+            15.3
+          ],
+          "home_weighted": [
+            1.53,
+            28.97,
+            14.79
+          ],
+          "away_normalized": [
+            34.0,
+            51.7,
+            51.0
+          ],
+          "home_normalized": [
+            15.3,
+            48.3,
+            49.3
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Concordia (MN) Cobbers",
+          "model_confidence_pct": 52,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "away",
+        "h2h": "away",
+        "ros": "even"
+      },
+      "context_flags": {
+        "away_record": "0-0",
+        "home_record": "3-5",
+        "away_split": "",
+        "home_split": "Home 1-1",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "16",
+            "home": "45"
+          },
+          {
+            "label": "Three Point %",
+            "away": "14",
+            "home": "20"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "71",
+            "home": "66"
+          },
+          {
+            "label": "Rebounds",
+            "away": "25",
+            "home": "60"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "5",
+            "home": "26"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "20",
+            "home": "34"
+          },
+          {
+            "label": "Assists",
+            "away": "4",
+            "home": "9"
+          },
+          {
+            "label": "Turnovers",
+            "away": "24",
+            "home": "8"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "1"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "24",
+            "home": "8"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Kaitlyn Rohloff",
+              "position": "G",
+              "category": "Points",
+              "line": "8"
+            },
+            {
+              "name": "Olivia Hanson",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "4"
+            }
+          ],
+          "home": [
+            {
+              "name": "Karrington Asp",
+              "position": "F",
+              "category": "Points",
+              "line": "20"
+            }
+          ]
+        },
+        "notes": ""
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Concordia (MN) Cobbers over North Dakota State Bison at 52% confidence (LEAN tier); backed by Market Odds (60.0% wt), Pattern Signals (10.0% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Projection missed: North Dakota State Bison prevailed (31 - 92) against the 52% model call on Concordia (MN) Cobbers. Decisive boxscore swings: N Dakota St won Offensive Rebounds (26 vs 5); N Dakota St won Turnovers (8 vs 24); N Dakota St won Total Turnovers (8 vs 24).",
+        "decisive_boxscore_drivers": [
+          "N Dakota St won Offensive Rebounds (26 vs 5)",
+          "N Dakota St won Turnovers (8 vs 24)",
+          "N Dakota St won Total Turnovers (8 vs 24)"
+        ],
+        "quant_calibration_impact": "High-variance upset against unanimous 52% projection; adds calibration penalty to NCAAW Brier score."
+      },
+      "verified_sources": [
+        {
+          "label": "ESPN Official Gamecast",
+          "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401918801"
+        },
+        {
+          "label": "ESPN Official Boxscore",
+          "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401918801"
+        }
+      ]
+    },
+    {
+      "event_id": "401918663",
+      "league": "NCAAW",
+      "date": "2026-12-03",
+      "tipoff_utc": "2026-12-03T17:00Z",
+      "venue": "Hooper Eblen Center",
+      "matchup": "Marshall Thundering Herd @ Tennessee Tech Golden Eagles",
+      "away_team": {
+        "id": "276",
+        "name": "Marshall Thundering Herd",
+        "short": "Marshall",
+        "abbr": "MRSH",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/276.png",
+        "record": "7-2",
+        "home_away_split": "Away 2-2"
+      },
+      "home_team": {
+        "id": "2635",
+        "name": "Tennessee Tech Golden Eagles",
+        "short": "Tennessee Tech",
+        "abbr": "TNTC",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2635.png",
+        "record": "4-4",
+        "home_away_split": "Home 2-0"
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 80,
+        "home": 73,
+        "display": "80 - 73",
+        "winner_side": "away",
+        "winner_name": "Marshall Thundering Herd"
+      },
+      "verdict_header": {
+        "picked_side": "away",
+        "picked_team_name": "Marshall Thundering Herd",
+        "opponent_team_name": "Tennessee Tech Golden Eagles",
+        "confidence_pct": 55,
+        "confidence_tier": "LEAN",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.0",
+        "weights_at_pick": {
+          "gem": 10.0,
+          "h2h": 60.0,
+          "ros": 30.0
+        },
+        "locked_at": "2026-12-02T07:04:15Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Pattern Signals (10.0%)",
+            "Market Odds (60.0%)",
+            "Form & Rest (30.0%)"
+          ],
+          "away_label": "Marshall",
+          "home_label": "Tennessee Tech",
+          "away_weighted": [
+            1.53,
+            35.05,
+            18.45
+          ],
+          "home_weighted": [
+            1.53,
+            24.95,
+            19.26
+          ],
+          "away_normalized": [
+            15.3,
+            58.4,
+            61.5
+          ],
+          "home_normalized": [
+            15.3,
+            41.6,
+            64.2
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Marshall Thundering Herd",
+          "model_confidence_pct": 55,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "even",
+        "h2h": "away",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "7-2",
+        "home_record": "4-4",
+        "away_split": "Away 2-2",
+        "home_split": "Home 2-0",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "41",
+            "home": "37"
+          },
+          {
+            "label": "Three Point %",
+            "away": "38",
+            "home": "28"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "68",
+            "home": "56"
+          },
+          {
+            "label": "Rebounds",
+            "away": "43",
+            "home": "50"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "11",
+            "home": "18"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "32",
+            "home": "32"
+          },
+          {
+            "label": "Assists",
+            "away": "9",
+            "home": "23"
+          },
+          {
+            "label": "Turnovers",
+            "away": "18",
+            "home": "24"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "2"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "18",
+            "home": "24"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Cassie Gallagher",
+              "position": "G",
+              "category": "Points",
+              "line": "20"
+            },
+            {
+              "name": "Olivia Olson",
+              "position": "G",
+              "category": "Assists",
+              "line": "2"
+            }
+          ],
+          "home": [
+            {
+              "name": "Amaya Redd",
+              "position": "F",
+              "category": "Points",
+              "line": "19"
+            },
+            {
+              "name": "Morgan Sieper",
+              "position": "G",
+              "category": "Assists",
+              "line": "7"
+            },
+            {
+              "name": "Amelia Pfeiffer",
+              "position": "C",
+              "category": "Rebounds",
+              "line": "13"
+            }
+          ]
+        },
+        "notes": ""
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Marshall Thundering Herd over Tennessee Tech Golden Eagles at 55% confidence (LEAN tier); backed by Market Odds (60.0% wt); while absorbing dissent from Form, Rest & Injuries (30.0% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: Marshall Thundering Herd won (80 - 73). Decisive boxscore swings: Marshall won Team Turnovers (0 vs 2); Marshall won Three Point % (38 vs 28); Marshall won Turnovers (18 vs 24).",
+        "decisive_boxscore_drivers": [
+          "Marshall won Team Turnovers (0 vs 2)",
+          "Marshall won Three Point % (38 vs 28)",
+          "Marshall won Turnovers (18 vs 24)"
+        ],
+        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt)) improved 60-day Brier calibration."
+      },
+      "verified_sources": [
+        {
+          "label": "ESPN Official Gamecast",
+          "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401918663"
+        },
+        {
+          "label": "ESPN Official Boxscore",
+          "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401918663"
+        }
+      ]
+    },
+    {
+      "event_id": "401916074",
+      "league": "NCAAW",
+      "date": "2026-12-03",
+      "tipoff_utc": "2026-12-03T17:00Z",
+      "venue": "Allen Arena",
+      "matchup": "Belmont Bruins @ Lipscomb Bisons",
+      "away_team": {
+        "id": "2057",
+        "name": "Belmont Bruins",
+        "short": "Belmont",
+        "abbr": "BEL",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2057.png",
+        "record": "2-7",
+        "home_away_split": "Away 0-2"
+      },
+      "home_team": {
+        "id": "288",
+        "name": "Lipscomb Bisons",
+        "short": "Lipscomb",
+        "abbr": "LIP",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/288.png",
+        "record": "2-5",
+        "home_away_split": "Home 2-1"
+      },
+      "status": "GRADED",
+      "result": "LOSS",
+      "final_score": {
+        "away": 68,
+        "home": 60,
+        "display": "68 - 60",
+        "winner_side": "away",
+        "winner_name": "Belmont Bruins"
+      },
+      "verdict_header": {
+        "picked_side": "home",
+        "picked_team_name": "Lipscomb Bisons",
+        "opponent_team_name": "Belmont Bruins",
+        "confidence_pct": 55,
+        "confidence_tier": "LEAN",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.0",
+        "weights_at_pick": {
+          "gem": 10.0,
+          "h2h": 60.0,
+          "ros": 30.0
+        },
+        "locked_at": "2026-12-02T07:04:15Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Pattern Signals (10.0%)",
+            "Market Odds (60.0%)",
+            "Form & Rest (30.0%)"
+          ],
+          "away_label": "Belmont",
+          "home_label": "Lipscomb",
+          "away_weighted": [
+            4.25,
+            26.08,
+            9.12
+          ],
+          "home_weighted": [
+            1.53,
+            33.92,
+            14.79
+          ],
+          "away_normalized": [
+            42.5,
+            43.5,
+            30.4
+          ],
+          "home_normalized": [
+            15.3,
+            56.5,
+            49.3
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Lipscomb Bisons",
+          "model_confidence_pct": 55,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "away",
+        "h2h": "home",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "2-7",
+        "home_record": "2-5",
+        "away_split": "Away 0-2",
+        "home_split": "Home 2-1",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "37",
+            "home": "35"
+          },
+          {
+            "label": "Three Point %",
+            "away": "38",
+            "home": "32"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "65",
+            "home": "71"
+          },
+          {
+            "label": "Rebounds",
+            "away": "41",
+            "home": "37"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "11",
+            "home": "8"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "30",
+            "home": "29"
+          },
+          {
+            "label": "Assists",
+            "away": "12",
+            "home": "10"
+          },
+          {
+            "label": "Turnovers",
+            "away": "16",
+            "home": "21"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "1"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "16",
+            "home": "21"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Kenley McCarn",
+              "position": "G",
+              "category": "Points",
+              "line": "18"
+            },
+            {
+              "name": "Chelby Jordan",
+              "position": "G",
+              "category": "Assists",
+              "line": "5"
+            },
+            {
+              "name": "Quinn Eubank",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "10"
+            }
+          ],
+          "home": [
+            {
+              "name": "McKayla Miller",
+              "position": "G",
+              "category": "Points",
+              "line": "14"
+            },
+            {
+              "name": "Tess Wiczek",
+              "position": "G",
+              "category": "Assists",
+              "line": "3"
+            },
+            {
+              "name": "Hope Counts",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "10"
+            }
+          ]
+        },
+        "notes": ""
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Lipscomb Bisons over Belmont Bruins at 55% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Projection missed: Belmont Bruins prevailed (68 - 60) against the 55% model call on Lipscomb Bisons. Decisive boxscore swings: Belmont won Team Turnovers (0 vs 1); Belmont won Offensive Rebounds (11 vs 8); Belmont won Turnovers (16 vs 21).",
+        "decisive_boxscore_drivers": [
+          "Belmont won Team Turnovers (0 vs 1)",
+          "Belmont won Offensive Rebounds (11 vs 8)",
+          "Belmont won Turnovers (16 vs 21)"
+        ],
+        "quant_calibration_impact": "Dissenting pillar(s) (Pattern Signals (10.0% wt)) correctly flagged the upset risk; Dr. Priya Nair logged this game into the 60-day factor attribution ledger."
+      },
+      "verified_sources": [
+        {
+          "label": "ESPN Official Gamecast",
+          "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401916074"
+        },
+        {
+          "label": "ESPN Official Boxscore",
+          "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401916074"
+        }
+      ]
+    },
+    {
+      "event_id": "401928010",
+      "league": "NCAAW",
+      "date": "2026-12-03",
+      "tipoff_utc": "2026-12-03T16:30Z",
+      "venue": "Murphy Center",
+      "matchup": "Southern Indiana Screaming Eagles @ Middle Tennessee Blue Raiders",
+      "away_team": {
+        "id": "88",
+        "name": "Southern Indiana Screaming Eagles",
+        "short": "S Indiana",
+        "abbr": "USI",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/88.png",
+        "record": "4-6",
+        "home_away_split": "Away 1-3"
+      },
+      "home_team": {
+        "id": "2393",
+        "name": "Middle Tennessee Blue Raiders",
+        "short": "MTSU",
+        "abbr": "MTSU",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2393.png",
+        "record": "5-3",
+        "home_away_split": "Home 3-0"
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 58,
+        "home": 65,
+        "display": "58 - 65",
+        "winner_side": "home",
+        "winner_name": "Middle Tennessee Blue Raiders"
+      },
+      "verdict_header": {
+        "picked_side": "home",
+        "picked_team_name": "Middle Tennessee Blue Raiders",
+        "opponent_team_name": "Southern Indiana Screaming Eagles",
+        "confidence_pct": 62,
+        "confidence_tier": "MODERATE",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.0",
+        "weights_at_pick": {
+          "gem": 10.0,
+          "h2h": 60.0,
+          "ros": 30.0
+        },
+        "locked_at": "2026-12-02T07:04:15Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Pattern Signals (10.0%)",
+            "Market Odds (60.0%)",
+            "Form & Rest (30.0%)"
+          ],
+          "away_label": "S Indiana",
+          "home_label": "MTSU",
+          "away_weighted": [
+            1.53,
+            21.85,
+            12.66
+          ],
+          "home_weighted": [
+            1.53,
+            38.15,
+            20.67
+          ],
+          "away_normalized": [
+            15.3,
+            36.4,
+            42.2
+          ],
+          "home_normalized": [
+            15.3,
+            63.6,
+            68.9
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Middle Tennessee Blue Raiders",
+          "model_confidence_pct": 62,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "even",
+        "h2h": "home",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "4-6",
+        "home_record": "5-3",
+        "away_split": "Away 1-3",
+        "home_split": "Home 3-0",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "43",
+            "home": "40"
+          },
+          {
+            "label": "Three Point %",
+            "away": "25",
+            "home": "36"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "91",
+            "home": "60"
+          },
+          {
+            "label": "Rebounds",
+            "away": "34",
+            "home": "31"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "8",
+            "home": "10"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "26",
+            "home": "21"
+          },
+          {
+            "label": "Assists",
+            "away": "20",
+            "home": "13"
+          },
+          {
+            "label": "Turnovers",
+            "away": "14",
+            "home": "10"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "2"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "14",
+            "home": "10"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Shannon Blacher",
+              "position": "G",
+              "category": "Points",
+              "line": "12"
+            },
+            {
+              "name": "Ella Bobe",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            },
+            {
+              "name": "Sophia Loden",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "10"
+            }
+          ],
+          "home": [
+            {
+              "name": "Mya Kone",
+              "position": "G",
+              "category": "Points",
+              "line": "19"
+            }
+          ]
+        },
+        "notes": ""
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Middle Tennessee Blue Raiders over Southern Indiana Screaming Eagles at 62% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: Middle Tennessee Blue Raiders won (58 - 65). Decisive boxscore swings: MTSU won Three Point % (36 vs 25); MTSU won Turnovers (10 vs 14); MTSU won Total Turnovers (10 vs 14).",
+        "decisive_boxscore_drivers": [
+          "MTSU won Three Point % (36 vs 25)",
+          "MTSU won Turnovers (10 vs 14)",
+          "MTSU won Total Turnovers (10 vs 14)"
+        ],
+        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+      },
+      "verified_sources": [
+        {
+          "label": "ESPN Official Gamecast",
+          "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401928010"
+        },
+        {
+          "label": "ESPN Official Boxscore",
+          "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401928010"
+        }
+      ]
+    },
+    {
+      "event_id": "401927979",
+      "league": "NCAAW",
+      "date": "2026-12-03",
+      "tipoff_utc": "2026-12-03T16:00Z",
+      "venue": "Trask Coliseum",
+      "matchup": "Bowling Green Falcons @ UNC Wilmington Seahawks",
+      "away_team": {
+        "id": "189",
+        "name": "Bowling Green Falcons",
+        "short": "Bowling Green",
+        "abbr": "BGSU",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/189.png",
+        "record": "4-4",
+        "home_away_split": "Away 0-2"
+      },
+      "home_team": {
+        "id": "350",
+        "name": "UNC Wilmington Seahawks",
+        "short": "UNC Wilmington",
+        "abbr": "UNCW",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/350.png",
+        "record": "4-2",
+        "home_away_split": "Home 3-1"
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 33,
+        "home": 49,
+        "display": "33 - 49",
+        "winner_side": "home",
+        "winner_name": "UNC Wilmington Seahawks"
+      },
+      "verdict_header": {
+        "picked_side": "home",
+        "picked_team_name": "UNC Wilmington Seahawks",
+        "opponent_team_name": "Bowling Green Falcons",
+        "confidence_pct": 60,
+        "confidence_tier": "MODERATE",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.0",
+        "weights_at_pick": {
+          "gem": 10.0,
+          "h2h": 60.0,
+          "ros": 30.0
+        },
+        "locked_at": "2026-12-02T07:04:15Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Pattern Signals (10.0%)",
+            "Market Odds (60.0%)",
+            "Form & Rest (30.0%)"
+          ],
+          "away_label": "Bowling Green",
+          "home_label": "UNC Wilmington",
+          "away_weighted": [
+            1.53,
+            23.38,
+            12.27
+          ],
+          "home_weighted": [
+            1.53,
+            36.62,
+            19.62
+          ],
+          "away_normalized": [
+            15.3,
+            39.0,
+            40.9
+          ],
+          "home_normalized": [
+            15.3,
+            61.0,
+            65.4
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "UNC Wilmington Seahawks",
+          "model_confidence_pct": 60,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "even",
+        "h2h": "home",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "4-4",
+        "home_record": "4-2",
+        "away_split": "Away 0-2",
+        "home_split": "Home 3-1",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "32",
+            "home": "31"
+          },
+          {
+            "label": "Three Point %",
+            "away": "11",
+            "home": "30"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "60",
+            "home": "0"
+          },
+          {
+            "label": "Rebounds",
+            "away": "33",
+            "home": "41"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "10",
+            "home": "23"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "23",
+            "home": "18"
+          },
+          {
+            "label": "Assists",
+            "away": "6",
+            "home": "14"
+          },
+          {
+            "label": "Turnovers",
+            "away": "21",
+            "home": "14"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "2",
+            "home": "2"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "21",
+            "home": "14"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Lauren Gerken",
+              "position": "F",
+              "category": "Points",
+              "line": "10"
+            },
+            {
+              "name": "Sara Caetano",
+              "position": "G",
+              "category": "Assists",
+              "line": "2"
+            }
+          ],
+          "home": [
+            {
+              "name": "Kimmie Hicks",
+              "position": "G",
+              "category": "Points",
+              "line": "15"
+            },
+            {
+              "name": "Tiara Thompson",
+              "position": "G",
+              "category": "Assists",
+              "line": "3"
+            },
+            {
+              "name": "Loghan Johnson",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "7"
+            }
+          ]
+        },
+        "notes": ""
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected UNC Wilmington Seahawks over Bowling Green Falcons at 60% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: UNC Wilmington Seahawks won (33 - 49). Decisive boxscore swings: UNC Wilmington won Three Point % (30 vs 11); UNC Wilmington won Assists (14 vs 6); UNC Wilmington won Offensive Rebounds (23 vs 10).",
+        "decisive_boxscore_drivers": [
+          "UNC Wilmington won Three Point % (30 vs 11)",
+          "UNC Wilmington won Assists (14 vs 6)",
+          "UNC Wilmington won Offensive Rebounds (23 vs 10)"
+        ],
+        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+      },
+      "verified_sources": [
+        {
+          "label": "ESPN Official Gamecast",
+          "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401927979"
+        },
+        {
+          "label": "ESPN Official Boxscore",
+          "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401927979"
+        }
+      ]
+    },
+    {
+      "event_id": "401918887",
+      "league": "NCAAW",
+      "date": "2026-12-03",
+      "tipoff_utc": "2026-12-03T16:00Z",
+      "venue": "Stabler Arena",
+      "matchup": "Fairfield Stags @ Lehigh Mountain Hawks",
+      "away_team": {
+        "id": "2217",
+        "name": "Fairfield Stags",
+        "short": "Fairfield",
+        "abbr": "FAIR",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2217.png",
+        "record": "5-3",
+        "home_away_split": "Away 1-2"
+      },
+      "home_team": {
+        "id": "2329",
+        "name": "Lehigh Mountain Hawks",
+        "short": "Lehigh",
+        "abbr": "LEH",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2329.png",
+        "record": "4-4",
+        "home_away_split": "Home 4-0"
+      },
+      "status": "GRADED",
+      "result": "LOSS",
+      "final_score": {
+        "away": 75,
+        "home": 55,
+        "display": "75 - 55",
+        "winner_side": "away",
+        "winner_name": "Fairfield Stags"
+      },
+      "verdict_header": {
+        "picked_side": "home",
+        "picked_team_name": "Lehigh Mountain Hawks",
+        "opponent_team_name": "Fairfield Stags",
+        "confidence_pct": 52,
+        "confidence_tier": "LEAN",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": true,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.0",
+        "weights_at_pick": {
+          "gem": 10.0,
+          "h2h": 60.0,
+          "ros": 30.0
+        },
+        "locked_at": "2026-12-02T07:04:15Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Pattern Signals (10.0%)",
+            "Market Odds (60.0%)",
+            "Form & Rest (30.0%)"
+          ],
+          "away_label": "Fairfield",
+          "home_label": "Lehigh",
+          "away_weighted": [
+            1.53,
+            31.03,
+            15.69
+          ],
+          "home_weighted": [
+            3.4,
+            28.97,
+            19.26
+          ],
+          "away_normalized": [
+            15.3,
+            51.7,
+            52.3
+          ],
+          "home_normalized": [
+            34.0,
+            48.3,
+            64.2
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Lehigh Mountain Hawks",
+          "model_confidence_pct": 52,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "home",
+        "h2h": "away",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "5-3",
+        "home_record": "4-4",
+        "away_split": "Away 1-2",
+        "home_split": "Home 4-0",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "50",
+            "home": "39"
+          },
+          {
+            "label": "Three Point %",
+            "away": "35",
+            "home": "26"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "50",
+            "home": "71"
+          },
+          {
+            "label": "Rebounds",
+            "away": "36",
+            "home": "27"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "8",
+            "home": "6"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "28",
+            "home": "21"
+          },
+          {
+            "label": "Assists",
+            "away": "25",
+            "home": "8"
+          },
+          {
+            "label": "Turnovers",
+            "away": "13",
+            "home": "16"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "1"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "13",
+            "home": "16"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Kaety L'Amoreaux",
+              "position": "G",
+              "category": "Points",
+              "line": "18"
+            },
+            {
+              "name": "Jillian Huerter",
+              "position": "G",
+              "category": "Assists",
+              "line": "7"
+            },
+            {
+              "name": "Lana McCarthy",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "8"
+            }
+          ],
+          "home": [
+            {
+              "name": "Ryann Jennings",
+              "position": "G",
+              "category": "Points",
+              "line": "21"
+            },
+            {
+              "name": "Gracyn Lovette",
+              "position": "G",
+              "category": "Assists",
+              "line": "3"
+            },
+            {
+              "name": "Alana Reddy",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "7"
+            }
+          ]
+        },
+        "notes": ""
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Lehigh Mountain Hawks over Fairfield Stags at 52% confidence (LEAN tier); backed by Form, Rest & Injuries (30.0% wt), Pattern Signals (10.0% wt); while absorbing dissent from Market Odds (60.0% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Live underdog approved: close market (51.45) with form + signal agreement.",
+        "outcome_analysis": "Projection missed: Fairfield Stags prevailed (75 - 55) against the 52% model call on Lehigh Mountain Hawks. Decisive boxscore swings: Fairfield won Team Turnovers (0 vs 1); Fairfield won Assists (25 vs 8); Fairfield won Three Point % (35 vs 26).",
+        "decisive_boxscore_drivers": [
+          "Fairfield won Team Turnovers (0 vs 1)",
+          "Fairfield won Assists (25 vs 8)",
+          "Fairfield won Three Point % (35 vs 26)"
+        ],
+        "quant_calibration_impact": "Dissenting pillar(s) (Market Odds (60.0% wt)) correctly flagged the upset risk; Dr. Priya Nair logged this game into the 60-day factor attribution ledger."
+      },
+      "verified_sources": [
+        {
+          "label": "ESPN Official Gamecast",
+          "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401918887"
+        },
+        {
+          "label": "ESPN Official Boxscore",
+          "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401918887"
+        }
+      ]
+    },
     {
       "event_id": "401910084",
       "league": "NBA",
@@ -12260,1658 +13928,6 @@
         {
           "label": "ESPN Official Boxscore",
           "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401918730"
-        }
-      ]
-    },
-    {
-      "event_id": "401929331",
-      "league": "NCAAW",
-      "date": "2026-12-02",
-      "tipoff_utc": "2026-12-03T01:00Z",
-      "venue": "First Bank & Trust Arena",
-      "matchup": "Dakota Wesleyan Tigers @ South Dakota State Jackrabbits",
-      "away_team": {
-        "id": "513",
-        "name": "Dakota Wesleyan Tigers",
-        "short": "Dkta Wesleyan",
-        "abbr": "DWU",
-        "logo": "",
-        "record": "0-0",
-        "home_away_split": ""
-      },
-      "home_team": {
-        "id": "2571",
-        "name": "South Dakota State Jackrabbits",
-        "short": "S Dakota St",
-        "abbr": "SDST",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2571.png",
-        "record": "4-4",
-        "home_away_split": "Home 2-2"
-      },
-      "status": "GRADED",
-      "result": "WIN",
-      "final_score": {
-        "away": 36,
-        "home": 88,
-        "display": "36 - 88",
-        "winner_side": "home",
-        "winner_name": "South Dakota State Jackrabbits"
-      },
-      "verdict_header": {
-        "picked_side": "home",
-        "picked_team_name": "South Dakota State Jackrabbits",
-        "opponent_team_name": "Dakota Wesleyan Tigers",
-        "confidence_pct": 53,
-        "confidence_tier": "LEAN",
-        "fair_pick_prob_pct": null,
-        "closing_fair_pick_pct": null,
-        "clv_pct": null,
-        "edge_pct": null,
-        "ev_pct": 0.0,
-        "picked_ml": null,
-        "picked_ml_display": "N/A",
-        "closing_ml": null,
-        "closing_ml_display": "N/A",
-        "spread": "PK",
-        "over_under": null,
-        "quarter_kelly_units": 0.0,
-        "is_underdog_pick": false,
-        "dog_gate_triggered": false,
-        "engine_version": "aligniq-v2.0",
-        "weights_at_pick": {
-          "gem": 10.0,
-          "h2h": 60.0,
-          "ros": 30.0
-        },
-        "locked_at": "2026-12-01T07:04:53Z"
-      },
-      "charts": {
-        "pillar_attribution": {
-          "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
-          ],
-          "away_label": "Dkta Wesleyan",
-          "home_label": "S Dakota St",
-          "away_weighted": [
-            1.53,
-            27.75,
-            15.3
-          ],
-          "home_weighted": [
-            1.53,
-            32.25,
-            16.2
-          ],
-          "away_normalized": [
-            15.3,
-            46.3,
-            51.0
-          ],
-          "home_normalized": [
-            15.3,
-            53.8,
-            54.0
-          ]
-        },
-        "probability_comparison": {
-          "picked_team": "South Dakota State Jackrabbits",
-          "model_confidence_pct": 53,
-          "no_vig_market_pct": null,
-          "closing_market_pct": null,
-          "book_implied_pct": null,
-          "edge_pct": null,
-          "ev_pct": 0.0,
-          "clv_pct": null
-        }
-      },
-      "pillar_leans": {
-        "gem": "even",
-        "h2h": "home",
-        "ros": "home"
-      },
-      "context_flags": {
-        "away_record": "0-0",
-        "home_record": "4-4",
-        "away_split": "",
-        "home_split": "Home 2-2",
-        "away_b2b": false,
-        "home_b2b": false,
-        "away_l5_pct": null,
-        "home_l5_pct": null,
-        "away_injury_out": 0,
-        "home_injury_out": 0,
-        "odds_source": "Form-Derived Baseline",
-        "vig_pct": 0.0
-      },
-      "boxscore": {
-        "available": true,
-        "team_stats": [
-          {
-            "label": "Field Goal %",
-            "away": "19",
-            "home": "49"
-          },
-          {
-            "label": "Three Point %",
-            "away": "14",
-            "home": "43"
-          },
-          {
-            "label": "Free Throw %",
-            "away": "75",
-            "home": "75"
-          },
-          {
-            "label": "Rebounds",
-            "away": "36",
-            "home": "49"
-          },
-          {
-            "label": "Offensive Rebounds",
-            "away": "11",
-            "home": "9"
-          },
-          {
-            "label": "Defensive Rebounds",
-            "away": "25",
-            "home": "40"
-          },
-          {
-            "label": "Assists",
-            "away": "7",
-            "home": "21"
-          },
-          {
-            "label": "Turnovers",
-            "away": "18",
-            "home": "10"
-          },
-          {
-            "label": "Team Turnovers",
-            "away": "0",
-            "home": "0"
-          },
-          {
-            "label": "Total Turnovers",
-            "away": "18",
-            "home": "10"
-          }
-        ],
-        "top_performers": {
-          "away": [
-            {
-              "name": "Emma Yost",
-              "position": "F",
-              "category": "Points",
-              "line": "11"
-            },
-            {
-              "name": "Shalayne Nagel",
-              "position": "G",
-              "category": "Assists",
-              "line": "3"
-            }
-          ],
-          "home": [
-            {
-              "name": "Brooklyn Meyer",
-              "position": "F",
-              "category": "Points",
-              "line": "18"
-            },
-            {
-              "name": "Emilee Fox",
-              "position": "G",
-              "category": "Assists",
-              "line": "6"
-            }
-          ]
-        },
-        "notes": ""
-      },
-      "executive_critique": {
-        "pregame_thesis": "Pre-game model projected South Dakota State Jackrabbits over Dakota Wesleyan Tigers at 53% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
-        "market_context": "Standard pre-game market baseline.",
-        "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: South Dakota State Jackrabbits won (36 - 88). Decisive boxscore swings: S Dakota St won Three Point % (43 vs 14); S Dakota St won Assists (21 vs 7); S Dakota St won Field Goal % (49 vs 19).",
-        "decisive_boxscore_drivers": [
-          "S Dakota St won Three Point % (43 vs 14)",
-          "S Dakota St won Assists (21 vs 7)",
-          "S Dakota St won Field Goal % (49 vs 19)"
-        ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
-      },
-      "verified_sources": [
-        {
-          "label": "ESPN Official Gamecast",
-          "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401929331"
-        },
-        {
-          "label": "ESPN Official Boxscore",
-          "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401929331"
-        }
-      ]
-    },
-    {
-      "event_id": "401928872",
-      "league": "NCAAW",
-      "date": "2026-12-02",
-      "tipoff_utc": "2026-12-03T01:00Z",
-      "venue": "Gentile Arena",
-      "matchup": "Richmond Spiders @ Loyola Chicago Ramblers",
-      "away_team": {
-        "id": "257",
-        "name": "Richmond Spiders",
-        "short": "Richmond",
-        "abbr": "RICH",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/257.png",
-        "record": "7-2",
-        "home_away_split": "Away 2-0"
-      },
-      "home_team": {
-        "id": "2350",
-        "name": "Loyola Chicago Ramblers",
-        "short": "Loyola Chicago",
-        "abbr": "LUC",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2350.png",
-        "record": "3-5",
-        "home_away_split": "Home 3-2"
-      },
-      "status": "GRADED",
-      "result": "WIN",
-      "final_score": {
-        "away": 67,
-        "home": 63,
-        "display": "67 - 63",
-        "winner_side": "away",
-        "winner_name": "Richmond Spiders"
-      },
-      "verdict_header": {
-        "picked_side": "away",
-        "picked_team_name": "Richmond Spiders",
-        "opponent_team_name": "Loyola Chicago Ramblers",
-        "confidence_pct": 62,
-        "confidence_tier": "MODERATE",
-        "fair_pick_prob_pct": null,
-        "closing_fair_pick_pct": null,
-        "clv_pct": null,
-        "edge_pct": null,
-        "ev_pct": 0.0,
-        "picked_ml": null,
-        "picked_ml_display": "N/A",
-        "closing_ml": null,
-        "closing_ml_display": "N/A",
-        "spread": "PK",
-        "over_under": null,
-        "quarter_kelly_units": 0.0,
-        "is_underdog_pick": false,
-        "dog_gate_triggered": false,
-        "engine_version": "aligniq-v2.0",
-        "weights_at_pick": {
-          "gem": 10.0,
-          "h2h": 60.0,
-          "ros": 30.0
-        },
-        "locked_at": "2026-12-01T07:04:53Z"
-      },
-      "charts": {
-        "pillar_attribution": {
-          "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
-          ],
-          "away_label": "Richmond",
-          "home_label": "Loyola Chicago",
-          "away_weighted": [
-            3.4,
-            38.32,
-            21.48
-          ],
-          "home_weighted": [
-            1.53,
-            21.68,
-            15.39
-          ],
-          "away_normalized": [
-            34.0,
-            63.9,
-            71.6
-          ],
-          "home_normalized": [
-            15.3,
-            36.1,
-            51.3
-          ]
-        },
-        "probability_comparison": {
-          "picked_team": "Richmond Spiders",
-          "model_confidence_pct": 62,
-          "no_vig_market_pct": null,
-          "closing_market_pct": null,
-          "book_implied_pct": null,
-          "edge_pct": null,
-          "ev_pct": 0.0,
-          "clv_pct": null
-        }
-      },
-      "pillar_leans": {
-        "gem": "away",
-        "h2h": "away",
-        "ros": "away"
-      },
-      "context_flags": {
-        "away_record": "7-2",
-        "home_record": "3-5",
-        "away_split": "Away 2-0",
-        "home_split": "Home 3-2",
-        "away_b2b": false,
-        "home_b2b": false,
-        "away_l5_pct": null,
-        "home_l5_pct": null,
-        "away_injury_out": 0,
-        "home_injury_out": 0,
-        "odds_source": "Form-Derived Baseline",
-        "vig_pct": 0.0
-      },
-      "boxscore": {
-        "available": true,
-        "team_stats": [
-          {
-            "label": "Field Goal %",
-            "away": "41",
-            "home": "38"
-          },
-          {
-            "label": "Three Point %",
-            "away": "24",
-            "home": "23"
-          },
-          {
-            "label": "Free Throw %",
-            "away": "70",
-            "home": "67"
-          },
-          {
-            "label": "Rebounds",
-            "away": "39",
-            "home": "36"
-          },
-          {
-            "label": "Offensive Rebounds",
-            "away": "11",
-            "home": "11"
-          },
-          {
-            "label": "Defensive Rebounds",
-            "away": "28",
-            "home": "25"
-          },
-          {
-            "label": "Assists",
-            "away": "18",
-            "home": "16"
-          },
-          {
-            "label": "Turnovers",
-            "away": "16",
-            "home": "16"
-          },
-          {
-            "label": "Team Turnovers",
-            "away": "0",
-            "home": "0"
-          },
-          {
-            "label": "Total Turnovers",
-            "away": "16",
-            "home": "16"
-          }
-        ],
-        "top_performers": {
-          "away": [
-            {
-              "name": "Ally Sweeney",
-              "position": "G",
-              "category": "Points",
-              "line": "19"
-            },
-            {
-              "name": "Josie Fontana",
-              "position": "F",
-              "category": "Rebounds",
-              "line": "14"
-            }
-          ],
-          "home": [
-            {
-              "name": "Brooklyn Vaughn",
-              "position": "F",
-              "category": "Points",
-              "line": "19"
-            },
-            {
-              "name": "Rosalie Mercille",
-              "position": "G",
-              "category": "Assists",
-              "line": "4"
-            },
-            {
-              "name": "Gemma Wichmann",
-              "position": "F",
-              "category": "Rebounds",
-              "line": "11"
-            }
-          ]
-        },
-        "notes": ""
-      },
-      "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Richmond Spiders over Loyola Chicago Ramblers at 62% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt), Pattern Signals (10.0% wt).",
-        "market_context": "Standard pre-game market baseline.",
-        "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Richmond Spiders won (67 - 63). Decisive boxscore swings: Richmond won Assists (18 vs 16); Richmond won Defensive Rebounds (28 vs 25).",
-        "decisive_boxscore_drivers": [
-          "Richmond won Assists (18 vs 16)",
-          "Richmond won Defensive Rebounds (28 vs 25)"
-        ],
-        "quant_calibration_impact": "Unanimous 3-pillar alignment converted cleanly; reinforces current league weight balance."
-      },
-      "verified_sources": [
-        {
-          "label": "ESPN Official Gamecast",
-          "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401928872"
-        },
-        {
-          "label": "ESPN Official Boxscore",
-          "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401928872"
-        }
-      ]
-    },
-    {
-      "event_id": "401918810",
-      "league": "NCAAW",
-      "date": "2026-12-02",
-      "tipoff_utc": "2026-12-03T01:00Z",
-      "venue": "Betty Engelstad Sioux Center",
-      "matchup": "Texas State Bobcats @ North Dakota Fighting Hawks",
-      "away_team": {
-        "id": "326",
-        "name": "Texas State Bobcats",
-        "short": "Texas St",
-        "abbr": "TXST",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/326.png",
-        "record": "8-0",
-        "home_away_split": "Away 3-0"
-      },
-      "home_team": {
-        "id": "155",
-        "name": "North Dakota Fighting Hawks",
-        "short": "North Dakota",
-        "abbr": "UND",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/155.png",
-        "record": "3-4",
-        "home_away_split": "Home 1-2"
-      },
-      "status": "GRADED",
-      "result": "WIN",
-      "final_score": {
-        "away": 81,
-        "home": 44,
-        "display": "81 - 44",
-        "winner_side": "away",
-        "winner_name": "Texas State Bobcats"
-      },
-      "verdict_header": {
-        "picked_side": "away",
-        "picked_team_name": "Texas State Bobcats",
-        "opponent_team_name": "North Dakota Fighting Hawks",
-        "confidence_pct": 68,
-        "confidence_tier": "MODERATE",
-        "fair_pick_prob_pct": null,
-        "closing_fair_pick_pct": null,
-        "clv_pct": null,
-        "edge_pct": null,
-        "ev_pct": 0.0,
-        "picked_ml": null,
-        "picked_ml_display": "N/A",
-        "closing_ml": null,
-        "closing_ml_display": "N/A",
-        "spread": "PK",
-        "over_under": null,
-        "quarter_kelly_units": 0.0,
-        "is_underdog_pick": false,
-        "dog_gate_triggered": false,
-        "engine_version": "aligniq-v2.0",
-        "weights_at_pick": {
-          "gem": 10.0,
-          "h2h": 60.0,
-          "ros": 30.0
-        },
-        "locked_at": "2026-12-01T07:04:53Z"
-      },
-      "charts": {
-        "pillar_attribution": {
-          "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
-          ],
-          "away_label": "Texas St",
-          "home_label": "North Dakota",
-          "away_weighted": [
-            1.53,
-            42.75,
-            24.0
-          ],
-          "home_weighted": [
-            1.53,
-            17.25,
-            14.37
-          ],
-          "away_normalized": [
-            15.3,
-            71.3,
-            80.0
-          ],
-          "home_normalized": [
-            15.3,
-            28.8,
-            47.9
-          ]
-        },
-        "probability_comparison": {
-          "picked_team": "Texas State Bobcats",
-          "model_confidence_pct": 68,
-          "no_vig_market_pct": null,
-          "closing_market_pct": null,
-          "book_implied_pct": null,
-          "edge_pct": null,
-          "ev_pct": 0.0,
-          "clv_pct": null
-        }
-      },
-      "pillar_leans": {
-        "gem": "even",
-        "h2h": "away",
-        "ros": "away"
-      },
-      "context_flags": {
-        "away_record": "8-0",
-        "home_record": "3-4",
-        "away_split": "Away 3-0",
-        "home_split": "Home 1-2",
-        "away_b2b": false,
-        "home_b2b": false,
-        "away_l5_pct": null,
-        "home_l5_pct": null,
-        "away_injury_out": 0,
-        "home_injury_out": 0,
-        "odds_source": "Form-Derived Baseline",
-        "vig_pct": 0.0
-      },
-      "boxscore": {
-        "available": true,
-        "team_stats": [
-          {
-            "label": "Field Goal %",
-            "away": "62",
-            "home": "25"
-          },
-          {
-            "label": "Three Point %",
-            "away": "44",
-            "home": "14"
-          },
-          {
-            "label": "Free Throw %",
-            "away": "75",
-            "home": "58"
-          },
-          {
-            "label": "Rebounds",
-            "away": "39",
-            "home": "33"
-          },
-          {
-            "label": "Offensive Rebounds",
-            "away": "2",
-            "home": "14"
-          },
-          {
-            "label": "Defensive Rebounds",
-            "away": "37",
-            "home": "19"
-          },
-          {
-            "label": "Assists",
-            "away": "18",
-            "home": "10"
-          },
-          {
-            "label": "Turnovers",
-            "away": "15",
-            "home": "15"
-          },
-          {
-            "label": "Team Turnovers",
-            "away": "0",
-            "home": "0"
-          },
-          {
-            "label": "Total Turnovers",
-            "away": "15",
-            "home": "15"
-          }
-        ],
-        "top_performers": {
-          "away": [
-            {
-              "name": "Kyra Anderson",
-              "position": "F",
-              "category": "Points",
-              "line": "18"
-            },
-            {
-              "name": "Saniya Burks",
-              "position": "G",
-              "category": "Assists",
-              "line": "6"
-            }
-          ],
-          "home": [
-            {
-              "name": "London Harris",
-              "position": "G",
-              "category": "Points",
-              "line": "7"
-            },
-            {
-              "name": "Jayda Maves",
-              "position": "G",
-              "category": "Assists",
-              "line": "3"
-            },
-            {
-              "name": "Aliyah Green",
-              "position": "F",
-              "category": "Rebounds",
-              "line": "7"
-            }
-          ]
-        },
-        "notes": ""
-      },
-      "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Texas State Bobcats over North Dakota Fighting Hawks at 68% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
-        "market_context": "Standard pre-game market baseline.",
-        "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Texas State Bobcats won (81 - 44). Decisive boxscore swings: Texas St won Three Point % (44 vs 14); Texas St won Field Goal % (62 vs 25); Texas St won Defensive Rebounds (37 vs 19).",
-        "decisive_boxscore_drivers": [
-          "Texas St won Three Point % (44 vs 14)",
-          "Texas St won Field Goal % (62 vs 25)",
-          "Texas St won Defensive Rebounds (37 vs 19)"
-        ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
-      },
-      "verified_sources": [
-        {
-          "label": "ESPN Official Gamecast",
-          "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401918810"
-        },
-        {
-          "label": "ESPN Official Boxscore",
-          "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401918810"
-        }
-      ]
-    },
-    {
-      "event_id": "401918707",
-      "league": "NCAAW",
-      "date": "2026-12-02",
-      "tipoff_utc": "2026-12-03T01:00Z",
-      "venue": "Jack Stephens Center",
-      "matchup": "Arkansas State Red Wolves @ Little Rock Trojans",
-      "away_team": {
-        "id": "2032",
-        "name": "Arkansas State Red Wolves",
-        "short": "Arkansas St",
-        "abbr": "ARST",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2032.png",
-        "record": "2-5",
-        "home_away_split": "Away 0-3"
-      },
-      "home_team": {
-        "id": "2031",
-        "name": "Little Rock Trojans",
-        "short": "Little Rock",
-        "abbr": "LR",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2031.png",
-        "record": "2-6",
-        "home_away_split": "Home 1-3"
-      },
-      "status": "GRADED",
-      "result": "WIN",
-      "final_score": {
-        "away": 66,
-        "home": 76,
-        "display": "66 - 76",
-        "winner_side": "home",
-        "winner_name": "Little Rock Trojans"
-      },
-      "verdict_header": {
-        "picked_side": "home",
-        "picked_team_name": "Little Rock Trojans",
-        "opponent_team_name": "Arkansas State Red Wolves",
-        "confidence_pct": 53,
-        "confidence_tier": "LEAN",
-        "fair_pick_prob_pct": null,
-        "closing_fair_pick_pct": null,
-        "clv_pct": null,
-        "edge_pct": null,
-        "ev_pct": 0.0,
-        "picked_ml": null,
-        "picked_ml_display": "N/A",
-        "closing_ml": null,
-        "closing_ml_display": "N/A",
-        "spread": "PK",
-        "over_under": null,
-        "quarter_kelly_units": 0.0,
-        "is_underdog_pick": false,
-        "dog_gate_triggered": false,
-        "engine_version": "aligniq-v2.0",
-        "weights_at_pick": {
-          "gem": 10.0,
-          "h2h": 60.0,
-          "ros": 30.0
-        },
-        "locked_at": "2026-12-01T07:04:53Z"
-      },
-      "charts": {
-        "pillar_attribution": {
-          "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
-          ],
-          "away_label": "Arkansas St",
-          "home_label": "Little Rock",
-          "away_weighted": [
-            1.53,
-            28.69,
-            9.84
-          ],
-          "home_weighted": [
-            3.4,
-            31.31,
-            11.85
-          ],
-          "away_normalized": [
-            15.3,
-            47.8,
-            32.8
-          ],
-          "home_normalized": [
-            34.0,
-            52.2,
-            39.5
-          ]
-        },
-        "probability_comparison": {
-          "picked_team": "Little Rock Trojans",
-          "model_confidence_pct": 53,
-          "no_vig_market_pct": null,
-          "closing_market_pct": null,
-          "book_implied_pct": null,
-          "edge_pct": null,
-          "ev_pct": 0.0,
-          "clv_pct": null
-        }
-      },
-      "pillar_leans": {
-        "gem": "home",
-        "h2h": "home",
-        "ros": "home"
-      },
-      "context_flags": {
-        "away_record": "2-5",
-        "home_record": "2-6",
-        "away_split": "Away 0-3",
-        "home_split": "Home 1-3",
-        "away_b2b": false,
-        "home_b2b": false,
-        "away_l5_pct": null,
-        "home_l5_pct": null,
-        "away_injury_out": 0,
-        "home_injury_out": 0,
-        "odds_source": "Form-Derived Baseline",
-        "vig_pct": 0.0
-      },
-      "boxscore": {
-        "available": true,
-        "team_stats": [
-          {
-            "label": "Field Goal %",
-            "away": "40",
-            "home": "39"
-          },
-          {
-            "label": "Three Point %",
-            "away": "25",
-            "home": "17"
-          },
-          {
-            "label": "Free Throw %",
-            "away": "71",
-            "home": "75"
-          },
-          {
-            "label": "Rebounds",
-            "away": "29",
-            "home": "53"
-          },
-          {
-            "label": "Offensive Rebounds",
-            "away": "9",
-            "home": "23"
-          },
-          {
-            "label": "Defensive Rebounds",
-            "away": "20",
-            "home": "30"
-          },
-          {
-            "label": "Assists",
-            "away": "12",
-            "home": "9"
-          },
-          {
-            "label": "Turnovers",
-            "away": "22",
-            "home": "21"
-          },
-          {
-            "label": "Team Turnovers",
-            "away": "0",
-            "home": "0"
-          },
-          {
-            "label": "Total Turnovers",
-            "away": "22",
-            "home": "21"
-          }
-        ],
-        "top_performers": {
-          "away": [
-            {
-              "name": "Crislyn Rose",
-              "position": "G",
-              "category": "Points",
-              "line": "23"
-            },
-            {
-              "name": "Allyson Ferguson",
-              "position": "F",
-              "category": "Rebounds",
-              "line": "5"
-            }
-          ],
-          "home": [
-            {
-              "name": "Senoj Jones",
-              "position": "F",
-              "category": "Points",
-              "line": "24"
-            },
-            {
-              "name": "Mya Cotto",
-              "position": "G",
-              "category": "Assists",
-              "line": "2"
-            }
-          ]
-        },
-        "notes": ""
-      },
-      "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Little Rock Trojans over Arkansas State Red Wolves at 53% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt), Pattern Signals (10.0% wt).",
-        "market_context": "Standard pre-game market baseline.",
-        "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Little Rock Trojans won (66 - 76). Decisive boxscore swings: Little Rock won Offensive Rebounds (23 vs 9); Little Rock won Rebounds (53 vs 29); Little Rock won Defensive Rebounds (30 vs 20).",
-        "decisive_boxscore_drivers": [
-          "Little Rock won Offensive Rebounds (23 vs 9)",
-          "Little Rock won Rebounds (53 vs 29)",
-          "Little Rock won Defensive Rebounds (30 vs 20)"
-        ],
-        "quant_calibration_impact": "Unanimous 3-pillar alignment converted cleanly; reinforces current league weight balance."
-      },
-      "verified_sources": [
-        {
-          "label": "ESPN Official Gamecast",
-          "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401918707"
-        },
-        {
-          "label": "ESPN Official Boxscore",
-          "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401918707"
-        }
-      ]
-    },
-    {
-      "event_id": "401917732",
-      "league": "NCAAW",
-      "date": "2026-12-02",
-      "tipoff_utc": "2026-12-03T01:00Z",
-      "venue": "Pan American Center",
-      "matchup": "Saint Mary's Gaels @ New Mexico State Aggies",
-      "away_team": {
-        "id": "2608",
-        "name": "Saint Mary's Gaels",
-        "short": "Saint Mary's",
-        "abbr": "SMC",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2608.png",
-        "record": "2-6",
-        "home_away_split": "Away 0-3"
-      },
-      "home_team": {
-        "id": "166",
-        "name": "New Mexico State Aggies",
-        "short": "New Mexico St",
-        "abbr": "NMSU",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/166.png",
-        "record": "4-4",
-        "home_away_split": "Home 2-1"
-      },
-      "status": "GRADED",
-      "result": "WIN",
-      "final_score": {
-        "away": 48,
-        "home": 60,
-        "display": "48 - 60",
-        "winner_side": "home",
-        "winner_name": "New Mexico State Aggies"
-      },
-      "verdict_header": {
-        "picked_side": "home",
-        "picked_team_name": "New Mexico State Aggies",
-        "opponent_team_name": "Saint Mary's Gaels",
-        "confidence_pct": 62,
-        "confidence_tier": "MODERATE",
-        "fair_pick_prob_pct": null,
-        "closing_fair_pick_pct": null,
-        "clv_pct": null,
-        "edge_pct": null,
-        "ev_pct": 0.0,
-        "picked_ml": null,
-        "picked_ml_display": "N/A",
-        "closing_ml": null,
-        "closing_ml_display": "N/A",
-        "spread": "PK",
-        "over_under": null,
-        "quarter_kelly_units": 0.0,
-        "is_underdog_pick": false,
-        "dog_gate_triggered": false,
-        "engine_version": "aligniq-v2.0",
-        "weights_at_pick": {
-          "gem": 10.0,
-          "h2h": 60.0,
-          "ros": 30.0
-        },
-        "locked_at": "2026-12-01T07:04:53Z"
-      },
-      "charts": {
-        "pillar_attribution": {
-          "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
-          ],
-          "away_label": "Saint Mary's",
-          "home_label": "New Mexico St",
-          "away_weighted": [
-            3.4,
-            21.19,
-            9.42
-          ],
-          "home_weighted": [
-            1.53,
-            38.81,
-            17.22
-          ],
-          "away_normalized": [
-            34.0,
-            35.3,
-            31.4
-          ],
-          "home_normalized": [
-            15.3,
-            64.7,
-            57.4
-          ]
-        },
-        "probability_comparison": {
-          "picked_team": "New Mexico State Aggies",
-          "model_confidence_pct": 62,
-          "no_vig_market_pct": null,
-          "closing_market_pct": null,
-          "book_implied_pct": null,
-          "edge_pct": null,
-          "ev_pct": 0.0,
-          "clv_pct": null
-        }
-      },
-      "pillar_leans": {
-        "gem": "away",
-        "h2h": "home",
-        "ros": "home"
-      },
-      "context_flags": {
-        "away_record": "2-6",
-        "home_record": "4-4",
-        "away_split": "Away 0-3",
-        "home_split": "Home 2-1",
-        "away_b2b": false,
-        "home_b2b": false,
-        "away_l5_pct": null,
-        "home_l5_pct": null,
-        "away_injury_out": 0,
-        "home_injury_out": 0,
-        "odds_source": "Form-Derived Baseline",
-        "vig_pct": 0.0
-      },
-      "boxscore": {
-        "available": true,
-        "team_stats": [
-          {
-            "label": "Field Goal %",
-            "away": "36",
-            "home": "46"
-          },
-          {
-            "label": "Three Point %",
-            "away": "27",
-            "home": "43"
-          },
-          {
-            "label": "Free Throw %",
-            "away": "53",
-            "home": "75"
-          },
-          {
-            "label": "Rebounds",
-            "away": "25",
-            "home": "34"
-          },
-          {
-            "label": "Offensive Rebounds",
-            "away": "10",
-            "home": "9"
-          },
-          {
-            "label": "Defensive Rebounds",
-            "away": "15",
-            "home": "25"
-          },
-          {
-            "label": "Assists",
-            "away": "11",
-            "home": "13"
-          },
-          {
-            "label": "Turnovers",
-            "away": "17",
-            "home": "19"
-          },
-          {
-            "label": "Team Turnovers",
-            "away": "3",
-            "home": "0"
-          },
-          {
-            "label": "Total Turnovers",
-            "away": "17",
-            "home": "19"
-          }
-        ],
-        "top_performers": {
-          "away": [
-            {
-              "name": "Abigail Shoff",
-              "position": "F",
-              "category": "Points",
-              "line": "15"
-            },
-            {
-              "name": "Evelyn Tounkara",
-              "position": "F",
-              "category": "Assists",
-              "line": "5"
-            }
-          ],
-          "home": [
-            {
-              "name": "Raina Tomasicka",
-              "position": "G",
-              "category": "Points",
-              "line": "23"
-            },
-            {
-              "name": "Jana Vesic",
-              "position": "G",
-              "category": "Assists",
-              "line": "3"
-            },
-            {
-              "name": "Stacy Chovino",
-              "position": "F",
-              "category": "Rebounds",
-              "line": "7"
-            }
-          ]
-        },
-        "notes": ""
-      },
-      "executive_critique": {
-        "pregame_thesis": "Pre-game model projected New Mexico State Aggies over Saint Mary's Gaels at 62% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
-        "market_context": "Standard pre-game market baseline.",
-        "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: New Mexico State Aggies won (48 - 60). Decisive boxscore swings: New Mexico St won Team Turnovers (0 vs 3); New Mexico St won Defensive Rebounds (25 vs 15); New Mexico St won Three Point % (43 vs 27).",
-        "decisive_boxscore_drivers": [
-          "New Mexico St won Team Turnovers (0 vs 3)",
-          "New Mexico St won Defensive Rebounds (25 vs 15)",
-          "New Mexico St won Three Point % (43 vs 27)"
-        ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
-      },
-      "verified_sources": [
-        {
-          "label": "ESPN Official Gamecast",
-          "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401917732"
-        },
-        {
-          "label": "ESPN Official Boxscore",
-          "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401917732"
-        }
-      ]
-    },
-    {
-      "event_id": "401913837",
-      "league": "NCAAW",
-      "date": "2026-12-02",
-      "tipoff_utc": "2026-12-03T01:00Z",
-      "venue": "Tudor Fieldhouse",
-      "matchup": "Grambling Lady Tigers @ Rice Owls",
-      "away_team": {
-        "id": "2755",
-        "name": "Grambling Lady Tigers",
-        "short": "Grambling",
-        "abbr": "GRAM",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2755.png",
-        "record": "2-6",
-        "home_away_split": "Away 1-3"
-      },
-      "home_team": {
-        "id": "242",
-        "name": "Rice Owls",
-        "short": "Rice",
-        "abbr": "RICE",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/242.png",
-        "record": "8-0",
-        "home_away_split": "Home 5-0"
-      },
-      "status": "GRADED",
-      "result": "WIN",
-      "final_score": {
-        "away": 54,
-        "home": 82,
-        "display": "54 - 82",
-        "winner_side": "home",
-        "winner_name": "Rice Owls"
-      },
-      "verdict_header": {
-        "picked_side": "home",
-        "picked_team_name": "Rice Owls",
-        "opponent_team_name": "Grambling Lady Tigers",
-        "confidence_pct": 79,
-        "confidence_tier": "ELITE",
-        "fair_pick_prob_pct": null,
-        "closing_fair_pick_pct": null,
-        "clv_pct": null,
-        "edge_pct": null,
-        "ev_pct": 0.0,
-        "picked_ml": null,
-        "picked_ml_display": "N/A",
-        "closing_ml": null,
-        "closing_ml_display": "N/A",
-        "spread": "PK",
-        "over_under": null,
-        "quarter_kelly_units": 0.0,
-        "is_underdog_pick": false,
-        "dog_gate_triggered": false,
-        "engine_version": "aligniq-v2.0",
-        "weights_at_pick": {
-          "gem": 10.0,
-          "h2h": 60.0,
-          "ros": 30.0
-        },
-        "locked_at": "2026-12-01T07:04:53Z"
-      },
-      "charts": {
-        "pillar_attribution": {
-          "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
-          ],
-          "away_label": "Grambling",
-          "home_label": "Rice",
-          "away_weighted": [
-            1.53,
-            8.06,
-            10.95
-          ],
-          "home_weighted": [
-            1.53,
-            51.94,
-            24.9
-          ],
-          "away_normalized": [
-            15.3,
-            13.4,
-            36.5
-          ],
-          "home_normalized": [
-            15.3,
-            86.6,
-            83.0
-          ]
-        },
-        "probability_comparison": {
-          "picked_team": "Rice Owls",
-          "model_confidence_pct": 79,
-          "no_vig_market_pct": null,
-          "closing_market_pct": null,
-          "book_implied_pct": null,
-          "edge_pct": null,
-          "ev_pct": 0.0,
-          "clv_pct": null
-        }
-      },
-      "pillar_leans": {
-        "gem": "even",
-        "h2h": "home",
-        "ros": "home"
-      },
-      "context_flags": {
-        "away_record": "2-6",
-        "home_record": "8-0",
-        "away_split": "Away 1-3",
-        "home_split": "Home 5-0",
-        "away_b2b": false,
-        "home_b2b": false,
-        "away_l5_pct": null,
-        "home_l5_pct": null,
-        "away_injury_out": 0,
-        "home_injury_out": 0,
-        "odds_source": "Form-Derived Baseline",
-        "vig_pct": 0.0
-      },
-      "boxscore": {
-        "available": true,
-        "team_stats": [
-          {
-            "label": "Field Goal %",
-            "away": "29",
-            "home": "48"
-          },
-          {
-            "label": "Three Point %",
-            "away": "28",
-            "home": "23"
-          },
-          {
-            "label": "Free Throw %",
-            "away": "44",
-            "home": "61"
-          },
-          {
-            "label": "Rebounds",
-            "away": "43",
-            "home": "52"
-          },
-          {
-            "label": "Offensive Rebounds",
-            "away": "18",
-            "home": "15"
-          },
-          {
-            "label": "Defensive Rebounds",
-            "away": "25",
-            "home": "37"
-          },
-          {
-            "label": "Assists",
-            "away": "8",
-            "home": "24"
-          },
-          {
-            "label": "Turnovers",
-            "away": "23",
-            "home": "20"
-          },
-          {
-            "label": "Team Turnovers",
-            "away": "0",
-            "home": "0"
-          },
-          {
-            "label": "Total Turnovers",
-            "away": "23",
-            "home": "20"
-          }
-        ],
-        "top_performers": {
-          "away": [
-            {
-              "name": "Princess Anderson",
-              "position": "G",
-              "category": "Points",
-              "line": "19"
-            },
-            {
-              "name": "Madison Holden",
-              "position": "G",
-              "category": "Assists",
-              "line": "3"
-            },
-            {
-              "name": "Da'Naya Ross",
-              "position": "G",
-              "category": "Rebounds",
-              "line": "6"
-            }
-          ],
-          "home": [
-            {
-              "name": "Aniah Alexis",
-              "position": "G",
-              "category": "Points",
-              "line": "12"
-            },
-            {
-              "name": "Louann Battiston",
-              "position": "G",
-              "category": "Assists",
-              "line": "9"
-            },
-            {
-              "name": "Lilly Taulelei",
-              "position": "F",
-              "category": "Rebounds",
-              "line": "8"
-            }
-          ]
-        },
-        "notes": ""
-      },
-      "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Rice Owls over Grambling Lady Tigers at 79% confidence (ELITE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
-        "market_context": "Standard pre-game market baseline.",
-        "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Rice Owls won (54 - 82). Decisive boxscore swings: Rice won Assists (24 vs 8); Rice won Field Goal % (48 vs 29); Rice won Defensive Rebounds (37 vs 25).",
-        "decisive_boxscore_drivers": [
-          "Rice won Assists (24 vs 8)",
-          "Rice won Field Goal % (48 vs 29)",
-          "Rice won Defensive Rebounds (37 vs 25)"
-        ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
-      },
-      "verified_sources": [
-        {
-          "label": "ESPN Official Gamecast",
-          "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401913837"
-        },
-        {
-          "label": "ESPN Official Boxscore",
-          "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401913837"
-        }
-      ]
-    },
-    {
-      "event_id": "401920966",
-      "league": "NCAAB",
-      "date": "2026-12-02",
-      "tipoff_utc": "2026-12-03T00:45Z",
-      "venue": "Ellis T. Johnson Arena",
-      "matchup": "Bellarmine Knights @ Morehead State Eagles",
-      "away_team": {
-        "id": "91",
-        "name": "Bellarmine Knights",
-        "short": "Bellarmine",
-        "abbr": "BELL",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/91.png",
-        "record": "4-6",
-        "home_away_split": "Away 2-5"
-      },
-      "home_team": {
-        "id": "2413",
-        "name": "Morehead State Eagles",
-        "short": "Morehead St",
-        "abbr": "MORE",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2413.png",
-        "record": "3-6",
-        "home_away_split": "Home 3-0"
-      },
-      "status": "GRADED",
-      "result": "LOSS",
-      "final_score": {
-        "away": 58,
-        "home": 51,
-        "display": "58 - 51",
-        "winner_side": "away",
-        "winner_name": "Bellarmine Knights"
-      },
-      "verdict_header": {
-        "picked_side": "home",
-        "picked_team_name": "Morehead State Eagles",
-        "opponent_team_name": "Bellarmine Knights",
-        "confidence_pct": 54,
-        "confidence_tier": "LEAN",
-        "fair_pick_prob_pct": null,
-        "closing_fair_pick_pct": null,
-        "clv_pct": null,
-        "edge_pct": null,
-        "ev_pct": 0.0,
-        "picked_ml": null,
-        "picked_ml_display": "N/A",
-        "closing_ml": null,
-        "closing_ml_display": "N/A",
-        "spread": "PK",
-        "over_under": null,
-        "quarter_kelly_units": 0.0,
-        "is_underdog_pick": false,
-        "dog_gate_triggered": false,
-        "engine_version": "aligniq-v2.0",
-        "weights_at_pick": {
-          "gem": 10.0,
-          "h2h": 60.0,
-          "ros": 30.0
-        },
-        "locked_at": "2026-12-01T07:04:53Z"
-      },
-      "charts": {
-        "pillar_attribution": {
-          "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
-          ],
-          "away_label": "Bellarmine",
-          "home_label": "Morehead St",
-          "away_weighted": [
-            1.53,
-            29.5,
-            12.87
-          ],
-          "home_weighted": [
-            3.4,
-            30.5,
-            17.37
-          ],
-          "away_normalized": [
-            15.3,
-            49.2,
-            42.9
-          ],
-          "home_normalized": [
-            34.0,
-            50.8,
-            57.9
-          ]
-        },
-        "probability_comparison": {
-          "picked_team": "Morehead State Eagles",
-          "model_confidence_pct": 54,
-          "no_vig_market_pct": null,
-          "closing_market_pct": null,
-          "book_implied_pct": null,
-          "edge_pct": null,
-          "ev_pct": 0.0,
-          "clv_pct": null
-        }
-      },
-      "pillar_leans": {
-        "gem": "home",
-        "h2h": "even",
-        "ros": "home"
-      },
-      "context_flags": {
-        "away_record": "4-6",
-        "home_record": "3-6",
-        "away_split": "Away 2-5",
-        "home_split": "Home 3-0",
-        "away_b2b": false,
-        "home_b2b": false,
-        "away_l5_pct": null,
-        "home_l5_pct": null,
-        "away_injury_out": 0,
-        "home_injury_out": 0,
-        "odds_source": "Form-Derived Baseline",
-        "vig_pct": 0.0
-      },
-      "boxscore": {
-        "available": true,
-        "team_stats": [
-          {
-            "label": "Field Goal %",
-            "away": "36",
-            "home": "31"
-          },
-          {
-            "label": "Three Point %",
-            "away": "20",
-            "home": "18"
-          },
-          {
-            "label": "Free Throw %",
-            "away": "72",
-            "home": "67"
-          },
-          {
-            "label": "Rebounds",
-            "away": "39",
-            "home": "36"
-          },
-          {
-            "label": "Offensive Rebounds",
-            "away": "9",
-            "home": "9"
-          },
-          {
-            "label": "Defensive Rebounds",
-            "away": "30",
-            "home": "27"
-          },
-          {
-            "label": "Assists",
-            "away": "13",
-            "home": "8"
-          },
-          {
-            "label": "Turnovers",
-            "away": "7",
-            "home": "6"
-          },
-          {
-            "label": "Team Turnovers",
-            "away": "0",
-            "home": "1"
-          },
-          {
-            "label": "Total Turnovers",
-            "away": "7",
-            "home": "6"
-          }
-        ],
-        "top_performers": {
-          "away": [
-            {
-              "name": "Sam Donald",
-              "position": "F",
-              "category": "Points",
-              "line": "13"
-            },
-            {
-              "name": "Tyler Doyle",
-              "position": "G",
-              "category": "Assists",
-              "line": "6"
-            },
-            {
-              "name": "Jacob Wassler",
-              "position": "F",
-              "category": "Rebounds",
-              "line": "11"
-            }
-          ],
-          "home": [
-            {
-              "name": "Clayton Parker",
-              "position": "F",
-              "category": "Points",
-              "line": "14"
-            },
-            {
-              "name": "Kenyata Carbon",
-              "position": "G",
-              "category": "Assists",
-              "line": "3"
-            }
-          ]
-        },
-        "notes": "Donald's 13 lead Bellarmine past Morehead State 58-51"
-      },
-      "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Morehead State Eagles over Bellarmine Knights at 54% confidence (LEAN tier); backed by Form, Rest & Injuries (30.0% wt), Pattern Signals (10.0% wt).",
-        "market_context": "Standard pre-game market baseline.",
-        "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Projection missed: Bellarmine Knights prevailed (58 - 51) against the 54% model call on Morehead State Eagles. Decisive boxscore swings: Bellarmine won Team Turnovers (0 vs 1); Bellarmine won Assists (13 vs 8); Bellarmine won Field Goal % (36 vs 31).",
-        "decisive_boxscore_drivers": [
-          "Bellarmine won Team Turnovers (0 vs 1)",
-          "Bellarmine won Assists (13 vs 8)",
-          "Bellarmine won Field Goal % (36 vs 31)"
-        ],
-        "quant_calibration_impact": "High-variance upset against unanimous 54% projection; adds calibration penalty to NCAAB Brier score."
-      },
-      "verified_sources": [
-        {
-          "label": "ESPN Official Gamecast",
-          "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920966"
-        },
-        {
-          "label": "ESPN Official Boxscore",
-          "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401920966"
         }
       ]
     }
