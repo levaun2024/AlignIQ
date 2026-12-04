@@ -1,18 +1,19 @@
 {
   "schema_version": "2.3.0",
   "date": "2026-12-04",
-  "run_id": "run-20261204-055204-gh34",
-  "generated_at": "2026-12-04T05:52:14Z",
+  "run_id": "run-20261204-125617-gh35",
+  "generated_at": "2026-12-04T12:56:24Z",
   "signed_off_by": {
     "id": "vp_analytics",
     "name": "Elena Rostova",
     "badge": "VP ANALYTICS"
   },
   "platform_health": {
-    "score": 95,
-    "grade": "A+",
-    "status": "OPTIMAL",
+    "score": 87,
+    "grade": "B",
+    "status": "HEALTHY",
     "deductions": [
+      "-8: SRE hygiene warning(s) active",
       "-5: Pending engineering cleanup ticket(s)"
     ]
   },
@@ -110,7 +111,7 @@
     },
     {
       "league": "NHL",
-      "sample_games": 50,
+      "sample_games": 51,
       "holdout_games": 18,
       "current_weights": {
         "gem": 10,
@@ -122,14 +123,14 @@
         "h2h": 61,
         "ros": 35
       },
-      "baseline_brier": 0.24172,
-      "candidate_brier": 0.2399,
-      "brier_improvement": 0.00182,
+      "baseline_brier": 0.24268,
+      "candidate_brier": 0.24083,
+      "brier_improvement": 0.00185,
       "roi_lift_pct": 0.0,
       "win_rate_lift_pct": 0.0,
       "triggered_proposal": false,
       "status": "HOLDING_CURRENT",
-      "note": "Current 10/55/35 weights held; closest shift 4/61/35 yielded holdout Brier +0.0018 & ROI +0.00%."
+      "note": "Current 10/55/35 weights held; closest shift 4/61/35 yielded holdout Brier +0.0019 & ROI +0.00%."
     },
     {
       "league": "NCAAB",
@@ -405,8 +406,8 @@
       "name": "Marcus Vance",
       "badge": "CHIEF OF STAFF",
       "status": "PASS",
-      "summary": "Orchestrated DAG run run-20261204-055204-gh34 across all 12 council roles.",
-      "work_done": "Executed deterministic 12-agent pipeline run `run-20261204-055204-gh34`, validated typed handoffs, and synced durable council state."
+      "summary": "Orchestrated DAG run run-20261204-125617-gh35 across all 12 council roles.",
+      "work_done": "Executed deterministic 12-agent pipeline run `run-20261204-125617-gh35`, validated typed handoffs, and synced durable council state."
     },
     {
       "id": "vp_analytics",
@@ -429,7 +430,7 @@
       "name": "Dr. Priya Nair",
       "badge": "LEAD QUANT",
       "status": "PASS",
-      "summary": "Live pre-game archive: 389-192-6 (66.95% win rate, Brier 0.2124, Flat ROI +23.50%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%).",
+      "summary": "Live pre-game archive: 390-192-6 (67.01% win rate, Brier 0.2124, Flat ROI +23.62%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%).",
       "work_done": "Recomputed 60-day Brier/ROI/CLV% & Apex 85%+ cohort, ran leakage-free walk-forward checks across 8 league(s), and prepared CEO Gate proposals."
     },
     {
@@ -444,7 +445,7 @@
       "id": "devops_sre",
       "name": "Tomas Lind",
       "badge": "DEVOPS / SRE",
-      "status": "PASS",
+      "status": "WARN",
       "summary": "ESPN 100.0% healthy; Worker UP.",
       "work_done": "Checked ESPN scoreboard uptime (100.0%), Cloudflare Edge Gateway availability, and JSON archive size budgets."
     },
@@ -485,18 +486,18 @@
       "name": "Sam Reyes",
       "badge": "DATA WORKER",
       "status": "PASS",
-      "summary": "Locked 0 today / 227 tomorrow; graded 103.",
-      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL): locked 0 today and 227 tomorrow; graded 103 completed matchup(s)."
+      "summary": "Locked 0 today / 0 tomorrow; graded 1.",
+      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL): locked 0 today and 0 tomorrow; graded 1 completed matchup(s)."
     }
   ],
   "live_60d": {
-    "sample_size": 581,
-    "record": "389-192-6",
-    "win_rate_pct": 66.95,
+    "sample_size": 582,
+    "record": "390-192-6",
+    "win_rate_pct": 67.01,
     "brier_score": 0.2124,
     "avg_clv_pct": 0.4,
-    "flat_roi_pct": 23.5,
-    "flat_profit_units": 136.56,
+    "flat_roi_pct": 23.62,
+    "flat_profit_units": 137.47,
     "quarter_kelly_roi_pct": 38.25,
     "quarter_kelly_profit_units": 20.67
   },
@@ -631,7 +632,7 @@
   },
   "pending_ceo_approvals": 1,
   "highlights": [
-    "Live pre-game archive: 389-192-6 (66.95% win rate, Brier 0.2124, Flat ROI +23.50%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%).",
+    "Live pre-game archive: 390-192-6 (67.01% win rate, Brier 0.2124, Flat ROI +23.62%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%).",
     "500+ Game Historical Backtest: 554 matches tested (367-187-6, 66.25% win rate, Brier 0.2129, Flat ROI +26.47%, 1/4 Kelly ROI +46.51%) at 0 Odds API credits.",
     "Walk-forward audit scanned 8 league(s); current weights held strong with 0 forced shifts."
   ],
@@ -648,7 +649,7 @@
       "name": "Marcus Vance",
       "badge": "CHIEF OF STAFF",
       "status": "PASS",
-      "summary": "Orchestrated DAG run run-20261204-055204-gh34 across all 12 council roles."
+      "summary": "Orchestrated DAG run run-20261204-125617-gh35 across all 12 council roles."
     },
     {
       "id": "vp_analytics",
@@ -669,7 +670,7 @@
       "name": "Dr. Priya Nair",
       "badge": "LEAD QUANT",
       "status": "PASS",
-      "summary": "Live pre-game archive: 389-192-6 (66.95% win rate, Brier 0.2124, Flat ROI +23.50%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%)."
+      "summary": "Live pre-game archive: 390-192-6 (67.01% win rate, Brier 0.2124, Flat ROI +23.62%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%)."
     },
     {
       "id": "staff_engineer",
@@ -682,7 +683,7 @@
       "id": "devops_sre",
       "name": "Tomas Lind",
       "badge": "DEVOPS / SRE",
-      "status": "PASS",
+      "status": "WARN",
       "summary": "ESPN 100.0% healthy; Worker UP."
     },
     {
@@ -718,7 +719,7 @@
       "name": "Sam Reyes",
       "badge": "DATA WORKER",
       "status": "PASS",
-      "summary": "Locked 0 today / 227 tomorrow; graded 103."
+      "summary": "Locked 0 today / 0 tomorrow; graded 1."
     }
   ],
   "graded_today": [],
@@ -1655,6 +1656,237 @@
         {
           "label": "ESPN Official Boxscore",
           "url": "https://www.espn.com/nhl/boxscore/_/gameId/401892853"
+        }
+      ]
+    },
+    {
+      "event_id": "401892854",
+      "league": "NHL",
+      "date": "2026-12-03",
+      "tipoff_utc": "2026-12-04T03:00Z",
+      "venue": "crypto.com Arena",
+      "matchup": "Minnesota Wild @ Los Angeles Kings",
+      "away_team": {
+        "id": "30",
+        "name": "Minnesota Wild",
+        "short": "Wild",
+        "abbr": "MIN",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/min.png",
+        "record": "19-5-6",
+        "home_away_split": "Away 13-4-3"
+      },
+      "home_team": {
+        "id": "8",
+        "name": "Los Angeles Kings",
+        "short": "Kings",
+        "abbr": "LA",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/la.png",
+        "record": "11-12-2",
+        "home_away_split": "Home 4-8-0"
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 5,
+        "home": 3,
+        "display": "5 - 3",
+        "winner_side": "away",
+        "winner_name": "Minnesota Wild"
+      },
+      "verdict_header": {
+        "picked_side": "away",
+        "picked_team_name": "Minnesota Wild",
+        "opponent_team_name": "Los Angeles Kings",
+        "confidence_pct": 56,
+        "confidence_tier": "LEAN",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.0",
+        "weights_at_pick": {
+          "gem": 10.0,
+          "h2h": 60.0,
+          "ros": 30.0
+        },
+        "locked_at": "2026-12-02T07:04:15Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Pattern Signals (10.0%)",
+            "Market Odds (60.0%)",
+            "Form & Rest (30.0%)"
+          ],
+          "away_label": "Wild",
+          "home_label": "Kings",
+          "away_weighted": [
+            2.38,
+            34.4,
+            19.32
+          ],
+          "home_weighted": [
+            4.51,
+            25.6,
+            14.97
+          ],
+          "away_normalized": [
+            23.8,
+            57.3,
+            64.4
+          ],
+          "home_normalized": [
+            45.1,
+            42.7,
+            49.9
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Minnesota Wild",
+          "model_confidence_pct": 56,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "home",
+        "h2h": "away",
+        "ros": "away"
+      },
+      "context_flags": {
+        "away_record": "19-5-6",
+        "home_record": "11-12-2",
+        "away_split": "Away 13-4-3",
+        "home_split": "Home 4-8-0",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Blocked Shots",
+            "away": "23",
+            "home": "18"
+          },
+          {
+            "label": "Shots",
+            "away": "30",
+            "home": "23"
+          },
+          {
+            "label": "Power Play Goals",
+            "away": "0",
+            "home": "1"
+          },
+          {
+            "label": "Power Play Opportunities",
+            "away": "2",
+            "home": "1"
+          },
+          {
+            "label": "Power Play Percentage",
+            "away": "0.0",
+            "home": "100.0"
+          },
+          {
+            "label": "Hits",
+            "away": "17",
+            "home": "23"
+          },
+          {
+            "label": "Faceoffs Won",
+            "away": "39",
+            "home": "36"
+          },
+          {
+            "label": "Takeaways",
+            "away": "3",
+            "home": "4"
+          },
+          {
+            "label": "Short Handed Goals",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Shootout Goals",
+            "away": "0",
+            "home": "0"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Ryan Hartman",
+              "position": "RW",
+              "category": "Goals",
+              "line": "1"
+            },
+            {
+              "name": "Brock Faber",
+              "position": "D",
+              "category": "Assists",
+              "line": "2"
+            }
+          ],
+          "home": [
+            {
+              "name": "Trevor Moore",
+              "position": "LW",
+              "category": "Goals",
+              "line": "1"
+            },
+            {
+              "name": "Mats Zuccarello",
+              "position": "RW",
+              "category": "Assists",
+              "line": "1"
+            }
+          ]
+        },
+        "notes": "Wild goalie Jesper Wallstedt scores in 5-3 victory over the Kings"
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Minnesota Wild over Los Angeles Kings at 56% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: Minnesota Wild won (5 - 3). Decisive boxscore swings: Wild won Power Play Opportunities (2 vs 1); Wild won Shots (30 vs 23); Wild won Blocked Shots (23 vs 18).",
+        "decisive_boxscore_drivers": [
+          "Wild won Power Play Opportunities (2 vs 1)",
+          "Wild won Shots (30 vs 23)",
+          "Wild won Blocked Shots (23 vs 18)"
+        ],
+        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+      },
+      "verified_sources": [
+        {
+          "label": "ESPN Official Gamecast",
+          "url": "https://www.espn.com/nhl/game/_/gameId/401892854"
+        },
+        {
+          "label": "ESPN Official Boxscore",
+          "url": "https://www.espn.com/nhl/boxscore/_/gameId/401892854"
         }
       ]
     },
@@ -2816,243 +3048,6 @@
         {
           "label": "ESPN Official Boxscore",
           "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401913416"
-        }
-      ]
-    },
-    {
-      "event_id": "401917737",
-      "league": "NCAAW",
-      "date": "2026-12-03",
-      "tipoff_utc": "2026-12-04T03:00Z",
-      "venue": "Leavey Center",
-      "matchup": "San Diego State Aztecs @ Santa Clara Broncos",
-      "away_team": {
-        "id": "21",
-        "name": "San Diego State Aztecs",
-        "short": "San Diego St",
-        "abbr": "SDSU",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/21.png",
-        "record": "4-5",
-        "home_away_split": "Away 0-2"
-      },
-      "home_team": {
-        "id": "2541",
-        "name": "Santa Clara Broncos",
-        "short": "Santa Clara",
-        "abbr": "SCU",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2541.png",
-        "record": "6-2",
-        "home_away_split": "Home 1-1"
-      },
-      "status": "GRADED",
-      "result": "WIN",
-      "final_score": {
-        "away": 69,
-        "home": 85,
-        "display": "69 - 85",
-        "winner_side": "home",
-        "winner_name": "Santa Clara Broncos"
-      },
-      "verdict_header": {
-        "picked_side": "home",
-        "picked_team_name": "Santa Clara Broncos",
-        "opponent_team_name": "San Diego State Aztecs",
-        "confidence_pct": 64,
-        "confidence_tier": "MODERATE",
-        "fair_pick_prob_pct": null,
-        "closing_fair_pick_pct": null,
-        "clv_pct": null,
-        "edge_pct": null,
-        "ev_pct": 0.0,
-        "picked_ml": null,
-        "picked_ml_display": "N/A",
-        "closing_ml": null,
-        "closing_ml_display": "N/A",
-        "spread": "PK",
-        "over_under": null,
-        "quarter_kelly_units": 0.0,
-        "is_underdog_pick": false,
-        "dog_gate_triggered": false,
-        "engine_version": "aligniq-v2.0",
-        "weights_at_pick": {
-          "gem": 10.0,
-          "h2h": 60.0,
-          "ros": 30.0
-        },
-        "locked_at": "2026-12-02T07:04:15Z"
-      },
-      "charts": {
-        "pillar_attribution": {
-          "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
-          ],
-          "away_label": "San Diego St",
-          "home_label": "Santa Clara",
-          "away_weighted": [
-            1.53,
-            19.73,
-            11.64
-          ],
-          "home_weighted": [
-            1.53,
-            40.27,
-            19.02
-          ],
-          "away_normalized": [
-            15.3,
-            32.9,
-            38.8
-          ],
-          "home_normalized": [
-            15.3,
-            67.1,
-            63.4
-          ]
-        },
-        "probability_comparison": {
-          "picked_team": "Santa Clara Broncos",
-          "model_confidence_pct": 64,
-          "no_vig_market_pct": null,
-          "closing_market_pct": null,
-          "book_implied_pct": null,
-          "edge_pct": null,
-          "ev_pct": 0.0,
-          "clv_pct": null
-        }
-      },
-      "pillar_leans": {
-        "gem": "even",
-        "h2h": "home",
-        "ros": "home"
-      },
-      "context_flags": {
-        "away_record": "4-5",
-        "home_record": "6-2",
-        "away_split": "Away 0-2",
-        "home_split": "Home 1-1",
-        "away_b2b": false,
-        "home_b2b": false,
-        "away_l5_pct": null,
-        "home_l5_pct": null,
-        "away_injury_out": 0,
-        "home_injury_out": 0,
-        "odds_source": "Form-Derived Baseline",
-        "vig_pct": 0.0
-      },
-      "boxscore": {
-        "available": true,
-        "team_stats": [
-          {
-            "label": "Field Goal %",
-            "away": "47",
-            "home": "49"
-          },
-          {
-            "label": "Three Point %",
-            "away": "46",
-            "home": "38"
-          },
-          {
-            "label": "Free Throw %",
-            "away": "54",
-            "home": "72"
-          },
-          {
-            "label": "Rebounds",
-            "away": "29",
-            "home": "36"
-          },
-          {
-            "label": "Offensive Rebounds",
-            "away": "7",
-            "home": "10"
-          },
-          {
-            "label": "Defensive Rebounds",
-            "away": "22",
-            "home": "26"
-          },
-          {
-            "label": "Assists",
-            "away": "18",
-            "home": "19"
-          },
-          {
-            "label": "Turnovers",
-            "away": "16",
-            "home": "16"
-          },
-          {
-            "label": "Team Turnovers",
-            "away": "0",
-            "home": "1"
-          },
-          {
-            "label": "Total Turnovers",
-            "away": "16",
-            "home": "16"
-          }
-        ],
-        "top_performers": {
-          "away": [
-            {
-              "name": "Dionne Madjo",
-              "position": "F",
-              "category": "Points",
-              "line": "16"
-            },
-            {
-              "name": "Nayli Padilla",
-              "position": "G",
-              "category": "Assists",
-              "line": "4"
-            }
-          ],
-          "home": [
-            {
-              "name": "Maia Jones",
-              "position": "G",
-              "category": "Points",
-              "line": "18"
-            },
-            {
-              "name": "Aniya Hooker",
-              "position": "G",
-              "category": "Assists",
-              "line": "7"
-            },
-            {
-              "name": "Sophie Glancey",
-              "position": "F",
-              "category": "Rebounds",
-              "line": "11"
-            }
-          ]
-        },
-        "notes": ""
-      },
-      "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Santa Clara Broncos over San Diego State Aztecs at 64% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
-        "market_context": "Standard pre-game market baseline.",
-        "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Santa Clara Broncos won (69 - 85). Decisive boxscore swings: Santa Clara won Offensive Rebounds (10 vs 7); Santa Clara won Free Throw % (72 vs 54); Santa Clara won Rebounds (36 vs 29).",
-        "decisive_boxscore_drivers": [
-          "Santa Clara won Offensive Rebounds (10 vs 7)",
-          "Santa Clara won Free Throw % (72 vs 54)",
-          "Santa Clara won Rebounds (36 vs 29)"
-        ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
-      },
-      "verified_sources": [
-        {
-          "label": "ESPN Official Gamecast",
-          "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401917737"
-        },
-        {
-          "label": "ESPN Official Boxscore",
-          "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401917737"
         }
       ]
     }

@@ -8,21 +8,22 @@
     "badge": "CHIEF OF STAFF"
   },
   "last_run": {
-    "run_id": "run-20261204-055204-gh34",
+    "run_id": "run-20261204-125617-gh35",
     "status": "PUBLISHED",
     "publish_approved": true,
     "dry_run": false,
     "force_backtest": false,
-    "started_at": "2026-12-04T05:52:04Z",
-    "finished_at": "2026-12-04T05:52:14Z",
-    "total_duration_ms": 9869,
+    "started_at": "2026-12-04T12:56:17Z",
+    "finished_at": "2026-12-04T12:56:25Z",
+    "total_duration_ms": 7640,
     "error": null
   },
   "platform_health": {
-    "score": 95,
-    "grade": "A+",
-    "status": "OPTIMAL",
+    "score": 87,
+    "grade": "B",
+    "status": "HEALTHY",
     "deductions": [
+      "-8: SRE hygiene warning(s) active",
       "-5: Pending engineering cleanup ticket(s)"
     ]
   },
@@ -32,7 +33,7 @@
     "data_supervisor": "PASS",
     "lead_quant": "PASS",
     "finops_lead": "PASS",
-    "devops_sre": "PASS",
+    "devops_sre": "WARN",
     "staff_engineer": "WARN",
     "product_ux": "PASS",
     "security_gov": "PASS",
@@ -47,8 +48,8 @@
       "owner": "Marcus Vance (CHIEF OF STAFF)",
       "status": "OK",
       "attempts": 1,
-      "duration_ms": 19,
-      "completed_at": "2026-12-04T05:52:04Z",
+      "duration_ms": 44,
+      "completed_at": "2026-12-04T12:56:17Z",
       "error": null
     },
     {
@@ -57,8 +58,8 @@
       "owner": "Sam Reyes (DATA WORKER) -> Derrick Cole (DATA SUPERVISOR)",
       "status": "OK",
       "attempts": 1,
-      "duration_ms": 9002,
-      "completed_at": "2026-12-04T05:52:13Z",
+      "duration_ms": 6099,
+      "completed_at": "2026-12-04T12:56:23Z",
       "error": null
     },
     {
@@ -67,8 +68,8 @@
       "owner": "Dr. Priya Nair (LEAD QUANT)",
       "status": "OK",
       "attempts": 1,
-      "duration_ms": 351,
-      "completed_at": "2026-12-04T05:52:14Z",
+      "duration_ms": 696,
+      "completed_at": "2026-12-04T12:56:24Z",
       "error": null
     },
     {
@@ -77,8 +78,8 @@
       "owner": "Nadia Okafor / Tomas Lind / Devon Brooks / Sora Takahashi / Julian Hayes",
       "status": "OK",
       "attempts": 1,
-      "duration_ms": 296,
-      "completed_at": "2026-12-04T05:52:14Z",
+      "duration_ms": 429,
+      "completed_at": "2026-12-04T12:56:24Z",
       "error": null
     },
     {
@@ -87,8 +88,8 @@
       "owner": "Claire Mercer (QA CRITIC) -> Elena Rostova (VP ANALYTICS)",
       "status": "OK",
       "attempts": 1,
-      "duration_ms": 76,
-      "completed_at": "2026-12-04T05:52:14Z",
+      "duration_ms": 145,
+      "completed_at": "2026-12-04T12:56:25Z",
       "error": null
     },
     {
@@ -97,8 +98,8 @@
       "owner": "Marcus Vance (CHIEF OF STAFF)",
       "status": "OK",
       "attempts": 1,
-      "duration_ms": 125,
-      "completed_at": "2026-12-04T05:52:14Z",
+      "duration_ms": 227,
+      "completed_at": "2026-12-04T12:56:25Z",
       "error": null
     }
   ],
@@ -108,35 +109,35 @@
       "to": "Marcus Vance (CHIEF OF STAFF)",
       "artifact": "owner_approvals.json + baseline history snapshot",
       "status": "OK",
-      "at": "2026-12-04T05:52:04Z"
+      "at": "2026-12-04T12:56:17Z"
     },
     {
       "from": "Sam Reyes (DATA WORKER)",
       "to": "Derrick Cole (DATA SUPERVISOR)",
       "artifact": "history_doc (861 games)",
       "status": "PASS",
-      "at": "2026-12-04T05:52:13Z"
+      "at": "2026-12-04T12:56:23Z"
     },
     {
       "from": "Derrick Cole (DATA SUPERVISOR)",
       "to": "Dr. Priya Nair (LEAD QUANT)",
       "artifact": "validated archive -> backtest_report + calibration + proposals",
       "status": "PASS",
-      "at": "2026-12-04T05:52:14Z"
+      "at": "2026-12-04T12:56:24Z"
     },
     {
       "from": "Operations & Governance Layer",
       "to": "Claire Mercer (QA CRITIC)",
       "artifact": "finops + sre + engineering + ux + governance audits",
       "status": "PASS",
-      "at": "2026-12-04T05:52:14Z"
+      "at": "2026-12-04T12:56:24Z"
     },
     {
       "from": "Claire Mercer (QA CRITIC)",
       "to": "Elena Rostova (VP ANALYTICS)",
       "artifact": "certified dossiers (861)",
       "status": "PASS",
-      "at": "2026-12-04T05:52:14Z"
+      "at": "2026-12-04T12:56:25Z"
     }
   ],
   "qa_verdict": {
@@ -147,7 +148,7 @@
     },
     "status": "PASS",
     "publish_approved": true,
-    "executed_at": "2026-12-04T05:52:14Z",
+    "executed_at": "2026-12-04T12:56:24Z",
     "critic_refiner_passes": 1,
     "metrics": {
       "input_games": 861,
@@ -173,7 +174,7 @@
       "badge": "SECURITY & GOV"
     },
     "status": "PASS",
-    "executed_at": "2026-12-04T05:52:14Z",
+    "executed_at": "2026-12-04T12:56:24Z",
     "checks": {
       "zero_secret_leaks": true,
       "locked_pick_immutability": true,

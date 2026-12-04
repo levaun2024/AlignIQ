@@ -2,8 +2,8 @@
   "schema_version": "2.3.0",
   "council_version": "2.1.0",
   "engine_version": "aligniq-v2.1",
-  "run_id": "run-20261204-055204-gh34",
-  "generated_at": "2026-12-04T05:52:14Z",
+  "run_id": "run-20261204-125617-gh35",
+  "generated_at": "2026-12-04T12:56:24Z",
   "report_date": "2026-12-04",
   "executive_summary": {
     "signed_off_by": {
@@ -12,19 +12,20 @@
       "badge": "VP ANALYTICS"
     },
     "platform_health": {
-      "score": 95,
-      "grade": "A+",
-      "status": "OPTIMAL",
+      "score": 87,
+      "grade": "B",
+      "status": "HEALTHY",
       "deductions": [
+        "-8: SRE hygiene warning(s) active",
         "-5: Pending engineering cleanup ticket(s)"
       ]
     },
     "qa_status": "PASS",
     "publish_approved": true,
     "headline_metrics": {
-      "live_60d_record": "389-192-6",
-      "live_60d_win_rate_pct": 66.95,
-      "live_60d_roi_pct": 23.5,
+      "live_60d_record": "390-192-6",
+      "live_60d_win_rate_pct": 67.01,
+      "live_60d_roi_pct": 23.62,
       "live_60d_kelly_roi_pct": 38.25,
       "live_60d_avg_clv_pct": 0.4,
       "backtest_sample_size": 554,
@@ -35,7 +36,7 @@
       "pending_ceo_approvals": 1
     },
     "highlights": [
-      "Live pre-game archive: 389-192-6 (66.95% win rate, Brier 0.2124, Flat ROI +23.50%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%).",
+      "Live pre-game archive: 390-192-6 (67.01% win rate, Brier 0.2124, Flat ROI +23.62%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%).",
       "500+ Game Historical Backtest: 554 matches tested (367-187-6, 66.25% win rate, Brier 0.2129, Flat ROI +26.47%, 1/4 Kelly ROI +46.51%) at 0 Odds API credits.",
       "Walk-forward audit scanned 8 league(s); current weights held strong with 0 forced shifts."
     ]
@@ -81,8 +82,8 @@
         "audit_trail.json"
       ],
       "status": "PASS",
-      "last_run_summary": "Orchestrated DAG run run-20261204-055204-gh34 across all 12 council roles.",
-      "work_done": "Executed deterministic 12-agent pipeline run `run-20261204-055204-gh34`, validated typed handoffs, and synced durable council state."
+      "last_run_summary": "Orchestrated DAG run run-20261204-125617-gh35 across all 12 council roles.",
+      "work_done": "Executed deterministic 12-agent pipeline run `run-20261204-125617-gh35`, validated typed handoffs, and synced durable council state."
     },
     {
       "id": "vp_analytics",
@@ -148,7 +149,7 @@
         "algo_config.json (proposals)"
       ],
       "status": "PASS",
-      "last_run_summary": "Live pre-game archive: 389-192-6 (66.95% win rate, Brier 0.2124, Flat ROI +23.50%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%).",
+      "last_run_summary": "Live pre-game archive: 390-192-6 (67.01% win rate, Brier 0.2124, Flat ROI +23.62%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%).",
       "work_done": "Recomputed 60-day Brier/ROI/CLV% & Apex 85%+ cohort, ran leakage-free walk-forward checks across 8 league(s), and prepared CEO Gate proposals."
     },
     {
@@ -191,7 +192,7 @@
       "owned_artifacts": [
         "council_state.json (sre_telemetry)"
       ],
-      "status": "PASS",
+      "status": "WARN",
       "last_run_summary": "ESPN 100.0% healthy; Worker UP.",
       "work_done": "Checked ESPN scoreboard uptime (100.0%), Cloudflare Edge Gateway availability, and JSON archive size budgets."
     },
@@ -299,8 +300,8 @@
         "history.json (raw_ingest)"
       ],
       "status": "PASS",
-      "last_run_summary": "Locked 0 today / 227 tomorrow; graded 103.",
-      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL): locked 0 today and 227 tomorrow; graded 103 completed matchup(s)."
+      "last_run_summary": "Locked 0 today / 0 tomorrow; graded 1.",
+      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL): locked 0 today and 0 tomorrow; graded 1 completed matchup(s)."
     }
   ],
   "ceo_gate": {
@@ -916,18 +917,18 @@
         "badge": "DATA WORKER"
       },
       "status": "PASS",
-      "executed_at": "2026-12-04T05:52:13Z",
+      "executed_at": "2026-12-04T12:56:23Z",
       "metrics": {
         "purged_legacy_rows": 0,
         "pruned_expired_rows": 0,
         "hydrated_identities": 0,
         "locked_today": 0,
-        "locked_tomorrow": 227,
-        "graded_this_run": 103,
-        "boxscores_fetched": 65,
+        "locked_tomorrow": 0,
+        "graded_this_run": 1,
+        "boxscores_fetched": 43,
         "total_archive_games": 861,
-        "total_graded_games": 587,
-        "total_locked_upcoming": 274,
+        "total_graded_games": 588,
+        "total_locked_upcoming": 273,
         "odds_api_credits_used": 0
       },
       "api_errors": [],
@@ -943,14 +944,14 @@
         "badge": "DATA SUPERVISOR"
       },
       "status": "PASS",
-      "checked_at": "2026-12-04T05:52:13Z",
+      "checked_at": "2026-12-04T12:56:23Z",
       "validated_games": 861,
       "quarantined_this_run": 0,
       "duplicates_removed": 0,
-      "missing_boxscore_graded": 42,
-      "missing_odds_locked": 247,
+      "missing_boxscore_graded": 4,
+      "missing_odds_locked": 246,
       "warnings": [
-        "42 graded game(s) awaiting ESPN boxscore hydration on next sync."
+        "4 graded game(s) awaiting ESPN boxscore hydration on next sync."
       ],
       "handoff_to": [
         "Dr. Priya Nair (LEAD QUANT)",
@@ -964,22 +965,22 @@
         "badge": "LEAD QUANT"
       },
       "status": "PASS",
-      "executed_at": "2026-12-04T05:52:14Z",
+      "executed_at": "2026-12-04T12:56:24Z",
       "engine_version": "aligniq-v2.1",
       "live_60d": {
         "dataset": "live_60d_pregame_locked",
-        "sample_size": 581,
-        "record": "389-192-6",
-        "wins": 389,
+        "sample_size": 582,
+        "record": "390-192-6",
+        "wins": 390,
         "losses": 192,
         "pushes": 6,
-        "win_rate_pct": 66.95,
+        "win_rate_pct": 67.01,
         "brier_score": 0.2124,
-        "log_loss": 0.6139,
+        "log_loss": 0.6138,
         "flat_1u": {
-          "staked_units": 581.0,
-          "profit_units": 136.56,
-          "roi_pct": 23.5
+          "staked_units": 582.0,
+          "profit_units": 137.47,
+          "roi_pct": 23.62
         },
         "priced_ml_only": {
           "games": 75,
@@ -1020,14 +1021,14 @@
           {
             "tier": "LEAN",
             "range": "50-59%",
-            "games": 319,
-            "wins": 183,
+            "games": 320,
+            "wins": 184,
             "losses": 136,
-            "win_rate_pct": 57.4,
+            "win_rate_pct": 57.5,
             "avg_predicted_conf_pct": 54.3,
-            "calibration_error_pct": 3.1,
-            "profit_units": 31.04,
-            "roi_pct": 9.73
+            "calibration_error_pct": 3.2,
+            "profit_units": 31.95,
+            "roi_pct": 9.98
           },
           {
             "tier": "MODERATE",
@@ -1085,27 +1086,27 @@
         "factor_attribution": {
           "gem": {
             "label": "Pattern Signals (4-Cipher Gematria)",
-            "directional_games": 213,
+            "directional_games": 214,
             "even_games": 368,
             "wins": 107,
-            "losses": 106,
-            "accuracy_pct": 50.23
+            "losses": 107,
+            "accuracy_pct": 50.0
           },
           "h2h": {
             "label": "Market Odds & Consensus Line",
-            "directional_games": 558,
+            "directional_games": 559,
             "even_games": 23,
-            "wins": 378,
+            "wins": 379,
             "losses": 180,
-            "accuracy_pct": 67.74
+            "accuracy_pct": 67.8
           },
           "ros": {
             "label": "Form, Rest, Injuries & Venue Splits",
-            "directional_games": 528,
+            "directional_games": 529,
             "even_games": 53,
-            "wins": 367,
+            "wins": 368,
             "losses": 161,
-            "accuracy_pct": 69.51
+            "accuracy_pct": 69.57
           }
         },
         "pillar_consensus": {
@@ -1118,10 +1119,10 @@
             "roi_pct": 0.0
           },
           "split_pillars": {
-            "games": 497,
-            "wins": 328,
+            "games": 498,
+            "wins": 329,
             "losses": 169,
-            "win_rate_pct": 66.0,
+            "win_rate_pct": 66.06,
             "profit_units": 0.0,
             "roi_pct": 0.0
           }
@@ -1136,22 +1137,22 @@
             "roi_pct": 31.06
           },
           "non_positive_edge": {
-            "games": 567,
-            "wins": 380,
+            "games": 568,
+            "wins": 381,
             "losses": 187,
-            "win_rate_pct": 67.02,
-            "profit_units": 132.21,
-            "roi_pct": 23.32
+            "win_rate_pct": 67.08,
+            "profit_units": 133.12,
+            "roi_pct": 23.44
           }
         },
         "market_role_split": {
           "favorites": {
-            "games": 575,
-            "wins": 386,
+            "games": 576,
+            "wins": 387,
             "losses": 189,
-            "win_rate_pct": 67.13,
-            "profit_units": 136.73,
-            "roi_pct": 23.78
+            "win_rate_pct": 67.19,
+            "profit_units": 137.64,
+            "roi_pct": 23.9
           },
           "underdogs": {
             "games": 6,
@@ -1201,13 +1202,13 @@
           },
           {
             "league": "NHL",
-            "games": 31,
-            "wins": 17,
+            "games": 32,
+            "wins": 18,
             "losses": 14,
-            "win_rate_pct": 54.84,
-            "profit_units": 0.88,
-            "roi_pct": 2.84,
-            "brier_score": 0.2435
+            "win_rate_pct": 56.25,
+            "profit_units": 1.79,
+            "roi_pct": 5.59,
+            "brier_score": 0.2419
           },
           {
             "league": "NFL",
@@ -1279,12 +1280,12 @@
           },
           {
             "date": "2026-12-03",
-            "games": 109,
-            "wins": 78,
+            "games": 110,
+            "wins": 79,
             "losses": 31,
-            "daily_profit_units": 39.77,
-            "cumulative_profit_units": 136.56,
-            "cumulative_win_rate_pct": 66.95
+            "daily_profit_units": 40.68,
+            "cumulative_profit_units": 137.47,
+            "cumulative_win_rate_pct": 67.01
           }
         ]
       },
@@ -1770,7 +1771,7 @@
         },
         {
           "league": "NHL",
-          "sample_games": 50,
+          "sample_games": 51,
           "holdout_games": 18,
           "current_weights": {
             "gem": 10,
@@ -1782,14 +1783,14 @@
             "h2h": 61,
             "ros": 35
           },
-          "baseline_brier": 0.24172,
-          "candidate_brier": 0.2399,
-          "brier_improvement": 0.00182,
+          "baseline_brier": 0.24268,
+          "candidate_brier": 0.24083,
+          "brier_improvement": 0.00185,
           "roi_lift_pct": 0.0,
           "win_rate_lift_pct": 0.0,
           "triggered_proposal": false,
           "status": "HOLDING_CURRENT",
-          "note": "Current 10/55/35 weights held; closest shift 4/61/35 yielded holdout Brier +0.0018 & ROI +0.00%."
+          "note": "Current 10/55/35 weights held; closest shift 4/61/35 yielded holdout Brier +0.0019 & ROI +0.00%."
         },
         {
           "league": "NCAAB",
@@ -1931,7 +1932,7 @@
         }
       ],
       "highlights": [
-        "Live pre-game archive: 389-192-6 (66.95% win rate, Brier 0.2124, Flat ROI +23.50%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%).",
+        "Live pre-game archive: 390-192-6 (67.01% win rate, Brier 0.2124, Flat ROI +23.62%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%).",
         "500+ Game Historical Backtest: 554 matches tested (367-187-6, 66.25% win rate, Brier 0.2129, Flat ROI +26.47%, 1/4 Kelly ROI +46.51%) at 0 Odds API credits.",
         "Walk-forward audit scanned 8 league(s); current weights held strong with 0 forced shifts."
       ],
@@ -1947,7 +1948,7 @@
         "badge": "FINOPS LEAD"
       },
       "status": "PASS",
-      "executed_at": "2026-12-04T05:52:14Z",
+      "executed_at": "2026-12-04T12:56:24Z",
       "plan": {
         "provider": "The Odds API",
         "tier": "Paid 20K Monthly",
@@ -1982,18 +1983,18 @@
         "name": "Tomas Lind",
         "badge": "DEVOPS / SRE"
       },
-      "status": "PASS",
-      "executed_at": "2026-12-04T05:52:14Z",
+      "status": "WARN",
+      "executed_at": "2026-12-04T12:56:24Z",
       "espn_uptime": {
-        "probes": 32,
-        "healthy": 32,
+        "probes": 30,
+        "healthy": 30,
         "success_rate_pct": 100.0,
         "failed_endpoints": []
       },
       "edge_gateway": {
         "ok": true,
         "url": "https://alighiq-gate.levaun2024.workers.dev/health",
-        "latency_ms": 200,
+        "latency_ms": 233,
         "worker_version": "2.1.0",
         "error": null
       },
@@ -2006,7 +2007,7 @@
       "artifacts": {
         "history.json": {
           "exists": true,
-          "bytes": 3809118,
+          "bytes": 5005318,
           "valid_json": true
         },
         "backtest_report.json": {
@@ -2026,26 +2027,28 @@
         },
         "agent_report.json": {
           "exists": true,
-          "bytes": 883137,
+          "bytes": 809132,
           "valid_json": true
         },
         "analysis_report.json": {
           "exists": true,
-          "bytes": 590313,
+          "bytes": 589936,
           "valid_json": true
         },
         "council_state.json": {
           "exists": true,
-          "bytes": 5321,
+          "bytes": 5320,
           "valid_json": true
         },
         "audit_trail.json": {
           "exists": true,
-          "bytes": 18484,
+          "bytes": 19324,
           "valid_json": true
         }
       },
-      "incidents": [],
+      "incidents": [
+        "Oversized JSON artifact(s): history.json (4.77 MB)"
+      ],
       "handoff_to": [
         "Devon Brooks (STAFF ENGINEER)",
         "Elena Rostova (VP ANALYTICS)"
@@ -2058,7 +2061,7 @@
         "badge": "STAFF ENGINEER"
       },
       "status": "WARN",
-      "executed_at": "2026-12-04T05:52:14Z",
+      "executed_at": "2026-12-04T12:56:24Z",
       "checks": {
         "python_scoring_self_test": true,
         "js_py_version_parity": true,
@@ -2091,7 +2094,7 @@
         "badge": "PRODUCT & UX"
       },
       "status": "PASS",
-      "executed_at": "2026-12-04T05:52:14Z",
+      "executed_at": "2026-12-04T12:56:24Z",
       "ux_score": 100,
       "data_ux_checks": {
         "total_archive_games": 861,
@@ -2099,7 +2102,7 @@
         "missing_logos": 66,
         "missing_chart_pillars": 0,
         "missing_source_links": 0,
-        "graded_boxscore_coverage_pct": 92.8
+        "graded_boxscore_coverage_pct": 99.3
       },
       "frontend_clutter_findings": [],
       "ux_tickets": [],
@@ -2115,7 +2118,7 @@
         "badge": "SECURITY & GOV"
       },
       "status": "PASS",
-      "executed_at": "2026-12-04T05:52:14Z",
+      "executed_at": "2026-12-04T12:56:24Z",
       "checks": {
         "zero_secret_leaks": true,
         "locked_pick_immutability": true,
@@ -2135,7 +2138,7 @@
       },
       "status": "PASS",
       "publish_approved": true,
-      "executed_at": "2026-12-04T05:52:14Z",
+      "executed_at": "2026-12-04T12:56:24Z",
       "critic_refiner_passes": 1,
       "metrics": {
         "input_games": 861,
@@ -3088,6 +3091,237 @@
         {
           "label": "ESPN Official Boxscore",
           "url": "https://www.espn.com/nhl/boxscore/_/gameId/401892853"
+        }
+      ]
+    },
+    {
+      "event_id": "401892854",
+      "league": "NHL",
+      "date": "2026-12-03",
+      "tipoff_utc": "2026-12-04T03:00Z",
+      "venue": "crypto.com Arena",
+      "matchup": "Minnesota Wild @ Los Angeles Kings",
+      "away_team": {
+        "id": "30",
+        "name": "Minnesota Wild",
+        "short": "Wild",
+        "abbr": "MIN",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/min.png",
+        "record": "19-5-6",
+        "home_away_split": "Away 13-4-3"
+      },
+      "home_team": {
+        "id": "8",
+        "name": "Los Angeles Kings",
+        "short": "Kings",
+        "abbr": "LA",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/la.png",
+        "record": "11-12-2",
+        "home_away_split": "Home 4-8-0"
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 5,
+        "home": 3,
+        "display": "5 - 3",
+        "winner_side": "away",
+        "winner_name": "Minnesota Wild"
+      },
+      "verdict_header": {
+        "picked_side": "away",
+        "picked_team_name": "Minnesota Wild",
+        "opponent_team_name": "Los Angeles Kings",
+        "confidence_pct": 56,
+        "confidence_tier": "LEAN",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.0",
+        "weights_at_pick": {
+          "gem": 10.0,
+          "h2h": 60.0,
+          "ros": 30.0
+        },
+        "locked_at": "2026-12-02T07:04:15Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Pattern Signals (10.0%)",
+            "Market Odds (60.0%)",
+            "Form & Rest (30.0%)"
+          ],
+          "away_label": "Wild",
+          "home_label": "Kings",
+          "away_weighted": [
+            2.38,
+            34.4,
+            19.32
+          ],
+          "home_weighted": [
+            4.51,
+            25.6,
+            14.97
+          ],
+          "away_normalized": [
+            23.8,
+            57.3,
+            64.4
+          ],
+          "home_normalized": [
+            45.1,
+            42.7,
+            49.9
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Minnesota Wild",
+          "model_confidence_pct": 56,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "home",
+        "h2h": "away",
+        "ros": "away"
+      },
+      "context_flags": {
+        "away_record": "19-5-6",
+        "home_record": "11-12-2",
+        "away_split": "Away 13-4-3",
+        "home_split": "Home 4-8-0",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Blocked Shots",
+            "away": "23",
+            "home": "18"
+          },
+          {
+            "label": "Shots",
+            "away": "30",
+            "home": "23"
+          },
+          {
+            "label": "Power Play Goals",
+            "away": "0",
+            "home": "1"
+          },
+          {
+            "label": "Power Play Opportunities",
+            "away": "2",
+            "home": "1"
+          },
+          {
+            "label": "Power Play Percentage",
+            "away": "0.0",
+            "home": "100.0"
+          },
+          {
+            "label": "Hits",
+            "away": "17",
+            "home": "23"
+          },
+          {
+            "label": "Faceoffs Won",
+            "away": "39",
+            "home": "36"
+          },
+          {
+            "label": "Takeaways",
+            "away": "3",
+            "home": "4"
+          },
+          {
+            "label": "Short Handed Goals",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Shootout Goals",
+            "away": "0",
+            "home": "0"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Ryan Hartman",
+              "position": "RW",
+              "category": "Goals",
+              "line": "1"
+            },
+            {
+              "name": "Brock Faber",
+              "position": "D",
+              "category": "Assists",
+              "line": "2"
+            }
+          ],
+          "home": [
+            {
+              "name": "Trevor Moore",
+              "position": "LW",
+              "category": "Goals",
+              "line": "1"
+            },
+            {
+              "name": "Mats Zuccarello",
+              "position": "RW",
+              "category": "Assists",
+              "line": "1"
+            }
+          ]
+        },
+        "notes": "Wild goalie Jesper Wallstedt scores in 5-3 victory over the Kings"
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Minnesota Wild over Los Angeles Kings at 56% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: Minnesota Wild won (5 - 3). Decisive boxscore swings: Wild won Power Play Opportunities (2 vs 1); Wild won Shots (30 vs 23); Wild won Blocked Shots (23 vs 18).",
+        "decisive_boxscore_drivers": [
+          "Wild won Power Play Opportunities (2 vs 1)",
+          "Wild won Shots (30 vs 23)",
+          "Wild won Blocked Shots (23 vs 18)"
+        ],
+        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+      },
+      "verified_sources": [
+        {
+          "label": "ESPN Official Gamecast",
+          "url": "https://www.espn.com/nhl/game/_/gameId/401892854"
+        },
+        {
+          "label": "ESPN Official Boxscore",
+          "url": "https://www.espn.com/nhl/boxscore/_/gameId/401892854"
         }
       ]
     },
@@ -13643,237 +13877,6 @@
         {
           "label": "ESPN Official Boxscore",
           "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401920213"
-        }
-      ]
-    },
-    {
-      "event_id": "401920171",
-      "league": "NCAAW",
-      "date": "2026-12-03",
-      "tipoff_utc": "2026-12-04T00:30Z",
-      "venue": "Townsley Law Arena",
-      "matchup": "Incarnate Word Cardinals @ McNeese Cowgirls",
-      "away_team": {
-        "id": "2916",
-        "name": "Incarnate Word Cardinals",
-        "short": "Incarnate Word",
-        "abbr": "UIW",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2916.png",
-        "record": "3-5",
-        "home_away_split": "Away 1-4"
-      },
-      "home_team": {
-        "id": "2377",
-        "name": "McNeese Cowgirls",
-        "short": "McNeese",
-        "abbr": "MCN",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2377.png",
-        "record": "3-6",
-        "home_away_split": "Home 3-1"
-      },
-      "status": "GRADED",
-      "result": "LOSS",
-      "final_score": {
-        "away": 53,
-        "home": 52,
-        "display": "53 - 52",
-        "winner_side": "away",
-        "winner_name": "Incarnate Word Cardinals"
-      },
-      "verdict_header": {
-        "picked_side": "home",
-        "picked_team_name": "McNeese Cowgirls",
-        "opponent_team_name": "Incarnate Word Cardinals",
-        "confidence_pct": 53,
-        "confidence_tier": "LEAN",
-        "fair_pick_prob_pct": null,
-        "closing_fair_pick_pct": null,
-        "clv_pct": null,
-        "edge_pct": null,
-        "ev_pct": 0.0,
-        "picked_ml": null,
-        "picked_ml_display": "N/A",
-        "closing_ml": null,
-        "closing_ml_display": "N/A",
-        "spread": "PK",
-        "over_under": null,
-        "quarter_kelly_units": 0.0,
-        "is_underdog_pick": false,
-        "dog_gate_triggered": false,
-        "engine_version": "aligniq-v2.0",
-        "weights_at_pick": {
-          "gem": 10.0,
-          "h2h": 60.0,
-          "ros": 30.0
-        },
-        "locked_at": "2026-12-02T07:04:15Z"
-      },
-      "charts": {
-        "pillar_attribution": {
-          "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
-          ],
-          "away_label": "Incarnate Word",
-          "home_label": "McNeese",
-          "away_weighted": [
-            1.53,
-            28.84,
-            12.06
-          ],
-          "home_weighted": [
-            1.53,
-            31.16,
-            15.84
-          ],
-          "away_normalized": [
-            15.3,
-            48.1,
-            40.2
-          ],
-          "home_normalized": [
-            15.3,
-            51.9,
-            52.8
-          ]
-        },
-        "probability_comparison": {
-          "picked_team": "McNeese Cowgirls",
-          "model_confidence_pct": 53,
-          "no_vig_market_pct": null,
-          "closing_market_pct": null,
-          "book_implied_pct": null,
-          "edge_pct": null,
-          "ev_pct": 0.0,
-          "clv_pct": null
-        }
-      },
-      "pillar_leans": {
-        "gem": "even",
-        "h2h": "home",
-        "ros": "home"
-      },
-      "context_flags": {
-        "away_record": "3-5",
-        "home_record": "3-6",
-        "away_split": "Away 1-4",
-        "home_split": "Home 3-1",
-        "away_b2b": false,
-        "home_b2b": false,
-        "away_l5_pct": null,
-        "home_l5_pct": null,
-        "away_injury_out": 0,
-        "home_injury_out": 0,
-        "odds_source": "Form-Derived Baseline",
-        "vig_pct": 0.0
-      },
-      "boxscore": {
-        "available": true,
-        "team_stats": [
-          {
-            "label": "Field Goal %",
-            "away": "35",
-            "home": "36"
-          },
-          {
-            "label": "Three Point %",
-            "away": "7",
-            "home": "14"
-          },
-          {
-            "label": "Free Throw %",
-            "away": "80",
-            "home": "75"
-          },
-          {
-            "label": "Rebounds",
-            "away": "39",
-            "home": "34"
-          },
-          {
-            "label": "Offensive Rebounds",
-            "away": "13",
-            "home": "11"
-          },
-          {
-            "label": "Defensive Rebounds",
-            "away": "26",
-            "home": "23"
-          },
-          {
-            "label": "Assists",
-            "away": "6",
-            "home": "15"
-          },
-          {
-            "label": "Turnovers",
-            "away": "11",
-            "home": "12"
-          },
-          {
-            "label": "Team Turnovers",
-            "away": "3",
-            "home": "2"
-          },
-          {
-            "label": "Total Turnovers",
-            "away": "11",
-            "home": "12"
-          }
-        ],
-        "top_performers": {
-          "away": [
-            {
-              "name": "Kayanna Cox",
-              "position": "G",
-              "category": "Points",
-              "line": "20"
-            },
-            {
-              "name": "Madison Williams",
-              "position": "G",
-              "category": "Assists",
-              "line": "2"
-            }
-          ],
-          "home": [
-            {
-              "name": "Zy Thompson",
-              "position": "F",
-              "category": "Points",
-              "line": "13"
-            },
-            {
-              "name": "Avari Berry",
-              "position": "G",
-              "category": "Assists",
-              "line": "8"
-            }
-          ]
-        },
-        "notes": ""
-      },
-      "executive_critique": {
-        "pregame_thesis": "Pre-game model projected McNeese Cowgirls over Incarnate Word Cardinals at 53% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
-        "market_context": "Standard pre-game market baseline.",
-        "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Projection missed: Incarnate Word Cardinals prevailed (53 - 52) against the 53% model call on McNeese Cowgirls. Decisive boxscore swings: Incarnate Word won Offensive Rebounds (13 vs 11); Incarnate Word won Rebounds (39 vs 34); Incarnate Word won Defensive Rebounds (26 vs 23).",
-        "decisive_boxscore_drivers": [
-          "Incarnate Word won Offensive Rebounds (13 vs 11)",
-          "Incarnate Word won Rebounds (39 vs 34)",
-          "Incarnate Word won Defensive Rebounds (26 vs 23)"
-        ],
-        "quant_calibration_impact": "High-variance upset against unanimous 53% projection; adds calibration penalty to NCAAW Brier score."
-      },
-      "verified_sources": [
-        {
-          "label": "ESPN Official Gamecast",
-          "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401920171"
-        },
-        {
-          "label": "ESPN Official Boxscore",
-          "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401920171"
         }
       ]
     }
