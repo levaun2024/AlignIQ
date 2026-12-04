@@ -1,7 +1,7 @@
 {
   "schema_version": "2.1.0",
   "engine_version": "aligniq-v2.1",
-  "updated_at": "2026-12-03T07:16:05Z",
+  "updated_at": "2026-12-04T13:19:45Z",
   "weights": {
     "gem": 10,
     "h2h": 60,
@@ -9,9 +9,9 @@
   },
   "league_weights": {
     "NBA": {
-      "gem": 8,
-      "h2h": 60,
-      "ros": 32
+      "gem": 12,
+      "h2h": 58,
+      "ros": 30
     },
     "NFL": {
       "gem": 10,
@@ -100,9 +100,36 @@
     "sug-calib-NBA-2026-12",
     "sug-finops-kv-guard-2026-12",
     "sug-ui-apex-filter-2026-12",
-    "sug-algo-watch-NCAAW-2026-12"
+    "sug-algo-watch-NCAAW-2026-12",
+    "sug-algo-watch-NBA-2026-12"
   ],
   "weight_changelog": [
+    {
+      "proposal_id": "sug-algo-watch-NBA-2026-12",
+      "decision": "APPROVED",
+      "league": "NBA",
+      "previous_weights": {
+        "gem": 8,
+        "h2h": 60,
+        "ros": 32
+      },
+      "new_weights": {
+        "gem": 12,
+        "h2h": 58,
+        "ros": 30
+      },
+      "parameter_patch": {
+        "league": "NBA",
+        "weights": {
+          "gem": 12,
+          "h2h": 58,
+          "ros": 30
+        }
+      },
+      "note": "Approved as proposed by CEO.",
+      "approved_by": "levaun2024@gmail.com",
+      "applied_at": "2026-12-04T13:19:45Z"
+    },
     {
       "proposal_id": "sug-algo-watch-NCAAW-2026-12",
       "decision": "APPROVED",

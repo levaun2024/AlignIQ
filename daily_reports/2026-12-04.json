@@ -1,8 +1,8 @@
 {
   "schema_version": "2.3.0",
   "date": "2026-12-04",
-  "run_id": "run-20261204-125617-gh35",
-  "generated_at": "2026-12-04T12:56:24Z",
+  "run_id": "run-20261204-131941-gh36",
+  "generated_at": "2026-12-04T13:19:46Z",
   "signed_off_by": {
     "id": "vp_analytics",
     "name": "Elena Rostova",
@@ -87,29 +87,6 @@
   },
   "algorithm_shift_watchlist": [
     {
-      "league": "NBA",
-      "sample_games": 55,
-      "holdout_games": 20,
-      "current_weights": {
-        "gem": 8,
-        "h2h": 60,
-        "ros": 32
-      },
-      "candidate_weights": {
-        "gem": 12,
-        "h2h": 58,
-        "ros": 30
-      },
-      "baseline_brier": 0.24128,
-      "candidate_brier": 0.23936,
-      "brier_improvement": 0.00192,
-      "roi_lift_pct": -9.54,
-      "win_rate_lift_pct": -5.0,
-      "triggered_proposal": false,
-      "status": "HOLDING_CURRENT",
-      "note": "Current 8/60/32 weights held; closest shift 12/58/30 yielded holdout Brier +0.0019 & ROI -9.54%."
-    },
-    {
       "league": "NHL",
       "sample_games": 51,
       "holdout_games": 18,
@@ -154,6 +131,29 @@
       "triggered_proposal": false,
       "status": "HOLDING_CURRENT",
       "note": "Current 8/68/24 weights held; closest shift 4/62/34 yielded holdout Brier +0.0012 & ROI +0.00%."
+    },
+    {
+      "league": "NBA",
+      "sample_games": 55,
+      "holdout_games": 20,
+      "current_weights": {
+        "gem": 12,
+        "h2h": 58,
+        "ros": 30
+      },
+      "candidate_weights": {
+        "gem": 20,
+        "h2h": 48,
+        "ros": 32
+      },
+      "baseline_brier": 0.23936,
+      "candidate_brier": 0.23841,
+      "brier_improvement": 0.00095,
+      "roi_lift_pct": 0.0,
+      "win_rate_lift_pct": 0.0,
+      "triggered_proposal": false,
+      "status": "HOLDING_CURRENT",
+      "note": "Current 12/58/30 weights held; closest shift 20/48/32 yielded holdout Brier +0.0009 & ROI +0.00%."
     },
     {
       "league": "NCAAW",
@@ -273,34 +273,34 @@
   ],
   "council_suggestions": [
     {
-      "proposal_id": "sug-algo-watch-NBA-2026-12",
+      "proposal_id": "sug-algo-watch-NHL-2026-12",
       "category": "WEIGHT_TUNING",
       "lane": "Algorithm Shift",
       "execution_type": "AGENT_AUTO",
       "owner_agent": "Dr. Priya Nair (LEAD QUANT)",
       "owner": "Dr. Priya Nair (LEAD QUANT)",
-      "league": "NBA",
-      "title": "Walk-Forward Shift Option (NBA): 8/60/32 -> 12/58/30",
+      "league": "NHL",
+      "title": "Walk-Forward Shift Option (NHL): 10/55/35 -> 4/61/35",
       "current_weights": {
-        "gem": 8,
-        "h2h": 60,
-        "ros": 32
+        "gem": 10,
+        "h2h": 55,
+        "ros": 35
       },
       "proposed_weights": {
-        "gem": 12,
-        "h2h": 58,
-        "ros": 30
+        "gem": 4,
+        "h2h": 61,
+        "ros": 35
       },
       "parameter_patch": {
-        "league": "NBA",
+        "league": "NHL",
         "weights": {
-          "gem": 12,
-          "h2h": 58,
-          "ros": 30
+          "gem": 4,
+          "h2h": 61,
+          "ros": 35
         }
       },
-      "detail": "Current 8/60/32 weights held; closest shift 12/58/30 yielded holdout Brier +0.0019 & ROI -9.54%.",
-      "rationale": "Current 8/60/32 weights held; closest shift 12/58/30 yielded holdout Brier +0.0019 & ROI -9.54%.",
+      "detail": "Current 10/55/35 weights held; closest shift 4/61/35 yielded holdout Brier +0.0019 & ROI +0.00%.",
+      "rationale": "Current 10/55/35 weights held; closest shift 4/61/35 yielded holdout Brier +0.0019 & ROI +0.00%.",
       "ceo_decision": "PENDING"
     },
     {
@@ -313,21 +313,21 @@
       "league": "NBA",
       "title": "Tighten NBA Injury & L5 Form Sensitivity (56.1% WR / 41 games)",
       "current_weights": {
-        "gem": 8,
-        "h2h": 60,
-        "ros": 32
+        "gem": 12,
+        "h2h": 58,
+        "ros": 30
       },
       "proposed_weights": {
-        "gem": 6,
-        "h2h": 60,
-        "ros": 34
+        "gem": 10,
+        "h2h": 58,
+        "ros": 32
       },
       "parameter_patch": {
         "league": "NBA",
         "weights": {
-          "gem": 6,
-          "h2h": 60,
-          "ros": 34
+          "gem": 10,
+          "h2h": 58,
+          "ros": 32
         },
         "runtime_tunables": {
           "injury_out_penalty": 3.5,
@@ -335,7 +335,7 @@
           "l5_weight": 0.3
         }
       },
-      "detail": "NBA trails overall pace (Brier 0.2468, ROI +7.10%). Raises NBA Form/Rest weight to 34%, increases OUT injury deduction to 3.5 pts (cap 14.0), and sets L5 momentum weight to 30%.",
+      "detail": "NBA trails overall pace (Brier 0.2468, ROI +7.10%). Raises NBA Form/Rest weight to 32%, increases OUT injury deduction to 3.5 pts (cap 14.0), and sets L5 momentum weight to 30%.",
       "rationale": "Targets NBA parity variance by weighting confirmed scratches and L5 momentum higher.",
       "ceo_decision": "APPROVED"
     },
@@ -398,16 +398,16 @@
       "name": "You",
       "badge": "CEO · GATE",
       "status": "ACTION_REQUIRED",
-      "summary": "1 pending · 7 archived decision(s).",
-      "work_done": "Reconciled CEO Gate queue (`owner_approvals.json`): 1 active proposal(s) ready to Approve/Modify/Decline and 7 archived for research."
+      "summary": "1 pending · 8 archived decision(s).",
+      "work_done": "Reconciled CEO Gate queue (`owner_approvals.json`): 1 active proposal(s) ready to Approve/Modify/Decline and 8 archived for research."
     },
     {
       "id": "chief_of_staff",
       "name": "Marcus Vance",
       "badge": "CHIEF OF STAFF",
       "status": "PASS",
-      "summary": "Orchestrated DAG run run-20261204-125617-gh35 across all 12 council roles.",
-      "work_done": "Executed deterministic 12-agent pipeline run `run-20261204-125617-gh35`, validated typed handoffs, and synced durable council state."
+      "summary": "Orchestrated DAG run run-20261204-131941-gh36 across all 12 council roles.",
+      "work_done": "Executed deterministic 12-agent pipeline run `run-20261204-131941-gh36`, validated typed handoffs, and synced durable council state."
     },
     {
       "id": "vp_analytics",
@@ -486,8 +486,8 @@
       "name": "Sam Reyes",
       "badge": "DATA WORKER",
       "status": "PASS",
-      "summary": "Locked 0 today / 0 tomorrow; graded 1.",
-      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL): locked 0 today and 0 tomorrow; graded 1 completed matchup(s)."
+      "summary": "Locked 0 today / 0 tomorrow; graded 0.",
+      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL): locked 0 today and 0 tomorrow; graded 0 completed matchup(s)."
     }
   ],
   "live_60d": {
@@ -634,6 +634,7 @@
   "highlights": [
     "Live pre-game archive: 390-192-6 (67.01% win rate, Brier 0.2124, Flat ROI +23.62%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%).",
     "500+ Game Historical Backtest: 554 matches tested (367-187-6, 66.25% win rate, Brier 0.2129, Flat ROI +26.47%, 1/4 Kelly ROI +46.51%) at 0 Odds API credits.",
+    "Applied 1 CEO-approved/modified update(s) to algo_config.json.",
     "Walk-forward audit scanned 8 league(s); current weights held strong with 0 forced shifts."
   ],
   "council_statuses": [
@@ -642,14 +643,14 @@
       "name": "You",
       "badge": "CEO · GATE",
       "status": "ACTION_REQUIRED",
-      "summary": "1 pending · 7 archived decision(s)."
+      "summary": "1 pending · 8 archived decision(s)."
     },
     {
       "id": "chief_of_staff",
       "name": "Marcus Vance",
       "badge": "CHIEF OF STAFF",
       "status": "PASS",
-      "summary": "Orchestrated DAG run run-20261204-125617-gh35 across all 12 council roles."
+      "summary": "Orchestrated DAG run run-20261204-131941-gh36 across all 12 council roles."
     },
     {
       "id": "vp_analytics",
@@ -719,7 +720,7 @@
       "name": "Sam Reyes",
       "badge": "DATA WORKER",
       "status": "PASS",
-      "summary": "Locked 0 today / 0 tomorrow; graded 1."
+      "summary": "Locked 0 today / 0 tomorrow; graded 0."
     }
   ],
   "graded_today": [],
