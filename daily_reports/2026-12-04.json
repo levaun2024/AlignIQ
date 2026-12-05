@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.3.0",
+  "schema_version": "2.4.0",
   "date": "2026-12-04",
   "run_id": "run-20261204-205047-gh37",
   "generated_at": "2026-12-04T20:50:54Z",
@@ -27,25 +27,25 @@
     "pending_locked": 0,
     "win_rate_pct": 69.6,
     "flat_roi_pct": 27.61,
-    "quarter_kelly_roi_pct": null,
+    "quarter_kelly_roi_pct": 49.26,
     "avg_clv_pct": null,
     "factor_attribution": {
       "h2h": {
-        "label": "Market Odds & Consensus (H2H)",
+        "label": "Market Odds & Consensus",
         "wins": 30,
         "losses": 13,
         "games": 43,
         "accuracy_pct": 69.8
       },
       "ros": {
-        "label": "Form, Rest & Injuries (ROS)",
+        "label": "Form, Rest & Injuries",
         "wins": 32,
         "losses": 13,
         "games": 45,
         "accuracy_pct": 71.1
       },
       "gem": {
-        "label": "Pattern Signals (4-Cipher)",
+        "label": "Pattern Signals (Alt Lab)",
         "wins": 12,
         "losses": 10,
         "games": 22,
@@ -1750,6 +1750,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -1760,31 +1761,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Kraken",
           "home_label": "Ducks",
           "away_weighted": [
-            1.53,
             29.62,
-            13.59
+            13.59,
+            1.53
           ],
           "home_weighted": [
-            3.4,
             30.38,
-            15.18
+            15.18,
+            3.4
           ],
           "away_normalized": [
-            15.3,
             49.4,
-            45.3
+            45.3,
+            15.3
           ],
           "home_normalized": [
-            34.0,
             50.6,
-            50.6
+            50.6,
+            34.0
           ]
         },
         "probability_comparison": {
@@ -1904,7 +1905,7 @@
         "notes": ""
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Anaheim Ducks over Seattle Kraken at 52% confidence (LEAN tier); backed by Form, Rest & Injuries (30.0% wt), Pattern Signals (10.0% wt).",
+        "pregame_thesis": "Pre-game model projected Anaheim Ducks over Seattle Kraken at 52% confidence (LEAN tier); backed by Form, Rest & Injuries (30% wt), Pattern Signals (10% wt).",
         "market_context": "Seattle Kraken on a back-to-back.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Anaheim Ducks won (4 - 7). Decisive boxscore swings: Ducks won Power Play Goals (2 vs 0); Ducks won Power Play Percentage (66.7 vs 0.0); Ducks won Shots (27 vs 16).",
@@ -1913,15 +1914,15 @@
           "Ducks won Power Play Percentage (66.7 vs 0.0)",
           "Ducks won Shots (27 vs 16)"
         ],
-        "quant_calibration_impact": "Winning pillars (Form, Rest & Injuries (30.0% wt), Pattern Signals (10.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Form, Rest & Injuries (30% wt), Pattern Signals (10% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/nhl/game/_/gameId/401892858"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/nhl/boxscore/_/gameId/401892858"
         }
       ]
@@ -1981,6 +1982,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -1991,31 +1993,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Hawai'i",
           "home_label": "LMU",
           "away_weighted": [
-            1.53,
             28.16,
-            13.05
+            13.05,
+            1.53
           ],
           "home_weighted": [
-            3.4,
             31.84,
-            18.36
+            18.36,
+            3.4
           ],
           "away_normalized": [
-            15.3,
             46.9,
-            43.5
+            43.5,
+            15.3
           ],
           "home_normalized": [
-            34.0,
             53.1,
-            61.2
+            61.2,
+            34.0
           ]
         },
         "probability_comparison": {
@@ -2141,7 +2143,7 @@
         "notes": ""
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Loyola Marymount Lions over Hawai'i Rainbow Warriors at 55% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt), Pattern Signals (10.0% wt).",
+        "pregame_thesis": "Pre-game model projected Loyola Marymount Lions over Hawai'i Rainbow Warriors at 55% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt), Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Projection missed: Hawai'i Rainbow Warriors prevailed (61 - 56) against the 55% model call on Loyola Marymount Lions. Decisive boxscore swings: Hawai'i won Offensive Rebounds (8 vs 5); Hawai'i won Turnovers (7 vs 11); Hawai'i won Total Turnovers (7 vs 11).",
@@ -2154,11 +2156,11 @@
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917557"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401917557"
         }
       ]
@@ -2218,6 +2220,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -2228,31 +2231,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Spurs",
           "home_label": "Mavericks",
           "away_weighted": [
-            4.51,
             43.58,
-            20.31
+            20.31,
+            4.51
           ],
           "home_weighted": [
-            1.53,
             16.42,
-            17.85
+            17.85,
+            1.53
           ],
           "away_normalized": [
-            45.1,
             72.6,
-            67.7
+            67.7,
+            45.1
           ],
           "home_normalized": [
-            15.3,
             27.4,
-            59.5
+            59.5,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -2372,7 +2375,7 @@
         "notes": ""
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected San Antonio Spurs over Dallas Mavericks at 66% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt), Pattern Signals (10.0% wt).",
+        "pregame_thesis": "Pre-game model projected San Antonio Spurs over Dallas Mavericks at 66% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt), Pattern Signals (10% wt).",
         "market_context": "No-Vig market consensus priced San Antonio Spurs at 72.6%. locked ML -310. model edge -6.6%. estimated EV -12.7%.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: San Antonio Spurs won (129 - 122). Decisive boxscore swings: Spurs won Team Turnovers (0 vs 1); Spurs won Total Turnovers (7 vs 10); Spurs won Turnovers (7 vs 9).",
@@ -2381,15 +2384,15 @@
           "Spurs won Total Turnovers (7 vs 10)",
           "Spurs won Turnovers (7 vs 9)"
         ],
-        "quant_calibration_impact": "Unanimous 3-pillar alignment converted cleanly; reinforces current league weight balance."
+        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/nba/game/_/gameId/401909451"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/nba/boxscore/_/gameId/401909451"
         }
       ]
@@ -2449,6 +2452,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -2459,31 +2463,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Sabres",
           "home_label": "Canucks",
           "away_weighted": [
-            3.4,
             34.75,
-            13.77
+            13.77,
+            3.4
           ],
           "home_weighted": [
-            2.38,
             25.25,
-            11.16
+            11.16,
+            2.38
           ],
           "away_normalized": [
-            34.0,
             57.9,
-            45.9
+            45.9,
+            34.0
           ],
           "home_normalized": [
-            23.8,
             42.1,
-            37.2
+            37.2,
+            23.8
           ]
         },
         "probability_comparison": {
@@ -2591,7 +2595,7 @@
         "notes": "Zach Benson has 2 goals and 2 assists in the Sabres' 6-4 victory over the Canucks"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Buffalo Sabres over Vancouver Canucks at 57% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt), Pattern Signals (10.0% wt).",
+        "pregame_thesis": "Pre-game model projected Buffalo Sabres over Vancouver Canucks at 57% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt), Pattern Signals (10% wt).",
         "market_context": "Buffalo Sabres on a back-to-back.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Buffalo Sabres won (6 - 4). Decisive boxscore swings: Sabres won Blocked Shots (13 vs 4); Sabres won Power Play Percentage (100.0 vs 50.0); Sabres won Takeaways (8 vs 5).",
@@ -2600,15 +2604,15 @@
           "Sabres won Power Play Percentage (100.0 vs 50.0)",
           "Sabres won Takeaways (8 vs 5)"
         ],
-        "quant_calibration_impact": "Unanimous 3-pillar alignment converted cleanly; reinforces current league weight balance."
+        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/nhl/game/_/gameId/401892857"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/nhl/boxscore/_/gameId/401892857"
         }
       ]
@@ -2668,6 +2672,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -2678,31 +2683,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "N Dakota St",
           "home_label": "New Mexico",
           "away_weighted": [
-            3.4,
             17.44,
-            21.09
+            21.09,
+            3.4
           ],
           "home_weighted": [
-            1.53,
             44.36,
-            21.99
+            21.99,
+            1.53
           ],
           "away_normalized": [
-            34.0,
             29.1,
-            70.3
+            70.3,
+            34.0
           ],
           "home_normalized": [
-            15.3,
             73.9,
-            73.3
+            73.3,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -2834,7 +2839,7 @@
         "notes": "New Mexico wins Mountain West Conference championship 30-27 after NDSU misses late field goal"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected New Mexico Lobos over North Dakota State Bison at 63% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
+        "pregame_thesis": "Pre-game model projected New Mexico Lobos over North Dakota State Bison at 63% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt); while absorbing dissent from Pattern Signals (10% wt).",
         "market_context": "No-Vig market consensus priced New Mexico Lobos at 71.0%. locked ML -285. model edge -8.0%. estimated EV -14.9%.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: New Mexico Lobos won (27 - 30). Decisive boxscore swings: New Mexico won 3rd down efficiency (3-17 vs 1-15); New Mexico won Comp/Att (24/45 vs 16/36); New Mexico won Passing (240 vs 214).",
@@ -2843,15 +2848,15 @@
           "New Mexico won Comp/Att (24/45 vs 16/36)",
           "New Mexico won Passing (240 vs 214)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/college-football/game/_/gameId/401874049"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/college-football/boxscore/_/gameId/401874049"
         }
       ]
@@ -2911,6 +2916,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -2921,31 +2927,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Boise St",
           "home_label": "San Francisco",
           "away_weighted": [
-            1.53,
             21.19,
-            17.49
+            17.49,
+            1.53
           ],
           "home_weighted": [
-            1.53,
             38.81,
-            23.49
+            23.49,
+            1.53
           ],
           "away_normalized": [
-            15.3,
             35.3,
-            58.3
+            58.3,
+            15.3
           ],
           "home_normalized": [
-            15.3,
             64.7,
-            78.3
+            78.3,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -3071,7 +3077,7 @@
         "notes": ""
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected San Francisco Dons over Boise State Broncos at 62% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected San Francisco Dons over Boise State Broncos at 62% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: San Francisco Dons won (81 - 86). Decisive boxscore swings: San Francisco won Assists (20 vs 12); San Francisco won Offensive Rebounds (10 vs 8); San Francisco won Turnovers (17 vs 20).",
@@ -3080,15 +3086,15 @@
           "San Francisco won Offensive Rebounds (10 vs 8)",
           "San Francisco won Turnovers (17 vs 20)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401917739"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401917739"
         }
       ]
@@ -3148,6 +3154,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -3158,31 +3165,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Yale",
           "home_label": "Gonzaga",
           "away_weighted": [
-            1.53,
             33.58,
-            19.47
+            19.47,
+            1.53
           ],
           "home_weighted": [
-            3.4,
             26.42,
-            18.36
+            18.36,
+            3.4
           ],
           "away_normalized": [
-            15.3,
             56.0,
-            64.9
+            64.9,
+            15.3
           ],
           "home_normalized": [
-            34.0,
             44.0,
-            61.2
+            61.2,
+            34.0
           ]
         },
         "probability_comparison": {
@@ -3308,7 +3315,7 @@
         "notes": ""
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Yale Bulldogs over Gonzaga Bulldogs at 53% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
+        "pregame_thesis": "Pre-game model projected Yale Bulldogs over Gonzaga Bulldogs at 53% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt); while absorbing dissent from Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Projection missed: Gonzaga Bulldogs prevailed (45 - 87) against the 53% model call on Yale Bulldogs. Decisive boxscore swings: Gonzaga won Three Point % (44 vs 7); Gonzaga won Assists (18 vs 8); Gonzaga won Turnovers (11 vs 19).",
@@ -3317,15 +3324,15 @@
           "Gonzaga won Assists (18 vs 8)",
           "Gonzaga won Turnovers (11 vs 19)"
         ],
-        "quant_calibration_impact": "Dissenting pillar(s) (Pattern Signals (10.0% wt)) correctly flagged the upset risk; Dr. Priya Nair logged this game into the 60-day factor attribution ledger."
+        "quant_calibration_impact": "Dissenting pillar(s) (Pattern Signals (10% wt)) flagged the upset risk; Dr. Priya Nair logged this game into the 60-day factor attribution ledger."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401917189"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401917189"
         }
       ]
@@ -3385,6 +3392,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -3395,31 +3403,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Florida A&M",
           "home_label": "Norfolk St",
           "away_weighted": [
-            1.53,
             22.5,
-            6.6
+            6.6,
+            1.53
           ],
           "home_weighted": [
-            1.53,
             37.5,
-            12.81
+            12.81,
+            1.53
           ],
           "away_normalized": [
-            15.3,
             37.5,
-            22.0
+            22.0,
+            15.3
           ],
           "home_normalized": [
-            15.3,
             62.5,
-            42.7
+            42.7,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -3539,7 +3547,7 @@
         "notes": "Norfolk State wins 70-59 over Florida A&M"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Norfolk State Spartans over Florida A&M Rattlers at 61% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected Norfolk State Spartans over Florida A&M Rattlers at 61% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Norfolk State Spartans won (59 - 70). Decisive boxscore swings: Norfolk St won Free Throw % (85 vs 48); Norfolk St won Turnovers (12 vs 18); Norfolk St won Total Turnovers (12 vs 18).",
@@ -3548,15 +3556,15 @@
           "Norfolk St won Turnovers (12 vs 18)",
           "Norfolk St won Total Turnovers (12 vs 18)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925899"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401925899"
         }
       ]
@@ -3616,6 +3624,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -3626,31 +3635,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Blackhawks",
           "home_label": "Blues",
           "away_weighted": [
-            1.53,
             25.4,
-            12.0
+            12.0,
+            1.53
           ],
           "home_weighted": [
-            1.53,
             34.6,
-            17.61
+            17.61,
+            1.53
           ],
           "away_normalized": [
-            15.3,
             42.3,
-            40.0
+            40.0,
+            15.3
           ],
           "home_normalized": [
-            15.3,
             57.7,
-            58.7
+            58.7,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -3757,7 +3766,7 @@
         "notes": "Snuggerud, Hofer spark the Blues in a 3-0 win over the Blackhawks"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected St. Louis Blues over Chicago Blackhawks at 57% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected St. Louis Blues over Chicago Blackhawks at 57% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Chicago Blackhawks on a back-to-back.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: St. Louis Blues won (0 - 3). Decisive boxscore swings: Blues won Power Play Goals (1 vs 0); Blues won Power Play Percentage (50.0 vs 0.0); Blues won Power Play Opportunities (2 vs 1).",
@@ -3766,15 +3775,15 @@
           "Blues won Power Play Percentage (50.0 vs 0.0)",
           "Blues won Power Play Opportunities (2 vs 1)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/nhl/game/_/gameId/401892856"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/nhl/boxscore/_/gameId/401892856"
         }
       ]
@@ -3834,6 +3843,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -3844,31 +3854,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Texas Tech",
           "home_label": "Utah",
           "away_weighted": [
-            3.4,
             26.93,
-            22.56
+            22.56,
+            3.4
           ],
           "home_weighted": [
-            1.53,
             33.08,
-            24.9
+            24.9,
+            1.53
           ],
           "away_normalized": [
-            34.0,
             44.9,
-            75.2
+            75.2,
+            34.0
           ],
           "home_normalized": [
-            15.3,
             55.1,
-            83.0
+            83.0,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -4000,7 +4010,7 @@
         "notes": "Utah, Devon Dampier rally for 34-33 win over Texas Tech on TD with 2 seconds left for Big 12 title"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Utah Utes over Texas Tech Red Raiders at 53% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
+        "pregame_thesis": "Pre-game model projected Utah Utes over Texas Tech Red Raiders at 53% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt); while absorbing dissent from Pattern Signals (10% wt).",
         "market_context": "No-Vig market consensus priced Utah Utes at 55.1%. locked ML -135. model edge -2.1%. estimated EV -7.7%.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Utah Utes won (33 - 34). Decisive boxscore swings: Utah won Passing (401 vs 206); Utah won 1st Downs (28 vs 17); Utah won Yards per pass (10.0 vs 6.2).",
@@ -4009,15 +4019,15 @@
           "Utah won 1st Downs (28 vs 17)",
           "Utah won Yards per pass (10.0 vs 6.2)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/college-football/game/_/gameId/401869533"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/college-football/boxscore/_/gameId/401869533"
         }
       ]
@@ -4077,6 +4087,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -4087,31 +4098,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "San Diego St",
           "home_label": "Boise St",
           "away_weighted": [
-            1.53,
             8.85,
-            15.3
+            15.3,
+            1.53
           ],
           "home_weighted": [
-            1.53,
             51.15,
-            21.99
+            21.99,
+            1.53
           ],
           "away_normalized": [
-            15.3,
             14.8,
-            51.0
+            51.0,
+            15.3
           ],
           "home_normalized": [
-            15.3,
             85.3,
-            73.3
+            73.3,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -4243,7 +4254,7 @@
         "notes": "No. 23 Boise State beats San Diego State 28-17 in Pac-12 title game to likely wrap up playoff spot"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Boise State Broncos over San Diego State Aztecs at 74% confidence (HIGH tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected Boise State Broncos over San Diego State Aztecs at 74% confidence (HIGH tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "No-Vig market consensus priced Boise State Broncos at 85.3%. locked ML -800. model edge -11.3%. estimated EV -16.8%.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Boise State Broncos won (17 - 28). Decisive boxscore swings: Boise St won 3rd down efficiency (8-14 vs 4-13); Boise St won 1st Downs (25 vs 15); Boise St won Possession (36:48 vs 23:12).",
@@ -4252,15 +4263,15 @@
           "Boise St won 1st Downs (25 vs 15)",
           "Boise St won Possession (36:48 vs 23:12)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/college-football/game/_/gameId/401869542"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/college-football/boxscore/_/gameId/401869542"
         }
       ]
@@ -4320,6 +4331,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -4330,31 +4342,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Augustana (IL)",
           "home_label": "Loyola Chicago",
           "away_weighted": [
-            3.4,
             27.75,
-            15.3
+            15.3,
+            3.4
           ],
           "home_weighted": [
-            1.53,
             32.25,
-            17.22
+            17.22,
+            1.53
           ],
           "away_normalized": [
-            34.0,
             46.3,
-            51.0
+            51.0,
+            34.0
           ],
           "home_normalized": [
-            15.3,
             53.8,
-            57.4
+            57.4,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -4480,7 +4492,7 @@
         "notes": ""
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Loyola Chicago Ramblers over Augustana (IL) Vikings at 52% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
+        "pregame_thesis": "Pre-game model projected Loyola Chicago Ramblers over Augustana (IL) Vikings at 52% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt); while absorbing dissent from Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Loyola Chicago Ramblers won (46 - 86). Decisive boxscore swings: Loyola Chicago won Assists (21 vs 11); Loyola Chicago won Turnovers (14 vs 26); Loyola Chicago won Total Turnovers (14 vs 26).",
@@ -4489,15 +4501,15 @@
           "Loyola Chicago won Turnovers (14 vs 26)",
           "Loyola Chicago won Total Turnovers (14 vs 26)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401927393"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401927393"
         }
       ]
@@ -4557,6 +4569,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": true,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -4567,31 +4580,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Wartburg",
           "home_label": "Northern Iowa",
           "away_weighted": [
-            2.38,
             30.38,
-            15.3
+            15.3,
+            2.38
           ],
           "home_weighted": [
-            1.53,
             29.62,
-            18.12
+            18.12,
+            1.53
           ],
           "away_normalized": [
-            23.8,
             50.6,
-            51.0
+            51.0,
+            23.8
           ],
           "home_normalized": [
-            15.3,
             49.4,
-            60.4
+            60.4,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -4723,7 +4736,7 @@
         "notes": "Uelmen scores 17, Northern Iowa downs Wartburg 82-62"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Wartburg Knights over Northern Iowa Panthers at 50% confidence (LEAN tier); backed by Pattern Signals (10.0% wt); while absorbing dissent from Form, Rest & Injuries (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected Wartburg Knights over Northern Iowa Panthers at 50% confidence (LEAN tier); backed by Pattern Signals (10% wt); while absorbing dissent from Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Underdog blocked: lacked dual-pillar agreement, >=22 form gap, or >=3% sharp steam.",
         "outcome_analysis": "Projection missed: Northern Iowa Panthers prevailed (62 - 82) against the 50% model call on Wartburg Knights. Decisive boxscore swings: Northern Iowa won Offensive Rebounds (19 vs 9); Northern Iowa won Rebounds (46 vs 27); Northern Iowa won Defensive Rebounds (27 vs 18).",
@@ -4736,11 +4749,11 @@
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401927390"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401927390"
         }
       ]
@@ -4800,6 +4813,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -4810,31 +4824,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Bradley",
           "home_label": "North Texas",
           "away_weighted": [
-            3.4,
             23.0,
-            11.64
+            11.64,
+            3.4
           ],
           "home_weighted": [
-            3.4,
             37.0,
-            19.14
+            19.14,
+            3.4
           ],
           "away_normalized": [
-            34.0,
             38.3,
-            38.8
+            38.8,
+            34.0
           ],
           "home_normalized": [
-            34.0,
             61.7,
-            63.8
+            63.8,
+            34.0
           ]
         },
         "probability_comparison": {
@@ -4960,7 +4974,7 @@
         "notes": ""
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected North Texas Mean Green over Bradley Braves at 61% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected North Texas Mean Green over Bradley Braves at 61% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: North Texas Mean Green won (49 - 76). Decisive boxscore swings: North Texas won Team Turnovers (0 vs 1); North Texas won Turnovers (8 vs 17); North Texas won Total Turnovers (8 vs 17).",
@@ -4969,15 +4983,15 @@
           "North Texas won Turnovers (8 vs 17)",
           "North Texas won Total Turnovers (8 vs 17)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925832"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401925832"
         }
       ]
@@ -5037,6 +5051,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -5047,31 +5062,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Sam Houston",
           "home_label": "Rice",
           "away_weighted": [
-            1.53,
             23.38,
-            13.47
+            13.47,
+            1.53
           ],
           "home_weighted": [
-            1.53,
             36.62,
-            19.11
+            19.11,
+            1.53
           ],
           "away_normalized": [
-            15.3,
             39.0,
-            44.9
+            44.9,
+            15.3
           ],
           "home_normalized": [
-            15.3,
             61.0,
-            63.7
+            63.7,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -5203,7 +5218,7 @@
         "notes": ""
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Rice Owls over Sam Houston Bearkats at 59% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected Rice Owls over Sam Houston Bearkats at 59% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Rice Owls won (71 - 79). Decisive boxscore swings: Rice won Team Turnovers (1 vs 2); Rice won Defensive Rebounds (29 vs 22); Rice won Assists (19 vs 15).",
@@ -5212,15 +5227,15 @@
           "Rice won Defensive Rebounds (29 vs 22)",
           "Rice won Assists (19 vs 15)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921099"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401921099"
         }
       ]
@@ -5280,6 +5295,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -5290,31 +5306,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Schreiner",
           "home_label": "Tarleton St",
           "away_weighted": [
-            3.4,
             27.75,
-            15.3
+            15.3,
+            3.4
           ],
           "home_weighted": [
-            3.4,
             32.25,
-            17.73
+            17.73,
+            3.4
           ],
           "away_normalized": [
-            34.0,
             46.3,
-            51.0
+            51.0,
+            34.0
           ],
           "home_normalized": [
-            34.0,
             53.8,
-            59.1
+            59.1,
+            34.0
           ]
         },
         "probability_comparison": {
@@ -5440,7 +5456,7 @@
         "notes": ""
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Tarleton State Texans over Schreiner Mountaineers at 53% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected Tarleton State Texans over Schreiner Mountaineers at 53% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Tarleton State Texans won (24 - 98). Decisive boxscore swings: Tarleton St won Field Goal % (56 vs 16); Tarleton St won Turnovers (13 vs 37); Tarleton St won Total Turnovers (13 vs 37).",
@@ -5449,15 +5465,15 @@
           "Tarleton St won Turnovers (13 vs 37)",
           "Tarleton St won Total Turnovers (13 vs 37)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401918438"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401918438"
         }
       ]
@@ -5517,6 +5533,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -5527,31 +5544,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "SF Austin",
           "home_label": "Omaha",
           "away_weighted": [
-            1.53,
             29.21,
-            12.27
+            12.27,
+            1.53
           ],
           "home_weighted": [
-            1.53,
             30.79,
-            17.1
+            17.1,
+            1.53
           ],
           "away_normalized": [
-            15.3,
             48.7,
-            40.9
+            40.9,
+            15.3
           ],
           "home_normalized": [
-            15.3,
             51.3,
-            57.0
+            57.0,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -5677,7 +5694,7 @@
         "notes": ""
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Omaha Mavericks over Stephen F. Austin Ladyjacks at 53% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected Omaha Mavericks over Stephen F. Austin Ladyjacks at 53% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Projection missed: Stephen F. Austin Ladyjacks prevailed (79 - 74) against the 53% model call on Omaha Mavericks. Decisive boxscore swings: SF Austin won Offensive Rebounds (22 vs 9); SF Austin won Free Throw % (64 vs 44); SF Austin won Rebounds (58 vs 43).",
@@ -5690,11 +5707,11 @@
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401918788"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401918788"
         }
       ]
@@ -5754,6 +5771,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -5764,31 +5782,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "76ers",
           "home_label": "Hawks",
           "away_weighted": [
-            3.4,
             31.95,
-            20.31
+            20.31,
+            3.4
           ],
           "home_weighted": [
-            1.53,
             29.85,
-            17.88
+            17.88,
+            1.53
           ],
           "away_normalized": [
-            34.0,
             53.3,
-            67.7
+            67.7,
+            34.0
           ],
           "home_normalized": [
-            15.3,
             49.8,
-            59.6
+            59.6,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -5914,7 +5932,7 @@
         "notes": "Wiggins scores 18 in fourth quarter, spoils LeBron's 28 as Hawks beat 76ers 107-98 in NBA Cup"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Philadelphia 76ers over Atlanta Hawks at 53% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt), Pattern Signals (10.0% wt).",
+        "pregame_thesis": "Pre-game model projected Philadelphia 76ers over Atlanta Hawks at 53% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt), Pattern Signals (10% wt).",
         "market_context": "No-Vig market consensus priced Philadelphia 76ers at 53.3%. locked ML -125. model edge -0.3%. estimated EV -4.6%.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Projection missed: Atlanta Hawks prevailed (98 - 107) against the 53% model call on Philadelphia 76ers. Decisive boxscore swings: Hawks won Team Turnovers (0 vs 2); Hawks won Defensive Rebounds (39 vs 25); Hawks won Rebounds (49 vs 32).",
@@ -5927,11 +5945,11 @@
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/nba/game/_/gameId/401909450"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/nba/boxscore/_/gameId/401909450"
         }
       ]
@@ -5991,6 +6009,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -6001,31 +6020,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Sharks",
           "home_label": "Islanders",
           "away_weighted": [
-            3.57,
             24.05,
-            11.79
+            11.79,
+            3.57
           ],
           "home_weighted": [
-            1.53,
             35.95,
-            15.09
+            15.09,
+            1.53
           ],
           "away_normalized": [
-            35.7,
             40.1,
-            39.3
+            39.3,
+            35.7
           ],
           "home_normalized": [
-            15.3,
             59.9,
-            50.3
+            50.3,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -6139,7 +6158,7 @@
         "notes": "Marchment scores twice to help the Sharks beat the Islanders 3-2"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected New York Islanders over San Jose Sharks at 57% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
+        "pregame_thesis": "Pre-game model projected New York Islanders over San Jose Sharks at 57% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt); while absorbing dissent from Pattern Signals (10% wt).",
         "market_context": "New York Islanders on a back-to-back. San Jose Sharks on a back-to-back.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Projection missed: San Jose Sharks prevailed (3 - 2) against the 57% model call on New York Islanders. Decisive boxscore swings: Sharks won Blocked Shots (22 vs 6); Sharks won Hits (30 vs 12); Sharks won Power Play Percentage (50.0 vs 25.0).",
@@ -6148,15 +6167,15 @@
           "Sharks won Hits (30 vs 12)",
           "Sharks won Power Play Percentage (50.0 vs 25.0)"
         ],
-        "quant_calibration_impact": "Dissenting pillar(s) (Pattern Signals (10.0% wt)) correctly flagged the upset risk; Dr. Priya Nair logged this game into the 60-day factor attribution ledger."
+        "quant_calibration_impact": "Dissenting pillar(s) (Pattern Signals (10% wt)) flagged the upset risk; Dr. Priya Nair logged this game into the 60-day factor attribution ledger."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/nhl/game/_/gameId/401892855"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/nhl/boxscore/_/gameId/401892855"
         }
       ]
@@ -6216,6 +6235,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -6226,31 +6246,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Louisiana Tech",
           "home_label": "GA Southern",
           "away_weighted": [
-            3.57,
             24.4,
-            19.65
+            19.65,
+            3.57
           ],
           "home_weighted": [
-            1.53,
             35.6,
-            19.11
+            19.11,
+            1.53
           ],
           "away_normalized": [
-            35.7,
             40.7,
-            65.5
+            65.5,
+            35.7
           ],
           "home_normalized": [
-            15.3,
             59.3,
-            63.7
+            63.7,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -6382,7 +6402,7 @@
         "notes": "Georgia Southern beats La Tech 41-17 in 2nd second meeting in 6 days to claim Sun Belt championship"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Georgia Southern Eagles over Louisiana Tech Bulldogs at 54% confidence (LEAN tier); backed by Market Odds (60.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
+        "pregame_thesis": "Pre-game model projected Georgia Southern Eagles over Louisiana Tech Bulldogs at 54% confidence (LEAN tier); backed by Market Odds (60% wt); while absorbing dissent from Pattern Signals (10% wt).",
         "market_context": "No-Vig market consensus priced Georgia Southern Eagles at 59.3%. locked ML -162. model edge -5.3%. estimated EV -12.7%.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Georgia Southern Eagles won (17 - 41). Decisive boxscore swings: GA Southern won 4th down efficiency (1-1 vs 0-3); GA Southern won Rushing (180 vs 88); GA Southern won Turnovers (1 vs 2).",
@@ -6391,15 +6411,15 @@
           "GA Southern won Rushing (180 vs 88)",
           "GA Southern won Turnovers (1 vs 2)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/college-football/game/_/gameId/401869546"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/college-football/boxscore/_/gameId/401869546"
         }
       ]
@@ -6459,6 +6479,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -6469,31 +6490,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "UConn",
           "home_label": "Illinois",
           "away_weighted": [
-            1.53,
             23.53,
-            14.67
+            14.67,
+            1.53
           ],
           "home_weighted": [
-            3.4,
             36.47,
-            23.49
+            23.49,
+            3.4
           ],
           "away_normalized": [
-            15.3,
             39.2,
-            48.9
+            48.9,
+            15.3
           ],
           "home_normalized": [
-            34.0,
             60.8,
-            78.3
+            78.3,
+            34.0
           ]
         },
         "probability_comparison": {
@@ -6619,7 +6640,7 @@
         "notes": "Stojakovic and Vaaks help No. 4 Illinois pound No. 16 UConn 90-68"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Illinois Fighting Illini over UConn Huskies at 62% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt), Pattern Signals (10.0% wt).",
+        "pregame_thesis": "Pre-game model projected Illinois Fighting Illini over UConn Huskies at 62% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt), Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Illinois Fighting Illini won (68 - 90). Decisive boxscore swings: Illinois won Team Turnovers (0 vs 1); Illinois won Three Point % (46 vs 13); Illinois won Turnovers (9 vs 15).",
@@ -6628,15 +6649,15 @@
           "Illinois won Three Point % (46 vs 13)",
           "Illinois won Turnovers (9 vs 15)"
         ],
-        "quant_calibration_impact": "Unanimous 3-pillar alignment converted cleanly; reinforces current league weight balance."
+        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401913532"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401913532"
         }
       ]
@@ -6696,6 +6717,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -6706,31 +6728,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Harvard",
           "home_label": "Duke",
           "away_weighted": [
-            3.4,
             15.94,
-            12.03
+            12.03,
+            3.4
           ],
           "home_weighted": [
-            3.4,
             44.06,
-            20.55
+            20.55,
+            3.4
           ],
           "away_normalized": [
-            34.0,
             26.6,
-            40.1
+            40.1,
+            34.0
           ],
           "home_normalized": [
-            34.0,
             73.4,
-            68.5
+            68.5,
+            34.0
           ]
         },
         "probability_comparison": {
@@ -6856,7 +6878,7 @@
         "notes": "Ngongba scores 18 as No. 13 Duke beats Harvard 78-46 for fourth win in a row"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Duke Blue Devils over Harvard Crimson at 68% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected Duke Blue Devils over Harvard Crimson at 68% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Duke Blue Devils won (46 - 78). Decisive boxscore swings: Duke won Team Turnovers (0 vs 3); Duke won Assists (17 vs 9); Duke won Offensive Rebounds (14 vs 8).",
@@ -6865,15 +6887,15 @@
           "Duke won Assists (17 vs 9)",
           "Duke won Offensive Rebounds (14 vs 8)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401909569"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401909569"
         }
       ]
@@ -6933,6 +6955,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -6943,31 +6966,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Merrimack",
           "home_label": "Siena",
           "away_weighted": [
-            1.53,
             21.19,
-            14.91
+            14.91,
+            1.53
           ],
           "home_weighted": [
-            1.53,
             38.81,
-            20.67
+            20.67,
+            1.53
           ],
           "away_normalized": [
-            15.3,
             35.3,
-            49.7
+            49.7,
+            15.3
           ],
           "home_normalized": [
-            15.3,
             64.7,
-            68.9
+            68.9,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -7087,7 +7110,7 @@
         "notes": "Ibukunoluwa scores 33, Siena knocks off Merrimack 78-75"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Siena Saints over Merrimack Warriors at 62% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected Siena Saints over Merrimack Warriors at 62% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Siena Saints won (75 - 78). Decisive boxscore swings: Siena won Assists (14 vs 11); Siena won Offensive Rebounds (15 vs 12); Siena won Rebounds (43 vs 36).",
@@ -7096,15 +7119,15 @@
           "Siena won Offensive Rebounds (15 vs 12)",
           "Siena won Rebounds (43 vs 36)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401924812"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401924812"
         }
       ]
@@ -7164,6 +7187,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -7174,31 +7198,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Sacred Heart",
           "home_label": "Marist",
           "away_weighted": [
-            1.53,
             27.75,
-            13.47
+            13.47,
+            1.53
           ],
           "home_weighted": [
-            1.53,
             32.25,
-            16.41
+            16.41,
+            1.53
           ],
           "away_normalized": [
-            15.3,
             46.3,
-            44.9
+            44.9,
+            15.3
           ],
           "home_normalized": [
-            15.3,
             53.8,
-            54.7
+            54.7,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -7318,7 +7342,7 @@
         "notes": "Curtis puts up 17, Sacred Heart knocks off Marist 63-54"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Marist Red Foxes over Sacred Heart Pioneers at 54% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected Marist Red Foxes over Sacred Heart Pioneers at 54% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Projection missed: Sacred Heart Pioneers prevailed (63 - 54) against the 54% model call on Marist Red Foxes. Decisive boxscore swings: Sacred Heart won Field Goal % (48 vs 34); Sacred Heart won Three Point % (36 vs 27); Sacred Heart won Defensive Rebounds (29 vs 23).",
@@ -7331,11 +7355,11 @@
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401924797"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401924797"
         }
       ]
@@ -7395,6 +7419,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -7405,31 +7430,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Manhattan",
           "home_label": "Fairfield",
           "away_weighted": [
-            1.53,
             16.82,
-            13.41
+            13.41,
+            1.53
           ],
           "home_weighted": [
-            3.4,
             43.18,
-            20.85
+            20.85,
+            3.4
           ],
           "away_normalized": [
-            15.3,
             28.0,
-            44.7
+            44.7,
+            15.3
           ],
           "home_normalized": [
-            34.0,
             72.0,
-            69.5
+            69.5,
+            34.0
           ]
         },
         "probability_comparison": {
@@ -7555,7 +7580,7 @@
         "notes": "Hatchett scores 21, Fairfield takes down Manhattan 81-70"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Fairfield Stags over Manhattan Jaspers at 68% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt), Pattern Signals (10.0% wt).",
+        "pregame_thesis": "Pre-game model projected Fairfield Stags over Manhattan Jaspers at 68% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt), Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Fairfield Stags won (70 - 81). Decisive boxscore swings: Fairfield won Three Point % (31 vs 18); Fairfield won Defensive Rebounds (32 vs 19); Fairfield won Rebounds (40 vs 26).",
@@ -7564,15 +7589,15 @@
           "Fairfield won Defensive Rebounds (32 vs 19)",
           "Fairfield won Rebounds (40 vs 26)"
         ],
-        "quant_calibration_impact": "Unanimous 3-pillar alignment converted cleanly; reinforces current league weight balance."
+        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401924765"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401924765"
         }
       ]
@@ -7632,6 +7657,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -7642,31 +7668,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Quinnipiac",
           "home_label": "Iona",
           "away_weighted": [
-            1.53,
             28.84,
-            12.36
+            12.36,
+            1.53
           ],
           "home_weighted": [
-            1.53,
             31.16,
-            15.84
+            15.84,
+            1.53
           ],
           "away_normalized": [
-            15.3,
             48.1,
-            41.2
+            41.2,
+            15.3
           ],
           "home_normalized": [
-            15.3,
             51.9,
-            52.8
+            52.8,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -7786,7 +7812,7 @@
         "notes": "Vanderhorst's 28 lead Iona over Quinnipiac 86-82 in OT"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Iona Gaels over Quinnipiac Bobcats at 53% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected Iona Gaels over Quinnipiac Bobcats at 53% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Iona Gaels won (82 - 86). Decisive boxscore swings: Iona won Defensive Rebounds (35 vs 28); Iona won Rebounds (48 vs 39); Iona won Offensive Rebounds (13 vs 11).",
@@ -7795,15 +7821,15 @@
           "Iona won Rebounds (48 vs 39)",
           "Iona won Offensive Rebounds (13 vs 11)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921193"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401921193"
         }
       ]
@@ -7863,6 +7889,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -7873,31 +7900,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Wagner",
           "home_label": "High Point",
           "away_weighted": [
-            1.53,
             8.06,
-            9.42
+            9.42,
+            1.53
           ],
           "home_weighted": [
-            1.53,
             51.94,
-            24.9
+            24.9,
+            1.53
           ],
           "away_normalized": [
-            15.3,
             13.4,
-            31.4
+            31.4,
+            15.3
           ],
           "home_normalized": [
-            15.3,
             86.6,
-            83.0
+            83.0,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -8023,7 +8050,7 @@
         "notes": "Garrett's 12 lead High Point past Wagner 79-46"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected High Point Panthers over Wagner Seahawks at 80% confidence (ELITE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected High Point Panthers over Wagner Seahawks at 80% confidence (ELITE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: High Point Panthers won (46 - 79). Decisive boxscore swings: High Point won Team Turnovers (0 vs 1); High Point won Offensive Rebounds (13 vs 5); High Point won Free Throw % (69 vs 29).",
@@ -8032,15 +8059,15 @@
           "High Point won Offensive Rebounds (13 vs 5)",
           "High Point won Free Throw % (69 vs 29)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920416"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401920416"
         }
       ]
@@ -8100,6 +8127,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -8110,31 +8138,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Rider",
           "home_label": "Canisius",
           "away_weighted": [
-            4.51,
             21.34,
-            8.85
+            8.85,
+            4.51
           ],
           "home_weighted": [
-            1.53,
             38.66,
-            16.17
+            16.17,
+            1.53
           ],
           "away_normalized": [
-            45.1,
             35.6,
-            29.5
+            29.5,
+            45.1
           ],
           "home_normalized": [
-            15.3,
             64.4,
-            53.9
+            53.9,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -8254,7 +8282,7 @@
         "notes": "Rider knocks off Canisius 70-59"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Canisius Golden Griffins over Rider Broncs at 61% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
+        "pregame_thesis": "Pre-game model projected Canisius Golden Griffins over Rider Broncs at 61% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt); while absorbing dissent from Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Projection missed: Rider Broncs prevailed (70 - 59) against the 61% model call on Canisius Golden Griffins. Decisive boxscore swings: Rider won Assists (14 vs 9); Rider won Field Goal % (47 vs 36); Rider won Defensive Rebounds (29 vs 24).",
@@ -8263,15 +8291,15 @@
           "Rider won Field Goal % (47 vs 36)",
           "Rider won Defensive Rebounds (29 vs 24)"
         ],
-        "quant_calibration_impact": "Dissenting pillar(s) (Pattern Signals (10.0% wt)) correctly flagged the upset risk; Dr. Priya Nair logged this game into the 60-day factor attribution ledger."
+        "quant_calibration_impact": "Dissenting pillar(s) (Pattern Signals (10% wt)) flagged the upset risk; Dr. Priya Nair logged this game into the 60-day factor attribution ledger."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920281"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401920281"
         }
       ]
@@ -8331,6 +8359,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -8341,31 +8370,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Lafayette",
           "home_label": "FDU",
           "away_weighted": [
-            1.53,
             23.38,
-            12.27
+            12.27,
+            1.53
           ],
           "home_weighted": [
-            1.53,
             36.62,
-            21.12
+            21.12,
+            1.53
           ],
           "away_normalized": [
-            15.3,
             39.0,
-            40.9
+            40.9,
+            15.3
           ],
           "home_normalized": [
-            15.3,
             61.0,
-            70.4
+            70.4,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -8491,7 +8520,7 @@
         "notes": "Fairleigh Dickinson wins 78-74 over Lafayette"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Fairleigh Dickinson Knights over Lafayette Leopards at 61% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected Fairleigh Dickinson Knights over Lafayette Leopards at 61% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Fairleigh Dickinson Knights won (74 - 78). Decisive boxscore swings: FDU won Three Point % (47 vs 33); FDU won Field Goal % (50 vs 38); FDU won Defensive Rebounds (28 vs 22).",
@@ -8500,15 +8529,15 @@
           "FDU won Field Goal % (50 vs 38)",
           "FDU won Defensive Rebounds (28 vs 22)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401919763"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401919763"
         }
       ]
@@ -8568,6 +8597,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -8578,31 +8608,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Kansas St",
           "home_label": "Seton Hall",
           "away_weighted": [
-            1.53,
             14.62,
-            13.14
+            13.14,
+            1.53
           ],
           "home_weighted": [
-            2.38,
             45.38,
-            23.49
+            23.49,
+            2.38
           ],
           "away_normalized": [
-            15.3,
             24.4,
-            43.8
+            43.8,
+            15.3
           ],
           "home_normalized": [
-            23.8,
             75.6,
-            78.3
+            78.3,
+            23.8
           ]
         },
         "probability_comparison": {
@@ -8728,7 +8758,7 @@
         "notes": "Seton Hall wins 72-57 as Kansas State drops 5th straight game"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Seton Hall Pirates over Kansas State Wildcats at 71% confidence (HIGH tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt), Pattern Signals (10.0% wt).",
+        "pregame_thesis": "Pre-game model projected Seton Hall Pirates over Kansas State Wildcats at 71% confidence (HIGH tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt), Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Seton Hall Pirates won (57 - 72). Decisive boxscore swings: Seton Hall won Offensive Rebounds (11 vs 8); Seton Hall won Rebounds (43 vs 32); Seton Hall won Defensive Rebounds (32 vs 24).",
@@ -8737,15 +8767,15 @@
           "Seton Hall won Rebounds (43 vs 32)",
           "Seton Hall won Defensive Rebounds (32 vs 24)"
         ],
-        "quant_calibration_impact": "Unanimous 3-pillar alignment converted cleanly; reinforces current league weight balance."
+        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401909801"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401909801"
         }
       ]
@@ -8805,6 +8835,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -8815,31 +8846,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Harvard",
           "home_label": "West Virginia",
           "away_weighted": [
-            3.4,
             21.49,
-            17.46
+            17.46,
+            3.4
           ],
           "home_weighted": [
-            3.57,
             38.51,
-            21.54
+            21.54,
+            3.57
           ],
           "away_normalized": [
-            34.0,
             35.8,
-            58.2
+            58.2,
+            34.0
           ],
           "home_normalized": [
-            35.7,
             64.2,
-            71.8
+            71.8,
+            35.7
           ]
         },
         "probability_comparison": {
@@ -8971,7 +9002,7 @@
         "notes": "Khyala Ngodu secures another double-double as No. 23 West Virginia women beat Harvard 81-60"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected West Virginia Mountaineers over Harvard Crimson at 61% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected West Virginia Mountaineers over Harvard Crimson at 61% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "West Virginia Mountaineers on a back-to-back.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: West Virginia Mountaineers won (60 - 81). Decisive boxscore swings: West Virginia won Offensive Rebounds (17 vs 8); West Virginia won Rebounds (42 vs 21); West Virginia won Defensive Rebounds (25 vs 13).",
@@ -8980,15 +9011,15 @@
           "West Virginia won Rebounds (42 vs 21)",
           "West Virginia won Defensive Rebounds (25 vs 13)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401907170"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401907170"
         }
       ]
@@ -9048,6 +9079,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -9058,31 +9090,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Hampton",
           "home_label": "Howard",
           "away_weighted": [
-            3.4,
             29.42,
-            11.04
+            11.04,
+            3.4
           ],
           "home_weighted": [
-            1.53,
             30.58,
-            12.03
+            12.03,
+            1.53
           ],
           "away_normalized": [
-            34.0,
             49.0,
-            36.8
+            36.8,
+            34.0
           ],
           "home_normalized": [
-            15.3,
             51.0,
-            40.1
+            40.1,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -9202,7 +9234,7 @@
         "notes": ""
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Howard Bison over Hampton Lady Pirates at 50% confidence (LEAN tier); backed by Form, Rest & Injuries (30.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
+        "pregame_thesis": "Pre-game model projected Howard Bison over Hampton Lady Pirates at 50% confidence (LEAN tier); backed by Form, Rest & Injuries (30% wt); while absorbing dissent from Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Howard Bison won (48 - 58). Decisive boxscore swings: Howard won Team Turnovers (0 vs 4); Howard won Turnovers (11 vs 25); Howard won Total Turnovers (11 vs 25).",
@@ -9211,15 +9243,15 @@
           "Howard won Turnovers (11 vs 25)",
           "Howard won Total Turnovers (11 vs 25)"
         ],
-        "quant_calibration_impact": "Winning pillars (Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401927939"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401927939"
         }
       ]
@@ -9279,6 +9311,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -9289,31 +9322,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Hofstra",
           "home_label": "Prairie View",
           "away_weighted": [
-            1.53,
             23.38,
-            13.77
+            13.77,
+            1.53
           ],
           "home_weighted": [
-            1.53,
             36.62,
-            21.12
+            21.12,
+            1.53
           ],
           "away_normalized": [
-            15.3,
             39.0,
-            45.9
+            45.9,
+            15.3
           ],
           "home_normalized": [
-            15.3,
             61.0,
-            70.4
+            70.4,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -9427,7 +9460,7 @@
         "notes": ""
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Prairie View A&M Lady Panthers over Hofstra Pride at 60% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected Prairie View A&M Lady Panthers over Hofstra Pride at 60% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Projection missed: Hofstra Pride prevailed (58 - 51) against the 60% model call on Prairie View A&M Lady Panthers. Decisive boxscore swings: Hofstra won Three Point % (13 vs 6); Hofstra won Offensive Rebounds (17 vs 10); Hofstra won Rebounds (49 vs 36).",
@@ -9440,11 +9473,11 @@
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401927473"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401927473"
         }
       ]
@@ -9504,6 +9537,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -9514,31 +9548,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "South Alabama",
           "home_label": "North Florida",
           "away_weighted": [
-            1.53,
             16.09,
-            11.58
+            11.58,
+            1.53
           ],
           "home_weighted": [
-            1.53,
             43.91,
-            22.38
+            22.38,
+            1.53
           ],
           "away_normalized": [
-            15.3,
             26.8,
-            38.6
+            38.6,
+            15.3
           ],
           "home_normalized": [
-            15.3,
             73.2,
-            74.6
+            74.6,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -9658,7 +9692,7 @@
         "notes": ""
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected North Florida Ospreys over South Alabama Jaguars at 69% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected North Florida Ospreys over South Alabama Jaguars at 69% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Projection missed: South Alabama Jaguars prevailed (56 - 51) against the 69% model call on North Florida Ospreys. Decisive boxscore swings: South Alabama won Free Throw % (75 vs 44); South Alabama won Defensive Rebounds (33 vs 22); South Alabama won Three Point % (35 vs 25).",
@@ -9671,11 +9705,11 @@
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401927049"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401927049"
         }
       ]
@@ -9735,6 +9769,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -9745,31 +9780,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Seton Hall",
           "home_label": "Butler",
           "away_weighted": [
-            1.53,
             14.62,
-            12.27
+            12.27,
+            1.53
           ],
           "home_weighted": [
-            3.4,
             45.38,
-            24.9
+            24.9,
+            3.4
           ],
           "away_normalized": [
-            15.3,
             24.4,
-            40.9
+            40.9,
+            15.3
           ],
           "home_normalized": [
-            34.0,
             75.6,
-            83.0
+            83.0,
+            34.0
           ]
         },
         "probability_comparison": {
@@ -9889,7 +9924,7 @@
         "notes": ""
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Butler Bulldogs over Seton Hall Pirates at 73% confidence (HIGH tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt), Pattern Signals (10.0% wt).",
+        "pregame_thesis": "Pre-game model projected Butler Bulldogs over Seton Hall Pirates at 73% confidence (HIGH tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt), Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Butler Bulldogs won (50 - 59). Decisive boxscore swings: Butler won Three Point % (37 vs 14); Butler won Assists (15 vs 10); Butler won Field Goal % (45 vs 32).",
@@ -9898,15 +9933,15 @@
           "Butler won Assists (15 vs 10)",
           "Butler won Field Goal % (45 vs 32)"
         ],
-        "quant_calibration_impact": "Unanimous 3-pillar alignment converted cleanly; reinforces current league weight balance."
+        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401923115"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401923115"
         }
       ]
@@ -9966,6 +10001,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -9976,31 +10012,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "South Dakota",
           "home_label": "Lindenwood",
           "away_weighted": [
-            1.53,
             38.96,
-            18.57
+            18.57,
+            1.53
           ],
           "home_weighted": [
-            1.53,
             21.04,
-            16.68
+            16.68,
+            1.53
           ],
           "away_normalized": [
-            15.3,
             64.9,
-            61.9
+            61.9,
+            15.3
           ],
           "home_normalized": [
-            15.3,
             35.1,
-            55.6
+            55.6,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -10126,7 +10162,7 @@
         "notes": ""
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected South Dakota Coyotes over Lindenwood Lions at 60% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected South Dakota Coyotes over Lindenwood Lions at 60% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: South Dakota Coyotes won (57 - 47). Decisive boxscore swings: South Dakota won Offensive Rebounds (22 vs 6); South Dakota won Assists (17 vs 7); South Dakota won Three Point % (25 vs 11).",
@@ -10135,15 +10171,15 @@
           "South Dakota won Assists (17 vs 7)",
           "South Dakota won Three Point % (25 vs 11)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401918745"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401918745"
         }
       ]
@@ -10203,6 +10239,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -10213,31 +10250,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Morgan St",
           "home_label": "South Florida",
           "away_weighted": [
-            1.53,
             14.62,
-            8.85
+            8.85,
+            1.53
           ],
           "home_weighted": [
-            1.53,
             45.38,
-            21.51
+            21.51,
+            1.53
           ],
           "away_normalized": [
-            15.3,
             24.4,
-            29.5
+            29.5,
+            15.3
           ],
           "home_normalized": [
-            15.3,
             75.6,
-            71.7
+            71.7,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -10369,7 +10406,7 @@
         "notes": ""
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected South Florida Bulls over Morgan State Lady Bears at 72% confidence (HIGH tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected South Florida Bulls over Morgan State Lady Bears at 72% confidence (HIGH tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: South Florida Bulls won (60 - 70). Decisive boxscore swings: South Florida won Free Throw % (57 vs 0); South Florida won Team Turnovers (0 vs 1); South Florida won Turnovers (12 vs 16).",
@@ -10378,15 +10415,15 @@
           "South Florida won Team Turnovers (0 vs 1)",
           "South Florida won Turnovers (12 vs 16)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401913869"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401913869"
         }
       ]
@@ -10446,6 +10483,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -10456,31 +10494,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Mount St Marys",
           "home_label": "Niagara",
           "away_weighted": [
-            3.4,
             28.69,
-            11.85
+            11.85,
+            3.4
           ],
           "home_weighted": [
-            3.4,
             31.31,
-            10.32
+            10.32,
+            3.4
           ],
           "away_normalized": [
-            34.0,
             47.8,
-            39.5
+            39.5,
+            34.0
           ],
           "home_normalized": [
-            34.0,
             52.2,
-            34.4
+            34.4,
+            34.0
           ]
         },
         "probability_comparison": {
@@ -10612,7 +10650,7 @@
         "notes": "Rieber's 18 help Niagara defeat Mount St. Mary's 71-64"
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Niagara Purple Eagles over Mount St. Mary's Mountaineers at 51% confidence (LEAN tier); backed by Market Odds (60.0% wt); while absorbing dissent from Form, Rest & Injuries (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected Niagara Purple Eagles over Mount St. Mary's Mountaineers at 51% confidence (LEAN tier); backed by Market Odds (60% wt); while absorbing dissent from Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Niagara Purple Eagles won (64 - 71). Decisive boxscore swings: Niagara won Team Turnovers (0 vs 1); Niagara won Assists (12 vs 6); Niagara won Turnovers (8 vs 12).",
@@ -10621,15 +10659,15 @@
           "Niagara won Assists (12 vs 6)",
           "Niagara won Turnovers (8 vs 12)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920925"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401920925"
         }
       ]
@@ -10689,6 +10727,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -10699,31 +10738,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Ball State",
           "home_label": "Cincinnati",
           "away_weighted": [
-            1.53,
             19.73,
-            9.42
+            9.42,
+            1.53
           ],
           "home_weighted": [
-            1.53,
             40.27,
-            18.66
+            18.66,
+            1.53
           ],
           "away_normalized": [
-            15.3,
             32.9,
-            31.4
+            31.4,
+            15.3
           ],
           "home_normalized": [
-            15.3,
             67.1,
-            62.2
+            62.2,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -10849,7 +10888,7 @@
         "notes": ""
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Cincinnati Bearcats over Ball State Cardinals at 65% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected Cincinnati Bearcats over Ball State Cardinals at 65% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Thesis validated: Cincinnati Bearcats won (71 - 76). Decisive boxscore swings: Cincinnati won Three Point % (47 vs 24); Cincinnati won Turnovers (10 vs 18); Cincinnati won Total Turnovers (10 vs 18).",
@@ -10858,15 +10897,15 @@
           "Cincinnati won Turnovers (10 vs 18)",
           "Cincinnati won Total Turnovers (10 vs 18)"
         ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+        "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401916191"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401916191"
         }
       ]
@@ -10926,6 +10965,7 @@
         "is_underdog_pick": false,
         "dog_gate_triggered": false,
         "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
         "weights_at_pick": {
           "gem": 10.0,
           "h2h": 60.0,
@@ -10936,31 +10976,31 @@
       "charts": {
         "pillar_attribution": {
           "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
           ],
           "away_label": "Jax State",
           "home_label": "Liberty",
           "away_weighted": [
-            1.53,
             11.29,
-            19.65
+            19.65,
+            1.53
           ],
           "home_weighted": [
-            1.53,
             48.71,
-            23.46
+            23.46,
+            1.53
           ],
           "away_normalized": [
-            15.3,
             18.8,
-            65.5
+            65.5,
+            15.3
           ],
           "home_normalized": [
-            15.3,
             81.2,
-            78.2
+            78.2,
+            15.3
           ]
         },
         "probability_comparison": {
@@ -11092,7 +11132,7 @@
         "notes": ""
       },
       "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Liberty Flames over Jacksonville State Gamecocks at 71% confidence (HIGH tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt).",
+        "pregame_thesis": "Pre-game model projected Liberty Flames over Jacksonville State Gamecocks at 71% confidence (HIGH tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "No-Vig market consensus priced Liberty Flames at 81.2%. locked ML -550. model edge -10.2%. estimated EV -16.1%.",
         "gate_note": "Market favorite aligned across weighted pillars.",
         "outcome_analysis": "Projection missed: Jacksonville State Gamecocks prevailed (20 - 17) against the 71% model call on Liberty Flames. Decisive boxscore swings: Jax State won 4th down efficiency (1-1 vs 0-2); Jax State won Comp/Att (24/33 vs 9/18); Jax State won 1st Downs (24 vs 14).",
@@ -11105,11 +11145,11 @@
       },
       "verified_sources": [
         {
-          "label": "ESPN Official Gamecast",
+          "label": "Gamecast",
           "url": "https://www.espn.com/college-football/game/_/gameId/401869535"
         },
         {
-          "label": "ESPN Official Boxscore",
+          "label": "Boxscore",
           "url": "https://www.espn.com/college-football/boxscore/_/gameId/401869535"
         }
       ]
@@ -13456,5 +13496,175 @@
       ]
     }
   ],
-  "finalized_at": "2026-12-05T12:43:18Z"
+  "finalized_at": "2026-12-05T20:48:39Z",
+  "alt_algorithm_shift_watchlist": [
+    {
+      "league": "NCAAB",
+      "weight_mode": "alt_signals_3pillar",
+      "sample_games": 272,
+      "holdout_games": 96,
+      "current_weights": {
+        "gem": 6,
+        "h2h": 64,
+        "ros": 30
+      },
+      "candidate_weights": {
+        "gem": 2,
+        "h2h": 72,
+        "ros": 26
+      },
+      "baseline_brier": 0.21775,
+      "candidate_brier": 0.21628,
+      "brier_improvement": 0.00147,
+      "roi_lift_pct": 0.0,
+      "win_rate_lift_pct": 0.0,
+      "triggered_proposal": false,
+      "status": "HOLDING_CURRENT",
+      "note": "Current 6/64/30 held (Alt-Signals 3-Pillar); closest 2/72/26 yielded holdout Brier +0.0015 & ROI +0.00%."
+    },
+    {
+      "league": "NCAAW",
+      "weight_mode": "alt_signals_3pillar",
+      "sample_games": 279,
+      "holdout_games": 98,
+      "current_weights": {
+        "gem": 4,
+        "h2h": 62,
+        "ros": 34
+      },
+      "candidate_weights": {
+        "gem": 2,
+        "h2h": 64,
+        "ros": 34
+      },
+      "baseline_brier": 0.21269,
+      "candidate_brier": 0.21242,
+      "brier_improvement": 0.00027,
+      "roi_lift_pct": 0.0,
+      "win_rate_lift_pct": 0.0,
+      "triggered_proposal": false,
+      "status": "HOLDING_CURRENT",
+      "note": "Current 4/62/34 held (Alt-Signals 3-Pillar); closest 2/64/34 yielded holdout Brier +0.0003 & ROI +0.00%."
+    },
+    {
+      "league": "NBA",
+      "weight_mode": "alt_signals_3pillar",
+      "sample_games": 41,
+      "holdout_games": 15,
+      "current_weights": {
+        "gem": 8,
+        "h2h": 58,
+        "ros": 34
+      },
+      "candidate_weights": {
+        "gem": 16,
+        "h2h": 48,
+        "ros": 36
+      },
+      "baseline_brier": 0.21361,
+      "candidate_brier": 0.21453,
+      "brier_improvement": -0.00092,
+      "roi_lift_pct": 0.0,
+      "win_rate_lift_pct": 0.0,
+      "triggered_proposal": false,
+      "status": "HOLDING_CURRENT",
+      "note": "Current 8/58/34 held (Alt-Signals 3-Pillar); closest 16/48/36 yielded holdout Brier -0.0009 & ROI +0.00%."
+    },
+    {
+      "league": "EPL",
+      "weight_mode": "alt_signals_3pillar",
+      "sample_games": 22,
+      "holdout_games": 0,
+      "current_weights": {
+        "gem": 6,
+        "h2h": 56,
+        "ros": 38
+      },
+      "candidate_weights": {
+        "gem": 6,
+        "h2h": 56,
+        "ros": 38
+      },
+      "baseline_brier": null,
+      "candidate_brier": null,
+      "brier_improvement": 0.0,
+      "roi_lift_pct": 0.0,
+      "win_rate_lift_pct": 0.0,
+      "triggered_proposal": false,
+      "status": "GATHERING_SAMPLE",
+      "note": "Need 18 more decided EPL games before Alt-Signals 3-Pillar tuning activates."
+    },
+    {
+      "league": "NFL",
+      "weight_mode": "alt_signals_3pillar",
+      "sample_games": 12,
+      "holdout_games": 0,
+      "current_weights": {
+        "gem": 6,
+        "h2h": 62,
+        "ros": 32
+      },
+      "candidate_weights": {
+        "gem": 6,
+        "h2h": 62,
+        "ros": 32
+      },
+      "baseline_brier": null,
+      "candidate_brier": null,
+      "brier_improvement": 0.0,
+      "roi_lift_pct": 0.0,
+      "win_rate_lift_pct": 0.0,
+      "triggered_proposal": false,
+      "status": "GATHERING_SAMPLE",
+      "note": "Need 28 more decided NFL games before Alt-Signals 3-Pillar tuning activates."
+    },
+    {
+      "league": "NHL",
+      "weight_mode": "alt_signals_3pillar",
+      "sample_games": 38,
+      "holdout_games": 0,
+      "current_weights": {
+        "gem": 6,
+        "h2h": 55,
+        "ros": 39
+      },
+      "candidate_weights": {
+        "gem": 6,
+        "h2h": 55,
+        "ros": 39
+      },
+      "baseline_brier": null,
+      "candidate_brier": null,
+      "brier_improvement": 0.0,
+      "roi_lift_pct": 0.0,
+      "win_rate_lift_pct": 0.0,
+      "triggered_proposal": false,
+      "status": "GATHERING_SAMPLE",
+      "note": "Need 2 more decided NHL games before Alt-Signals 3-Pillar tuning activates."
+    },
+    {
+      "league": "UFC",
+      "weight_mode": "alt_signals_3pillar",
+      "sample_games": 12,
+      "holdout_games": 0,
+      "current_weights": {
+        "gem": 8,
+        "h2h": 62,
+        "ros": 30
+      },
+      "candidate_weights": {
+        "gem": 8,
+        "h2h": 62,
+        "ros": 30
+      },
+      "baseline_brier": null,
+      "candidate_brier": null,
+      "brier_improvement": 0.0,
+      "roi_lift_pct": 0.0,
+      "win_rate_lift_pct": 0.0,
+      "triggered_proposal": false,
+      "status": "GATHERING_SAMPLE",
+      "note": "Need 28 more decided UFC games before Alt-Signals 3-Pillar tuning activates."
+    }
+  ]
 }

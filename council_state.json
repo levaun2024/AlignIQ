@@ -1,29 +1,28 @@
 {
   "schema_version": "2.0.0",
-  "council_version": "2.1.0",
-  "engine_version": "aligniq-v2.1",
+  "council_version": "2.2.0",
+  "engine_version": "aligniq-v2.2",
   "orchestrator": {
     "id": "chief_of_staff",
     "name": "Marcus Vance",
     "badge": "CHIEF OF STAFF"
   },
   "last_run": {
-    "run_id": "run-20261205-124311-gh39",
+    "run_id": "run-20261205-204826-gh40",
     "status": "PUBLISHED",
     "publish_approved": true,
     "dry_run": false,
     "force_backtest": false,
-    "started_at": "2026-12-05T12:43:11Z",
-    "finished_at": "2026-12-05T12:43:18Z",
-    "total_duration_ms": 7591,
+    "started_at": "2026-12-05T20:48:26Z",
+    "finished_at": "2026-12-05T20:48:40Z",
+    "total_duration_ms": 13743,
     "error": null
   },
   "platform_health": {
-    "score": 87,
-    "grade": "B",
-    "status": "HEALTHY",
+    "score": 95,
+    "grade": "A+",
+    "status": "OPTIMAL",
     "deductions": [
-      "-8: SRE hygiene warning(s) active",
       "-5: Pending engineering cleanup ticket(s)"
     ]
   },
@@ -33,7 +32,7 @@
     "data_supervisor": "PASS",
     "lead_quant": "PASS",
     "finops_lead": "PASS",
-    "devops_sre": "WARN",
+    "devops_sre": "PASS",
     "staff_engineer": "WARN",
     "product_ux": "PASS",
     "security_gov": "PASS",
@@ -48,8 +47,8 @@
       "owner": "Marcus Vance (CHIEF OF STAFF)",
       "status": "OK",
       "attempts": 1,
-      "duration_ms": 50,
-      "completed_at": "2026-12-05T12:43:11Z",
+      "duration_ms": 52,
+      "completed_at": "2026-12-05T20:48:26Z",
       "error": null
     },
     {
@@ -58,8 +57,8 @@
       "owner": "Sam Reyes (DATA WORKER) -> Derrick Cole (DATA SUPERVISOR)",
       "status": "OK",
       "attempts": 1,
-      "duration_ms": 5996,
-      "completed_at": "2026-12-05T12:43:17Z",
+      "duration_ms": 7184,
+      "completed_at": "2026-12-05T20:48:33Z",
       "error": null
     },
     {
@@ -68,8 +67,8 @@
       "owner": "Dr. Priya Nair (LEAD QUANT)",
       "status": "OK",
       "attempts": 1,
-      "duration_ms": 749,
-      "completed_at": "2026-12-05T12:43:18Z",
+      "duration_ms": 5736,
+      "completed_at": "2026-12-05T20:48:39Z",
       "error": null
     },
     {
@@ -78,8 +77,8 @@
       "owner": "Nadia Okafor / Tomas Lind / Devon Brooks / Sora Takahashi / Julian Hayes",
       "status": "OK",
       "attempts": 1,
-      "duration_ms": 372,
-      "completed_at": "2026-12-05T12:43:18Z",
+      "duration_ms": 317,
+      "completed_at": "2026-12-05T20:48:39Z",
       "error": null
     },
     {
@@ -88,8 +87,8 @@
       "owner": "Claire Mercer (QA CRITIC) -> Elena Rostova (VP ANALYTICS)",
       "status": "OK",
       "attempts": 1,
-      "duration_ms": 164,
-      "completed_at": "2026-12-05T12:43:18Z",
+      "duration_ms": 225,
+      "completed_at": "2026-12-05T20:48:39Z",
       "error": null
     },
     {
@@ -98,8 +97,8 @@
       "owner": "Marcus Vance (CHIEF OF STAFF)",
       "status": "OK",
       "attempts": 1,
-      "duration_ms": 260,
-      "completed_at": "2026-12-05T12:43:18Z",
+      "duration_ms": 229,
+      "completed_at": "2026-12-05T20:48:40Z",
       "error": null
     }
   ],
@@ -109,35 +108,35 @@
       "to": "Marcus Vance (CHIEF OF STAFF)",
       "artifact": "owner_approvals.json + baseline history snapshot",
       "status": "OK",
-      "at": "2026-12-05T12:43:11Z"
+      "at": "2026-12-05T20:48:26Z"
     },
     {
       "from": "Sam Reyes (DATA WORKER)",
       "to": "Derrick Cole (DATA SUPERVISOR)",
       "artifact": "history_doc (1016 games)",
       "status": "PASS",
-      "at": "2026-12-05T12:43:17Z"
+      "at": "2026-12-05T20:48:33Z"
     },
     {
       "from": "Derrick Cole (DATA SUPERVISOR)",
       "to": "Dr. Priya Nair (LEAD QUANT)",
       "artifact": "validated archive -> backtest_report + calibration + proposals",
       "status": "PASS",
-      "at": "2026-12-05T12:43:18Z"
+      "at": "2026-12-05T20:48:39Z"
     },
     {
       "from": "Operations & Governance Layer",
       "to": "Claire Mercer (QA CRITIC)",
       "artifact": "finops + sre + engineering + ux + governance audits",
       "status": "PASS",
-      "at": "2026-12-05T12:43:18Z"
+      "at": "2026-12-05T20:48:39Z"
     },
     {
       "from": "Claire Mercer (QA CRITIC)",
       "to": "Elena Rostova (VP ANALYTICS)",
       "artifact": "certified dossiers (1016)",
       "status": "PASS",
-      "at": "2026-12-05T12:43:18Z"
+      "at": "2026-12-05T20:48:39Z"
     }
   ],
   "qa_verdict": {
@@ -148,7 +147,7 @@
     },
     "status": "PASS",
     "publish_approved": true,
-    "executed_at": "2026-12-05T12:43:18Z",
+    "executed_at": "2026-12-05T20:48:39Z",
     "critic_refiner_passes": 1,
     "metrics": {
       "input_games": 1016,
@@ -174,7 +173,7 @@
       "badge": "SECURITY & GOV"
     },
     "status": "PASS",
-    "executed_at": "2026-12-05T12:43:18Z",
+    "executed_at": "2026-12-05T20:48:39Z",
     "checks": {
       "zero_secret_leaks": true,
       "locked_pick_immutability": true,
