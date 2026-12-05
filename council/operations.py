@@ -1,9 +1,9 @@
-# council/operations.py — AlignIQ Operational & Governance Departments (v2.0)
+# council/operations.py — AlignIQ Operational & Governance Departments (v2.2)
 # Implements:
-#   - Nadia Okafor   (FINOPS LEAD)    : Quota tracking, 0-credit verification & burn forecast
-#   - Tomas Lind     (DEVOPS / SRE)   : Endpoint health, JSON integrity, SW & workflow checks
+#   - Nadia Okafor   (FINOPS LEAD)    : Quota tracking, 0-credit verification & dynamic KV TTL sync
+#   - Tomas Lind     (DEVOPS / SRE)   : Endpoint health, compact JSON size budgets, SW & workflow checks
 #   - Devon Brooks   (STAFF ENGINEER) : JS/PY math parity, script wiring & CEO Dev Queue tickets
-#   - Sora Takahashi (PRODUCT & UX)   : Boardroom dossier completeness & clutter/raw-ID scans
+#   - Sora Takahashi (PRODUCT & UX)   : Boardroom dossier completeness, combat exemption & clutter scans
 #   - Julian Hayes   (SECURITY & GOV) : Secret-leak scanning & locked-pick immutability guard
 from __future__ import annotations
 
@@ -22,7 +22,10 @@ from council.registry import (
     ANALYSIS_REPORT_FILE,
     AUDIT_TRAIL_FILE,
     BACKTEST_REPORT_FILE,
+    COMBAT_LEAGUES,
+    COMPACT_JSON_FILENAMES,
     COUNCIL_STATE_FILE,
+    DEFAULT_KV_CACHE_TTL_SEC,
     HISTORY_FILE,
     LEGACY_PURGE_DATES,
     ODDS_MONTHLY_QUOTA,
@@ -35,12 +38,15 @@ from council.registry import (
     iso_utc,
     load_json,
     now_utc,
+    serialized_json_bytes,
 )
 
 WORKER_HEALTH_URL: str = "https://alighiq-gate.levaun2024.workers.dev/health"
 MAX_JSON_WARN_BYTES: int = 4 * 1024 * 1024  # 4 MB GitHub repo hygiene threshold
 
 RETIRED_REPO_FILES: Tuple[str, ...] = (
+    "agent.py",
+    "owner_agents.py",
     "assistant.js",
     "maya.glb",
     "maya_closeup.png",
@@ -65,7 +71,7 @@ def _read_text_safe(path: Path) -> str:
 
 
 def _probe_worker_health() -> Dict[str, Any]:
-    """Ping Cloudflare Edge Gateway public /health endpoint and measure latency."""
+    """Ping Cloudflare Edge Gateway public /health endpoint and read live version + cache TTL."""
     start = time.monotonic()
     data, err = fetch_json(WORKER_HEALTH_URL, timeout=8, retries=1)
     latency_ms = int(round((time.monotonic() - start) * 1000))
@@ -75,13 +81,17 @@ def _probe_worker_health() -> Dict[str, Any]:
             "url": WORKER_HEALTH_URL,
             "latency_ms": latency_ms,
             "worker_version": None,
+            "cache_ttl_sec": DEFAULT_KV_CACHE_TTL_SEC,
             "error": err or "Unhealthy worker payload",
         }
+    live_ttl = se.to_num(data.get("cache_ttl_sec"), None)
+    ttl_sec = int(round(live_ttl)) if (live_ttl is not None and live_ttl >= 60) else DEFAULT_KV_CACHE_TTL_SEC
     return {
         "ok": True,
         "url": WORKER_HEALTH_URL,
         "latency_ms": latency_ms,
         "worker_version": data.get("version"),
+        "cache_ttl_sec": ttl_sec,
         "error": None,
     }
 
@@ -119,6 +129,7 @@ class FinOpsLead:
             or 0
         )
         backend_credits_this_run = worker_credits + bt_credits
+        ttl_sec = int(worker_health.get("cache_ttl_sec") or DEFAULT_KV_CACHE_TTL_SEC)
 
         alerts: List[str] = []
         if backend_credits_this_run > 0:
@@ -155,8 +166,11 @@ class FinOpsLead:
                 "worker_endpoint": "/admin/finops",
                 "worker_healthy": bool(worker_health.get("ok")),
                 "worker_version": worker_health.get("worker_version"),
-                "kv_cache_ttl_sec": 900,
-                "note": "Owner Dashboard merges real-time remaining credits, KV hit ratio, and burn forecast directly from Cloudflare SECURITY_KV.",
+                "kv_cache_ttl_sec": ttl_sec,
+                "note": (
+                    f"Owner Dashboard merges real-time remaining credits, {round(ttl_sec / 60)}-min KV hit ratio, "
+                    "and burn forecast directly from Cloudflare SECURITY_KV."
+                ),
             },
             "alerts": alerts,
             "handoff_to": ["Elena Rostova (VP ANALYTICS)"],
@@ -167,7 +181,7 @@ class FinOpsLead:
 
 
 class DevOpsSRE:
-    """Tomas Lind — Monitors endpoint uptime, JSON integrity, workflow hygiene, and SW isolation."""
+    """Tomas Lind — Monitors endpoint uptime, compact JSON size budgets, workflow hygiene, and SW isolation."""
 
     def __init__(self) -> None:
         self.meta = get_agent_meta("devops_sre")
@@ -176,6 +190,8 @@ class DevOpsSRE:
         self,
         espn_health: Dict[str, Dict[str, Any]],
         worker_health: Dict[str, Any],
+        *,
+        in_memory_artifacts: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         # 1. ESPN scoreboard health
         total_probes = len(espn_health)
@@ -183,7 +199,7 @@ class DevOpsSRE:
         failed_keys = [k for k, v in espn_health.items() if not (isinstance(v, dict) and v.get("ok"))]
         espn_success_pct = round((ok_probes / total_probes) * 100.0, 1) if total_probes > 0 else 100.0
 
-        # 2. Repo JSON artifact health & footprint
+        # 2. Repo JSON artifact health & exact current-run serialized footprint
         tracked_files = {
             "history.json": HISTORY_FILE,
             "backtest_report.json": BACKTEST_REPORT_FILE,
@@ -194,18 +210,37 @@ class DevOpsSRE:
             "council_state.json": COUNCIL_STATE_FILE,
             "audit_trail.json": AUDIT_TRAIL_FILE,
         }
+        mem_map = in_memory_artifacts if isinstance(in_memory_artifacts, dict) else {}
         artifacts: Dict[str, Dict[str, Any]] = {}
         oversized: List[str] = []
         corrupt_files: List[str] = []
 
         for name, path in tracked_files.items():
-            if not path.exists():
+            if name in mem_map and mem_map[name] is not None:
+                use_compact = name in COMPACT_JSON_FILENAMES
+                size_b = serialized_json_bytes(mem_map[name], compact=use_compact)
+                valid_json = size_b > 2
+                artifacts[name] = {
+                    "exists": True,
+                    "bytes": size_b,
+                    "valid_json": valid_json,
+                    "compact": use_compact,
+                    "measured": "current_run",
+                }
+            elif not path.exists():
                 artifacts[name] = {"exists": False, "bytes": 0, "valid_json": False}
                 continue
-            size_b = path.stat().st_size
-            parsed = load_json(path, default="__CORRUPT__")
-            valid_json = parsed != "__CORRUPT__"
-            artifacts[name] = {"exists": True, "bytes": size_b, "valid_json": valid_json}
+            else:
+                size_b = path.stat().st_size
+                parsed = load_json(path, default="__CORRUPT__")
+                valid_json = parsed != "__CORRUPT__"
+                artifacts[name] = {
+                    "exists": True,
+                    "bytes": size_b,
+                    "valid_json": valid_json,
+                    "measured": "disk",
+                }
+
             if not valid_json:
                 corrupt_files.append(name)
             if size_b > MAX_JSON_WARN_BYTES:
@@ -294,7 +329,7 @@ class StaffEngineer:
                 }
             )
 
-        # 2. Verify scoring_engine.js version & default weight parity with scoring_engine.py
+        # 2. Verify scoring_engine.js version parity with scoring_engine.py
         js_text = _read_text_safe(REPO_ROOT / "scoring_engine.js")
         js_ver_match = re.search(r"ENGINE_VERSION\s*=\s*['\"]([^'\"]+)['\"]", js_text)
         js_version = js_ver_match.group(1) if js_ver_match else "MISSING"
@@ -329,7 +364,7 @@ class StaffEngineer:
                     "owner_agent": "Devon Brooks (STAFF ENGINEER)",
                     "severity": "MEDIUM",
                     "title": "Load scoring_engine.js before app.js in index.html",
-                    "rationale": "index.html does not yet import scoring_engine.js ahead of app.js (scheduled for Step 5 frontend delivery).",
+                    "rationale": "index.html must import scoring_engine.js ahead of app.js.",
                 }
             )
         if not has_mobile_meta:
@@ -345,7 +380,7 @@ class StaffEngineer:
                 }
             )
 
-        # 4. Detect retired files still sitting in repo
+        # 4. Detect retired legacy files still sitting in repo
         leftover_retired = [rel for rel in RETIRED_REPO_FILES if (REPO_ROOT / rel).exists()]
         if leftover_retired:
             tickets.append(
@@ -356,7 +391,7 @@ class StaffEngineer:
                     "owner_agent": "Devon Brooks (STAFF ENGINEER)",
                     "severity": "MEDIUM",
                     "title": f"Delete {len(leftover_retired)} retired file(s) from repository",
-                    "rationale": f"Retired files still present: {', '.join(leftover_retired)}. Remove to keep repo clean and eliminate workflow collisions.",
+                    "rationale": f"Retired files still present: {', '.join(leftover_retired)}. Delete to keep repository clean.",
                 }
             )
 
@@ -398,7 +433,7 @@ class StaffEngineer:
 
 
 class ProductUXGuardian:
-    """Sora Takahashi — Enforces 2026 commercial UX, zero raw IDs, zero clutter, and dossier richness."""
+    """Sora Takahashi — Enforces commercial UX, zero raw IDs, zero clutter, and dossier richness."""
 
     def __init__(self) -> None:
         self.meta = get_agent_meta("product_ux")
@@ -412,11 +447,13 @@ class ProductUXGuardian:
         graded_total = 0
         graded_with_boxscore = 0
         missing_source_links = 0
+        combat_set = set(COMBAT_LEAGUES)
 
         for g in games:
             if not isinstance(g, dict):
                 continue
             eid = str(g.get("event_id") or "")
+            lg = str(g.get("league") or "").upper()
             away = g.get("away_team") if isinstance(g.get("away_team"), dict) else {}
             home = g.get("home_team") if isinstance(g.get("home_team"), dict) else {}
 
@@ -438,10 +475,10 @@ class ProductUXGuardian:
             if str(g.get("status") or "").upper() == "GRADED":
                 graded_total += 1
                 box = g.get("boxscore")
-                if g.get("league") == "UFC" or (isinstance(box, dict) and box.get("team_stats")):
+                if lg in combat_set or (isinstance(box, dict) and box.get("team_stats")):
                     graded_with_boxscore += 1
 
-        # Scan active frontend files for banned clutter badges or Maya remnants
+        # Scan active frontend files for banned clutter badges or retired asset remnants
         frontend_clutter: List[Dict[str, str]] = []
         for fname in ("index.html", "app.js", "audit_analytics.js"):
             content = _read_text_safe(REPO_ROOT / fname)
@@ -526,7 +563,7 @@ class SecurityGovernance:
         previous_games: List[Dict[str, Any]],
         current_games: List[Dict[str, Any]],
     ) -> List[str]:
-        """Ensure no agent altered picked_side, picked_team_name, pregame_confidence, or weights on a locked pick."""
+        """Ensure no agent altered picked_side, pregame_confidence, or weights on a locked pick."""
         if not previous_games:
             return []
 
@@ -550,7 +587,6 @@ class SecurityGovernance:
             if not prev:
                 continue
 
-            # Ignore legitimate legacy identity hydration (when previous name was a raw placeholder)
             prev_pick_side = prev.get("picked_side")
             cur_pick_side = cur.get("picked_side")
             if prev_pick_side in ("home", "away") and cur_pick_side != prev_pick_side:
@@ -592,7 +628,6 @@ class SecurityGovernance:
         ):
             secret_findings.extend(self._scan_payload_for_secrets(name, obj))
 
-        # Check for accidentally committed .env or private key files in repo root
         unsafe_files = [
             f
             for f in (".env", ".env.local", ".env.production", "secrets.json", "serviceAccountKey.json")
@@ -637,7 +672,15 @@ def run_operations_layer(
     worker_health = _probe_worker_health()
 
     finops_report = FinOpsLead().evaluate(worker_report, quant_report, worker_health)
-    sre_report = DevOpsSRE().evaluate(espn_health, worker_health)
+    sre_report = DevOpsSRE().evaluate(
+        espn_health,
+        worker_health,
+        in_memory_artifacts={
+            "history.json": history_doc,
+            "backtest_report.json": backtest_report,
+            "algo_config.json": algo_config,
+        },
+    )
     eng_report = StaffEngineer().evaluate(sre_report)
     ux_report = ProductUXGuardian().evaluate(history_doc)
     gov_report = SecurityGovernance().evaluate(

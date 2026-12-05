@@ -1,20 +1,53 @@
 {
   "id": "/AlignIQ/",
-  "name": "AlignIQ — Hybrid Gematria & Matchup Engine",
+  "name": "AlignIQ — Sports Analytics & Market Intelligence",
   "short_name": "AlignIQ",
-  "description": "Live multi-sport gematria convergence, coach H2H, and roster matchup analytics.",
+  "description": "Multi-sport quantitative projections, live sportsbook and prediction-exchange pricing, player prop hit rates, bet tracking, and audited performance dossiers.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#080d17",
-  "theme_color": "#080d17",
+  "background_color": "#06090f",
+  "theme_color": "#06090f",
+  "categories": ["sports", "finance", "utilities"],
   "icons": [
     {
-      "src": "./icon.png",
+      "src": "./icon.jpg",
       "sizes": "1024x1024",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any"
+    },
+    {
+      "src": "./icon.jpg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "+EV & Arbitrage",
+      "short_name": "+EV",
+      "description": "Live +EV edges and sportsbook vs. exchange dislocations",
+      "url": "./index.html#ev"
+    },
+    {
+      "name": "Player Props",
+      "short_name": "Props",
+      "description": "Visual L5 and L10 player prop hit-rate charts",
+      "url": "./index.html#props"
+    },
+    {
+      "name": "Bet Tracker",
+      "short_name": "Tracker",
+      "description": "Parlay optimizer, logged bets, and monthly P/L calendar",
+      "url": "./index.html#tracker"
+    },
+    {
+      "name": "Audit Dossiers",
+      "short_name": "Audits",
+      "description": "Verified pre-game pick archive and boxscore proof",
+      "url": "./index.html#audits"
     }
   ]
 }

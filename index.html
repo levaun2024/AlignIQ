@@ -4,11 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta id="meta-theme-color" name="theme-color" content="#06090f" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>AlignIQ — Multi-Sport Quantitative Intelligence</title>
+  <meta name="apple-mobile-web-app-title" content="AlignIQ" />
+  <title>AlignIQ — Sports Analytics &amp; Market Intelligence</title>
+  <link rel="icon" type="image/jpeg" href="./icon.jpg" />
+  <link rel="apple-touch-icon" href="./icon.jpg" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="styles.css?v=16" />
+  <link rel="stylesheet" href="styles.css?v=18" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
 </head>
 <body>
@@ -20,19 +24,16 @@
 
       <div class="auth-card">
         <div class="logo-badge" aria-hidden="true">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#00d285" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
-            <polyline points="16 7 22 7 22 13"></polyline>
-          </svg>
+          <img src="./icon.jpg" alt="" class="logo-badge-img" />
         </div>
 
         <div class="live-pill">
           <span class="pulse-dot"></span>
-          <span>12-AGENT QUANT ENGINE</span>
+          <span>QUANTITATIVE MARKET ENGINE</span>
         </div>
 
         <h1 class="auth-title">Align<span>IQ</span></h1>
-        <p class="auth-sub">Multi-sport quantitative projections, live exchange bet-slip links &amp; boardroom calibration.</p>
+        <p class="auth-sub">Live sportsbook &amp; prediction-exchange pricing, player prop hit rates, and verified pre-game projections.</p>
 
         <button type="button" class="oauth-btn" onclick="signInGoogle()">
           <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
@@ -58,7 +59,7 @@
           </div>
         </form>
 
-        <p class="auth-note">Protected by Firebase Auth &amp; Cloudflare Edge Gateway.</p>
+        <p class="auth-note">Secured by Firebase Auth &amp; Cloudflare Edge Gateway.</p>
       </div>
     </section>
 
@@ -67,141 +68,287 @@
       <header class="sticky-top">
         <div class="top-bar">
           <div class="brand-left">
-            <button type="button" class="hamburger-btn" onclick="toggleNavDrawer()" aria-label="Open menu">☰</button>
-            <div class="brand-name">Align<span>IQ</span></div>
+            <button type="button" class="icon-circle-btn" onclick="toggleNavDrawer()" aria-label="Open navigation menu">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+            </button>
+            <div class="brand-name" onclick="switchPrimaryView('slate')" role="button" tabindex="0">Align<span>IQ</span></div>
           </div>
 
           <div class="top-actions">
             <div class="compact-date">
-              <button type="button" class="date-arrow" onclick="shiftDate(-1)" aria-label="Previous day">‹</button>
+              <button type="button" class="date-arrow" onclick="shiftDate(-1)" aria-label="Previous day">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
               <label class="date-label-btn" for="date-picker">
                 <span id="date-display">Today</span>
                 <input id="date-picker" class="date-input-hidden" type="date" onchange="onPickDate(this.value)" />
               </label>
-              <button type="button" class="date-arrow" onclick="shiftDate(1)" aria-label="Next day">›</button>
+              <button type="button" class="date-arrow" onclick="shiftDate(1)" aria-label="Next day">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
             </div>
             <button type="button" id="today-btn" class="today-chip" style="display:none;" onclick="goToday()">Today</button>
-            <button type="button" class="circle-btn" onclick="loadSlate(false)" title="Refresh live slate" aria-label="Refresh">↻</button>
+            <button type="button" id="search-toggle-btn" class="icon-circle-btn" onclick="toggleSearchBar()" title="Search matchups" aria-label="Search matchups">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </button>
+            <button type="button" id="mybooks-header-btn" class="icon-circle-btn" onclick="openMyBooksModal()" title="My Sportsbooks &amp; Exchanges" aria-label="Filter sportsbooks">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+              </svg>
+              <span id="mybooks-dot" class="btn-dot" style="display:none;"></span>
+            </button>
+            <button type="button" class="icon-circle-btn" onclick="manualRefreshSlate()" title="Refresh live lines" aria-label="Refresh live lines">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+            </button>
           </div>
         </div>
 
-        <nav id="sports-bar" class="sports-bar" aria-label="Leagues"></nav>
-
-        <div class="search-row">
-          <input
-            id="search-input"
-            class="search-input"
-            type="search"
-            placeholder="Search teams, fighters, leagues, or venues..."
-            oninput="renderFeed()"
-          />
+        <!-- COLLAPSIBLE SEARCH BAR (RECLAIMS MOBILE VIEWPORT HEIGHT) -->
+        <div id="search-wrap" class="search-row" style="display:none;">
+          <div class="search-field">
+            <svg class="search-field-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              id="search-input"
+              class="search-input"
+              type="search"
+              placeholder="Search teams, fighters, players, or venues..."
+              oninput="onSearchInput()"
+            />
+            <button type="button" id="search-clear-btn" class="search-clear-btn" style="display:none;" onclick="clearSearchInput()" aria-label="Clear search">×</button>
+          </div>
         </div>
 
-        <div class="mode-pills" role="tablist" aria-label="Feed filters">
-          <button type="button" id="mode-all" class="mode-pill active" onclick="setFilterMode('all')">All Matchups</button>
-          <button type="button" id="mode-apex" class="mode-pill" onclick="setFilterMode('apex')">⚡ Apex 85%+</button>
-          <button type="button" id="mode-high" class="mode-pill" onclick="setFilterMode('high')">🔥 Top Locks 70%+</button>
-          <button type="button" id="mode-live" class="mode-pill" onclick="setFilterMode('live')">● Live Now</button>
-          <button type="button" id="mode-upcoming" class="mode-pill" onclick="setFilterMode('upcoming')">Upcoming</button>
-          <button type="button" id="mode-gem" class="mode-pill" onclick="setFilterMode('gem')">🔢 High Signal</button>
+        <!-- LEAGUES BAR (SHARED ACROSS SLATE, +EV, PROPS) -->
+        <nav id="sports-bar" class="sports-bar" aria-label="Leagues"></nav>
+
+        <!-- SLATE FILTER & SORT STRIP -->
+        <div id="slate-controls-bar" class="slate-controls-bar">
+          <div class="mode-pills" role="tablist" aria-label="Feed filters">
+            <button type="button" id="mode-all" class="mode-pill active" onclick="setFilterMode('all')">All</button>
+            <button type="button" id="mode-ev" class="mode-pill" onclick="setFilterMode('ev')">+EV Only</button>
+            <button type="button" id="mode-apex" class="mode-pill" onclick="setFilterMode('apex')">Apex Value</button>
+            <button type="button" id="mode-high" class="mode-pill" onclick="setFilterMode('high')">Top Locks 70%+</button>
+            <button type="button" id="mode-live" class="mode-pill" onclick="setFilterMode('live')">Live</button>
+            <button type="button" id="mode-upcoming" class="mode-pill" onclick="setFilterMode('upcoming')">Upcoming</button>
+            <button type="button" id="mode-gem" class="mode-pill alt-signals-only" style="display:none;" onclick="setFilterMode('gem')">High Signal</button>
+          </div>
+          <select id="feed-sort" class="sort-select" aria-label="Sort matchups" onchange="setFeedSort(this.value)">
+            <option value="playable">Playable Value</option>
+            <option value="ev">Best +EV</option>
+            <option value="conf">Highest Conf</option>
+            <option value="time">Tip Time</option>
+          </select>
         </div>
       </header>
 
-      <!-- READ-ONLY COUNCIL WEIGHTS PANEL -->
+      <!-- READ-ONLY COUNCIL WEIGHTS PANEL (LEAGUE & MODE AWARE) -->
       <section id="tuner-panel" aria-label="Model pillar weights">
         <div class="tuner-header">
-          <h3>Model Pillar Weights</h3>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span class="council-lock-badge">🔒 Council Certified</span>
+          <div>
+            <h3 id="tuner-title">Active Model Weights</h3>
+            <div id="tuner-mode-sub" class="tuner-sub">Core 2-Pillar · Auto-calibrated daily</div>
+          </div>
+          <div class="tuner-head-right">
+            <span class="council-lock-badge">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span>Calibrated</span>
+            </span>
             <button type="button" class="close-btn" onclick="toggleTuner()" aria-label="Close weights">×</button>
           </div>
         </div>
 
         <div id="agent-status-box" class="agent-box">
-          <strong>12-Agent Council Active</strong>
+          <strong>Quantitative Engine Active</strong>
         </div>
 
         <div class="weight-bar-row">
           <div class="slider-label">
-            <span>Market Odds &amp; Consensus Line</span>
-            <strong id="w-h2h-val">60%</strong>
+            <span>Market Odds &amp; Consensus</span>
+            <strong id="w-h2h-val" class="tnum">64%</strong>
           </div>
           <div class="weight-bar-track">
-            <div id="w-h2h-bar" class="weight-bar-fill" style="width:60%;"></div>
-          </div>
-        </div>
-
-        <div class="weight-bar-row">
-          <div class="slider-label">
-            <span>Form, Rest, L5 &amp; Injury Impact</span>
-            <strong id="w-ros-val">30%</strong>
-          </div>
-          <div class="weight-bar-track">
-            <div id="w-ros-bar" class="weight-bar-fill" style="width:30%;"></div>
+            <div id="w-h2h-bar" class="weight-bar-fill" style="width:64%;"></div>
           </div>
         </div>
 
         <div class="weight-bar-row">
           <div class="slider-label">
-            <span>Pattern Signals (4-Cipher Gematria)</span>
-            <strong id="w-gem-val">10%</strong>
+            <span>Form, Rest, L5 &amp; Injuries</span>
+            <strong id="w-ros-val" class="tnum">36%</strong>
           </div>
           <div class="weight-bar-track">
-            <div id="w-gem-bar" class="weight-bar-fill" style="width:10%;"></div>
+            <div id="w-ros-bar" class="weight-bar-fill" style="width:36%;"></div>
           </div>
         </div>
 
-        <div class="weight-lock-note">
-          Weights are locked by the 12-Agent Council and update automatically when approved or modified via the CEO Gate.
-        </div>
-      </section>
-
-      <!-- DATE-SCOPED GRADED PICKS BANNER -->
-      <section id="accuracy-banner" onclick="openGradedAuditModal()" role="button" tabindex="0">
-        <div class="acc-left">
-          <strong id="acc-record">Graded Picks (Today): 0–0</strong>
-          <span id="acc-sub">Tap to inspect boardroom dossiers, boxscores &amp; locked odds</span>
-        </div>
-        <div id="acc-pct" class="acc-rate">—</div>
-      </section>
-
-      <!-- LIVE MATCHUP FEED -->
-      <section class="feed-wrap">
-        <div class="feed-header">
-          <div>
-            <div class="feed-title">Featured Matchups</div>
-            <div id="feed-sub" class="feed-sub">Today · Multi-book lines &amp; canonical model</div>
+        <div id="w-gem-row" class="weight-bar-row" style="display:none;">
+          <div class="slider-label">
+            <span>Pattern Signals (Alt Lab)</span>
+            <strong id="w-gem-val" class="tnum">0%</strong>
           </div>
-          <div class="status-badge">
-            <span class="pulse-dot"></span>
-            <span id="live-count-badge">Syncing...</span>
+          <div class="weight-bar-track">
+            <div id="w-gem-bar" class="weight-bar-fill alt" style="width:0%;"></div>
           </div>
         </div>
 
-        <div id="games-feed"></div>
+        <div id="weight-lock-note" class="weight-lock-note">
+          Auto-calibrated daily per league from out-of-sample backtests. Enable Alternative Signals Lab in the menu to switch to sport-tuned 3-pillar weights.
+        </div>
       </section>
 
-      <!-- FIXED BOTTOM NAVIGATION -->
+      <!-- === VIEW 1: SLATE (LIVE & UPCOMING MATCHUPS) === -->
+      <section id="view-slate" class="primary-view active">
+        <!-- COMPACT PERFORMANCE STRIP -->
+        <section id="accuracy-banner" onclick="switchPrimaryView('audits')" role="button" tabindex="0">
+          <div class="acc-left">
+            <strong id="acc-record" class="tnum">Today: 0–0</strong>
+            <span id="acc-sub">60-Day Verified Archive · View Audits →</span>
+          </div>
+          <div id="acc-pct" class="acc-rate tnum">—</div>
+        </section>
+
+        <section class="feed-wrap">
+          <div class="feed-header">
+            <div>
+              <div class="feed-title">Matchups</div>
+              <div id="feed-sub" class="feed-sub">Today · Live Lines &amp; Projections</div>
+            </div>
+            <div class="status-badge">
+              <span class="pulse-dot"></span>
+              <span id="live-count-badge" class="tnum">Syncing...</span>
+            </div>
+          </div>
+
+          <div id="games-feed"></div>
+        </section>
+      </section>
+
+      <!-- === VIEW 2: +EV, ARBITRAGE & EXCHANGE DISLOCATIONS === -->
+      <section id="view-ev" class="primary-view">
+        <section class="feed-wrap">
+          <div class="feed-header">
+            <div>
+              <div class="feed-title">+EV &amp; Market Edge</div>
+              <div class="feed-sub">Fee-adjusted sportsbook vs. exchange pricing</div>
+            </div>
+            <button type="button" class="mini-btn" onclick="openToolsModal('calc')">Calculators</button>
+          </div>
+          <div id="ev-feed"></div>
+        </section>
+      </section>
+
+      <!-- === VIEW 3: PLAYER PROPS & L5/L10 HIT-RATE CHARTS === -->
+      <section id="view-props" class="primary-view">
+        <section class="feed-wrap">
+          <div class="feed-header">
+            <div>
+              <div class="feed-title">Player Props</div>
+              <div class="feed-sub">Visual L5 &amp; L10 hit rates with injury context</div>
+            </div>
+            <span id="props-count-badge" class="status-badge tnum">Ready</span>
+          </div>
+          <div id="props-feed"></div>
+        </section>
+      </section>
+
+      <!-- === VIEW 4: BET TRACKER, PARLAY OPTIMIZER & MONTHLY P/L CALENDAR === -->
+      <section id="view-tracker" class="primary-view">
+        <section class="feed-wrap">
+          <div class="feed-header">
+            <div>
+              <div class="feed-title">Tracker</div>
+              <div class="feed-sub">Parlay builder, logged bets &amp; monthly P/L</div>
+            </div>
+            <button type="button" class="mini-btn saved" onclick="openLogBetModal()">+ Log Bet</button>
+          </div>
+
+          <div class="segmented-bar" role="tablist" aria-label="Tracker views">
+            <button type="button" id="trk-tab-bets" class="seg-btn active" onclick="switchTrackerTab('bets')">My Bets</button>
+            <button type="button" id="trk-tab-slip" class="seg-btn" onclick="switchTrackerTab('slip')">Parlay Slip (<span id="slip-tab-count" class="tnum">0</span>)</button>
+          </div>
+
+          <div id="tracker-body"></div>
+        </section>
+      </section>
+
+      <!-- === VIEW 5: VERIFIED AUDITS, CALENDAR & BOARDROOM DOSSIERS === -->
+      <section id="view-audits" class="primary-view">
+        <section class="feed-wrap">
+          <div class="feed-header">
+            <div>
+              <div class="feed-title">Verified Audits</div>
+              <div class="feed-sub">Immutable pre-game picks &amp; boxscore proof</div>
+            </div>
+            <button type="button" class="mini-btn" onclick="openGradedAuditModal()">Full View</button>
+          </div>
+          <div id="audits-view-body"></div>
+        </section>
+      </section>
+
+      <!-- FIXED 5-TAB COMMERCIAL BOTTOM NAVIGATION (CRISP SVG ICONS) -->
       <nav class="bottom-nav" aria-label="Primary navigation">
-        <button type="button" class="bnav-btn active" onclick="window.scrollTo({top:0,behavior:'smooth'})">
-          <span class="bnav-ico">🏟️</span>
+        <button type="button" id="bnav-slate" class="bnav-btn active" onclick="switchPrimaryView('slate')">
+          <svg class="bnav-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
           <span>Slate</span>
         </button>
-        <button type="button" class="bnav-btn" onclick="toggleTuner()">
-          <span class="bnav-ico">⚖️</span>
-          <span>Weights</span>
+
+        <button type="button" id="bnav-ev" class="bnav-btn" onclick="switchPrimaryView('ev')">
+          <svg class="bnav-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+            <polyline points="16 7 22 7 22 13"></polyline>
+          </svg>
+          <span>+EV</span>
         </button>
-        <button type="button" class="bnav-btn" onclick="openToolsModal('slip')">
-          <span class="bnav-ico">🎟️</span>
-          <span>Slip (<span id="saved-count">0</span>)</span>
+
+        <button type="button" id="bnav-props" class="bnav-btn" onclick="switchPrimaryView('props')">
+          <svg class="bnav-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span>Props</span>
         </button>
-        <button type="button" class="bnav-btn" onclick="openToolsModal('calc')">
-          <span class="bnav-ico">🧮</span>
-          <span>+EV / Arb</span>
+
+        <button type="button" id="bnav-tracker" class="bnav-btn" onclick="switchPrimaryView('tracker')">
+          <span class="bnav-icon-wrap">
+            <svg class="bnav-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="9" y1="15" x2="15" y2="15"></line>
+              <line x1="9" y1="11" x2="11" y2="11"></line>
+            </svg>
+            <span id="saved-count" class="bnav-badge tnum">0</span>
+          </span>
+          <span>Tracker</span>
         </button>
-        <button type="button" class="bnav-btn" onclick="openSettingsModal('theme')">
-          <span class="bnav-ico">⚙️</span>
-          <span>Settings</span>
+
+        <button type="button" id="bnav-audits" class="bnav-btn" onclick="switchPrimaryView('audits')">
+          <svg class="bnav-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <polyline points="9 12 11 14 15 10"></polyline>
+          </svg>
+          <span>Audits</span>
         </button>
       </nav>
     </main>
@@ -210,67 +357,83 @@
     <div id="drawer-backdrop" onclick="closeNavDrawer()"></div>
     <aside id="nav-drawer" aria-label="Navigation drawer">
       <div class="drawer-head">
-        <div class="brand-name">Align<span>IQ</span></div>
+        <div class="drawer-brand">
+          <img src="./icon.jpg" alt="" class="drawer-logo-img" />
+          <div class="brand-name">Align<span>IQ</span></div>
+        </div>
         <button type="button" class="close-btn" onclick="closeNavDrawer()" aria-label="Close menu">×</button>
       </div>
 
       <div class="drawer-section">
-        <div class="drawer-label">INTELLIGENCE &amp; MODELS</div>
-        <button type="button" class="drawer-item accent" onclick="closeNavDrawer(); openGradedAuditModal();">
-          <span>📋</span><span>Boardroom Audit Dossiers</span>
+        <div class="drawer-label">WORKSPACE</div>
+        <button type="button" class="drawer-item" onclick="closeNavDrawer(); openMyBooksModal();">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+          <span>My Books &amp; Exchanges</span>
+          <span id="mybooks-count" class="mini-pill" style="margin-left:auto;">All</span>
         </button>
-        <button type="button" class="drawer-item" onclick="closeNavDrawer(); toggleTuner();">
-          <span>⚖️</span><span>Council Model Weights</span>
+        <button type="button" class="drawer-item" onclick="closeNavDrawer(); switchPrimaryView('slate'); toggleTuner();">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+          <span>Model Weights</span>
         </button>
-        <button type="button" class="drawer-item" onclick="closeNavDrawer(); openDateMathModal();">
-          <span>🔢</span><span>Daily Numerology</span>
-          <span id="dm-pills" class="drawer-pills"></span>
+        <button type="button" class="drawer-item" onclick="closeNavDrawer(); openToolsModal('calc');">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="10" x2="10" y2="10"></line><line x1="14" y1="10" x2="16" y2="10"></line><line x1="8" y1="14" x2="10" y2="14"></line><line x1="14" y1="14" x2="16" y2="14"></line><line x1="8" y1="18" x2="16" y2="18"></line></svg>
+          <span>+EV, Arb &amp; Cents Calculators</span>
         </button>
         <button type="button" class="drawer-item" onclick="closeNavDrawer(); openScanModal();">
-          <span>🔍</span><span>Custom Matchup Scanner</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <span>Custom Matchup Scanner</span>
         </button>
       </div>
 
       <div class="drawer-section">
-        <div class="drawer-label">BETTING TOOLS</div>
-        <button type="button" class="drawer-item" onclick="closeNavDrawer(); openToolsModal('slip');">
-          <span>🎟️</span><span>Parlay Slip Builder</span>
-        </button>
-        <button type="button" class="drawer-item" onclick="closeNavDrawer(); openToolsModal('calc');">
-          <span>📈</span><span>+EV &amp; Quarter-Kelly Calc</span>
-        </button>
-        <button type="button" class="drawer-item" onclick="closeNavDrawer(); openToolsModal('conv');">
-          <span>💱</span><span>Odds ↔ Cents Converter</span>
+        <div class="drawer-label">ALTERNATIVE SIGNALS LAB</div>
+        <label class="drawer-toggle-row" for="alt-signals-toggle">
+          <div class="drawer-toggle-copy">
+            <strong>Pattern Signals (Gematria)</strong>
+            <span>Switch to sport-tuned 3-pillar weights</span>
+          </div>
+          <input id="alt-signals-toggle" type="checkbox" class="toggle-switch" onchange="toggleAltSignalsMode(this.checked)" />
+        </label>
+        <button type="button" id="drawer-dm-btn" class="drawer-item alt-signals-only" style="display:none;" onclick="closeNavDrawer(); openDateMathModal();">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          <span>Daily Numerology</span>
+          <span id="dm-pills" class="drawer-pills"></span>
         </button>
       </div>
 
       <div class="drawer-section owner-only" style="display:none;">
         <div class="drawer-label">OWNER COMMAND</div>
         <button type="button" class="drawer-item accent" onclick="closeNavDrawer(); openOwnerAnalyticsModal('council');">
-          <span>🏛️</span><span>12-Agent Council &amp; Daily Brief</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path></svg>
+          <span>12-Agent Council &amp; Brief</span>
         </button>
         <button type="button" class="drawer-item" onclick="closeNavDrawer(); openOwnerAnalyticsModal('ceo');">
-          <span>✅</span><span>CEO Gate (Approve / Modify / Decline)</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+          <span>CEO Approval Gate</span>
         </button>
         <button type="button" class="drawer-item" onclick="closeNavDrawer(); openAdminModal();">
-          <span>🛡️</span><span>Gateway, FinOps &amp; Access</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          <span>Gateway, FinOps &amp; Access</span>
         </button>
+        <div id="credits-badge" class="drawer-finops-pill tnum">Quota syncing via Edge Gateway</div>
         <input id="odds-api-key" type="hidden" value="PROXY_ACTIVE" />
       </div>
 
       <div class="drawer-section">
         <div class="drawer-label">ACCOUNT &amp; PREFERENCES</div>
         <button type="button" class="drawer-item" onclick="closeNavDrawer(); openSettingsModal('theme');">
-          <span>🎨</span><span>Theme &amp; Help Guide</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          <span>Appearance &amp; Help Guide</span>
         </button>
         <button type="button" class="drawer-item danger" onclick="signOut()">
-          <span>🚪</span><span>Sign Out</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          <span>Sign Out</span>
         </button>
       </div>
     </aside>
 
     <!-- === MATCHUP DETAIL MODAL === -->
-    <div id="detail-modal" class="modal-backdrop" onclick="closeModalOnBg(event, 'detail-modal')">
+    <div id="detail-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeModalOnBg(event, 'detail-modal')">
       <div class="modal-sheet">
         <div class="modal-head">
           <h2 id="detail-title">Matchup Breakdown</h2>
@@ -286,17 +449,39 @@
           <button type="button" class="tab-btn" data-tab="props" onclick="switchTab('props', this)">Props</button>
           <button type="button" id="tab-scouting-btn" class="tab-btn" data-tab="scouting" onclick="switchTab('scouting', this)">Scouting</button>
           <button type="button" class="tab-btn" data-tab="trends" onclick="switchTab('trends', this)">Model Edge</button>
-          <button type="button" class="tab-btn" data-tab="gem" onclick="switchTab('gem', this)">Signals</button>
           <button type="button" id="tab-ros-btn" class="tab-btn" data-tab="ros" onclick="switchTab('ros', this)">Health</button>
-          <button type="button" class="tab-btn" data-tab="news" onclick="switchTab('news', this)">News</button>
+          <button type="button" class="tab-btn" data-tab="news" onclick="switchTab('news', this)">Context</button>
+          <button type="button" id="tab-gem-btn" class="tab-btn alt-signals-only" style="display:none;" data-tab="gem" onclick="switchTab('gem', this)">Signals</button>
         </div>
 
         <div id="detail-body"></div>
       </div>
     </div>
 
+    <!-- === MY SPORTSBOOKS & EXCHANGES MODAL === -->
+    <div id="mybooks-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeModalOnBg(event, 'mybooks-modal')">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h2>My Books &amp; Exchanges</h2>
+          <button type="button" class="close-btn" onclick="closeModal('mybooks-modal')" aria-label="Close">×</button>
+        </div>
+        <div id="mybooks-body"></div>
+      </div>
+    </div>
+
+    <!-- === LOG BET MODAL (PERSONAL BET TRACKER) === -->
+    <div id="log-bet-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeModalOnBg(event, 'log-bet-modal')">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h2>Log Bet</h2>
+          <button type="button" class="close-btn" onclick="closeModal('log-bet-modal')" aria-label="Close">×</button>
+        </div>
+        <div id="log-bet-body"></div>
+      </div>
+    </div>
+
     <!-- === BOARDROOM AUDIT DOSSIERS MODAL === -->
-    <div id="graded-audit-modal" class="modal-backdrop" onclick="closeModalOnBg(event, 'graded-audit-modal')">
+    <div id="graded-audit-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeModalOnBg(event, 'graded-audit-modal')">
       <div class="modal-sheet">
         <div class="modal-head">
           <h2>Boardroom Audit Dossiers</h2>
@@ -307,7 +492,7 @@
     </div>
 
     <!-- === OWNER 12-AGENT COUNCIL, DAILY BRIEF & CEO GATE MODAL === -->
-    <div id="owner-analytics-modal" class="modal-backdrop" onclick="closeModalOnBg(event, 'owner-analytics-modal')">
+    <div id="owner-analytics-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeModalOnBg(event, 'owner-analytics-modal')">
       <div class="modal-sheet">
         <div class="modal-head">
           <h2>12-Agent Council &amp; Intelligence</h2>
@@ -318,7 +503,7 @@
     </div>
 
     <!-- === OWNER ADMIN & FINOPS MODAL === -->
-    <div id="admin-modal" class="modal-backdrop" onclick="closeModalOnBg(event, 'admin-modal')">
+    <div id="admin-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeModalOnBg(event, 'admin-modal')">
       <div class="modal-sheet">
         <div class="modal-head">
           <h2>Gateway, FinOps &amp; Security</h2>
@@ -328,24 +513,24 @@
       </div>
     </div>
 
-    <!-- === TOOLS MODAL (SLIP & CALCULATORS) === -->
-    <div id="tools-modal" class="modal-backdrop" onclick="closeModalOnBg(event, 'tools-modal')">
+    <!-- === TOOLS MODAL (CALCULATORS & SLIP) === -->
+    <div id="tools-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeModalOnBg(event, 'tools-modal')">
       <div class="modal-sheet">
         <div class="modal-head">
-          <h2>Parlay Slip &amp; Calculators</h2>
+          <h2>Calculators &amp; Slip</h2>
           <button type="button" class="close-btn" onclick="closeModal('tools-modal')" aria-label="Close">×</button>
         </div>
         <div class="tabs-row">
-          <button type="button" id="tool-tab-slip" class="tab-btn active" onclick="switchToolsTab('slip', this)">Parlay Slip</button>
-          <button type="button" id="tool-tab-calc" class="tab-btn" onclick="switchToolsTab('calc', this)">+EV &amp; Arb</button>
+          <button type="button" id="tool-tab-calc" class="tab-btn active" onclick="switchToolsTab('calc', this)">+EV &amp; Arb</button>
           <button type="button" id="tool-tab-conv" class="tab-btn" onclick="switchToolsTab('conv', this)">Odds ↔ Cents</button>
+          <button type="button" id="tool-tab-slip" class="tab-btn" onclick="switchToolsTab('slip', this)">Parlay Slip</button>
         </div>
         <div id="tools-body"></div>
       </div>
     </div>
 
-    <!-- === DAILY NUMEROLOGY MODAL === -->
-    <div id="dm-modal" class="modal-backdrop" onclick="closeModalOnBg(event, 'dm-modal')">
+    <!-- === DAILY NUMEROLOGY MODAL (ALTERNATIVE SIGNALS LAB) === -->
+    <div id="dm-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeModalOnBg(event, 'dm-modal')">
       <div class="modal-sheet">
         <div class="modal-head">
           <h2>Daily Numerology Matrix</h2>
@@ -356,10 +541,10 @@
     </div>
 
     <!-- === CUSTOM MATCHUP / FIGHT SCANNER MODAL === -->
-    <div id="scan-modal" class="modal-backdrop" onclick="closeModalOnBg(event, 'scan-modal')">
+    <div id="scan-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeModalOnBg(event, 'scan-modal')">
       <div class="modal-sheet">
         <div class="modal-head">
-          <h2>Custom Matchup &amp; Fight Scanner</h2>
+          <h2>Custom Matchup Scanner</h2>
           <button type="button" class="close-btn" onclick="closeModal('scan-modal')" aria-label="Close">×</button>
         </div>
         <div class="form-grid">
@@ -384,7 +569,7 @@
           <label>Venue / Arena (Optional)</label>
           <input id="sc-venue" class="form-input" placeholder="e.g. T-Mobile Arena" />
         </div>
-        <div class="form-grid">
+        <div class="form-grid alt-signals-only" style="display:none;">
           <div class="form-group">
             <label>Walkout Artist (Optional)</label>
             <input id="sc-artist" class="form-input" placeholder="Artist" />
@@ -395,16 +580,16 @@
           </div>
         </div>
         <div class="form-group">
-          <label>Additional Context Keywords (Optional)</label>
+          <label>Context Keywords (Optional)</label>
           <input id="sc-extra" class="form-input" placeholder="Event name, city, or milestone" />
         </div>
-        <button type="button" class="primary-btn" onclick="runCustomScan()">Run Quantitative Scan</button>
+        <button type="button" class="primary-btn" onclick="runCustomScan()">Run Projection</button>
         <div id="scan-result"></div>
       </div>
     </div>
 
     <!-- === SETTINGS & HELP MODAL === -->
-    <div id="settings-modal" class="modal-backdrop" onclick="closeModalOnBg(event, 'settings-modal')">
+    <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeModalOnBg(event, 'settings-modal')">
       <div class="modal-sheet">
         <div class="modal-head">
           <h2>Settings &amp; Guide</h2>
@@ -451,15 +636,15 @@
       document.getElementById('drawer-backdrop')?.classList.remove('open');
     }
   </script>
-  <script src="scoring_engine.js?v=21"></script>
-  <script src="player_metrics.js?v=11"></script>
-  <script src="app.js?v=17"></script>
-  <script src="audit_analytics.js?v=70"></script>
+  <script src="scoring_engine.js?v=22"></script>
+  <script src="player_metrics.js?v=12"></script>
+  <script src="app.js?v=18"></script>
+  <script src="audit_analytics.js?v=71"></script>
   <script type="module" src="security.js?v=21"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=23').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=24').catch(() => {});
       });
     }
   </script>

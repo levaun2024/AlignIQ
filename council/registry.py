@@ -1,4 +1,4 @@
-# council/registry.py — AlignIQ 12-Agent Roster, League Config & Shared Primitives (v2.1)
+# council/registry.py — AlignIQ 12-Agent Roster, League Config & Shared Primitives (v2.2)
 from __future__ import annotations
 
 import json
@@ -19,7 +19,7 @@ try:
 except Exception:
     ET_TZ = timezone(timedelta(hours=-5))
 
-COUNCIL_VERSION: str = "2.1.0"
+COUNCIL_VERSION: str = "2.2.0"
 
 # --- REPOSITORY PATHS ---
 REPO_ROOT: Path = Path(__file__).resolve().parent.parent
@@ -34,6 +34,9 @@ AUDIT_TRAIL_FILE: Path = REPO_ROOT / "audit_trail.json"
 FIGHTERS_FILE: Path = REPO_ROOT / "fighters.json"
 DAILY_REPORTS_DIR: Path = REPO_ROOT / "daily_reports"
 
+# Artifacts written in compact JSON (zero indentation) to stay safely under 4 MB GitHub hygiene caps
+COMPACT_JSON_FILENAMES = frozenset({"history.json", "backtest_report.json"})
+
 # Legacy post-tip placeholder dates approved by CEO for permanent purge
 LEGACY_PURGE_DATES: Tuple[str, ...] = (
     "2026-11-23",
@@ -43,9 +46,12 @@ LEGACY_PURGE_DATES: Tuple[str, ...] = (
 )
 
 COMBAT_LEAGUES: Tuple[str, ...] = ("UFC", "PFL", "BOXING", "BKFC")
+COLLEGE_LEAGUES: Tuple[str, ...] = ("NCAAB", "NCAAW", "NCAAF")
+THREE_WAY_LEAGUES: Tuple[str, ...] = ("EPL", "MLS", "UCL")
 
 ROLLING_ARCHIVE_DAYS: int = 60
 ODDS_MONTHLY_QUOTA: int = 20000
+DEFAULT_KV_CACHE_TTL_SEC: int = 1800  # 30 minutes (synced with worker.js v2.2)
 
 # --- 12-AGENT COMPANY-GRADE COUNCIL ROSTER ---
 # Consumed by both Python reports and the frontend clickable (i) role popover.
@@ -58,7 +64,7 @@ AGENT_ROSTER: List[Dict[str, Any]] = [
         "tier_order": 1,
         "responsibilities": (
             "Final executive approval gate to approve, interactively modify, or decline Council "
-            "suggestions, algorithm weight shifts, runtime tunables, and manual deployments."
+            "suggestions, dual-mode per-sport weight shifts, runtime tunables, and manual deployments."
         ),
         "receives_from": ["VP Analytics (Elena Rostova)"],
         "hands_off_to": ["Chief of Staff (Marcus Vance)", "Staff Engineer (Devon Brooks)"],
@@ -118,7 +124,8 @@ AGENT_ROSTER: List[Dict[str, Any]] = [
         "tier_order": 5,
         "responsibilities": (
             "Monitors 60-day calibration (Brier score), Closing Line Value (CLV%), pillar attribution, "
-            "+EV% & ROI performance, 500+ game historical backtests, and walk-forward weight proposals."
+            "+EV% & ROI performance, 500+ game historical backtests, and dual-mode (Core 2-Pillar & "
+            "Alt-Signals 3-Pillar) walk-forward per-sport weight optimization."
         ),
         "receives_from": ["Data Supervisor (Derrick Cole)"],
         "hands_off_to": ["QA Critic (Claire Mercer)", "Product & UX (Sora Takahashi)"],
@@ -145,8 +152,8 @@ AGENT_ROSTER: List[Dict[str, Any]] = [
         "layer": "Reliability",
         "tier_order": 7,
         "responsibilities": (
-            "Monitors workflow cadence, JSON archive size and integrity, ESPN/Worker endpoint health, "
-            "service worker freshness, and silent pipeline failures."
+            "Monitors workflow cadence, compact JSON archive size budgets, ESPN/Worker endpoint "
+            "health, service worker freshness, and silent pipeline failures."
         ),
         "receives_from": ["Chief of Staff (Marcus Vance)", "Data Supervisor (Derrick Cole)"],
         "hands_off_to": ["Staff Engineer (Devon Brooks)", "VP Analytics (Elena Rostova)"],
@@ -159,7 +166,7 @@ AGENT_ROSTER: List[Dict[str, Any]] = [
         "layer": "Design",
         "tier_order": 8,
         "responsibilities": (
-            "Enforces 2026 commercial UX standards: bans clutter badges, rejects raw IDs or generic "
+            "Enforces commercial UX standards: bans clutter badges, rejects raw IDs or generic "
             "Home/Away labels, and verifies every boardroom game dossier has complete chart & boxscore data."
         ),
         "receives_from": ["Lead Quant (Dr. Priya Nair)", "Data Worker (Sam Reyes)"],
@@ -206,7 +213,7 @@ AGENT_ROSTER: List[Dict[str, Any]] = [
         "tier_order": 11,
         "responsibilities": (
             "Tracks Odds API credit burn against the 20,000-credit monthly quota, forecasts month-end "
-            "utilization, verifies 0-credit ESPN backtests, and monitors Cloudflare KV cache savings."
+            "utilization, verifies 0-credit ESPN backtests, and monitors 30-minute Cloudflare KV cache savings."
         ),
         "receives_from": ["Cloudflare KV Telemetry", "Data Worker (Sam Reyes)"],
         "hands_off_to": ["VP Analytics (Elena Rostova)"],
@@ -219,8 +226,8 @@ AGENT_ROSTER: List[Dict[str, Any]] = [
         "layer": "Ingestion",
         "tier_order": 12,
         "responsibilities": (
-            "Executes scheduled pre-game slate locking (including PFL), L5 form & injury hydration, "
-            "closing line capture for CLV%, ESPN boxscore ingestion, and final game grading."
+            "Executes scheduled pre-game slate locking (including PFL, 3-way soccer draws & non-D1 priors), "
+            "L5 form & injury hydration, closing line capture for CLV%, ESPN boxscores, and final grading."
         ),
         "receives_from": ["Chief of Staff (Marcus Vance)"],
         "hands_off_to": ["Data Supervisor (Derrick Cole)", "Product & UX (Sora Takahashi)"],
@@ -394,7 +401,7 @@ def parse_iso_date(date_str: str) -> Optional[datetime]:
         return None
 
 
-# --- SAFE JSON I/O ---
+# --- SAFE JSON I/O (WITH COMPACT MODE FOR LARGE ARCHIVES) ---
 
 
 def load_json(path: Path, default: Any = None) -> Any:
@@ -407,11 +414,28 @@ def load_json(path: Path, default: Any = None) -> Any:
         return default
 
 
-def save_json(path: Path, payload: Any) -> None:
+def serialized_json_bytes(payload: Any, *, compact: bool = False) -> int:
+    """Measure exact UTF-8 serialized byte footprint of a JSON payload before persistence."""
+    try:
+        if compact:
+            raw = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
+        else:
+            raw = json.dumps(payload, indent=2, ensure_ascii=False)
+        return len(raw.encode("utf-8")) + 1
+    except Exception:
+        return 0
+
+
+def save_json(path: Path, payload: Any, *, compact: Optional[bool] = None) -> None:
+    """Atomically write JSON; automatically uses compact encoding for large archive artifacts."""
+    use_compact = (path.name in COMPACT_JSON_FILENAMES) if compact is None else bool(compact)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = path.with_suffix(path.suffix + ".tmp")
     with tmp_path.open("w", encoding="utf-8") as fh:
-        json.dump(payload, fh, indent=2, ensure_ascii=False)
+        if use_compact:
+            json.dump(payload, fh, separators=(",", ":"), ensure_ascii=False)
+        else:
+            json.dump(payload, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
     os.replace(tmp_path, path)
 
@@ -426,7 +450,7 @@ def fetch_json(
     headers: Optional[Dict[str, str]] = None,
 ) -> Tuple[Optional[Any], Optional[str]]:
     req_headers = {
-        "User-Agent": "AlignIQ-Council/2.1 (+https://github.com/levaun2024/AlignIQ)",
+        "User-Agent": "AlignIQ-Council/2.2 (+https://github.com/levaun2024/AlignIQ)",
         "Accept": "application/json",
         **(headers or {}),
     }

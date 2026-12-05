@@ -1,10 +1,10 @@
-// sw.js — AlignIQ Network-First App-Shell Service Worker (v2.3)
+// sw.js — AlignIQ Network-First App-Shell Service Worker (v2.4)
 // Scoped strictly to same-origin static shell files.
 // Cross-origin APIs (Cloudflare Worker, ESPN, MLB Stats API, Firebase, CDNs) and live JSON reports bypass SW completely.
 
-const CACHE_NAME = 'aligniq-shell-v4';
+const CACHE_NAME = 'aligniq-shell-v5';
 
-const STATIC_EXT_RE = /\.(?:html|css|js|png|svg|ico|webp|woff2?)$/i;
+const STATIC_EXT_RE = /\.(?:html|css|js|png|jpe?g|svg|ico|webp|woff2?)$/i;
 
 const CORE_SHELL_PATHS = [
   './',
@@ -15,7 +15,8 @@ const CORE_SHELL_PATHS = [
   './app.js',
   './security.js',
   './audit_analytics.js',
-  './manifest.json'
+  './manifest.json',
+  './icon.jpg'
 ];
 
 function isCacheableAppShell(request) {
@@ -24,7 +25,7 @@ function isCacheableAppShell(request) {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return false;
 
-  // Never intercept live JSON reports, archives, daily briefs, approvals, or council state
+  // Never intercept live JSON reports, archives, fighters, daily briefs, approvals, or council state
   if (url.pathname.endsWith('.json')) {
     return url.pathname.endsWith('/manifest.json');
   }
@@ -101,6 +102,14 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(canonicalKey))
+      .catch(async () => {
+        const hit = await caches.match(canonicalKey);
+        if (hit) return hit;
+        if (event.request.mode === 'navigate') {
+          const indexUrl = new URL('./index.html', self.location.href);
+          return caches.match(`${indexUrl.origin}${indexUrl.pathname}`);
+        }
+        return Response.error();
+      })
   );
 });

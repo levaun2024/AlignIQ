@@ -1,6 +1,6 @@
 # council/data_worker.py — Sam Reyes (DATA WORKER) & Derrick Cole (DATA SUPERVISOR)
-# Handles legacy Nov 23-26 purge, pre-game slate locking (including PFL), L5 form & injury hydration,
-# Closing Line Value (CLV%) capture, ESPN boxscore grading, and typed handoffs to Quants and SRE.
+# Handles legacy Nov 23-26 purge, pre-game slate locking (including PFL, 3-way soccer draws & non-D1 priors),
+# L5 form & injury hydration, Closing Line Value (CLV%) capture, ESPN boxscore grading, and typed handoffs.
 from __future__ import annotations
 
 import re
@@ -10,11 +10,13 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 import scoring_engine as se
 from council.registry import (
     ALGO_CONFIG_FILE,
+    COLLEGE_LEAGUES,
     COMBAT_LEAGUES,
     HISTORY_FILE,
     LEAGUE_CONFIG,
     LEGACY_PURGE_DATES,
     ROLLING_ARCHIVE_DAYS,
+    THREE_WAY_LEAGUES,
     espn_scoreboard_url,
     espn_urls_for_game,
     et_date_str,
@@ -83,7 +85,7 @@ PRIORITY_STAT_LABELS: Tuple[str, ...] = (
 )
 
 
-# --- RECORD, L5 FORM, INJURY & ODDS PARSING HELPERS ---
+# --- RECORD, NON-D1 PRIOR, L5 FORM, INJURY & ODDS PARSING HELPERS ---
 
 
 def _parse_record_win_pct(record_str: str) -> Optional[float]:
@@ -108,6 +110,31 @@ def _parse_form_string(form_str: str) -> Optional[float]:
     recent = tokens[-5:]
     pts = sum(1.0 if ch == "W" else (0.5 if ch in ("T", "D") else 0.0) for ch in recent)
     return round(pts / len(recent), 4)
+
+
+def _detect_non_d1_flags(
+    league: str,
+    home: Dict[str, Any],
+    away: Dict[str, Any],
+) -> Tuple[bool, bool]:
+    """
+    Detect non-D1 exhibition opponents on college slates (0-0 record + missing split/logo
+    playing against an established D1 opponent with a real season record).
+    """
+    if str(league or "").upper() not in COLLEGE_LEAGUES:
+        return False, False
+
+    h_ov = home.get("_overall_pct")
+    a_ov = away.get("_overall_pct")
+
+    def _looks_non_d1(team: Dict[str, Any], team_ov: Optional[float], opp_ov: Optional[float]) -> bool:
+        if team_ov is not None or opp_ov is None:
+            return False
+        no_split = not str(team.get("home_away_split") or "").strip()
+        no_logo = not str(team.get("logo") or "").strip()
+        return no_split or no_logo
+
+    return _looks_non_d1(home, h_ov, a_ov), _looks_non_d1(away, a_ov, h_ov)
 
 
 def _extract_team_records(comp_team: Dict[str, Any]) -> Tuple[str, str, Optional[float], Optional[float], Optional[float]]:
@@ -265,8 +292,13 @@ def _extract_pregame_summary_context(
     return {"l5": l5_by_side, "injuries": inj_by_side}
 
 
-def _extract_espn_odds(comp: Dict[str, Any], home_abbr: str, away_abbr: str) -> Dict[str, Any]:
-    """Parse official ESPN consensus odds (ML, spread, O/U) for 0-credit pre-game locking & CLV capture."""
+def _extract_espn_odds(
+    comp: Dict[str, Any],
+    home_abbr: str,
+    away_abbr: str,
+    league: str = "",
+) -> Dict[str, Any]:
+    """Parse official ESPN consensus odds (2-way & 3-way soccer ML, spread, O/U) for 0-credit locking & CLV."""
     odds_list = comp.get("odds") or []
     chosen: Dict[str, Any] = {}
     for item in odds_list:
@@ -279,6 +311,7 @@ def _extract_espn_odds(comp: Dict[str, Any], home_abbr: str, away_abbr: str) -> 
             chosen = item
             break
 
+    is_three_way = str(league or "").upper() in THREE_WAY_LEAGUES
     provider = str((chosen.get("provider") or {}).get("name") or "ESPN Consensus").strip()
     details = str(chosen.get("details") or "").strip()
     over_under = se.to_num(chosen.get("overUnder"), None)
@@ -286,16 +319,22 @@ def _extract_espn_odds(comp: Dict[str, Any], home_abbr: str, away_abbr: str) -> 
 
     home_odds_obj = chosen.get("homeTeamOdds") or {}
     away_odds_obj = chosen.get("awayTeamOdds") or {}
+    draw_odds_obj = chosen.get("drawOdds") or {}
+
     home_ml = se.to_num(home_odds_obj.get("moneyLine"), None)
     away_ml = se.to_num(away_odds_obj.get("moneyLine"), None)
+    draw_ml = se.to_num(draw_odds_obj.get("moneyLine"), None)
 
     if home_ml is None:
         home_ml = se.to_num(((chosen.get("moneyline") or {}).get("home") or {}).get("close", {}).get("odds"), None)
     if away_ml is None:
         away_ml = se.to_num(((chosen.get("moneyline") or {}).get("away") or {}).get("close", {}).get("odds"), None)
+    if draw_ml is None:
+        draw_ml = se.to_num(((chosen.get("moneyline") or {}).get("draw") or {}).get("close", {}).get("odds"), None)
 
     home_ml_int = int(round(home_ml)) if home_ml is not None and home_ml != 0 else None
     away_ml_int = int(round(away_ml)) if away_ml is not None and away_ml != 0 else None
+    draw_ml_int = int(round(draw_ml)) if draw_ml is not None and draw_ml != 0 else None
 
     home_open_ml = se.to_num(((chosen.get("moneyline") or {}).get("home") or {}).get("open", {}).get("odds"), None)
     away_open_ml = se.to_num(((chosen.get("moneyline") or {}).get("away") or {}).get("open", {}).get("odds"), None)
@@ -312,16 +351,25 @@ def _extract_espn_odds(comp: Dict[str, Any], home_abbr: str, away_abbr: str) -> 
             1,
         )
 
-    nv = se.compute_no_vig_probabilities(home_ml_int, away_ml_int)
+    nv = se.compute_no_vig_probabilities(
+        home_ml_int,
+        away_ml_int,
+        draw_ml_int,
+        is_three_way=is_three_way,
+    )
     fair_home_prob: Optional[float] = nv["home_prob"] if nv["valid"] else None
     fair_away_prob: Optional[float] = nv["away_prob"] if nv["valid"] else None
+    fair_draw_prob: float = nv["draw_prob"] if nv["valid"] else 0.0
+    fair_home_two_way: Optional[float] = nv["home_two_way_prob"] if nv["valid"] else None
     vig_pct: float = nv["vig_pct"] if nv["valid"] else 0.0
+    resolved_three_way = bool(nv.get("is_three_way"))
 
     if fair_home_prob is None and spread_num is not None:
         est_home = se.clamp(0.50 + (-spread_num * 0.028), 0.12, 0.88)
         fair_home_prob = se.round_to(est_home, 4)
         fair_away_prob = se.round_to(1.0 - est_home, 4)
-    elif fair_home_prob is None and details:
+        fair_home_two_way = fair_home_prob
+    elif fair_home_prob is None and details and not is_three_way:
         m_sp = re.search(r"([A-Z]{2,5})\s*([+-]?\d+(?:\.\d+)?)", details.upper())
         if m_sp:
             fav_abbr = m_sp.group(1)
@@ -330,9 +378,11 @@ def _extract_espn_odds(comp: Dict[str, Any], home_abbr: str, away_abbr: str) -> 
             if fav_abbr == home_abbr:
                 fair_home_prob = se.round_to(0.50 + delta, 4)
                 fair_away_prob = se.round_to(0.50 - delta, 4)
+                fair_home_two_way = fair_home_prob
             elif fav_abbr == away_abbr:
                 fair_home_prob = se.round_to(0.50 - delta, 4)
                 fair_away_prob = se.round_to(0.50 + delta, 4)
+                fair_home_two_way = fair_home_prob
 
     return {
         "source": provider if chosen else "Form-Derived Baseline",
@@ -340,8 +390,12 @@ def _extract_espn_odds(comp: Dict[str, Any], home_abbr: str, away_abbr: str) -> 
         "over_under": over_under,
         "home_ml": home_ml_int,
         "away_ml": away_ml_int,
+        "draw_ml": draw_ml_int,
         "fair_home_prob": fair_home_prob,
         "fair_away_prob": fair_away_prob,
+        "fair_draw_prob": fair_draw_prob,
+        "fair_home_two_way_prob": fair_home_two_way if fair_home_two_way is not None else fair_home_prob,
+        "is_three_way": resolved_three_way,
         "vig_pct": vig_pct,
         "home_line_move": home_line_move,
         "away_line_move": away_line_move,
@@ -358,6 +412,7 @@ def _compute_pillar_inputs(
     home_b2b: bool,
     away_b2b: bool,
     *,
+    league: str = "",
     is_combat: bool = False,
     runtime_tunables: Optional[Dict[str, Any]] = None,
     home_l5_pct: Optional[float] = None,
@@ -366,8 +421,15 @@ def _compute_pillar_inputs(
     away_inj: Optional[Dict[str, int]] = None,
 ) -> Tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
     """Build normalized pre-game inputs for scoring_engine.score_matchup (1-to-1 parity with app.js)."""
-    h_gem_detail = score_team_gematria(home["name"], date_str, venue)
-    a_gem_detail = score_team_gematria(away["name"], date_str, venue)
+    h_gem_raw = score_team_gematria(home["name"], date_str, venue)
+    a_gem_raw = score_team_gematria(away["name"], date_str, venue)
+    date_targets = h_gem_raw.get("date_targets") or []
+
+    # Strip repeated date_targets inside home/away sub-objects to keep history.json compact
+    h_gem_detail = {k: v for k, v in h_gem_raw.items() if k != "date_targets"}
+    a_gem_detail = {k: v for k, v in a_gem_raw.items() if k != "date_targets"}
+
+    home_non_d1, away_non_d1 = _detect_non_d1_flags(league, home, away)
 
     eff_home_l5 = home_l5_pct if home_l5_pct is not None else home.get("_l5_pct")
     eff_away_l5 = away_l5_pct if away_l5_pct is not None else away.get("_l5_pct")
@@ -382,6 +444,7 @@ def _compute_pillar_inputs(
             "is_home": True,
             "is_combat": is_combat,
             "is_b2b": False if is_combat else home_b2b,
+            "is_non_d1": home_non_d1,
             "injury_out_count": h_inj.get("out", 0),
             "injury_doubtful_count": h_inj.get("doubtful", 0),
         },
@@ -395,19 +458,32 @@ def _compute_pillar_inputs(
             "is_home": False,
             "is_combat": is_combat,
             "is_b2b": False if is_combat else away_b2b,
+            "is_non_d1": away_non_d1,
             "injury_out_count": a_inj.get("out", 0),
             "injury_doubtful_count": a_inj.get("doubtful", 0),
         },
         runtime_tunables,
     )
 
-    fair_home = odds.get("fair_home_prob")
-    if fair_home is not None:
-        h_h2h = se.round_to(se.clamp(36.0 + fair_home * 32.0, 36.0, 68.0), 2)
-        a_h2h = se.round_to(se.clamp(36.0 + (1.0 - fair_home) * 32.0, 36.0, 68.0), 2)
+    # For 3-way soccer, scale H2H relative strength using Draw-No-Bet 2-way fair probability
+    fair_home_h2h = odds.get("fair_home_two_way_prob")
+    if fair_home_h2h is None:
+        fair_home_h2h = odds.get("fair_home_prob")
+
+    if fair_home_h2h is not None:
+        h_h2h = se.round_to(se.clamp(36.0 + fair_home_h2h * 32.0, 36.0, 68.0), 2)
+        a_h2h = se.round_to(se.clamp(36.0 + (1.0 - fair_home_h2h) * 32.0, 36.0, 68.0), 2)
     else:
-        h_ov = home.get("_overall_pct") if home.get("_overall_pct") is not None else 0.50
-        a_ov = away.get("_overall_pct") if away.get("_overall_pct") is not None else 0.50
+        h_ov = (
+            home.get("_overall_pct")
+            if home.get("_overall_pct") is not None
+            else (0.18 if home_non_d1 else 0.50)
+        )
+        a_ov = (
+            away.get("_overall_pct")
+            if away.get("_overall_pct") is not None
+            else (0.18 if away_non_d1 else 0.50)
+        )
         home_prior = 0.0 if is_combat else 1.2
         diff = (h_ov - a_ov) * 14.0 + home_prior
         h_h2h = se.round_to(se.clamp(52.0 + diff, 38.0, 66.0), 2)
@@ -428,11 +504,14 @@ def _compute_pillar_inputs(
     gem_bundle = {
         "home": h_gem_detail,
         "away": a_gem_detail,
+        "date_targets": date_targets,
         "ros_context": {
             "home_l5_pct": eff_home_l5,
             "away_l5_pct": eff_away_l5,
             "home_injuries": h_inj,
             "away_injuries": a_inj,
+            "home_non_d1": home_non_d1,
+            "away_non_d1": away_non_d1,
         },
     }
     return home_input, away_input, gem_bundle
@@ -494,10 +573,17 @@ def _extract_boxscore_from_summary(
             ordered_keys.append(k)
 
     team_stats: List[Dict[str, str]] = []
-    for k in ordered_keys[:10]:
+    seen_labels: Set[str] = set()
+    for k in ordered_keys:
         label, away_val = away_stats_map[k]
         _, home_val = home_stats_map[k]
+        lbl_low = label.lower()
+        if lbl_low in seen_labels:
+            continue
+        seen_labels.add(lbl_low)
         team_stats.append({"label": label, "away": away_val, "home": home_val})
+        if len(team_stats) >= 10:
+            break
 
     top_performers: Dict[str, List[Dict[str, str]]] = {"away": [], "home": []}
     for leader_team in summary.get("leaders") or []:
@@ -519,7 +605,9 @@ def _extract_boxscore_from_summary(
         for cat in leader_team.get("leaders") or []:
             if not isinstance(cat, dict):
                 continue
-            cat_label = str(cat.get("shortDisplayName") or cat.get("displayName") or "").strip()
+            cat_label = str(
+                cat.get("shortDisplayName") or cat.get("displayName") or cat.get("name") or ""
+            ).strip()
             athletes = cat.get("leaders") or []
             if not athletes or not isinstance(athletes[0], dict):
                 continue
@@ -634,7 +722,7 @@ def _load_existing_games() -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
 
 
 def _coerce_legacy_record(rec: Dict[str, Any]) -> Dict[str, Any]:
-    """Map any older history.json field names cleanly into canonical v2.1 keys."""
+    """Map any older history.json field names cleanly into canonical v2.2 keys without mutating locked picks."""
     event_id = str(rec.get("event_id") or rec.get("id") or rec.get("game_id") or "").strip()
     league = str(rec.get("league") or rec.get("sport") or "").strip().upper()
     date_str = str(rec.get("date") or rec.get("game_date") or "").strip()[:10]
@@ -699,6 +787,18 @@ def _coerce_legacy_record(rec: Dict[str, Any]) -> Dict[str, Any]:
             result = None
 
     normalized = dict(rec)
+
+    # Compact redundant nested date_targets on older rows without touching immutable pick fields
+    gd = normalized.get("gematria_detail")
+    if isinstance(gd, dict):
+        gd_copy = dict(gd)
+        for side_k in ("home", "away"):
+            if isinstance(gd_copy.get(side_k), dict) and "date_targets" in gd_copy[side_k]:
+                if "date_targets" not in gd_copy:
+                    gd_copy["date_targets"] = gd_copy[side_k]["date_targets"]
+                gd_copy[side_k] = {k: v for k, v in gd_copy[side_k].items() if k != "date_targets"}
+        normalized["gematria_detail"] = gd_copy
+
     normalized.update(
         {
             "event_id": event_id,
@@ -872,7 +972,7 @@ class DataWorker:
         *,
         enrich_summaries: bool = True,
     ) -> int:
-        """Lock upcoming pre-game slates immutably using canonical scoring_engine.py."""
+        """Lock upcoming pre-game slates immutably using canonical Core 2-Pillar per-sport weights."""
         locked_new = 0
         for league in leagues:
             if league not in LEAGUE_CONFIG:
@@ -941,7 +1041,7 @@ class DataWorker:
                         home_inj = ctx["injuries"]["home"]
                         away_inj = ctx["injuries"]["away"]
 
-                odds = _extract_espn_odds(comp, home_id["abbr"], away_id["abbr"])
+                odds = _extract_espn_odds(comp, home_id["abbr"], away_id["abbr"], league=league)
                 home_in, away_in, gem_bundle = _compute_pillar_inputs(
                     home_id,
                     away_id,
@@ -950,6 +1050,7 @@ class DataWorker:
                     venue,
                     home_b2b,
                     away_b2b,
+                    league=league,
                     is_combat=is_combat,
                     runtime_tunables=self.runtime_tunables,
                     home_l5_pct=home_l5,
@@ -958,13 +1059,15 @@ class DataWorker:
                     away_inj=away_inj,
                 )
 
+                # Official public locks use Core 2-Pillar per-sport weights (league_weights takes priority)
                 scored = se.score_matchup(
                     home_in,
                     away_in,
-                    weights=self.global_weights,
                     league=league,
                     league_weights=self.league_weights,
-                    fair_home_prob=odds.get("fair_home_prob"),
+                    global_weights=self.global_weights,
+                    use_gematria=False,
+                    fair_home_prob=odds.get("fair_home_two_way_prob"),
                 )
 
                 picked_side = scored["pick"]
@@ -972,13 +1075,28 @@ class DataWorker:
                 opp_team = away_id if picked_side == "home" else home_id
                 picked_ml = odds["home_ml"] if picked_side == "home" else odds["away_ml"]
 
-                model_prob_01 = scored["pregame_confidence"] / 100.0
+                # Use true 3-way win probability on soccer MLs (draw loses) to prevent phantom +EV
+                draw_prob = float(odds.get("fair_draw_prob") or 0.0)
+                if odds.get("is_three_way") and draw_prob > 0.0:
+                    fair_pick_prob_01 = odds["fair_home_prob"] if picked_side == "home" else odds["fair_away_prob"]
+                    fair_pick_prob_pct = se.round_to(fair_pick_prob_01 * 100.0, 1) if fair_pick_prob_01 is not None else None
+                    model_prob_01 = se.clamp((scored["pregame_confidence"] / 100.0) * (1.0 - draw_prob), 0.05, 0.95)
+                    edge_pct = (
+                        se.round_to(model_prob_01 * 100.0 - fair_pick_prob_pct, 1)
+                        if fair_pick_prob_pct is not None
+                        else None
+                    )
+                else:
+                    fair_pick_prob_pct = scored["fair_pick_prob_pct"]
+                    model_prob_01 = scored["pregame_confidence"] / 100.0
+                    edge_pct = scored["edge_pct"]
+
                 ev_pct = se.compute_ev_pct(model_prob_01, picked_ml) if picked_ml else 0.0
                 kelly = se.compute_quarter_kelly(model_prob_01, picked_ml) if picked_ml else {"units": 0.0}
                 market_implied_pick_pct = (
                     se.round_to(se.american_to_implied(picked_ml) * 100.0, 1)
                     if picked_ml
-                    else scored["fair_pick_prob_pct"]
+                    else fair_pick_prob_pct
                 )
 
                 matchup_label = (
@@ -1000,6 +1118,7 @@ class DataWorker:
                     "locked_pregame": True,
                     "locked_at": iso_utc(),
                     "engine_version": scored["engine_version"],
+                    "model_mode": scored["mode"],
                     "weights_at_pick": scored["weights_used"],
                     "picked_side": picked_side,
                     "picked_team_name": picked_team["name"],
@@ -1022,13 +1141,16 @@ class DataWorker:
                         "over_under": odds["over_under"],
                         "home_ml": odds["home_ml"],
                         "away_ml": odds["away_ml"],
+                        "draw_ml": odds["draw_ml"],
                         "picked_ml": picked_ml,
+                        "is_three_way": odds["is_three_way"],
                         "fair_home_prob": odds["fair_home_prob"],
                         "fair_away_prob": odds["fair_away_prob"],
-                        "fair_pick_prob_pct": scored["fair_pick_prob_pct"],
+                        "fair_draw_prob": draw_prob,
+                        "fair_pick_prob_pct": fair_pick_prob_pct,
                         "market_implied_pick_pct": market_implied_pick_pct,
                         "vig_pct": odds["vig_pct"],
-                        "edge_pct": scored["edge_pct"],
+                        "edge_pct": edge_pct,
                         "ev_pct": ev_pct,
                         "quarter_kelly_units": kelly["units"],
                         "home_b2b": home_b2b,
@@ -1063,17 +1185,21 @@ class DataWorker:
 
         home_abbr = str((rec.get("home_team") or {}).get("abbr") or "")
         away_abbr = str((rec.get("away_team") or {}).get("abbr") or "")
-        closing = _extract_espn_odds(comp, home_abbr, away_abbr)
+        closing = _extract_espn_odds(comp, home_abbr, away_abbr, league=str(rec.get("league") or ""))
         if not closing.get("has_market_odds"):
             return
 
         picked_side = str(rec.get("picked_side") or "home").lower()
         closing_ml = closing["home_ml"] if picked_side == "home" else closing["away_ml"]
-        closing_fair_home = closing.get("fair_home_prob")
+
+        if closing.get("is_three_way"):
+            closing_fair_pick_01 = closing["fair_home_prob"] if picked_side == "home" else closing["fair_away_prob"]
+        else:
+            fh = closing.get("fair_home_prob")
+            closing_fair_pick_01 = (fh if picked_side == "home" else (1.0 - fh)) if fh is not None else None
+
         closing_fair_pick_pct = (
-            se.round_to((closing_fair_home if picked_side == "home" else (1.0 - closing_fair_home)) * 100.0, 1)
-            if closing_fair_home is not None
-            else None
+            se.round_to(closing_fair_pick_01 * 100.0, 1) if closing_fair_pick_01 is not None else None
         )
 
         # Backfill picked_ml if early lock had no ML posted yet
@@ -1084,8 +1210,10 @@ class DataWorker:
             if odds_snap.get("away_ml") is None:
                 odds_snap["away_ml"] = closing["away_ml"]
             conf = float(se.to_num(rec.get("pregame_confidence", rec.get("confidence")), 55.0) or 55.0)
-            odds_snap["ev_pct"] = se.compute_ev_pct(conf / 100.0, closing_ml)
-            odds_snap["quarter_kelly_units"] = se.compute_quarter_kelly(conf / 100.0, closing_ml)["units"]
+            draw_p = float(closing.get("fair_draw_prob") or 0.0) if closing.get("is_three_way") else 0.0
+            eff_prob = se.clamp((conf / 100.0) * (1.0 - draw_p), 0.05, 0.95)
+            odds_snap["ev_pct"] = se.compute_ev_pct(eff_prob, closing_ml)
+            odds_snap["quarter_kelly_units"] = se.compute_quarter_kelly(eff_prob, closing_ml)["units"]
 
         locked_fair_pct = se.to_num(odds_snap.get("fair_pick_prob_pct"), None)
         clv_pct = (
@@ -1408,7 +1536,7 @@ def run_data_layer(
     total_locked = sum(1 for g in clean_games if g.get("status") == "LOCKED")
 
     history_doc = {
-        "schema_version": "2.1.0",
+        "schema_version": "2.2.0",
         "engine_version": se.ENGINE_VERSION,
         "updated_at": iso_utc(),
         "rolling_window_days": ROLLING_ARCHIVE_DAYS,

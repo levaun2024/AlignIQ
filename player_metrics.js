@@ -1,49 +1,63 @@
-// player_metrics.js — AlignIQ Team, Individual Player & Combat Fighter Scouting Engine (v1.1)
-// 100% 0-Odds-API-Credit architecture powered by public ESPN Site/Web v3 & MLB Stats API endpoints.
-// Renders PLV-style letter grades, diverging split bars with delta arrows, Chart.js radars,
-// MLB strike-zone/movement SVGs, L5 momentum badges, and UFC/PFL/Boxing/BKFC Fighter Scout Cards.
+// player_metrics.js — AlignIQ Scouting, PLV Grading, Fighters DB & Prop Hit-Rate Engine (v12.0)
+// Powers Team/Player/Fighter Scout Cards, 6-axis Chart.js radars, diverging split bars,
+// fighters.json enrichment, and Outlier-style L5/L10 player prop hit-rate bar charts.
+// 100% free ESPN & MLB Stats endpoints (zero Odds API credits).
+
 (function (global) {
   'use strict';
 
-  const COMBAT_LEAGUES = new Set(['UFC', 'PFL', 'BOXING', 'BKFC']);
+  const MODULE_VERSION = '12.0';
 
-  const cache = {
-    teamStats: new Map(),
-    roster: new Map(),
-    athlete: new Map(),
-    mlbSchedule: new Map(),
-    mlbFeed: new Map()
+  const ESPN_PATHS = {
+    NBA:   'basketball/nba',
+    WNBA:  'basketball/wnba',
+    NCAAB: 'basketball/mens-college-basketball',
+    NCAAW: 'basketball/womens-college-basketball',
+    NFL:   'football/nfl',
+    NCAAF: 'football/college-football',
+    NHL:   'hockey/nhl',
+    MLB:   'baseball/mlb',
+    EPL:   'soccer/eng.1',
+    MLS:   'soccer/usa.1',
+    UFC:   'mma/ufc',
+    PFL:   'mma/pfl'
   };
 
-  const state = {
-    container: null,
-    game: null,
-    summary: null,
-    side: 'away', // 'away' | 'home'
-    view: 'team', // 'team' | 'players' | 'player' | 'fighter'
-    selectedPlayer: null,
-    rosterQuery: '',
-    charts: {}
+  // League-calibrated team scoring baselines so NCAAW/NCAAB teams aren't graded on NBA scales
+  const TEAM_BASELINES = {
+    NBA:   { ppg: [104, 122], fg: [43, 51], tp: [32, 40], rpg: [39, 49], apg: [22, 30], tov: [11, 17] },
+    WNBA:  { ppg: [74, 90],   fg: [40, 48], tp: [30, 38], rpg: [31, 40], apg: [17, 24], tov: [11, 16] },
+    NCAAB: { ppg: [64, 84],   fg: [40, 50], tp: [30, 39], rpg: [31, 42], apg: [11, 18], tov: [9, 15]  },
+    NCAAW: { ppg: [56, 79],   fg: [37, 48], tp: [27, 37], rpg: [32, 44], apg: [11, 18], tov: [12, 19] },
+    NFL:   { ppg: [16, 30],   ypg: [280, 410], pass: [180, 285], rush: [85, 160], tov: [0.6, 2.0] },
+    NCAAF: { ppg: [18, 40],   ypg: [310, 490], pass: [180, 320], rush: [100, 220], tov: [0.8, 2.2] },
+    NHL:   { gpg: [2.3, 3.8], sog: [25, 35], pp: [15, 28], pk: [74, 86], sv: [0.885, 0.922] },
+    MLB:   { rpg: [3.6, 5.4], avg: [0.225, 0.270], ops: [0.660, 0.785], era: [3.20, 4.95], whip: [1.10, 1.42] },
+    EPL:   { gpg: [0.9, 2.3], sog: [3.2, 6.8], poss: [42, 63], pass: [74, 89] },
+    MLS:   { gpg: [1.0, 2.2], sog: [3.4, 6.6], poss: [43, 60], pass: [73, 86] }
   };
 
-  const PITCH_COLORS = {
-    FF: '#fb7185',
-    SI: '#f97316',
-    FC: '#f43f5e',
-    FS: '#38bdf8',
-    CH: '#22d3ee',
-    SL: '#a78bfa',
-    ST: '#c084fc',
-    CU: '#34d399',
-    KC: '#10b981',
-    SV: '#818cf8',
-    KN: '#f59e0b'
+  // Zero-anchored player stat ceilings so low-usage bench lines grade accurately (D/F instead of B-)
+  const PLAYER_BASELINES = {
+    NBA:   { pts: [0, 28], reb: [0, 11], ast: [0, 8.5], fg: [36, 56], tp: [24, 43], stl: [0, 2.0], blk: [0, 2.2] },
+    WNBA:  { pts: [0, 22], reb: [0, 10], ast: [0, 7.0], fg: [36, 54], tp: [24, 42], stl: [0, 2.0], blk: [0, 2.0] },
+    NCAAB: { pts: [0, 20], reb: [0, 9.5], ast: [0, 6.0], fg: [36, 55], tp: [25, 42], stl: [0, 2.0], blk: [0, 2.2] },
+    NCAAW: { pts: [0, 20], reb: [0, 10], ast: [0, 6.0], fg: [35, 54], tp: [24, 41], stl: [0, 2.2], blk: [0, 2.2] },
+    NFL:   { passYds: [0, 285], rushYds: [0, 95], recYds: [0, 90], td: [0, 2.0] },
+    NCAAF: { passYds: [0, 300], rushYds: [0, 105], recYds: [0, 95], td: [0, 2.2] },
+    NHL:   { pts: [0, 1.2], goals: [0, 0.55], ast: [0, 0.75], sog: [0, 3.8] },
+    MLB:   { avg: [0.190, 0.315], ops: [0.580, 0.940], hr: [0, 38], rbi: [0, 105], era: [2.40, 5.40], whip: [0.95, 1.50] }
   };
 
-  // --- SAFE UTILITIES ---
+  const _cache = new Map();
+  const _charts = new Map();
+  let _fightersDbPromise = null;
+  let _fightersIndex = null;
 
-  function esc(v) {
-    return String(v ?? '')
+  // --- ESCAPING & NUMERIC UTILITIES ---
+
+  function esc(str) {
+    return String(str ?? '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
@@ -51,1854 +65,1059 @@
       .replace(/'/g, '&#39;');
   }
 
-  function safeUrl(u) {
-    const s = String(u || '').trim();
+  function safeUrl(url) {
+    const s = String(url || '').trim();
     return /^https?:\/\//i.test(s) ? s : '';
   }
 
   function toNum(v, fallback = null) {
-    if (v === null || v === undefined || v === '') return fallback;
-    const cleaned = String(v).replace(/[,%$+\s]/g, '');
+    if (v === null || v === undefined || v === '' || typeof v === 'boolean') return fallback;
+    const cleaned = typeof v === 'string' ? v.replace(/[,%]/g, '').trim() : v;
     const n = Number(cleaned);
     return Number.isFinite(n) ? n : fallback;
   }
 
-  function clamp(n, lo, hi) {
+  function clamp(v, lo = 0, hi = 100) {
+    const n = toNum(v, lo);
     return Math.max(lo, Math.min(hi, n));
   }
 
-  function chartColors() {
-    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-    return {
-      tick: isLight ? '#475569' : '#94a3b8',
-      grid: isLight ? 'rgba(148,163,184,0.28)' : 'rgba(51,65,85,0.45)',
-      label: isLight ? '#0f172a' : '#e2e8f0'
-    };
+  function normKey(str) {
+    return String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
   }
 
-  function destroyCharts() {
-    Object.keys(state.charts).forEach((k) => {
-      try {
-        state.charts[k].destroy();
-      } catch {}
-      delete state.charts[k];
-    });
+  function metricScore(val, min, max, invert = false) {
+    const n = toNum(val, null);
+    if (n === null || max <= min) return 45;
+    let ratio = (n - min) / (max - min);
+    if (invert) ratio = 1 - ratio;
+    return Math.round(clamp(ratio * 100, 5, 99));
   }
 
-  function scoreToLetter(score) {
-    const s = clamp(Number(score) || 50, 0, 100);
-    if (s >= 93) return { letter: 'A+', cls: 'grade-a' };
-    if (s >= 86) return { letter: 'A', cls: 'grade-a' };
-    if (s >= 80) return { letter: 'A-', cls: 'grade-a' };
-    if (s >= 74) return { letter: 'B+', cls: 'grade-b' };
-    if (s >= 68) return { letter: 'B', cls: 'grade-b' };
-    if (s >= 62) return { letter: 'B-', cls: 'grade-b' };
-    if (s >= 56) return { letter: 'C+', cls: 'grade-c' };
-    if (s >= 50) return { letter: 'C', cls: 'grade-c' };
-    if (s >= 44) return { letter: 'C-', cls: 'grade-c' };
-    if (s >= 36) return { letter: 'D+', cls: 'grade-d' };
-    if (s >= 28) return { letter: 'D', cls: 'grade-d' };
+  function scoreToGrade(score) {
+    const s = toNum(score, 50);
+    if (s >= 92) return { letter: 'A+', cls: 'grade-a' };
+    if (s >= 84) return { letter: 'A',  cls: 'grade-a' };
+    if (s >= 77) return { letter: 'A-', cls: 'grade-a' };
+    if (s >= 70) return { letter: 'B+', cls: 'grade-b' };
+    if (s >= 62) return { letter: 'B',  cls: 'grade-b' };
+    if (s >= 54) return { letter: 'B-', cls: 'grade-b' };
+    if (s >= 46) return { letter: 'C+', cls: 'grade-c' };
+    if (s >= 38) return { letter: 'C',  cls: 'grade-c' };
+    if (s >= 30) return { letter: 'C-', cls: 'grade-c' };
+    if (s >= 20) return { letter: 'D',  cls: 'grade-d' };
     return { letter: 'F', cls: 'grade-d' };
   }
 
-  function normalizeStatScore(val, minVal, maxVal, invert = false) {
-    if (val === null || val === undefined || !Number.isFinite(val)) return 55;
-    const ratio = (val - minVal) / Math.max(0.0001, maxVal - minVal);
-    const clamped = clamp(ratio, 0, 1);
-    return Math.round((invert ? 1 - clamped : clamped) * 100);
+  function destroyCharts(prefix = '') {
+    for (const [key, inst] of _charts.entries()) {
+      if (!prefix || key.startsWith(prefix)) {
+        try { inst.destroy(); } catch {}
+        _charts.delete(key);
+      }
+    }
   }
 
-  async function safeFetchJson(url) {
+  async function fetchJsonCached(url, ttlMs = 10 * 60 * 1000) {
+    const now = Date.now();
+    const hit = _cache.get(url);
+    if (hit && now - hit.at < ttlMs) return hit.data;
     try {
-      const res = await fetch(url);
+      const res = await fetch(url, { cache: 'no-store' });
       if (!res.ok) return null;
-      return await res.json();
+      const data = await res.json();
+      _cache.set(url, { data, at: now });
+      return data;
     } catch {
       return null;
     }
   }
 
-  // --- L5 FORM & ROSTER STATUS HELPERS ---
+  // --- FIGHTERS.JSON DATABASE (REAL REACH, STANCE, WEIGHT CUT & FIGHT IQ) ---
 
-  function extractSummaryL5Badge(summary, game, side) {
-    const team = side === 'home' ? game.home : game.away;
-    const blocks = Array.isArray(summary?.lastFiveGames) ? summary.lastFiveGames : [];
-    const match = blocks.find((b) => {
-      const tid = String(b.team?.id || '');
-      const tabbr = String(b.team?.abbreviation || '').toUpperCase();
-      return (team.id && tid === String(team.id)) || (team.abbr && tabbr === team.abbr);
-    });
-
-    if (!match || !Array.isArray(match.events) || !match.events.length) {
-      return '';
-    }
-
-    const evs = match.events.slice(0, 5);
-    let wins = 0;
-    let losses = 0;
-    const seq = [];
-
-    evs.forEach((ev) => {
-      const r = String(ev.gameResult || '').toUpperCase();
-      if (r === 'W') {
-        wins += 1;
-        seq.push('W');
-      } else if (r === 'L') {
-        losses += 1;
-        seq.push('L');
-      } else if (r) {
-        seq.push(r);
-      }
-    });
-
-    const total = wins + losses;
-    if (!total) return '';
-    const pct = wins / total;
-    const tagCls = pct >= 0.6 ? 'ok' : pct >= 0.4 ? 'q' : 'out';
-    return `<span class="status-tag ${tagCls}" title="Last ${evs.length}: ${esc(seq.join('-'))}">L${evs.length} ${wins}-${losses}</span>`;
-  }
-
-  function renderPlayerAvailabilityPill(statusStr) {
-    const raw = String(statusStr || 'Active').trim();
-    const low = raw.toLowerCase();
-    if (/out|ir|suspend|injured reserve|pup/.test(low)) {
-      return `<span class="status-tag out">${esc(raw)}</span>`;
-    }
-    if (/quest|doubt|day-to-day|gtd/.test(low)) {
-      return `<span class="status-tag q">${esc(raw)}</span>`;
-    }
-    return `<span class="status-tag ok">Active</span>`;
-  }
-
-  // --- ZERO-CREDIT ESPN & MLB STATS API FETCHERS ---
-
-  async function fetchTeamStatistics(game, teamId) {
-    if (!teamId || game.isCombat || COMBAT_LEAGUES.has(game.league)) return null;
-    const key = `${game.sport}:${game.espnLeague}:${teamId}`;
-    if (cache.teamStats.has(key)) return cache.teamStats.get(key);
-    const url = `https://site.api.espn.com/apis/site/v2/sports/${game.sport}/${game.espnLeague}/teams/${teamId}/statistics`;
-    const data = await safeFetchJson(url);
-    cache.teamStats.set(key, data);
-    return data;
-  }
-
-  async function fetchTeamRoster(game, teamId) {
-    if (!teamId || game.isCombat || COMBAT_LEAGUES.has(game.league)) return [];
-    const key = `${game.sport}:${game.espnLeague}:${teamId}`;
-    if (cache.roster.has(key)) return cache.roster.get(key);
-
-    const url = `https://site.api.espn.com/apis/site/v2/sports/${game.sport}/${game.espnLeague}/teams/${teamId}/roster`;
-    const data = await safeFetchJson(url);
-    const players = [];
-    const seen = new Set();
-
-    // Build injury lookup from game summary if available
-    const injByPlayer = new Map();
-    const sumInjGroups = Array.isArray(state.summary?.injuries) ? state.summary.injuries : [];
-    sumInjGroups.forEach((grp) => {
-      (grp.injuries || []).forEach((inj) => {
-        const aid = String(inj.athlete?.id || '');
-        const aname = String(inj.athlete?.displayName || '').toLowerCase();
-        const st = String(inj.status || inj.type?.description || '').trim();
-        if (aid && st) injByPlayer.set(aid, st);
-        if (aname && st) injByPlayer.set(aname, st);
-      });
-    });
-
-    const pushAthlete = (a, groupLabel = '') => {
-      if (!a || !a.id) return;
-      const id = String(a.id);
-      if (seen.has(id)) return;
-      seen.add(id);
-      const fullName = a.fullName || a.displayName || a.shortName || 'Player';
-      const injStatus =
-        injByPlayer.get(id) ||
-        injByPlayer.get(fullName.toLowerCase()) ||
-        (Array.isArray(a.injuries) && a.injuries[0]?.status) ||
-        a.status?.name ||
-        a.status?.type ||
-        'Active';
-
-      players.push({
-        id,
-        name: fullName,
-        shortName: a.shortName || a.displayName || 'Player',
-        jersey: a.jersey ? `#${a.jersey}` : '',
-        position: a.position?.abbreviation || a.position?.name || groupLabel || '',
-        headshot: a.headshot?.href || '',
-        height: a.displayHeight || '',
-        weight: a.displayWeight || '',
-        age: a.age || '',
-        experience: a.experience?.years !== undefined ? `${a.experience.years} yr` : '',
-        status: String(injStatus || 'Active'),
-        group: groupLabel
-      });
-    };
-
-    const rawAthletes = Array.isArray(data?.athletes) ? data.athletes : [];
-    rawAthletes.forEach((entry) => {
-      if (Array.isArray(entry?.items)) {
-        entry.items.forEach((item) => pushAthlete(item, entry.position || entry.name || ''));
-      } else {
-        pushAthlete(entry, entry.position?.abbreviation || '');
-      }
-    });
-
-    // Fallback: pull players from game summary boxscore / leaders if roster endpoint is sparse
-    if (!players.length && state.summary) {
-      const boxPlayers = Array.isArray(state.summary?.boxscore?.players) ? state.summary.boxscore.players : [];
-      boxPlayers.forEach((tb) => {
-        if (String(tb.team?.id || '') !== String(teamId)) return;
-        (tb.statistics || []).forEach((grp) => {
-          (grp.athletes || []).forEach((row) => {
-            if (row?.athlete) pushAthlete(row.athlete, grp.name || '');
-          });
+  async function loadFightersDb() {
+    if (_fightersIndex) return _fightersIndex;
+    if (!_fightersDbPromise) {
+      _fightersDbPromise = fetch('./fighters.json?v=' + Date.now(), { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((raw) => {
+          const map = new Map();
+          const list = Array.isArray(raw)
+            ? raw
+            : Array.isArray(raw?.fighters)
+              ? raw.fighters
+              : raw && typeof raw === 'object'
+                ? Object.entries(raw).map(([k, v]) => (typeof v === 'object' && v ? { name: k, ...v } : null)).filter(Boolean)
+                : [];
+          for (const f of list) {
+            const name = f?.name || f?.fullName || f?.fighter || '';
+            const key = normKey(name);
+            if (key) map.set(key, f);
+          }
+          _fightersIndex = map;
+          return map;
+        })
+        .catch(() => {
+          _fightersIndex = new Map();
+          return _fightersIndex;
         });
-      });
-
-      const leaders = Array.isArray(state.summary?.leaders) ? state.summary.leaders : [];
-      leaders.forEach((tb) => {
-        if (String(tb.team?.id || '') !== String(teamId)) return;
-        (tb.leaders || []).forEach((cat) => {
-          (cat.leaders || []).forEach((l) => {
-            if (l?.athlete) pushAthlete(l.athlete, cat.shortDisplayName || '');
-          });
-        });
-      });
     }
-
-    cache.roster.set(key, players);
-    return players;
+    return _fightersDbPromise;
   }
 
-  async function fetchAthleteBundle(game, athleteId) {
-    const key = `${game.sport}:${game.espnLeague}:${athleteId}`;
-    if (cache.athlete.has(key)) return cache.athlete.get(key);
+  async function lookupFighter(name) {
+    const db = await loadFightersDb();
+    const key = normKey(name);
+    if (!key) return null;
+    if (db.has(key)) return db.get(key);
+    // Last-name + first-initial fallback match
+    const parts = key.split(' ');
+    const last = parts[parts.length - 1];
+    if (last && last.length >= 3) {
+      for (const [k, v] of db.entries()) {
+        if (k.endsWith(' ' + last) && k[0] === key[0]) return v;
+      }
+    }
+    return null;
+  }
 
-    const base = `https://site.web.api.espn.com/apis/common/v3/sports/${game.sport}/${game.espnLeague}/athletes/${athleteId}`;
-    const [overview, gamelog, splits] = await Promise.all([
-      safeFetchJson(`${base}/overview`),
-      safeFetchJson(`${base}/gamelog`),
-      safeFetchJson(`${base}/splits`)
+  // --- ESPN TEAM STATS & ROSTER FETCHERS ---
+
+  function extractStatMap(statsJson) {
+    const map = {};
+    const cats =
+      statsJson?.results?.stats?.categories ||
+      statsJson?.splits?.categories ||
+      statsJson?.statistics?.splits?.categories ||
+      statsJson?.categories ||
+      [];
+
+    for (const cat of cats) {
+      for (const st of cat?.stats || []) {
+        const name = String(st?.name || '').toLowerCase().trim();
+        const abbr = String(st?.abbreviation || '').toLowerCase().trim();
+        const val = toNum(st?.value, toNum(st?.displayValue, null));
+        const disp = String(st?.displayValue ?? (val !== null ? val : '')).trim();
+        if (name && val !== null) map[name] = { val, disp, label: st.displayName || st.shortDisplayName || st.name };
+        if (abbr && val !== null && !map[abbr]) map[abbr] = { val, disp, label: st.displayName || st.shortDisplayName || st.abbreviation };
+      }
+    }
+    return map;
+  }
+
+  function pickStat(map, keys, fallback = null) {
+    for (const k of keys) {
+      const hit = map[k.toLowerCase()];
+      if (hit && hit.val !== null) return hit.val;
+    }
+    return fallback;
+  }
+
+  function pickStatDisp(map, keys, fallback = '—') {
+    for (const k of keys) {
+      const hit = map[k.toLowerCase()];
+      if (hit && hit.disp) return hit.disp;
+    }
+    return fallback;
+  }
+
+  async function fetchTeamBundle(league, teamId) {
+    const path = ESPN_PATHS[String(league || '').toUpperCase()];
+    if (!path || !teamId) return { stats: {}, roster: [], leaders: [] };
+
+    const statsUrl = `https://site.api.espn.com/apis/site/v2/sports/${path}/teams/${teamId}/statistics`;
+    const rosterUrl = `https://site.api.espn.com/apis/site/v2/sports/${path}/teams/${teamId}/roster`;
+    const teamUrl = `https://site.api.espn.com/apis/site/v2/sports/${path}/teams/${teamId}`;
+
+    const [statsRaw, rosterRaw, teamRaw] = await Promise.all([
+      fetchJsonCached(statsUrl),
+      fetchJsonCached(rosterUrl),
+      fetchJsonCached(teamUrl)
     ]);
 
-    const bundle = { overview, gamelog, splits };
-    cache.athlete.set(key, bundle);
-    return bundle;
-  }
-
-  async function fetchMlbLivePitchData(game, playerName) {
-    if (game.league !== 'MLB' || !playerName) return null;
-    const dateKey = game.date;
-    let sched = cache.mlbSchedule.get(dateKey);
-    if (sched === undefined) {
-      sched = await safeFetchJson(
-        `https://statsapi.mlb.com/api/v1/schedule?sportId=1&date=${encodeURIComponent(dateKey)}&hydrate=probablePitcher,linescore`
-      );
-      cache.mlbSchedule.set(dateKey, sched);
-    }
-
-    const mlbGames = sched?.dates?.[0]?.games || [];
-    const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
-    const hKey = norm(game.home.short || game.home.name);
-    const aKey = norm(game.away.short || game.away.name);
-
-    const matched = mlbGames.find((mg) => {
-      const mh = norm(mg.teams?.home?.team?.name);
-      const ma = norm(mg.teams?.away?.team?.name);
-      return (mh.includes(hKey) || hKey.includes(mh)) && (ma.includes(aKey) || aKey.includes(ma));
-    });
-    if (!matched?.gamePk) return null;
-
-    let feed = cache.mlbFeed.get(matched.gamePk);
-    if (feed === undefined) {
-      feed = await safeFetchJson(`https://statsapi.mlb.com/api/v1.1/game/${matched.gamePk}/feed/live`);
-      cache.mlbFeed.set(matched.gamePk, feed);
-    }
-    if (!feed?.liveData?.plays?.allPlays) return null;
-
-    const targetName = norm(playerName);
-    const pitches = [];
-    for (const play of feed.liveData.plays.allPlays) {
-      const pitcherName = norm(play.matchup?.pitcher?.fullName);
-      if (!pitcherName || (!pitcherName.includes(targetName) && !targetName.includes(pitcherName))) continue;
-      const batSide = play.matchup?.batSide?.code || 'R';
-      for (const ev of play.playEvents || []) {
-        if (!ev.isPitch || !ev.pitchData) continue;
-        const code = ev.details?.type?.code || 'FF';
-        const desc = ev.details?.type?.description || code;
-        const pd = ev.pitchData || {};
-        const coords = pd.coordinates || {};
-        const breaks = pd.breaks || {};
-        pitches.push({
-          code,
-          name: desc,
-          batSide,
-          velo: toNum(pd.startSpeed, null),
-          ext: toNum(pd.extension, null),
-          ivb: toNum(breaks.breakVerticalInduced, null),
-          hb: toNum(breaks.breakHorizontal, null),
-          spin: toNum(breaks.spinRate, null),
-          pX: toNum(coords.pX, null),
-          pZ: toNum(coords.pZ, null),
-          isStrike: Boolean(ev.details?.isStrike),
-          isSwingingStrike: /swinging strike|missed bunt/i.test(String(ev.details?.description || '')),
-          isCalledStrike: /called strike/i.test(String(ev.details?.description || ''))
-        });
+    const stats = extractStatMap(statsRaw || {});
+    const athletesRaw = rosterRaw?.athletes || [];
+    const roster = [];
+    for (const item of athletesRaw) {
+      if (Array.isArray(item?.items)) {
+        for (const a of item.items) roster.push(a);
+      } else if (item && item.id) {
+        roster.push(item);
       }
     }
 
-    return pitches.length ? pitches : null;
-  }
-
-  // --- STAT EXTRACTION HELPERS ---
-
-  function flattenEspnStats(statsDoc) {
-    const map = {};
-    const rows = [];
-    const categories = statsDoc?.results?.stats?.categories || statsDoc?.splits?.categories || [];
-    categories.forEach((cat) => {
-      (cat.stats || []).forEach((s) => {
-        const key = String(s.name || s.abbreviation || '').toLowerCase();
-        const item = {
-          name: s.name || '',
-          label: s.displayName || s.shortDisplayName || s.abbreviation || s.name || '',
-          abbr: s.abbreviation || s.shortDisplayName || '',
-          val: toNum(s.value, toNum(s.displayValue, null)),
-          display: s.displayValue ?? String(s.value ?? '—'),
-          rank: s.rankDisplayValue || '',
-          category: cat.displayName || cat.name || ''
-        };
-        if (key && !map[key]) map[key] = item;
-        if (s.abbreviation) {
-          const ak = String(s.abbreviation).toLowerCase();
-          if (!map[ak]) map[ak] = item;
-        }
-        rows.push(item);
+    const leaders = [];
+    const rawLeaders = teamRaw?.team?.leaders || teamRaw?.leaders || [];
+    for (const cat of rawLeaders) {
+      const top = cat?.leaders?.[0];
+      if (!top) continue;
+      const catShort = String(cat.shortDisplayName || cat.abbreviation || cat.displayName || '').trim();
+      const rawVal = String(top.displayValue || '').trim();
+      const unit = inferLeaderUnit(catShort, rawVal);
+      leaders.push({
+        id: top?.athlete?.id || '',
+        name: top?.athlete?.displayName || top?.athlete?.shortName || '',
+        headshot: top?.athlete?.headshot?.href || '',
+        position: top?.athlete?.position?.abbreviation || '',
+        category: catShort,
+        displayValue: unit && !rawVal.toUpperCase().includes(unit) ? `${rawVal} ${unit}` : rawVal
       });
-    });
-    return { map, rows };
-  }
-
-  function extractSummaryTeamStats(summary, side, game) {
-    const out = {};
-    const teams = Array.isArray(summary?.boxscore?.teams) ? summary.boxscore.teams : [];
-    const targetId = side === 'home' ? game.home.id : game.away.id;
-    const targetAbbr = side === 'home' ? game.home.abbr : game.away.abbr;
-
-    const match = teams.find(
-      (t) => String(t.team?.id || '') === String(targetId) || String(t.team?.abbreviation || '').toUpperCase() === targetAbbr
-    );
-    if (!match) return out;
-    (match.statistics || []).forEach((s) => {
-      const k = String(s.name || s.label || '').toLowerCase();
-      out[k] = {
-        label: s.label || s.name || '',
-        display: s.displayValue ?? '—',
-        val: toNum(s.displayValue, null)
-      };
-    });
-    return out;
-  }
-
-  function pickStat(map, candidates, fallbackVal = null) {
-    for (const c of candidates) {
-      const hit = map[c.toLowerCase()];
-      if (hit && hit.val !== null) return hit;
     }
-    return fallbackVal !== null ? { val: fallbackVal, display: String(fallbackVal), rank: '' } : null;
+
+    return {
+      stats,
+      roster: roster.slice(0, 28),
+      leaders: leaders.slice(0, 6),
+      record: teamRaw?.team?.record?.items?.[0]?.summary || ''
+    };
   }
 
-  // --- REUSABLE PLV-STYLE UI RENDERERS ---
-
-  function renderGradeStrip(grades) {
-    return `
-      <div class="plv-grade-grid">
-        ${grades
-          .map((g) => {
-            const gr = scoreToLetter(g.score);
-            return `
-              <div class="plv-grade-box">
-                <div class="plv-grade-lbl">${esc(g.label)}</div>
-                <div class="plv-grade-letter ${gr.cls}">${esc(gr.letter)}</div>
-                <div class="plv-grade-sub">${esc(g.sub || `${Math.round(g.score)}/100`)}</div>
-              </div>
-            `;
-          })
-          .join('')}
-      </div>
-    `;
+  function inferLeaderUnit(category, displayVal) {
+    if (!displayVal || /[a-zA-Z%]/.test(displayVal)) return '';
+    const c = String(category || '').toLowerCase();
+    if (c.includes('point') || c === 'pts' || c === 'ppg') return 'PPG';
+    if (c.includes('rebound') || c === 'reb' || c === 'rpg') return 'RPG';
+    if (c.includes('assist') || c === 'ast' || c === 'apg') return 'APG';
+    if (c.includes('steal') || c === 'stl') return 'SPG';
+    if (c.includes('block') || c === 'blk') return 'BPG';
+    if (c.includes('yard') || c === 'yds') return 'YDS';
+    if (c.includes('goal')) return 'G';
+    return '';
   }
 
-  function renderPrimaryStrip(title, items) {
-    if (!items.length) return '';
-    return `
-      <div>
-        <div class="plv-section-hdr" style="margin-bottom:7px;">${esc(title)}</div>
-        <div class="plv-primary-strip">
-          ${items
-            .map(
-              (it) => `
-                <div class="plv-stat-cell">
-                  <span>${esc(it.label)}</span>
-                  <strong>${esc(it.value)}</strong>
-                </div>
-              `
-            )
-            .join('')}
-        </div>
-      </div>
-    `;
-  }
+  // --- TEAM SCOUTING EVALUATION (FIXED BALL CARE, DEDUPED REBOUNDS & LEAGUE SCALING) ---
 
-  function renderDivergingBars(title, leftHead, rightHead, rows) {
-    if (!rows.length) return '';
-    return `
-      <div>
-        <div class="plv-section-hdr" style="margin-bottom:7px;">${esc(title)}</div>
-        <div class="plv-split-list">
-          <div class="plv-split-head">
-            <span>${esc(leftHead)}</span>
-            <span>Metric</span>
-            <span>${esc(rightHead)}</span>
-          </div>
-          ${rows
-            .map((r) => {
-              const lPct = clamp(Number(r.leftPct) || 0, 0, 100);
-              const rPct = clamp(Number(r.rightPct) || 0, 0, 100);
-              const color = r.color || '#38bdf8';
-              const lArrow =
-                r.leftDelta > 0
-                  ? '<span class="plv-delta-up">↑</span>'
-                  : r.leftDelta < 0
-                    ? '<span class="plv-delta-down">↓</span>'
-                    : '';
-              const rArrow =
-                r.rightDelta > 0
-                  ? '<span class="plv-delta-up">↑</span>'
-                  : r.rightDelta < 0
-                    ? '<span class="plv-delta-down">↓</span>'
-                    : '';
-              return `
-                <div class="plv-split-row">
-                  <div class="plv-split-side left">
-                    <span class="plv-split-val">${esc(r.leftText)}${lArrow}</span>
-                    <div class="plv-split-track">
-                      <div class="plv-split-bar" style="width:${lPct}%;background:${esc(color)};"></div>
-                    </div>
-                  </div>
-                  <div class="plv-split-center">${esc(r.centerLabel)}</div>
-                  <div class="plv-split-side right">
-                    <div class="plv-split-track">
-                      <div class="plv-split-bar" style="width:${rPct}%;background:${esc(color)};opacity:0.86;"></div>
-                    </div>
-                    <span class="plv-split-val">${esc(r.rightText)}${rArrow}</span>
-                  </div>
-                </div>
-              `;
-            })
-            .join('')}
-        </div>
-      </div>
-    `;
-  }
+  function buildBasketballProfile(league, stats, oppStats) {
+    const base = TEAM_BASELINES[league] || TEAM_BASELINES.NBA;
+    const ppg = pickStat(stats, ['avgpoints', 'pointspergame', 'ppg', 'pts'], null);
+    const fg  = pickStat(stats, ['fieldgoalpct', 'fg%', 'fgpct'], null);
+    const tp  = pickStat(stats, ['threepointfieldgoalpct', '3p%', '3ptpct'], null);
+    const rpg = pickStat(stats, ['avgrebounds', 'reboundspergame', 'rpg', 'reb'], null);
+    const apg = pickStat(stats, ['avgassists', 'assistspergame', 'apg', 'ast'], null);
+    const tov = pickStat(stats, ['avgturnovers', 'turnoverspergame', 'tov', 'to'], null);
 
-  function renderRadarChart(canvasId, labels, datasetA, datasetB) {
-    if (typeof Chart === 'undefined') return;
-    const ctx = document.getElementById(canvasId);
-    if (!ctx) return;
-    const ax = chartColors();
-    const datasets = [
-      {
-        label: datasetA.label,
-        data: datasetA.values,
-        backgroundColor: 'rgba(0, 210, 133, 0.22)',
-        borderColor: '#00d285',
-        pointBackgroundColor: '#00d285',
-        borderWidth: 2,
-        pointRadius: 3
-      }
+    const oppPpg = pickStat(oppStats, ['avgpoints', 'pointspergame', 'ppg', 'pts'], null);
+    const oppFg  = pickStat(oppStats, ['fieldgoalpct', 'fg%', 'fgpct'], null);
+    const oppTp  = pickStat(oppStats, ['threepointfieldgoalpct', '3p%', '3ptpct'], null);
+    const oppRpg = pickStat(oppStats, ['avgrebounds', 'reboundspergame', 'rpg', 'reb'], null);
+    const oppApg = pickStat(oppStats, ['avgassists', 'assistspergame', 'apg', 'ast'], null);
+    const oppTov = pickStat(oppStats, ['avgturnovers', 'turnoverspergame', 'tov', 'to'], null);
+
+    const teamAxes = [
+      metricScore(ppg, base.ppg[0], base.ppg[1]),
+      metricScore(fg,  base.fg[0],  base.fg[1]),
+      metricScore(tp,  base.tp[0],  base.tp[1]),
+      metricScore(rpg, base.rpg[0], base.rpg[1]),
+      metricScore(apg, base.apg[0], base.apg[1]),
+      metricScore(tov, base.tov[0], base.tov[1], true)
     ];
-    if (datasetB) {
-      datasets.push({
-        label: datasetB.label,
-        data: datasetB.values,
-        backgroundColor: 'rgba(56, 189, 248, 0.16)',
-        borderColor: '#38bdf8',
-        pointBackgroundColor: '#38bdf8',
-        borderWidth: 1.8,
-        pointRadius: 2.5
-      });
-    }
 
-    state.charts[canvasId] = new Chart(ctx, {
-      type: 'radar',
-      data: { labels, datasets },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: {
-          r: {
-            min: 0,
-            max: 100,
-            ticks: { display: false, stepSize: 25 },
-            grid: { color: ax.grid },
-            angleLines: { color: ax.grid },
-            pointLabels: { color: ax.label, font: { size: 10, weight: '700' } }
-          }
-        },
-        plugins: {
-          legend: {
-            display: Boolean(datasetB),
-            position: 'bottom',
-            labels: { color: ax.tick, boxWidth: 10, font: { size: 10 } }
-          }
-        }
-      }
-    });
-  }
+    const oppAxes = [
+      metricScore(oppPpg, base.ppg[0], base.ppg[1]),
+      metricScore(oppFg,  base.fg[0],  base.fg[1]),
+      metricScore(oppTp,  base.tp[0],  base.tp[1]),
+      metricScore(oppRpg, base.rpg[0], base.rpg[1]),
+      metricScore(oppApg, base.apg[0], base.apg[1]),
+      metricScore(oppTov, base.tov[0], base.tov[1], true)
+    ];
 
-  function renderMlbMovementSvg(pitches) {
-    const cx = 85;
-    const cy = 85;
-    const scale = 2.6;
-    const dots = pitches
-      .filter((p) => p.hb !== null && p.ivb !== null)
-      .slice(0, 65)
-      .map((p) => {
-        const x = clamp(cx + p.hb * scale, 12, 158);
-        const y = clamp(cy - p.ivb * scale, 12, 158);
-        const col = PITCH_COLORS[p.code] || '#38bdf8';
-        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="${col}" fill-opacity="0.88" stroke="#0b111e" stroke-width="0.9" />`;
-      })
-      .join('');
+    const offScore = Math.round(teamAxes[0] * 0.45 + teamAxes[1] * 0.35 + teamAxes[2] * 0.20);
+    const effScore = Math.round(teamAxes[1] * 0.55 + teamAxes[2] * 0.45);
+    const glassScore = teamAxes[3];
+    const careScore = Math.round(teamAxes[4] * 0.5 + teamAxes[5] * 0.5);
 
-    return `
-      <div class="plv-zone-box">
-        <div style="font-size:10.5px;font-weight:800;color:var(--text);">Movement Profile (in)</div>
-        <svg viewBox="0 0 170 170" style="width:155px;height:155px;" aria-label="Pitch Movement Plot">
-          <circle cx="${cx}" cy="${cy}" r="62" fill="none" stroke="rgba(148,163,184,0.3)" stroke-width="1" />
-          <circle cx="${cx}" cy="${cy}" r="31" fill="none" stroke="rgba(148,163,184,0.25)" stroke-dasharray="3 3" stroke-width="1" />
-          <line x1="16" y1="${cy}" x2="154" y2="${cy}" stroke="rgba(148,163,184,0.35)" stroke-width="1" />
-          <line x1="${cx}" y1="16" x2="${cx}" y2="154" stroke="rgba(148,163,184,0.35)" stroke-width="1" />
-          <text x="${cx}" y="12" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-weight="700">Rise 24"</text>
-          <text x="${cx}" y="166" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-weight="700">Drop</text>
-          <text x="6" y="${cy - 4}" fill="#94a3b8" font-size="8">Glove</text>
-          <text x="142" y="${cy - 4}" fill="#94a3b8" font-size="8">Arm</text>
-          ${dots}
-        </svg>
-      </div>
-    `;
-  }
-
-  function renderMlbStrikeZoneSvg(pitches, label) {
-    const dots = pitches
-      .filter((p) => p.pX !== null && p.pZ !== null)
-      .slice(0, 45)
-      .map((p) => {
-        const x = clamp(70 + p.pX * 28, 12, 128);
-        const y = clamp(128 - (p.pZ - 1.2) * 34, 12, 148);
-        const col = PITCH_COLORS[p.code] || '#fb7185';
-        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="${col}" fill-opacity="0.9" stroke="#0b111e" stroke-width="0.9" />`;
-      })
-      .join('');
-
-    return `
-      <div class="plv-zone-box">
-        <div style="font-size:10.5px;font-weight:800;color:var(--text);">${esc(label)} (${pitches.length})</div>
-        <svg viewBox="0 0 140 165" style="width:132px;height:155px;" aria-label="Strike Zone Locations">
-          <rect x="42" y="34" width="56" height="72" fill="rgba(56,189,248,0.06)" stroke="#94a3b8" stroke-width="1.2" />
-          <line x1="60.6" y1="34" x2="60.6" y2="106" stroke="rgba(148,163,184,0.35)" stroke-width="0.9" />
-          <line x1="79.3" y1="34" x2="79.3" y2="106" stroke="rgba(148,163,184,0.35)" stroke-width="0.9" />
-          <line x1="42" y1="58" x2="98" y2="58" stroke="rgba(148,163,184,0.35)" stroke-width="0.9" />
-          <line x1="42" y1="82" x2="98" y2="82" stroke="rgba(148,163,184,0.35)" stroke-width="0.9" />
-          <polygon points="48,146 92,146 92,152 70,159 48,152" fill="none" stroke="#94a3b8" stroke-width="1.1" />
-          ${dots}
-        </svg>
-      </div>
-    `;
-  }
-
-  function renderFighterTargetSvg(headPct, bodyPct, legPct) {
-    const hOp = clamp(headPct / 100 + 0.15, 0.2, 0.9);
-    const bOp = clamp(bodyPct / 100 + 0.15, 0.2, 0.9);
-    const lOp = clamp(legPct / 100 + 0.15, 0.2, 0.9);
-
-    return `
-      <div class="plv-zone-box">
-        <div style="font-size:10.5px;font-weight:800;color:var(--text);">Strike Target Distribution</div>
-        <svg viewBox="0 0 140 190" style="width:128px;height:175px;" aria-label="Fighter Target Map">
-          <circle cx="70" cy="26" r="15" fill="#fb7185" fill-opacity="${hOp.toFixed(2)}" stroke="#fb7185" stroke-width="1.4" />
-          <text x="70" y="30" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="900">${headPct}%</text>
-          <path d="M50,47 L90,47 L96,102 L85,105 L81,68 L81,114 L59,114 L59,68 L55,105 L44,102 Z" fill="#38bdf8" fill-opacity="${bOp.toFixed(2)}" stroke="#38bdf8" stroke-width="1.4" />
-          <text x="70" y="84" text-anchor="middle" fill="#fff" font-size="10" font-weight="900">${bodyPct}%</text>
-          <path d="M59,116 L69,116 L65,182 L53,182 Z" fill="#a78bfa" fill-opacity="${lOp.toFixed(2)}" stroke="#a78bfa" stroke-width="1.3" />
-          <path d="M71,116 L81,116 L87,182 L75,182 Z" fill="#a78bfa" fill-opacity="${lOp.toFixed(2)}" stroke="#a78bfa" stroke-width="1.3" />
-          <text x="70" y="154" text-anchor="middle" fill="#fff" font-size="10" font-weight="900">${legPct}%</text>
-        </svg>
-        <div style="font-size:10px;color:var(--text-muted);">Head ${headPct}% · Body ${bodyPct}% · Legs ${legPct}%</div>
-      </div>
-    `;
-  }
-
-  // --- TEAM METRICS MODELING BY SPORT ---
-
-  function buildTeamProfile(game, side, statsFlat, oppFlat) {
-    const team = side === 'home' ? game.home : game.away;
-    const opp = side === 'home' ? game.away : game.home;
-    const m = statsFlat.map;
-    const om = oppFlat.map;
-    const winPct = team.overallPct !== null ? team.overallPct * 100 : 50;
-    const splitPct = team.splitPct !== null ? team.splitPct * 100 : winPct;
-    const formScore = clamp(
-      Math.round(
-        winPct * 0.65 +
-          splitPct * 0.35 +
-          (side === 'home' ? 3 : 0) -
-          ((side === 'home' ? game.homeB2b : game.awayB2b) ? 8 : 0)
-      ),
-      18,
-      98
-    );
-
-    const sport = game.sport;
-    if (sport === 'basketball') {
-      const ppg = pickStat(m, ['avgPoints', 'pointsPerGame', 'pts'], null);
-      const fg = pickStat(m, ['fieldGoalPct', 'fg%'], null);
-      const tp = pickStat(m, ['threePointFieldGoalPct', '3p%'], null);
-      const reb = pickStat(m, ['avgRebounds', 'reboundsPerGame', 'reb'], null);
-      const ast = pickStat(m, ['avgAssists', 'assistsPerGame', 'ast'], null);
-      const tov = pickStat(m, ['avgTurnovers', 'turnoversPerGame', 'to'], null);
-      const stl = pickStat(m, ['avgSteals', 'stealsPerGame', 'stl'], null);
-      const blk = pickStat(m, ['avgBlocks', 'blocksPerGame', 'blk'], null);
-
-      const oppPpg = pickStat(om, ['avgPoints', 'pointsPerGame', 'pts'], null);
-      const oppFg = pickStat(om, ['fieldGoalPct', 'fg%'], null);
-      const oppTp = pickStat(om, ['threePointFieldGoalPct', '3p%'], null);
-      const oppReb = pickStat(om, ['avgRebounds', 'reboundsPerGame', 'reb'], null);
-
-      const offScore = normalizeStatScore(ppg?.val, game.league === 'NBA' ? 102 : 62, game.league === 'NBA' ? 124 : 88);
-      const effScore = Math.round((normalizeStatScore(fg?.val, 40, 52) + normalizeStatScore(tp?.val, 29, 41)) / 2);
-      const defScore = Math.round((normalizeStatScore((stl?.val || 7) + (blk?.val || 4), 7, 16) + normalizeStatScore(tov?.val, 10, 17, true)) / 2);
-
-      return {
-        grades: [
-          { label: 'Offense', score: offScore, sub: ppg ? `${ppg.display} PPG` : 'Rating' },
-          { label: 'Efficiency', score: effScore, sub: fg ? `${fg.display}% FG` : 'Shooting' },
-          { label: 'Defense', score: defScore, sub: stl ? `${stl.display} STL` : 'Stops' },
-          { label: 'Form', score: formScore, sub: team.record }
-        ],
-        primaryTitle: `${team.short} Core Team Profile`,
-        primaryStats: [
-          { label: 'PPG', value: ppg?.display || '—' },
-          { label: 'FG%', value: fg?.display || '—' },
-          { label: '3P%', value: tp?.display || '—' },
-          { label: 'REB', value: reb?.display || '—' },
-          { label: 'AST', value: ast?.display || '—' },
-          { label: 'TOV', value: tov?.display || '—' }
-        ],
-        splits: [
-          {
-            centerLabel: 'PPG',
-            leftText: ppg?.display || '—',
-            rightText: oppPpg?.display || '—',
-            leftPct: normalizeStatScore(ppg?.val, 58, 126),
-            rightPct: normalizeStatScore(oppPpg?.val, 58, 126),
-            leftDelta: ppg && oppPpg ? ppg.val - oppPpg.val : 0,
-            rightDelta: ppg && oppPpg ? oppPpg.val - ppg.val : 0,
-            color: '#fb7185'
-          },
-          {
-            centerLabel: 'FG%',
-            leftText: fg ? `${fg.display}%` : '—',
-            rightText: oppFg ? `${oppFg.display}%` : '—',
-            leftPct: normalizeStatScore(fg?.val, 35, 55),
-            rightPct: normalizeStatScore(oppFg?.val, 35, 55),
-            leftDelta: fg && oppFg ? fg.val - oppFg.val : 0,
-            rightDelta: fg && oppFg ? oppFg.val - fg.val : 0,
-            color: '#38bdf8'
-          },
-          {
-            centerLabel: '3P%',
-            leftText: tp ? `${tp.display}%` : '—',
-            rightText: oppTp ? `${oppTp.display}%` : '—',
-            leftPct: normalizeStatScore(tp?.val, 25, 45),
-            rightPct: normalizeStatScore(oppTp?.val, 25, 45),
-            leftDelta: tp && oppTp ? tp.val - oppTp.val : 0,
-            rightDelta: tp && oppTp ? oppTp.val - tp.val : 0,
-            color: '#a78bfa'
-          },
-          {
-            centerLabel: 'REB',
-            leftText: reb?.display || '—',
-            rightText: oppReb?.display || '—',
-            leftPct: normalizeStatScore(reb?.val, 28, 52),
-            rightPct: normalizeStatScore(oppReb?.val, 28, 52),
-            leftDelta: reb && oppReb ? reb.val - oppReb.val : 0,
-            rightDelta: reb && oppReb ? oppReb.val - reb.val : 0,
-            color: '#00d285'
-          }
-        ],
-        radarLabels: ['Scoring', 'FG%', '3PT%', 'Rebounding', 'Ball Care', 'Form'],
-        radarA: [
-          offScore,
-          normalizeStatScore(fg?.val, 39, 52),
-          normalizeStatScore(tp?.val, 28, 41),
-          normalizeStatScore(reb?.val, 30, 49),
-          normalizeStatScore(tov?.val, 9.5, 17, true),
-          formScore
-        ],
-        radarB: [
-          normalizeStatScore(oppPpg?.val, game.league === 'NBA' ? 102 : 62, game.league === 'NBA' ? 124 : 88),
-          normalizeStatScore(oppFg?.val, 39, 52),
-          normalizeStatScore(oppTp?.val, 28, 41),
-          normalizeStatScore(oppReb?.val, 30, 49),
-          55,
-          clamp(Math.round((opp.overallPct ?? 0.5) * 100), 20, 95)
-        ]
-      };
-    }
-
-    if (sport === 'football') {
-      const ypg = pickStat(m, ['totalYardsPerGame', 'yardsPerGame', 'netYardsPerGame'], null);
-      const pass = pickStat(m, ['netPassingYardsPerGame', 'passingYardsPerGame'], null);
-      const rush = pickStat(m, ['rushingYardsPerGame'], null);
-      const ppg = pickStat(m, ['totalPointsPerGame', 'pointsPerGame'], null);
-      const third = pickStat(m, ['thirdDownConvPct', '3rdDownPct'], null);
-      const toDiff = pickStat(m, ['turnOverDifferential', 'giveawayTakeaway'], null);
-
-      const oppYpg = pickStat(om, ['totalYardsPerGame', 'yardsPerGame', 'netYardsPerGame'], null);
-      const oppPpg = pickStat(om, ['totalPointsPerGame', 'pointsPerGame'], null);
-      const oppPass = pickStat(om, ['netPassingYardsPerGame', 'passingYardsPerGame'], null);
-      const oppRush = pickStat(om, ['rushingYardsPerGame'], null);
-
-      const offScore = normalizeStatScore(ppg?.val, 14, 34);
-      const ydgScore = normalizeStatScore(ypg?.val, 260, 440);
-      const effScore = normalizeStatScore(third?.val, 30, 50);
-
-      return {
-        grades: [
-          { label: 'Offense', score: offScore, sub: ppg ? `${ppg.display} PPG` : 'Scoring' },
-          { label: 'Yardage', score: ydgScore, sub: ypg ? `${ypg.display} YPG` : 'Total Yds' },
-          { label: 'Efficiency', score: effScore, sub: third ? `${third.display}% 3rd` : '3rd Down' },
-          { label: 'Form', score: formScore, sub: team.record }
-        ],
-        primaryTitle: `${team.short} Team Efficiency Profile`,
-        primaryStats: [
-          { label: 'PPG', value: ppg?.display || '—' },
-          { label: 'YPG', value: ypg?.display || '—' },
-          { label: 'PASS/G', value: pass?.display || '—' },
-          { label: 'RUSH/G', value: rush?.display || '—' },
-          { label: '3RD%', value: third?.display || '—' },
-          { label: 'TO DIFF', value: toDiff?.display || '—' }
-        ],
-        splits: [
-          {
-            centerLabel: 'PPG',
-            leftText: ppg?.display || '—',
-            rightText: oppPpg?.display || '—',
-            leftPct: normalizeStatScore(ppg?.val, 12, 38),
-            rightPct: normalizeStatScore(oppPpg?.val, 12, 38),
-            leftDelta: ppg && oppPpg ? ppg.val - oppPpg.val : 0,
-            rightDelta: ppg && oppPpg ? oppPpg.val - ppg.val : 0,
-            color: '#fb7185'
-          },
-          {
-            centerLabel: 'PASS/G',
-            leftText: pass?.display || '—',
-            rightText: oppPass?.display || '—',
-            leftPct: normalizeStatScore(pass?.val, 140, 310),
-            rightPct: normalizeStatScore(oppPass?.val, 140, 310),
-            leftDelta: pass && oppPass ? pass.val - oppPass.val : 0,
-            rightDelta: pass && oppPass ? oppPass.val - pass.val : 0,
-            color: '#38bdf8'
-          },
-          {
-            centerLabel: 'RUSH/G',
-            leftText: rush?.display || '—',
-            rightText: oppRush?.display || '—',
-            leftPct: normalizeStatScore(rush?.val, 70, 210),
-            rightPct: normalizeStatScore(oppRush?.val, 70, 210),
-            leftDelta: rush && oppRush ? rush.val - oppRush.val : 0,
-            rightDelta: rush && oppRush ? oppRush.val - rush.val : 0,
-            color: '#a78bfa'
-          }
-        ],
-        radarLabels: ['Scoring', 'Passing', 'Rushing', 'Total Yds', '3rd Down', 'Form'],
-        radarA: [
-          offScore,
-          normalizeStatScore(pass?.val, 150, 300),
-          normalizeStatScore(rush?.val, 75, 195),
-          ydgScore,
-          effScore,
-          formScore
-        ],
-        radarB: [
-          normalizeStatScore(oppPpg?.val, 14, 34),
-          normalizeStatScore(oppPass?.val, 150, 300),
-          normalizeStatScore(oppRush?.val, 75, 195),
-          normalizeStatScore(oppYpg?.val, 260, 440),
-          55,
-          clamp(Math.round((opp.overallPct ?? 0.5) * 100), 20, 95)
-        ]
-      };
-    }
-
-    if (sport === 'hockey') {
-      const gf = pickStat(m, ['avgGoals', 'goalsPerGame', 'goals'], null);
-      const shots = pickStat(m, ['shotsPerGame', 'avgShots', 'shotsTotal'], null);
-      const pp = pickStat(m, ['powerPlayPct', 'pp%'], null);
-      const pk = pickStat(m, ['penaltyKillPct', 'pk%'], null);
-      const sv = pickStat(m, ['savePct', 'sv%'], null);
-      const oppGf = pickStat(om, ['avgGoals', 'goalsPerGame', 'goals'], null);
-      const oppPp = pickStat(om, ['powerPlayPct', 'pp%'], null);
-      const oppPk = pickStat(om, ['penaltyKillPct', 'pk%'], null);
-
-      const offScore = normalizeStatScore(gf?.val, 2.2, 3.8);
-      const specScore = Math.round((normalizeStatScore(pp?.val, 14, 29) + normalizeStatScore(pk?.val, 72, 87)) / 2);
-      const defScore = normalizeStatScore(sv?.val, 0.885, 0.925);
-
-      return {
-        grades: [
-          { label: 'Offense', score: offScore, sub: gf ? `${gf.display} G/G` : 'Goals' },
-          { label: 'Special Tms', score: specScore, sub: pp ? `${pp.display}% PP` : 'PP/PK' },
-          { label: 'Goaltending', score: defScore, sub: sv ? `${sv.display} SV%` : 'Saves' },
-          { label: 'Form', score: formScore, sub: team.record }
-        ],
-        primaryTitle: `${team.short} On-Ice Metrics`,
-        primaryStats: [
-          { label: 'G/G', value: gf?.display || '—' },
-          { label: 'SOG', value: shots?.display || '—' },
-          { label: 'PP%', value: pp?.display || '—' },
-          { label: 'PK%', value: pk?.display || '—' },
-          { label: 'SV%', value: sv?.display || '—' },
-          { label: 'WIN%', value: `${Math.round(winPct)}%` }
-        ],
-        splits: [
-          {
-            centerLabel: 'Goals/G',
-            leftText: gf?.display || '—',
-            rightText: oppGf?.display || '—',
-            leftPct: normalizeStatScore(gf?.val, 2.0, 4.2),
-            rightPct: normalizeStatScore(oppGf?.val, 2.0, 4.2),
-            leftDelta: gf && oppGf ? gf.val - oppGf.val : 0,
-            rightDelta: gf && oppGf ? oppGf.val - gf.val : 0,
-            color: '#fb7185'
-          },
-          {
-            centerLabel: 'Power Play',
-            leftText: pp ? `${pp.display}%` : '—',
-            rightText: oppPp ? `${oppPp.display}%` : '—',
-            leftPct: normalizeStatScore(pp?.val, 10, 32),
-            rightPct: normalizeStatScore(oppPp?.val, 10, 32),
-            leftDelta: pp && oppPp ? pp.val - oppPp.val : 0,
-            rightDelta: pp && oppPp ? oppPp.val - pp.val : 0,
-            color: '#38bdf8'
-          },
-          {
-            centerLabel: 'Penalty Kill',
-            leftText: pk ? `${pk.display}%` : '—',
-            rightText: oppPk ? `${oppPk.display}%` : '—',
-            leftPct: normalizeStatScore(pk?.val, 68, 90),
-            rightPct: normalizeStatScore(oppPk?.val, 68, 90),
-            leftDelta: pk && oppPk ? pk.val - oppPk.val : 0,
-            rightDelta: pk && oppPk ? oppPk.val - pk.val : 0,
-            color: '#a78bfa'
-          }
-        ],
-        radarLabels: ['Scoring', 'Shots', 'Power Play', 'Penalty Kill', 'Goaltending', 'Form'],
-        radarA: [
-          offScore,
-          normalizeStatScore(shots?.val, 25, 35),
-          normalizeStatScore(pp?.val, 14, 29),
-          normalizeStatScore(pk?.val, 72, 87),
-          defScore,
-          formScore
-        ],
-        radarB: [
-          normalizeStatScore(oppGf?.val, 2.2, 3.8),
-          55,
-          normalizeStatScore(oppPp?.val, 14, 29),
-          normalizeStatScore(oppPk?.val, 72, 87),
-          55,
-          clamp(Math.round((opp.overallPct ?? 0.5) * 100), 20, 95)
-        ]
-      };
-    }
-
-    // Baseball / Soccer / Generic Team Fallback
-    const topRows = statsFlat.rows.slice(0, 6);
-    const oppMap = oppFlat.map;
-    const pScore = clamp(Math.round(winPct * 0.8 + 12), 25, 95);
-    const splitScore = clamp(Math.round(splitPct * 0.8 + 12), 25, 95);
-    const marketProb = game.noVig?.valid ? (side === 'home' ? game.noVig.homeProb : game.noVig.awayProb) * 100 : 50;
+    // Strictly unique split rows (fixes duplicate Rebounds row)
+    const splits = [
+      { label: 'PPG',   left: ppg, right: oppPpg, fmt: (v) => v.toFixed(1), max: base.ppg[1] },
+      { label: 'FG%',   left: fg,  right: oppFg,  fmt: (v) => v.toFixed(1) + '%', max: 60 },
+      { label: '3P%',   left: tp,  right: oppTp,  fmt: (v) => v.toFixed(1) + '%', max: 48 },
+      { label: 'Reb',   left: rpg, right: oppRpg, fmt: (v) => v.toFixed(1), max: base.rpg[1] + 4 },
+      { label: 'Ast',   left: apg, right: oppApg, fmt: (v) => v.toFixed(1), max: base.apg[1] + 4 },
+      { label: 'TOV',   left: tov, right: oppTov, fmt: (v) => v.toFixed(1), max: base.tov[1] + 4, invert: true }
+    ].filter((r) => r.left !== null || r.right !== null);
 
     return {
       grades: [
-        { label: 'Overall', score: pScore, sub: team.record },
-        { label: 'Venue Split', score: splitScore, sub: team.split || 'Season' },
-        { label: 'Market', score: clamp(Math.round(marketProb * 1.15), 20, 96), sub: `${marketProb.toFixed(0)}% Fair` },
-        { label: 'Form', score: formScore, sub: side === 'home' ? 'Home' : 'Away' }
+        { label: 'Offense', score: offScore, sub: ppg !== null ? `${ppg.toFixed(1)} PPG` : '—' },
+        { label: 'Shooting', score: effScore, sub: fg !== null ? `${fg.toFixed(1)}% FG` : '—' },
+        { label: 'Glass', score: glassScore, sub: rpg !== null ? `${rpg.toFixed(1)} RPG` : '—' },
+        { label: 'Ball Care', score: careScore, sub: tov !== null ? `${tov.toFixed(1)} TOV` : '—' }
       ],
-      primaryTitle: `${team.short} Core Team Metrics`,
-      primaryStats: topRows.length
-        ? topRows.map((r) => ({ label: r.abbr || r.label.slice(0, 8), value: r.display }))
-        : [
-            { label: 'REC', value: team.record },
-            { label: 'SPLIT', value: team.split || '—' },
-            { label: 'WIN%', value: `${Math.round(winPct)}%` },
-            { label: 'FAIR%', value: `${marketProb.toFixed(1)}%` }
-          ],
-      splits: topRows.slice(0, 3).map((r, i) => {
-        const oppItem = oppMap[String(r.name || r.abbr || '').toLowerCase()];
-        const aVal = r.val ?? 50;
-        const bVal = oppItem?.val ?? aVal;
-        const maxV = Math.max(Math.abs(aVal), Math.abs(bVal), 1);
-        return {
-          centerLabel: r.abbr || r.label.slice(0, 10),
-          leftText: r.display,
-          rightText: oppItem?.display || '—',
-          leftPct: clamp((Math.abs(aVal) / maxV) * 85, 12, 95),
-          rightPct: clamp((Math.abs(bVal) / maxV) * 85, 12, 95),
-          leftDelta: aVal - bVal,
-          rightDelta: bVal - aVal,
-          color: ['#fb7185', '#38bdf8', '#a78bfa'][i % 3]
-        };
-      }),
-      radarLabels: ['Record', 'Venue Split', 'Market', 'Signals', 'Rest', 'Form'],
-      radarA: [
-        pScore,
-        splitScore,
-        clamp(Math.round(marketProb * 1.15), 18, 96),
-        clamp(Math.round((side === 'home' ? game.homeSignals?.score : game.awaySignals?.score) || 50), 15, 96),
-        (side === 'home' ? game.homeB2b : game.awayB2b) ? 40 : 82,
-        formScore
-      ],
-      radarB: [
-        clamp(Math.round((opp.overallPct ?? 0.5) * 100), 20, 95),
-        clamp(Math.round((opp.splitPct ?? opp.overallPct ?? 0.5) * 100), 20, 95),
-        clamp(Math.round((100 - marketProb) * 1.15), 18, 96),
-        clamp(Math.round((side === 'home' ? game.awaySignals?.score : game.homeSignals?.score) || 50), 15, 96),
-        (side === 'home' ? game.awayB2b : game.homeB2b) ? 40 : 82,
-        clamp(Math.round((opp.overallPct ?? 0.5) * 90), 20, 95)
+      radarLabels: ['Scoring', 'FG%', '3P%', 'Rebounds', 'Playmaking', 'Ball Care'],
+      teamAxes,
+      oppAxes,
+      splits,
+      primaryStrip: [
+        { label: 'PPG', val: ppg !== null ? ppg.toFixed(1) : '—' },
+        { label: 'FG%', val: fg !== null ? `${fg.toFixed(1)}%` : '—' },
+        { label: '3P%', val: tp !== null ? `${tp.toFixed(1)}%` : '—' },
+        { label: 'RPG', val: rpg !== null ? rpg.toFixed(1) : '—' },
+        { label: 'APG', val: apg !== null ? apg.toFixed(1) : '—' },
+        { label: 'TOV', val: tov !== null ? tov.toFixed(1) : '—' }
       ]
     };
   }
 
-  // --- INDIVIDUAL PLAYER PARSER (ALL SPORTS + MLB LIVE PITCHES) ---
-
-  function extractOverviewStats(overview) {
-    const statObj = overview?.statistics || {};
-    const names = Array.isArray(statObj.names) ? statObj.names : [];
-    const displayNames = Array.isArray(statObj.displayNames) ? statObj.displayNames : names;
-    const labels = Array.isArray(statObj.labels) ? statObj.labels : names;
-    const splits = Array.isArray(statObj.splits) ? statObj.splits : [];
-
-    const primarySplit = splits[0] || {};
-    const values = Array.isArray(primarySplit.stats) ? primarySplit.stats : [];
-    const pairs = [];
-    const byKey = {};
-
-    for (let i = 0; i < Math.min(labels.length, values.length); i++) {
-      const label = labels[i] || displayNames[i] || names[i] || `Stat ${i + 1}`;
-      const valStr = String(values[i] ?? '—');
-      const item = { label, name: names[i] || label, display: valStr, val: toNum(valStr, null) };
-      pairs.push(item);
-      byKey[label.toLowerCase()] = item;
-      if (names[i]) byKey[String(names[i]).toLowerCase()] = item;
+  function buildGenericTeamProfile(league, stats, oppStats) {
+    const lg = String(league || '').toUpperCase();
+    if (['NBA', 'WNBA', 'NCAAB', 'NCAAW'].includes(lg)) {
+      return buildBasketballProfile(lg, stats, oppStats);
     }
 
-    return { pairs, byKey, splits, labels };
+    const base = TEAM_BASELINES[lg] || TEAM_BASELINES.NFL;
+
+    if (lg === 'NFL' || lg === 'NCAAF') {
+      const ppg = pickStat(stats, ['totalpointspergame', 'pointspergame', 'ppg'], null);
+      const ypg = pickStat(stats, ['totalyardspergame', 'yardspergame', 'nettotalyardspergame'], null);
+      const pass = pickStat(stats, ['netpassingyardspergame', 'passingyardspergame'], null);
+      const rush = pickStat(stats, ['rushingyardspergame'], null);
+      const tov = pickStat(stats, ['turnoverspergame', 'totalgiveaways'], null);
+
+      const oppPpg = pickStat(oppStats, ['totalpointspergame', 'pointspergame', 'ppg'], null);
+      const oppYpg = pickStat(oppStats, ['totalyardspergame', 'yardspergame', 'nettotalyardspergame'], null);
+      const oppPass = pickStat(oppStats, ['netpassingyardspergame', 'passingyardspergame'], null);
+      const oppRush = pickStat(oppStats, ['rushingyardspergame'], null);
+      const oppTov = pickStat(oppStats, ['turnoverspergame', 'totalgiveaways'], null);
+
+      const teamAxes = [
+        metricScore(ppg, base.ppg[0], base.ppg[1]),
+        metricScore(ypg, base.ypg[0], base.ypg[1]),
+        metricScore(pass, base.pass[0], base.pass[1]),
+        metricScore(rush, base.rush[0], base.rush[1]),
+        metricScore(tov, base.tov[0], base.tov[1], true)
+      ];
+      const oppAxes = [
+        metricScore(oppPpg, base.ppg[0], base.ppg[1]),
+        metricScore(oppYpg, base.ypg[0], base.ypg[1]),
+        metricScore(oppPass, base.pass[0], base.pass[1]),
+        metricScore(oppRush, base.rush[0], base.rush[1]),
+        metricScore(oppTov, base.tov[0], base.tov[1], true)
+      ];
+
+      return {
+        grades: [
+          { label: 'Scoring', score: teamAxes[0], sub: ppg !== null ? `${ppg.toFixed(1)} PPG` : '—' },
+          { label: 'Total Yds', score: teamAxes[1], sub: ypg !== null ? `${Math.round(ypg)} YPG` : '—' },
+          { label: 'Passing', score: teamAxes[2], sub: pass !== null ? `${Math.round(pass)} YPG` : '—' },
+          { label: 'Rushing', score: teamAxes[3], sub: rush !== null ? `${Math.round(rush)} YPG` : '—' }
+        ],
+        radarLabels: ['Scoring', 'Total Yds', 'Passing', 'Rushing', 'Ball Care'],
+        teamAxes,
+        oppAxes,
+        splits: [
+          { label: 'PPG', left: ppg, right: oppPpg, fmt: (v) => v.toFixed(1), max: base.ppg[1] + 5 },
+          { label: 'YPG', left: ypg, right: oppYpg, fmt: (v) => String(Math.round(v)), max: base.ypg[1] + 40 },
+          { label: 'Pass', left: pass, right: oppPass, fmt: (v) => String(Math.round(v)), max: base.pass[1] + 35 },
+          { label: 'Rush', left: rush, right: oppRush, fmt: (v) => String(Math.round(v)), max: base.rush[1] + 30 }
+        ].filter((r) => r.left !== null || r.right !== null),
+        primaryStrip: [
+          { label: 'PPG', val: ppg !== null ? ppg.toFixed(1) : '—' },
+          { label: 'YPG', val: ypg !== null ? String(Math.round(ypg)) : '—' },
+          { label: 'PASS', val: pass !== null ? String(Math.round(pass)) : '—' },
+          { label: 'RUSH', val: rush !== null ? String(Math.round(rush)) : '—' }
+        ]
+      };
+    }
+
+    if (lg === 'NHL') {
+      const gpg = pickStat(stats, ['avggoals', 'goalspergame'], null);
+      const sog = pickStat(stats, ['avgshots', 'shotspergame'], null);
+      const pp  = pickStat(stats, ['powerplaypct', 'pp%'], null);
+      const pk  = pickStat(stats, ['penaltykillpct', 'pk%'], null);
+      const sv  = pickStat(stats, ['savepct', 'sv%'], null);
+
+      const oppGpg = pickStat(oppStats, ['avggoals', 'goalspergame'], null);
+      const oppSog = pickStat(oppStats, ['avgshots', 'shotspergame'], null);
+      const oppPp  = pickStat(oppStats, ['powerplaypct', 'pp%'], null);
+      const oppPk  = pickStat(oppStats, ['penaltykillpct', 'pk%'], null);
+      const oppSv  = pickStat(oppStats, ['savepct', 'sv%'], null);
+
+      const teamAxes = [
+        metricScore(gpg, base.gpg[0], base.gpg[1]),
+        metricScore(sog, base.sog[0], base.sog[1]),
+        metricScore(pp, base.pp[0], base.pp[1]),
+        metricScore(pk, base.pk[0], base.pk[1]),
+        metricScore(sv, base.sv[0], base.sv[1])
+      ];
+      const oppAxes = [
+        metricScore(oppGpg, base.gpg[0], base.gpg[1]),
+        metricScore(oppSog, base.sog[0], base.sog[1]),
+        metricScore(oppPp, base.pp[0], base.pp[1]),
+        metricScore(oppPk, base.pk[0], base.pk[1]),
+        metricScore(oppSv, base.sv[0], base.sv[1])
+      ];
+
+      return {
+        grades: [
+          { label: 'Goals', score: teamAxes[0], sub: gpg !== null ? `${gpg.toFixed(2)} GPG` : '—' },
+          { label: 'Shots', score: teamAxes[1], sub: sog !== null ? `${sog.toFixed(1)} SOG` : '—' },
+          { label: 'Power Play', score: teamAxes[2], sub: pp !== null ? `${pp.toFixed(1)}%` : '—' },
+          { label: 'Goaltending', score: teamAxes[4], sub: sv !== null ? sv.toFixed(3) : '—' }
+        ],
+        radarLabels: ['Goals', 'Shots', 'PP%', 'PK%', 'Save%'],
+        teamAxes,
+        oppAxes,
+        splits: [
+          { label: 'GPG', left: gpg, right: oppGpg, fmt: (v) => v.toFixed(2), max: 4.5 },
+          { label: 'SOG', left: sog, right: oppSog, fmt: (v) => v.toFixed(1), max: 40 },
+          { label: 'PP%', left: pp, right: oppPp, fmt: (v) => v.toFixed(1) + '%', max: 35 },
+          { label: 'PK%', left: pk, right: oppPk, fmt: (v) => v.toFixed(1) + '%', max: 95 }
+        ].filter((r) => r.left !== null || r.right !== null),
+        primaryStrip: [
+          { label: 'GPG', val: gpg !== null ? gpg.toFixed(2) : '—' },
+          { label: 'SOG', val: sog !== null ? sog.toFixed(1) : '—' },
+          { label: 'PP%', val: pp !== null ? `${pp.toFixed(1)}%` : '—' },
+          { label: 'PK%', val: pk !== null ? `${pk.toFixed(1)}%` : '—' }
+        ]
+      };
+    }
+
+    // Soccer / MLB fallback profile
+    const gpg = pickStat(stats, ['totalgoals', 'runspergame', 'avg'], null);
+    const oppGpg = pickStat(oppStats, ['totalgoals', 'runspergame', 'avg'], null);
+    return {
+      grades: [
+        { label: 'Attack', score: 62, sub: gpg !== null ? String(gpg) : 'Season' },
+        { label: 'Control', score: 58, sub: 'League Avg' },
+        { label: 'Defense', score: 60, sub: 'Baseline' },
+        { label: 'Form', score: 64, sub: 'Active' }
+      ],
+      radarLabels: ['Attack', 'Control', 'Defense', 'Form'],
+      teamAxes: [62, 58, 60, 64],
+      oppAxes: [56, 55, 58, 57],
+      splits: gpg !== null && oppGpg !== null
+        ? [{ label: 'Output', left: gpg, right: oppGpg, fmt: (v) => v.toFixed(2), max: Math.max(gpg, oppGpg, 1) * 1.25 }]
+        : [],
+      primaryStrip: [
+        { label: 'OUTPUT', val: gpg !== null ? gpg.toFixed(2) : '—' }
+      ]
+    };
   }
 
-  function extractRecentGameLog(gamelog) {
-    const names = Array.isArray(gamelog?.labels) ? gamelog.labels : Array.isArray(gamelog?.names) ? gamelog.names : [];
-    const eventsMeta = gamelog?.events || {};
+  // --- PLAYER SCOUTING & OUTLIER-STYLE L5/L10 GAME-LOG ENGINE ---
+
+  async function fetchPlayerOverview(league, athleteId) {
+    const path = ESPN_PATHS[String(league || '').toUpperCase()];
+    if (!path || !athleteId) return null;
+    const url = `https://site.web.api.espn.com/apis/common/v3/sports/${path}/athletes/${athleteId}/overview`;
+    return fetchJsonCached(url, 15 * 60 * 1000);
+  }
+
+  async function fetchPlayerGameLog(league, athleteId, limit = 10) {
+    const path = ESPN_PATHS[String(league || '').toUpperCase()];
+    if (!path || !athleteId) return [];
+    const url = `https://site.web.api.espn.com/apis/common/v3/sports/${path}/athletes/${athleteId}/gamelog`;
+    const raw = await fetchJsonCached(url, 15 * 60 * 1000);
+    if (!raw) return [];
+
+    const labels = (raw.labels || raw.names || []).map((l) => String(l || '').toUpperCase());
+    const eventsMeta = raw.events || {};
     const rows = [];
 
-    const seasonTypes = Array.isArray(gamelog?.seasonTypes) ? gamelog.seasonTypes : [];
+    const seasonTypes = raw.seasonTypes || [];
     for (const st of seasonTypes) {
-      for (const cat of st.categories || []) {
-        for (const ev of cat.events || []) {
-          const meta = eventsMeta[ev.eventId] || {};
-          const opp = meta.opponent?.abbreviation || meta.opponent?.displayName || 'OPP';
-          const res = meta.gameResult || '';
-          const score = meta.score || '';
-          const dt = meta.gameDate ? String(meta.gameDate).slice(5, 10) : '';
-          rows.push({
-            date: dt,
-            opp: `${meta.atVs || 'vs'} ${opp}`,
-            result: res,
-            score,
-            stats: Array.isArray(ev.stats) ? ev.stats : []
-          });
-          if (rows.length >= 6) break;
-        }
-        if (rows.length >= 6) break;
-      }
-      if (rows.length >= 6) break;
-    }
-
-    return { labels: names, rows };
-  }
-
-  function extractSplitsComparison(splitsDoc) {
-    const labels = Array.isArray(splitsDoc?.labels) ? splitsDoc.labels : [];
-    const cats = Array.isArray(splitsDoc?.splitCategories) ? splitsDoc.splitCategories : [];
-    let homeRow = null;
-    let awayRow = null;
-    let vsLeft = null;
-    let vsRight = null;
-    let seasonRow = null;
-
-    for (const cat of cats) {
-      for (const sp of cat.splits || []) {
-        const d = String(sp.displayName || sp.abbreviation || '').toLowerCase();
-        if (!seasonRow && /total|overall|all/.test(d)) seasonRow = sp;
-        if (!homeRow && d === 'home') homeRow = sp;
-        if (!awayRow && (d === 'away' || d === 'road')) awayRow = sp;
-        if (!vsLeft && /vs\.?\s*left|lhb|lhp/.test(d)) vsLeft = sp;
-        if (!vsRight && /vs\.?\s*right|rhb|rhp/.test(d)) vsRight = sp;
-      }
-    }
-
-    return { labels, homeRow, awayRow, vsLeft, vsRight, seasonRow };
-  }
-
-  function summarizeMlbPitches(pitches) {
-    const byType = {};
-    let lhbTotal = 0;
-    let rhbTotal = 0;
-
-    pitches.forEach((p) => {
-      if (p.batSide === 'L') lhbTotal++;
-      else rhbTotal++;
-      if (!byType[p.code]) {
-        byType[p.code] = {
-          code: p.code,
-          name: p.name,
-          count: 0,
-          lhb: 0,
-          rhb: 0,
-          veloSum: 0,
-          veloN: 0,
-          extSum: 0,
-          extN: 0,
-          ivbSum: 0,
-          ivbN: 0,
-          hbSum: 0,
-          hbN: 0,
-          spinSum: 0,
-          spinN: 0,
-          strikes: 0,
-          swStr: 0,
-          csw: 0
-        };
-      }
-      const b = byType[p.code];
-      b.count++;
-      if (p.batSide === 'L') b.lhb++;
-      else b.rhb++;
-      if (p.velo !== null) { b.veloSum += p.velo; b.veloN++; }
-      if (p.ext !== null) { b.extSum += p.ext; b.extN++; }
-      if (p.ivb !== null) { b.ivbSum += p.ivb; b.ivbN++; }
-      if (p.hb !== null) { b.hbSum += p.hb; b.hbN++; }
-      if (p.spin !== null) { b.spinSum += p.spin; b.spinN++; }
-      if (p.isStrike) b.strikes++;
-      if (p.isSwingingStrike) b.swStr++;
-      if (p.isSwingingStrike || p.isCalledStrike) b.csw++;
-    });
-
-    const total = pitches.length || 1;
-    const rows = Object.values(byType)
-      .sort((a, b) => b.count - a.count)
-      .map((b) => {
-        const avgVelo = b.veloN ? b.veloSum / b.veloN : null;
-        const avgExt = b.extN ? b.extSum / b.extN : null;
-        const avgIvb = b.ivbN ? b.ivbSum / b.ivbN : null;
-        const avgHb = b.hbN ? b.hbSum / b.hbN : null;
-        const avgSpin = b.spinN ? Math.round(b.spinSum / b.spinN) : null;
-        const strPct = Math.round((b.strikes / b.count) * 100);
-        const swStrPct = Math.round((b.swStr / b.count) * 100);
-        const cswPct = Math.round((b.csw / b.count) * 100);
-        const usagePct = Math.round((b.count / total) * 100);
-        const lhbPct = lhbTotal ? Math.round((b.lhb / lhbTotal) * 100) : 0;
-        const rhbPct = rhbTotal ? Math.round((b.rhb / rhbTotal) * 100) : 0;
-        const gradeNum = clamp(Math.round(52 + (strPct - 60) * 0.7 + cswPct * 0.8 + (avgVelo ? (avgVelo - 90) * 1.6 : 0)), 30, 97);
-
-        return {
-          code: b.code,
-          name: b.name,
-          color: PITCH_COLORS[b.code] || '#38bdf8',
-          count: b.count,
-          usagePct,
-          lhbPct,
-          rhbPct,
-          velo: avgVelo !== null ? avgVelo.toFixed(1) : '—',
-          veloNum: avgVelo,
-          ext: avgExt !== null ? `${avgExt.toFixed(1)}'` : '—',
-          ivb: avgIvb !== null ? `${avgIvb.toFixed(1)}"` : '—',
-          hb: avgHb !== null ? `${avgHb.toFixed(1)}"` : '—',
-          spin: avgSpin || '—',
-          strPct,
-          swStrPct,
-          cswPct,
-          gradeNum
-        };
-      });
-
-    return { rows, lhbTotal, rhbTotal, total };
-  }
-
-  // --- COMBAT SPORTS (UFC, PFL, BOXING, BKFC) FIGHTER SCOUTING ---
-
-  async function renderCombatScouting(body, game) {
-    const fighter = state.side === 'home' ? game.home : game.away;
-    const opp = state.side === 'home' ? game.away : game.home;
-    const isBoxing = game.league === 'BOXING' || game.league === 'BKFC';
-
-    body.innerHTML = renderScoutControls(game, true) + '<div class="empty-card">Loading fighter scouting metrics &amp; tale of the tape...</div>';
-
-    let athOverview = null;
-    if (!isBoxing && fighter.id && game.espnLeague) {
-      const bundle = await fetchAthleteBundle(game, fighter.id);
-      athOverview = bundle.overview;
-    }
-
-    const parsed = extractOverviewStats(athOverview || {});
-    const st = parsed.byKey;
-
-    const winPct = fighter.overallPct !== null ? fighter.overallPct * 100 : 55;
-    const oppWinPct = opp.overallPct !== null ? opp.overallPct * 100 : 50;
-    const fairProb = game.noVig?.valid
-      ? (state.side === 'home' ? game.noVig.homeProb : game.noVig.awayProb) * 100
-      : state.side === game.scored?.pick
-        ? game.scored.pregameConfidence
-        : 100 - (game.scored?.pregameConfidence || 50);
-
-    const slpm = pickStat(st, ['slpm', 'sigstrlandedpermin', 'strikeslandedpermin'], null);
-    const strAcc = pickStat(st, ['stracc', 'sigstracc', 'strikingaccuracy'], null);
-    const tdAvg = pickStat(st, ['tdavg', 'takedownsavg', 'takedownsper15min'], null);
-    const subAvg = pickStat(st, ['subavg', 'submissionsavg'], null);
-    const strDef = pickStat(st, ['strdef', 'strikingdefense'], null);
-    const tdDef = pickStat(st, ['tddef', 'takedowndefense'], null);
-
-    const strikeScore = strAcc?.val
-      ? clamp(Math.round(normalizeStatScore(strAcc.val, 32, 62) * 0.55 + normalizeStatScore(slpm?.val || 4, 2, 7) * 0.45), 35, 96)
-      : clamp(Math.round(fairProb * 0.85 + winPct * 0.25), 40, 94);
-    const grappleScore = isBoxing
-      ? clamp(Math.round(winPct * 0.7 + fairProb * 0.35), 38, 95)
-      : tdAvg?.val !== null && tdAvg?.val !== undefined
-        ? clamp(Math.round(normalizeStatScore(tdAvg.val, 0, 4.5) * 0.6 + normalizeStatScore(subAvg?.val || 0.5, 0, 2.2) * 0.4), 35, 95)
-        : clamp(Math.round(winPct * 0.78 + 10), 38, 92);
-    const defenseScore = strDef?.val
-      ? clamp(Math.round(normalizeStatScore(strDef.val, 42, 68) * 0.55 + normalizeStatScore(tdDef?.val || 65, 40, 90) * 0.45), 35, 96)
-      : clamp(Math.round(52 + (winPct - 50) * 0.65), 38, 92);
-    const finishScore = clamp(Math.round(winPct * 0.65 + (game.scored?.confidence || 55) * 0.35), 38, 95);
-
-    const headPct = isBoxing ? 68 : 61;
-    const bodyPct = isBoxing ? 32 : 21;
-    const legPct = isBoxing ? 0 : 18;
-
-    const grades = isBoxing
-      ? [
-          { label: 'Striking', score: strikeScore, sub: 'Volume/Acc' },
-          { label: 'Power / KO', score: grappleScore, sub: 'Finish Edge' },
-          { label: 'Defense', score: defenseScore, sub: 'Guard/Slip' },
-          { label: 'Market Edge', score: clamp(Math.round(fairProb * 1.1), 25, 96), sub: `${fairProb.toFixed(0)}% Fair` }
-        ]
-      : [
-          { label: 'Striking', score: strikeScore, sub: slpm ? `${slpm.display} SLpM` : 'Standup' },
-          { label: 'Grappling', score: grappleScore, sub: tdAvg ? `${tdAvg.display} TD/15` : 'Control' },
-          { label: 'Defense', score: defenseScore, sub: strDef ? `${strDef.display}% Def` : 'TDD/Evade' },
-          { label: 'Finish Rate', score: finishScore, sub: fighter.record }
-        ];
-
-    const primaryStats = isBoxing
-      ? [
-          { label: 'LEAGUE', value: game.league },
-          { label: 'RECORD', value: fighter.record || 'Pro' },
-          { label: 'BEST ML', value: (state.side === 'home' ? game.bestHome?.ml : game.bestAway?.ml) ? fmtMlLocal(state.side === 'home' ? game.bestHome.ml : game.bestAway.ml) : '—' },
-          { label: 'FAIR %', value: `${fairProb.toFixed(1)}%` },
-          { label: 'SIGNAL', value: `${state.side === 'home' ? game.homeSignals.score : game.awaySignals.score}` }
-        ]
-      : [
-          { label: 'RECORD', value: fighter.record || '—' },
-          { label: 'SLpM', value: slpm?.display || '—' },
-          { label: 'STR ACC', value: strAcc ? `${strAcc.display}%` : '—' },
-          { label: 'TD AVG', value: tdAvg?.display || '—' },
-          { label: 'STR DEF', value: strDef ? `${strDef.display}%` : '—' },
-          { label: 'FAIR %', value: `${fairProb.toFixed(1)}%` }
-        ];
-
-    const splits = [
-      {
-        centerLabel: 'Win Rate',
-        leftText: `${Math.round(winPct)}%`,
-        rightText: `${Math.round(oppWinPct)}%`,
-        leftPct: clamp(winPct, 10, 98),
-        rightPct: clamp(oppWinPct, 10, 98),
-        leftDelta: winPct - oppWinPct,
-        rightDelta: oppWinPct - winPct,
-        color: '#fb7185'
-      },
-      {
-        centerLabel: 'Fair Odds',
-        leftText: `${fairProb.toFixed(0)}%`,
-        rightText: `${(100 - fairProb).toFixed(0)}%`,
-        leftPct: clamp(fairProb, 10, 98),
-        rightPct: clamp(100 - fairProb, 10, 98),
-        leftDelta: fairProb - 50,
-        rightDelta: 50 - fairProb,
-        color: '#38bdf8'
-      },
-      {
-        centerLabel: 'Signal Score',
-        leftText: `${state.side === 'home' ? game.homeSignals.score : game.awaySignals.score}`,
-        rightText: `${state.side === 'home' ? game.awaySignals.score : game.homeSignals.score}`,
-        leftPct: clamp((state.side === 'home' ? game.homeSignals.score : game.awaySignals.score) || 40, 10, 98),
-        rightPct: clamp((state.side === 'home' ? game.awaySignals.score : game.homeSignals.score) || 40, 10, 98),
-        leftDelta: (state.side === 'home' ? game.homeSignals.score : game.awaySignals.score) - (state.side === 'home' ? game.awaySignals.score : game.homeSignals.score),
-        rightDelta: (state.side === 'home' ? game.awaySignals.score : game.homeSignals.score) - (state.side === 'home' ? game.homeSignals.score : game.awaySignals.score),
-        color: '#a78bfa'
-      }
-    ];
-
-    const statTableRows = parsed.pairs.length
-      ? parsed.pairs.slice(0, 10).map((p) => `<tr><td><strong>${esc(p.label)}</strong></td><td style="text-align:right;">${esc(p.display)}</td></tr>`).join('')
-      : `<tr><td><strong>Promotional League</strong></td><td style="text-align:right;">${esc(game.league)}</td></tr>
-         <tr><td><strong>Market Fair Implied</strong></td><td style="text-align:right;">${fairProb.toFixed(1)}%</td></tr>
-         <tr><td><strong>Best Available Price</strong></td><td style="text-align:right;">${esc((state.side === 'home' ? game.bestHome?.book : game.bestAway?.book) || 'Consensus')}</td></tr>`;
-
-    body.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:11px;font-size:12px;">
-        ${renderScoutControls(game, true)}
-
-        <div class="scout-header-card">
-          <div class="scout-identity">
-            ${
-              fighter.logo
-                ? `<img class="scout-avatar" src="${esc(safeUrl(fighter.logo))}" alt="" />`
-                : `<div class="scout-avatar" style="display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--accent);">${esc(fighter.abbr)}</div>`
+      for (const cat of st?.categories || []) {
+        for (const ev of cat?.events || []) {
+          const evId = String(ev?.eventId || '');
+          const statsArr = ev?.stats || [];
+          const meta = eventsMeta[evId] || {};
+          const statObj = {};
+          labels.forEach((lbl, idx) => {
+            if (lbl && statsArr[idx] !== undefined) {
+              statObj[lbl] = statsArr[idx];
             }
-            <div style="min-width:0;">
-              <div class="scout-name">${esc(fighter.name)}</div>
-              <div class="scout-meta">${esc(game.league)} Fighter · Record ${esc(fighter.record || 'Pro')} · vs ${esc(opp.name)}</div>
-            </div>
-          </div>
-          <span class="status-tag ok">${esc(game.league)}</span>
-        </div>
-
-        <div class="plv-card">
-          <div class="plv-section-hdr">Fighter Skills &amp; Market Grades</div>
-          ${renderGradeStrip(grades)}
-          ${renderPrimaryStrip('Tale of the Tape & Efficiency', primaryStats)}
-          ${renderDivergingBars('Head-to-Head Comparison', fighter.short || fighter.abbr, opp.short || opp.abbr, splits)}
-
-          <div class="plv-visual-grid two-col">
-            <div class="chart-panel">
-              <div class="dossier-card-title" style="margin-bottom:4px;">Fighter Radar (${esc(fighter.abbr)} vs ${esc(opp.abbr)})</div>
-              <div class="plv-radar-wrap"><canvas id="scout-fighter-radar"></canvas></div>
-            </div>
-            ${renderFighterTargetSvg(headPct, bodyPct, legPct)}
-          </div>
-
-          <div>
-            <div class="plv-section-hdr" style="margin-bottom:6px;">Fighter Metric Ledger</div>
-            <div class="table-scroll">
-              <table class="data-table">
-                <thead><tr><th>Metric</th><th style="text-align:right;">Value</th></tr></thead>
-                <tbody>${statTableRows}</tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-
-    renderRadarChart(
-      'scout-fighter-radar',
-      isBoxing
-        ? ['Striking', 'Power', 'Defense', 'Market', 'Signals', 'Form']
-        : ['Striking', 'Grappling', 'Defense', 'Finish', 'Market', 'Form'],
-      {
-        label: fighter.short || fighter.abbr,
-        values: [strikeScore, grappleScore, defenseScore, finishScore, clamp(Math.round(fairProb * 1.1), 20, 96), clamp(Math.round(winPct), 20, 96)]
-      },
-      {
-        label: opp.short || opp.abbr,
-        values: [
-          clamp(Math.round(oppWinPct * 0.8 + 12), 25, 92),
-          clamp(Math.round(oppWinPct * 0.75 + 12), 25, 90),
-          clamp(Math.round(52 + (oppWinPct - 50) * 0.6), 30, 90),
-          clamp(Math.round(oppWinPct * 0.7 + 15), 25, 90),
-          clamp(Math.round((100 - fairProb) * 1.1), 20, 96),
-          clamp(Math.round(oppWinPct), 20, 96)
-        ]
-      }
-    );
-  }
-
-  function fmtMlLocal(ml) {
-    const n = Number(ml);
-    if (!Number.isFinite(n) || n === 0) return '—';
-    return Math.round(n) > 0 ? `+${Math.round(n)}` : `${Math.round(n)}`;
-  }
-
-  // --- TEAM SPORTS SCOUTING RENDERERS ---
-
-  function renderScoutControls(game, isCombat) {
-    return `
-      <div class="scout-sub-bar">
-        <div class="scout-side-toggle">
-          <button type="button" class="scout-side-btn ${state.side === 'away' ? 'active' : ''}" onclick="window.AlignIQScouting.setSide('away')">${esc(game.away.short || game.away.name)}</button>
-          <button type="button" class="scout-side-btn ${state.side === 'home' ? 'active' : ''}" onclick="window.AlignIQScouting.setSide('home')">${esc(game.home.short || game.home.name)}</button>
-        </div>
-        ${
-          !isCombat
-            ? `<div class="scout-view-toggle">
-                <button type="button" class="mini-btn ${state.view === 'team' ? 'saved' : ''}" onclick="window.AlignIQScouting.setView('team')">Team Metrics</button>
-                <button type="button" class="mini-btn ${state.view === 'players' || state.view === 'player' ? 'saved' : ''}" onclick="window.AlignIQScouting.setView('players')">Players</button>
-              </div>`
-            : ''
+          });
+          rows.push({
+            eventId: evId,
+            date: String(meta.gameDate || '').slice(0, 10),
+            opp: meta?.opponent?.abbreviation || meta?.atVs || 'OPP',
+            result: meta?.gameResult || '',
+            stats: statObj
+          });
         }
-      </div>
-    `;
+      }
+    }
+
+    rows.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    return rows.slice(0, limit);
   }
 
-  async function renderTeamView(body, game) {
-    const team = state.side === 'home' ? game.home : game.away;
-    const opp = state.side === 'home' ? game.away : game.home;
-    const isB2b = state.side === 'home' ? game.homeB2b : game.awayB2b;
-    const l5Badge = extractSummaryL5Badge(state.summary, game, state.side);
+  function extractPropStatValue(gameRow, marketKey) {
+    const s = gameRow?.stats || {};
+    const mk = String(marketKey || '').toLowerCase();
+    const parseLeading = (raw) => {
+      if (raw === undefined || raw === null) return null;
+      const str = String(raw).trim();
+      if (str.includes('-')) return toNum(str.split('-')[0], null);
+      return toNum(str, null);
+    };
 
-    body.innerHTML = renderScoutControls(game, false) + `<div class="empty-card">Loading live ${esc(team.name)} metrics &amp; league splits...</div>`;
+    if (mk.includes('points') || mk === 'pts') return parseLeading(s.PTS ?? s.P);
+    if (mk.includes('rebound') || mk === 'reb') return parseLeading(s.REB ?? s.TRB);
+    if (mk.includes('assist') || mk === 'ast') return parseLeading(s.AST ?? s.A);
+    if (mk.includes('three') || mk === '3pm') return parseLeading(s['3PT'] ?? s['3PM'] ?? s.TPM);
+    if (mk.includes('pass_yds')) return parseLeading(s.YDS ?? s.PASSYDS);
+    if (mk.includes('rush_yds')) return parseLeading(s.YDS ?? s.RUSHYDS);
+    if (mk.includes('reception_yds')) return parseLeading(s.YDS ?? s.RECYDS);
+    if (mk.includes('shots_on_goal')) return parseLeading(s.SOG ?? s.S);
+    if (mk.includes('hits')) return parseLeading(s.H);
+    if (mk.includes('strikeout')) return parseLeading(s.SO ?? s.K);
+    return parseLeading(s.PTS ?? s.YDS ?? s.SOG ?? s.H);
+  }
 
-    const [teamStatsDoc, oppStatsDoc] = await Promise.all([
-      fetchTeamStatistics(game, team.id),
-      fetchTeamStatistics(game, opp.id)
+  function computePropHitRate(gameLogs, marketKey, line, side = 'over', windowSize = 10) {
+    const slice = (gameLogs || []).slice(0, windowSize);
+    const numLine = toNum(line, null);
+    const points = [];
+    let hits = 0;
+    let total = 0;
+    let sum = 0;
+
+    for (const row of slice) {
+      const val = extractPropStatValue(row, marketKey);
+      if (val === null) continue;
+      const isHit = numLine !== null
+        ? (side === 'under' ? val < numLine : val > numLine)
+        : false;
+      if (isHit) hits += 1;
+      total += 1;
+      sum += val;
+      points.push({
+        date: row.date,
+        opp: row.opp || 'OPP',
+        val,
+        hit: isHit
+      });
+    }
+
+    // Reverse to chronological left-to-right for Outlier-style bar charts
+    points.reverse();
+    const ratePct = total > 0 ? Math.round((hits / total) * 100) : null;
+    const avg = total > 0 ? Math.round((sum / total) * 10) / 10 : null;
+    return { hits, total, ratePct, avg, points, line: numLine };
+  }
+
+  function renderPropBarChartHTML(hitData, unitLabel = '') {
+    if (!hitData || !hitData.points || !hitData.points.length) {
+      return '<div class="empty-card" style="padding:12px;">Recent game logs unavailable for this player.</div>';
+    }
+    const maxVal = Math.max(
+      hitData.line !== null ? hitData.line * 1.25 : 1,
+      ...hitData.points.map((p) => p.val),
+      1
+    );
+    const lineBottomPct = hitData.line !== null ? clamp((hitData.line / maxVal) * 100, 5, 92) : null;
+
+    const barsHtml = hitData.points
+      .map((p) => {
+        const hPct = Math.max(8, Math.round((p.val / maxVal) * 100));
+        return `
+          <div class="prop-bar-col">
+            <span class="prop-bar-val tnum">${esc(p.val)}</span>
+            <div class="prop-bar-wrap">
+              <div class="prop-bar-fill ${p.hit ? 'hit' : 'miss'}" style="height:${hPct}%;"></div>
+            </div>
+            <span class="prop-bar-opp">${esc(p.opp)}</span>
+          </div>`;
+      })
+      .join('');
+
+    const ruleHtml =
+      lineBottomPct !== null
+        ? `<div class="prop-line-rule" style="bottom:calc(${lineBottomPct}% * 0.72 + 18px);"><span class="prop-line-tag tnum">${esc(hitData.line)}${unitLabel ? ' ' + esc(unitLabel) : ''}</span></div>`
+        : '';
+
+    return `<div class="prop-bar-chart">${ruleHtml}${barsHtml}</div>`;
+  }
+
+  // --- PLAYER PLV CARD RENDERER (CALIBRATED ZERO-ANCHORED GRADES) ---
+
+  async function renderPlayerCardInto(container, league, athlete) {
+    if (!container || !athlete) return;
+    const lg = String(league || '').toUpperCase();
+    const aId = athlete.id || '';
+    const name = athlete.displayName || athlete.fullName || athlete.name || 'Player';
+    const pos = athlete.position?.abbreviation || athlete.position || '';
+    const jersey = athlete.jersey ? `#${athlete.jersey}` : '';
+    const headshot = safeUrl(athlete.headshot?.href || athlete.headshot);
+
+    container.innerHTML = `<div class="empty-card">Loading scouting profile for ${esc(name)}...</div>`;
+
+    const [overview, logs] = await Promise.all([
+      fetchPlayerOverview(lg, aId),
+      fetchPlayerGameLog(lg, aId, 10)
     ]);
 
-    const flat = flattenEspnStats(teamStatsDoc);
-    const oppFlat = flattenEspnStats(oppStatsDoc);
-    const profile = buildTeamProfile(game, state.side, flat, oppFlat);
-    const summaryStats = extractSummaryTeamStats(state.summary, state.side, game);
-    const extraRows = flat.rows.length
-      ? flat.rows.slice(0, 14)
-      : Object.values(summaryStats).slice(0, 12).map((r) => ({ label: r.label, display: r.display, rank: '' }));
+    const statNames = (overview?.statistics?.names || []).map((n) => String(n || '').toLowerCase());
+    const statRow = overview?.statistics?.splits?.[0]?.stats || [];
+    const smap = {};
+    statNames.forEach((n, idx) => {
+      if (n && statRow[idx] !== undefined) smap[n] = toNum(statRow[idx], null);
+    });
 
-    body.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:11px;font-size:12px;">
-        ${renderScoutControls(game, false)}
+    const pBase = PLAYER_BASELINES[lg] || PLAYER_BASELINES.NBA;
+    let grades = [];
+    let strip = [];
+    let primaryMarket = 'player_points';
+    let primaryUnit = 'PTS';
 
+    if (['NBA', 'WNBA', 'NCAAB', 'NCAAW'].includes(lg)) {
+      const pts = smap.avgpoints ?? smap.points ?? smap.pts ?? null;
+      const reb = smap.avgrebounds ?? smap.rebounds ?? smap.reb ?? null;
+      const ast = smap.avgassists ?? smap.assists ?? smap.ast ?? null;
+      const fg  = smap.fieldgoalpct ?? smap['fg%'] ?? null;
+      const tp  = smap.threepointfieldgoalpct ?? smap['3p%'] ?? null;
+      const min = smap.avgminutes ?? smap.minutes ?? smap.min ?? null;
+
+      // Volume multiplier prevents 3-minute bench players with 1-for-1 FG from getting A+
+      const volMult = min !== null ? clamp(min / 24, 0.35, 1.0) : 1.0;
+
+      const scScore = Math.round(metricScore(pts, pBase.pts[0], pBase.pts[1]) * volMult);
+      const efScore = Math.round(metricScore(fg, pBase.fg[0], pBase.fg[1]) * volMult);
+      const rbScore = Math.round(metricScore(reb, pBase.reb[0], pBase.reb[1]) * volMult);
+      const plScore = Math.round(metricScore(ast, pBase.ast[0], pBase.ast[1]) * volMult);
+
+      grades = [
+        { label: 'Scoring', score: scScore, sub: pts !== null ? `${pts.toFixed(1)} PPG` : '—' },
+        { label: 'Efficiency', score: efScore, sub: fg !== null ? `${fg.toFixed(1)}% FG` : '—' },
+        { label: 'Rebounding', score: rbScore, sub: reb !== null ? `${reb.toFixed(1)} RPG` : '—' },
+        { label: 'Playmaking', score: plScore, sub: ast !== null ? `${ast.toFixed(1)} APG` : '—' }
+      ];
+      strip = [
+        { label: 'MIN', val: min !== null ? min.toFixed(1) : '—' },
+        { label: 'PPG', val: pts !== null ? pts.toFixed(1) : '—' },
+        { label: 'RPG', val: reb !== null ? reb.toFixed(1) : '—' },
+        { label: 'APG', val: ast !== null ? ast.toFixed(1) : '—' },
+        { label: 'FG%', val: fg !== null ? `${fg.toFixed(1)}%` : '—' },
+        { label: '3P%', val: tp !== null ? `${tp.toFixed(1)}%` : '—' }
+      ];
+    } else if (lg === 'NHL') {
+      primaryMarket = 'player_shots_on_goal';
+      primaryUnit = 'SOG';
+      const g = smap.goals ?? 0;
+      const a = smap.assists ?? 0;
+      const sog = smap.shots ?? smap.sog ?? 0;
+      grades = [
+        { label: 'Finishing', score: metricScore(g, 0, 35), sub: `${g} G` },
+        { label: 'Playmaking', score: metricScore(a, 0, 48), sub: `${a} A` },
+        { label: 'Volume', score: metricScore(sog, 0, 220), sub: `${sog} SOG` },
+        { label: 'Impact', score: metricScore(g + a, 0, 75), sub: `${g + a} PTS` }
+      ];
+      strip = [
+        { label: 'G', val: String(g) },
+        { label: 'A', val: String(a) },
+        { label: 'PTS', val: String(g + a) },
+        { label: 'SOG', val: String(sog) }
+      ];
+    } else {
+      primaryMarket = 'player_pass_yds';
+      primaryUnit = 'YDS';
+      const yds = smap.passingyards ?? smap.rushingyards ?? smap.receivingyards ?? 0;
+      const td = smap.passingtouchdowns ?? smap.rushingtouchdowns ?? smap.receivingtouchdowns ?? 0;
+      grades = [
+        { label: 'Production', score: metricScore(yds, 0, 1200), sub: `${yds} YDS` },
+        { label: 'Scoring', score: metricScore(td, 0, 12), sub: `${td} TD` },
+        { label: 'Form', score: logs.length ? 64 : 45, sub: `${logs.length} Logs` },
+        { label: 'Role', score: yds > 250 ? 74 : 42, sub: pos || 'Active' }
+      ];
+      strip = [
+        { label: 'YDS', val: String(yds) },
+        { label: 'TD', val: String(td) },
+        { label: 'POS', val: pos || '—' }
+      ];
+    }
+
+    const gradeHtml = grades
+      .map((g) => {
+        const gr = scoreToGrade(g.score);
+        return `
+          <div class="plv-grade-box">
+            <span class="plv-grade-lbl">${esc(g.label)}</span>
+            <span class="plv-grade-letter ${gr.cls}">${gr.letter}</span>
+            <span class="plv-grade-sub tnum">${esc(g.sub)}</span>
+          </div>`;
+      })
+      .join('');
+
+    const stripHtml = strip
+      .map((c) => `<div class="plv-stat-cell"><span>${esc(c.label)}</span><strong class="tnum">${esc(c.val)}</strong></div>`)
+      .join('');
+
+    // Build L10 visual chart using the player's own season average as reference line
+    const refAvg = logs.length
+      ? computePropHitRate(logs, primaryMarket, null, 'over', 10).avg
+      : null;
+    const hitChartData = computePropHitRate(logs, primaryMarket, refAvg, 'over', 10);
+
+    container.innerHTML = `
+      <div class="plv-card">
         <div class="scout-header-card">
           <div class="scout-identity">
-            ${
-              team.logo
-                ? `<img class="scout-avatar logo" src="${esc(safeUrl(team.logo))}" alt="" />`
-                : `<div class="scout-avatar logo" style="display:flex;align-items:center;justify-content:center;font-weight:900;">${esc(team.abbr)}</div>`
-            }
+            ${headshot ? `<img src="${esc(headshot)}" alt="" class="scout-avatar" />` : `<div class="scout-avatar" style="display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;">${esc(name.slice(0, 2).toUpperCase())}</div>`}
             <div style="min-width:0;">
-              <div class="scout-name">${esc(team.name)}</div>
-              <div class="scout-meta">${esc(game.league)} · ${esc(team.record)}${team.split ? ' · ' + esc(team.split) : ''}${isB2b ? ' · B2B' : ''}</div>
+              <div class="scout-name">${esc(name)}</div>
+              <div class="scout-meta">${esc([lg, pos, jersey].filter(Boolean).join(' · '))}</div>
             </div>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-            ${l5Badge}
-            <button type="button" class="mini-btn saved" onclick="window.AlignIQScouting.setView('players')">Roster →</button>
-          </div>
+          <button type="button" class="mini-btn" onclick="window.AlignIQScouting.backToTeam()">← Team</button>
         </div>
 
-        <div class="plv-card">
-          <div class="plv-section-hdr">Team Skills &amp; Performance Grades</div>
-          ${renderGradeStrip(profile.grades)}
-          ${renderPrimaryStrip(profile.primaryTitle, profile.primaryStats)}
-          ${renderDivergingBars('Matchup Comparison Splits', team.abbr, opp.abbr, profile.splits)}
+        <div class="plv-section-hdr">Player Value Grades</div>
+        <div class="plv-grade-grid">${gradeHtml}</div>
 
-          <div class="chart-panel">
-            <div class="dossier-card-title" style="margin-bottom:4px;">
-              <span>6-Axis Team Profile Radar</span>
-              <span style="font-size:10px;color:var(--text-muted);">${esc(team.abbr)} vs ${esc(opp.abbr)}</span>
-            </div>
-            <div class="plv-radar-wrap"><canvas id="scout-team-radar"></canvas></div>
-          </div>
+        <div class="plv-primary-strip">${stripHtml}</div>
 
-          <div>
-            <div class="plv-section-hdr" style="margin-bottom:6px;">Full Team Metric Ledger</div>
-            <div class="table-scroll">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Metric</th>
-                    <th style="text-align:right;">Value</th>
-                    <th style="text-align:right;">Rank</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${
-                    extraRows.length
-                      ? extraRows
-                          .map(
-                            (r) => `<tr>
-                              <td><strong>${esc(r.label)}</strong></td>
-                              <td style="text-align:right;">${esc(r.display)}</td>
-                              <td style="text-align:right;color:var(--text-muted);">${esc(r.rank || '—')}</td>
-                            </tr>`
-                          )
-                          .join('')
-                      : '<tr><td colspan="3" style="color:var(--text-muted);">Live ESPN season team metrics not yet published for this league.</td></tr>'
-                  }
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-
-    renderRadarChart(
-      'scout-team-radar',
-      profile.radarLabels,
-      { label: team.short || team.abbr, values: profile.radarA },
-      { label: opp.short || opp.abbr, values: profile.radarB }
-    );
+        <div class="plv-section-hdr">Last 10 Game Log (${esc(primaryUnit)} vs Avg)</div>
+        ${renderPropBarChartHTML(hitChartData, primaryUnit)}
+      </div>`;
   }
 
-  async function renderRosterView(body, game) {
-    const team = state.side === 'home' ? game.home : game.away;
-    const l5Badge = extractSummaryL5Badge(state.summary, game, state.side);
-    body.innerHTML = renderScoutControls(game, false) + `<div class="empty-card">Loading ${esc(team.name)} active roster...</div>`;
+  // --- FIGHTER SCOUT CARD (WIRED TO REAL FIGHTERS.JSON) ---
 
-    const roster = await fetchTeamRoster(game, team.id);
-    const q = state.rosterQuery.trim().toLowerCase();
-    const filtered = q
-      ? roster.filter((p) => `${p.name} ${p.position} ${p.jersey} ${p.status}`.toLowerCase().includes(q))
-      : roster;
+  async function renderFighterCardInto(container, game, side) {
+    const isHome = side === 'home';
+    const fighter = isHome ? game.home : game.away;
+    const opp = isHome ? game.away : game.home;
+    const name = fighter?.name || 'Fighter';
 
-    body.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
-        ${renderScoutControls(game, false)}
+    container.innerHTML = `<div class="empty-card">Loading fighter scouting report for ${esc(name)}...</div>`;
+
+    const [fData, oData] = await Promise.all([
+      lookupFighter(name),
+      lookupFighter(opp?.name || '')
+    ]);
+
+    const reach = fData?.reach || fData?.reach_in || '—';
+    const stance = fData?.stance || '—';
+    const height = fData?.height || '—';
+    const weightCut = fData?.weight_cut || fData?.weightCut || fData?.weight_cut_risk || 'Standard';
+    const fightIq = toNum(fData?.fight_iq ?? fData?.fightIQ, null);
+    const strikeAcc = toNum(fData?.str_acc ?? fData?.striking_accuracy, null);
+    const tdDef = toNum(fData?.td_def ?? fData?.takedown_defense, null);
+    const slpm = toNum(fData?.slpm ?? fData?.strikes_per_min, null);
+
+    const iqScore = fightIq !== null ? clamp(fightIq, 10, 99) : 66;
+    const strScore = strikeAcc !== null ? metricScore(strikeAcc, 32, 62) : 60;
+    const grpScore = tdDef !== null ? metricScore(tdDef, 45, 92) : 60;
+    const cutRiskStr = String(weightCut);
+    const cutScore = /high|severe|miss/i.test(cutRiskStr) ? 35 : /mod/i.test(cutRiskStr) ? 58 : 82;
+
+    const grades = [
+      { label: 'Fight IQ', score: iqScore, sub: fightIq !== null ? `${fightIq}/100` : 'Model Est.' },
+      { label: 'Striking', score: strScore, sub: strikeAcc !== null ? `${strikeAcc}% Acc` : '—' },
+      { label: 'Grappling', score: grpScore, sub: tdDef !== null ? `${tdDef}% TDD` : '—' },
+      { label: 'Weight Cut', score: cutScore, sub: cutRiskStr.slice(0, 14) }
+    ];
+
+    const gradeHtml = grades
+      .map((g) => {
+        const gr = scoreToGrade(g.score);
+        return `
+          <div class="plv-grade-box">
+            <span class="plv-grade-lbl">${esc(g.label)}</span>
+            <span class="plv-grade-letter ${gr.cls}">${gr.letter}</span>
+            <span class="plv-grade-sub">${esc(g.sub)}</span>
+          </div>`;
+      })
+      .join('');
+
+    const oppReach = oData?.reach || oData?.reach_in || '—';
+    const oppStance = oData?.stance || '—';
+    const weakNote = fData?.weaknesses || fData?.notes || fData?.scouting_note || '';
+
+    container.innerHTML = `
+      <div class="plv-card">
+        <div class="scout-header-card">
+          <div class="scout-identity">
+            ${safeUrl(fighter?.logo) ? `<img src="${esc(fighter.logo)}" alt="" class="scout-avatar" />` : `<div class="scout-avatar" style="display:flex;align-items:center;justify-content:center;font-weight:800;">${esc(name.slice(0, 2).toUpperCase())}</div>`}
+            <div style="min-width:0;">
+              <div class="scout-name">${esc(name)}</div>
+              <div class="scout-meta">${esc([game.league, fighter?.record || '', stance !== '—' ? stance : ''].filter(Boolean).join(' · '))}</div>
+            </div>
+          </div>
+          <span class="status-tag ${fData ? 'ok' : 'info'}">${fData ? 'Verified Bio' : 'ESPN Profile'}</span>
+        </div>
+
+        <div class="plv-section-hdr">Fighter Scouting Grades</div>
+        <div class="plv-grade-grid">${gradeHtml}</div>
+
+        <div class="plv-primary-strip">
+          <div class="plv-stat-cell"><span>HEIGHT</span><strong class="tnum">${esc(height)}</strong></div>
+          <div class="plv-stat-cell"><span>REACH</span><strong class="tnum">${esc(reach)}</strong></div>
+          <div class="plv-stat-cell"><span>STANCE</span><strong>${esc(stance)}</strong></div>
+          <div class="plv-stat-cell"><span>SLpM</span><strong class="tnum">${slpm !== null ? slpm.toFixed(2) : '—'}</strong></div>
+        </div>
 
         <div class="dossier-card">
           <div class="dossier-card-title">
-            <span>${esc(team.name)} Active Roster (${filtered.length})</span>
-            <div style="display:flex;align-items:center;gap:6px;">
-              ${l5Badge}
-              <span style="font-size:10px;color:var(--blue);">Tap player for PLV Card</span>
-            </div>
+            <span>Tale of the Tape vs ${esc(opp?.short || opp?.name || 'Opponent')}</span>
           </div>
-          <input
-            type="search"
-            class="form-input"
-            style="height:34px;font-size:12px;"
-            placeholder="Filter players by name, position, or status..."
-            value="${esc(state.rosterQuery)}"
-            oninput="window.AlignIQScouting.filterRoster(this.value)"
-          />
-          <div class="table-scroll">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Player</th>
-                  <th>Pos</th>
-                  <th style="text-align:right;">Status</th>
-                  <th style="text-align:right;">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${
-                  filtered.length
-                    ? filtered
-                        .slice(0, 40)
-                        .map(
-                          (p) => `<tr class="scout-player-row" onclick="window.AlignIQScouting.openPlayer('${esc(p.id)}')">
-                            <td>
-                              <div class="scout-player-btn">
-                                ${
-                                  p.headshot
-                                    ? `<img class="scout-player-thumb" src="${esc(safeUrl(p.headshot))}" alt="" loading="lazy" />`
-                                    : `<span class="scout-player-thumb" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;color:var(--text-muted);">${esc(p.position.slice(0, 2) || 'P')}</span>`
-                                }
-                                <span>${esc(p.name)} <span style="color:var(--text-dim);font-weight:600;">${esc(p.jersey)}</span></span>
-                              </div>
-                            </td>
-                            <td><span class="mini-pill">${esc(p.position || '—')}</span></td>
-                            <td style="text-align:right;">${renderPlayerAvailabilityPill(p.status)}</td>
-                            <td style="text-align:right;"><span class="decode-link">Scout →</span></td>
-                          </tr>`
-                        )
-                        .join('')
-                    : '<tr><td colspan="4" style="color:var(--text-muted);padding:10px 4px;">No roster players returned by ESPN for this search/team.</td></tr>'
-                }
-              </tbody>
-            </table>
-          </div>
+          <table class="data-table">
+            <thead><tr><th>Attribute</th><th>${esc(fighter?.short || name)}</th><th>${esc(opp?.short || opp?.name || 'Opp')}</th></tr></thead>
+            <tbody>
+              <tr><td>Record</td><td class="tnum">${esc(fighter?.record || '—')}</td><td class="tnum">${esc(opp?.record || '—')}</td></tr>
+              <tr><td>Reach</td><td class="tnum">${esc(reach)}</td><td class="tnum">${esc(oppReach)}</td></tr>
+              <tr><td>Stance</td><td>${esc(stance)}</td><td>${esc(oppStance)}</td></tr>
+              <tr><td>Weight Cut</td><td>${esc(cutRiskStr)}</td><td>${esc(oData?.weight_cut || oData?.weightCut || 'Standard')}</td></tr>
+            </tbody>
+          </table>
+          ${weakNote ? `<div style="font-size:11.5px;color:var(--text-muted);line-height:1.4;">${esc(weakNote)}</div>` : ''}
         </div>
-      </div>
-    `;
+      </div>`;
   }
 
-  async function renderPlayerScoutCard(body, game, player) {
-    const team = state.side === 'home' ? game.home : game.away;
-    const teamL5Badge = extractSummaryL5Badge(state.summary, game, state.side);
-    body.innerHTML =
-      renderScoutControls(game, false) +
-      `<div class="empty-card">Building PLV-style scout card for ${esc(player.name)} (0 Odds API credits)...</div>`;
+  // --- MAIN SCOUTING TAB CONTROLLER ---
 
-    const [bundle, mlbPitches] = await Promise.all([
-      fetchAthleteBundle(game, player.id),
-      game.league === 'MLB' ? fetchMlbLivePitchData(game, player.name) : Promise.resolve(null)
+  let _ctx = { game: null, side: 'away', container: null };
+
+  async function renderScoutingTab(container, game, initialSide = 'away') {
+    if (!container || !game) return;
+    destroyCharts('scout-');
+    _ctx = { game, side: initialSide, container };
+
+    const isCombat = ['UFC', 'PFL', 'BOXING', 'BKFC'].includes(String(game.league || '').toUpperCase());
+    const awayLbl = game.away?.short || game.away?.name || 'Away';
+    const homeLbl = game.home?.short || game.home?.name || 'Home';
+
+    container.innerHTML = `
+      <div class="scout-sub-bar">
+        <div class="scout-side-toggle">
+          <button type="button" class="scout-side-btn ${initialSide === 'away' ? 'active' : ''}" onclick="window.AlignIQScouting.switchSide('away')">${esc(awayLbl)}</button>
+          <button type="button" class="scout-side-btn ${initialSide === 'home' ? 'active' : ''}" onclick="window.AlignIQScouting.switchSide('home')">${esc(homeLbl)}</button>
+        </div>
+      </div>
+      <div id="scout-card-mount"><div class="empty-card">Loading matchup scouting telemetry...</div></div>`;
+
+    const mount = container.querySelector('#scout-card-mount');
+    if (isCombat) {
+      await renderFighterCardInto(mount, game, initialSide);
+      return;
+    }
+
+    const sideTeam = initialSide === 'home' ? game.home : game.away;
+    const oppTeam = initialSide === 'home' ? game.away : game.home;
+
+    const [teamBundle, oppBundle] = await Promise.all([
+      fetchTeamBundle(game.league, sideTeam?.id),
+      fetchTeamBundle(game.league, oppTeam?.id)
     ]);
 
-    const ov = extractOverviewStats(bundle.overview || {});
-    const gl = extractRecentGameLog(bundle.gamelog || {});
-    const sp = extractSplitsComparison(bundle.splits || {});
+    const profile = buildGenericTeamProfile(game.league, teamBundle.stats, oppBundle.stats);
 
-    // Special MLB Pitcher Live Pitch-Level Card
-    if (mlbPitches && mlbPitches.length) {
-      const pitchSummary = summarizeMlbPitches(mlbPitches);
-      const primary = pitchSummary.rows[0];
-      const lhbPitches = mlbPitches.filter((p) => p.batSide === 'L');
-      const rhbPitches = mlbPitches.filter((p) => p.batSide === 'R');
-
-      const avgStr = Math.round((mlbPitches.filter((p) => p.isStrike).length / mlbPitches.length) * 100);
-      const avgCsw = Math.round((mlbPitches.filter((p) => p.isSwingingStrike || p.isCalledStrike).length / mlbPitches.length) * 100);
-      const stuffScore = clamp(Math.round(primary.veloNum ? 55 + (primary.veloNum - 91) * 5.2 : 68), 35, 97);
-      const locScore = clamp(Math.round(45 + (avgStr - 55) * 1.6), 30, 97);
-      const plvScore = clamp(Math.round(stuffScore * 0.45 + locScore * 0.3 + avgCsw * 1.2), 35, 98);
-      const boxScore = clamp(Math.round(50 + avgCsw * 1.15), 35, 96);
-
-      const grades = [
-        { label: 'Stuff', score: stuffScore, sub: `${primary.velo} mph` },
-        { label: 'Locations', score: locScore, sub: `${avgStr}% Str` },
-        { label: 'Command+', score: plvScore, sub: `${avgCsw}% CSW` },
-        { label: 'Box Score', score: boxScore, sub: `${mlbPitches.length} Pitches` }
-      ];
-
-      const usageRows = pitchSummary.rows.slice(0, 5).map((r) => ({
-        centerLabel: `${r.code} ${r.usagePct}%`,
-        leftText: `${r.lhbPct}%`,
-        rightText: `${r.rhbPct}%`,
-        leftPct: r.lhbPct,
-        rightPct: r.rhbPct,
-        leftDelta: r.lhbPct - r.usagePct,
-        rightDelta: r.rhbPct - r.usagePct,
-        color: r.color
-      }));
-
-      body.innerHTML = `
-        <div style="display:flex;flex-direction:column;gap:11px;font-size:12px;">
-          ${renderScoutControls(game, false)}
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-            <button type="button" class="mini-btn" onclick="window.AlignIQScouting.setView('players')">← Back to ${esc(team.abbr)} Roster</button>
-            <span class="status-tag ok">MLB Live Pitch Feed</span>
-          </div>
-
-          <div class="scout-header-card">
-            <div class="scout-identity">
-              ${player.headshot ? `<img class="scout-avatar" src="${esc(safeUrl(player.headshot))}" alt="" />` : ''}
-              <div style="min-width:0;">
-                <div class="scout-name">${esc(player.name)} ${esc(player.jersey)}</div>
-                <div class="scout-meta">${esc(team.name)} · ${esc(player.position || 'P')} · ${esc([player.height, player.weight].filter(Boolean).join(' · '))}</div>
-              </div>
-            </div>
-            ${teamL5Badge}
-          </div>
-
-          <div class="plv-card">
-            <div class="plv-section-hdr">Skills &amp; Results</div>
-            ${renderGradeStrip(grades)}
-            ${renderPrimaryStrip(`Primary Pitch: ${primary.name}`, [
-              { label: 'Velo', value: primary.velo },
-              { label: 'Ext', value: primary.ext },
-              { label: 'IVB', value: primary.ivb },
-              { label: 'HB', value: primary.hb },
-              { label: 'Spin', value: String(primary.spin) }
-            ])}
-            ${renderDivergingBars('Pitch Usage Splits', `vs LHB (${pitchSummary.lhbTotal})`, `vs RHB (${pitchSummary.rhbTotal})`, usageRows)}
-
-            <div class="plv-visual-grid two-col">
-              ${renderMlbMovementSvg(mlbPitches)}
-              <div style="display:flex;flex-direction:column;gap:8px;">
-                ${renderMlbStrikeZoneSvg(lhbPitches, 'vs LHB')}
-                ${renderMlbStrikeZoneSvg(rhbPitches, 'vs RHB')}
-              </div>
-            </div>
-
-            <div>
-              <div class="plv-section-hdr" style="margin-bottom:6px;">Pitch Type Metrics</div>
-              <div class="table-scroll">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Type</th>
-                      <th style="text-align:right;">#</th>
-                      <th style="text-align:right;">Velo</th>
-                      <th style="text-align:right;">IVB</th>
-                      <th style="text-align:right;">HB</th>
-                      <th style="text-align:right;">Str%</th>
-                      <th style="text-align:right;">SwStr%</th>
-                      <th style="text-align:right;">CSW%</th>
-                      <th style="text-align:right;">Grade</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${pitchSummary.rows
-                      .map((r) => {
-                        const gr = scoreToLetter(r.gradeNum);
-                        return `<tr>
-                          <td><span class="plv-color-dot" style="background:${esc(r.color)};"></span><strong>${esc(r.name)}</strong></td>
-                          <td style="text-align:right;">${r.count}</td>
-                          <td style="text-align:right;">${esc(r.velo)}</td>
-                          <td style="text-align:right;">${esc(r.ivb)}</td>
-                          <td style="text-align:right;">${esc(r.hb)}</td>
-                          <td style="text-align:right;">${r.strPct}%</td>
-                          <td style="text-align:right;">${r.swStrPct}%</td>
-                          <td style="text-align:right;">${r.cswPct}%</td>
-                          <td style="text-align:right;font-weight:900;" class="${gr.cls}">${esc(gr.letter)}</td>
-                        </tr>`;
-                      })
-                      .join('')}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-      return;
-    }
-
-    // Standard Multi-Sport Individual Player PLV-Style Card
-    const pairs = ov.pairs;
-    const byKey = ov.byKey;
-
-    const getVal = (keys) => {
-      for (const k of keys) {
-        if (byKey[k.toLowerCase()] && byKey[k.toLowerCase()].val !== null) return byKey[k.toLowerCase()];
-      }
-      return null;
-    };
-
-    const g1 = getVal(['pts', 'avgPoints', 'yds', 'passingYards', 'g', 'avg', 'ops']) || pairs[0];
-    const g2 = getVal(['fg%', 'cmp%', 's%', 'obp', 'slg', 'sv%', 'era']) || pairs[1];
-    const g3 = getVal(['ast', 'reb', 'td', 'a', 'hr', 'so', 'k', 'tkl']) || pairs[2];
-
-    const s1 = clamp(Math.round(58 + (g1?.val ? Math.min(34, Math.log10(Math.abs(g1.val) + 1) * 18) : 6)), 35, 95);
-    const s2 = clamp(Math.round(g2?.val !== null && g2?.val !== undefined ? (g2.val <= 1 ? g2.val * 140 : g2.val <= 100 ? g2.val * 1.35 : 70) : 62), 35, 95);
-    const s3 = clamp(Math.round(54 + (g3?.val ? Math.min(36, Math.log10(Math.abs(g3.val) + 1) * 20) : 8)), 35, 94);
-    const recentWins = gl.rows.filter((r) => String(r.result).toUpperCase() === 'W').length;
-    const s4 = gl.rows.length ? clamp(Math.round(45 + (recentWins / gl.rows.length) * 48), 35, 96) : 64;
-
-    const sportGradeLabels =
-      game.sport === 'basketball'
-        ? ['Scoring', 'Efficiency', 'Playmaking', 'L5 Form']
-        : game.sport === 'football'
-          ? ['Production', 'Efficiency', 'Explosive', 'Form']
-          : game.sport === 'hockey'
-            ? ['Offense', 'Shot Gen', 'Impact', 'Form']
-            : game.sport === 'baseball'
-              ? ['Contact', 'Power/Cmd', 'Plate Disc', 'Form']
-              : ['Attack', 'Efficiency', 'Creation', 'Form'];
-
-    const grades = [
-      { label: sportGradeLabels[0], score: s1, sub: g1 ? `${g1.display} ${g1.label}` : 'Season' },
-      { label: sportGradeLabels[1], score: s2, sub: g2 ? `${g2.display} ${g2.label}` : 'Rate' },
-      { label: sportGradeLabels[2], score: s3, sub: g3 ? `${g3.display} ${g3.label}` : 'Impact' },
-      { label: sportGradeLabels[3], score: s4, sub: gl.rows.length ? `L${gl.rows.length} Log` : 'Trend' }
-    ];
-
-    const leftSplit = sp.vsLeft || sp.homeRow;
-    const rightSplit = sp.vsRight || sp.awayRow;
-    const leftTitle = sp.vsLeft ? 'vs Left' : 'Home';
-    const rightTitle = sp.vsRight ? 'vs Right' : 'Away';
-
-    const splitRows = [];
-    if (leftSplit?.stats && rightSplit?.stats) {
-      const spLabels = sp.labels || [];
-      for (let i = 0; i < Math.min(spLabels.length, leftSplit.stats.length, rightSplit.stats.length); i++) {
-        if (splitRows.length >= 4) break;
-        const lv = toNum(leftSplit.stats[i], null);
-        const rv = toNum(rightSplit.stats[i], null);
-        if (lv === null || rv === null) continue;
-        const maxV = Math.max(Math.abs(lv), Math.abs(rv), 0.1);
-        splitRows.push({
-          centerLabel: spLabels[i],
-          leftText: String(leftSplit.stats[i]),
-          rightText: String(rightSplit.stats[i]),
-          leftPct: clamp((Math.abs(lv) / maxV) * 86, 10, 96),
-          rightPct: clamp((Math.abs(rv) / maxV) * 86, 10, 96),
-          leftDelta: lv - rv,
-          rightDelta: rv - lv,
-          color: ['#fb7185', '#38bdf8', '#a78bfa', '#00d285'][splitRows.length % 4]
-        });
-      }
-    }
-
-    const logCols = gl.labels.slice(0, 6);
-    const radarPairs = pairs.slice(0, 6);
-    const radarLabels = radarPairs.length >= 3 ? radarPairs.map((p) => p.label) : ['Production', 'Efficiency', 'Usage', 'Consistency', 'Splits', 'Form'];
-    const radarVals = radarPairs.length >= 3
-      ? radarPairs.map((p, idx) => clamp(Math.round(52 + (p.val ? Math.min(40, Math.log10(Math.abs(p.val) + 1.2) * 22) : 10) - idx * 2), 30, 96))
-      : [s1, s2, s3, s4, 65, 68];
-
-    const logSparkBadges = gl.rows
-      .slice(0, 5)
-      .map((r) => {
-        const isW = String(r.result).toUpperCase() === 'W';
-        return `<span class="status-tag ${isW ? 'ok' : 'out'}" title="${esc(r.opp)} (${esc(r.score)})">${esc(r.result || '—')}</span>`;
+    const gradesHtml = profile.grades
+      .map((g) => {
+        const gr = scoreToGrade(g.score);
+        return `
+          <div class="plv-grade-box">
+            <span class="plv-grade-lbl">${esc(g.label)}</span>
+            <span class="plv-grade-letter ${gr.cls}">${gr.letter}</span>
+            <span class="plv-grade-sub tnum">${esc(g.sub)}</span>
+          </div>`;
       })
-      .join(' ');
+      .join('');
 
-    body.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:11px;font-size:12px;">
-        ${renderScoutControls(game, false)}
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-          <button type="button" class="mini-btn" onclick="window.AlignIQScouting.setView('players')">← Back to ${esc(team.abbr)} Roster</button>
-          <div style="display:flex;align-items:center;gap:5px;">
-            ${renderPlayerAvailabilityPill(player.status)}
-            <span class="status-tag info">ESPN Live Stats</span>
+    const stripHtml = profile.primaryStrip
+      .map((c) => `<div class="plv-stat-cell"><span>${esc(c.label)}</span><strong class="tnum">${esc(c.val)}</strong></div>`)
+      .join('');
+
+    const splitsHtml = profile.splits.length
+      ? `
+        <div class="plv-split-list">
+          <div class="plv-split-head">
+            <span>${esc(sideTeam?.abbr || sideTeam?.short || 'Team')}</span>
+            <span>Metric</span>
+            <span>${esc(oppTeam?.abbr || oppTeam?.short || 'Opp')}</span>
           </div>
-        </div>
+          ${profile.splits
+            .map((r) => {
+              const lv = r.left !== null ? r.left : 0;
+              const rv = r.right !== null ? r.right : 0;
+              const lw = Math.round(clamp((lv / (r.max || 1)) * 100, 6, 100));
+              const rw = Math.round(clamp((rv / (r.max || 1)) * 100, 6, 100));
+              const leftBetter = r.invert ? lv < rv : lv > rv;
+              return `
+                <div class="plv-split-row">
+                  <div class="plv-split-side left">
+                    <span class="plv-split-val ${leftBetter ? 'plv-delta-up' : ''}">${r.left !== null ? esc(r.fmt(r.left)) : '—'}</span>
+                    <div class="plv-split-track"><div class="plv-split-bar" style="width:${lw}%;background:var(--accent);"></div></div>
+                  </div>
+                  <div class="plv-split-center">${esc(r.label)}</div>
+                  <div class="plv-split-side right">
+                    <div class="plv-split-track"><div class="plv-split-bar" style="width:${rw}%;background:var(--blue);"></div></div>
+                    <span class="plv-split-val ${!leftBetter ? 'plv-delta-up' : ''}">${r.right !== null ? esc(r.fmt(r.right)) : '—'}</span>
+                  </div>
+                </div>`;
+            })
+            .join('')}
+        </div>`
+      : '';
 
+    const leadersHtml = teamBundle.leaders.length
+      ? `
+        <div class="plv-section-hdr">Team Leaders</div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Player</th><th>Category</th><th style="text-align:right;">Average</th></tr></thead>
+            <tbody>
+              ${teamBundle.leaders
+                .map(
+                  (ld) => `
+                  <tr class="scout-player-row" onclick="window.AlignIQScouting.openPlayerById('${esc(ld.id)}','${esc(ld.name)}','${esc(ld.position)}','${esc(safeUrl(ld.headshot))}')">
+                    <td>
+                      <div class="scout-player-btn">
+                        ${safeUrl(ld.headshot) ? `<img src="${esc(ld.headshot)}" alt="" class="scout-player-thumb" />` : ''}
+                        <span>${esc(ld.name)}</span>
+                      </div>
+                    </td>
+                    <td style="color:var(--text-muted);">${esc(ld.category)}</td>
+                    <td style="text-align:right;font-weight:800;" class="tnum">${esc(ld.displayValue)}</td>
+                  </tr>`
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </div>`
+      : '';
+
+    const rosterHtml = teamBundle.roster.length
+      ? `
+        <div class="plv-section-hdr">Active Roster (Tap for PLV &amp; L10 Logs)</div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Player</th><th>Pos</th><th style="text-align:right;">#</th></tr></thead>
+            <tbody>
+              ${teamBundle.roster
+                .slice(0, 14)
+                .map(
+                  (p) => `
+                  <tr class="scout-player-row" onclick="window.AlignIQScouting.openPlayerById('${esc(p.id)}','${esc(p.displayName || p.fullName)}','${esc(p.position?.abbreviation || '')}','${esc(safeUrl(p.headshot?.href))}')">
+                    <td>
+                      <div class="scout-player-btn">
+                        ${safeUrl(p.headshot?.href) ? `<img src="${esc(p.headshot.href)}" alt="" class="scout-player-thumb" />` : ''}
+                        <span>${esc(p.displayName || p.fullName)}</span>
+                      </div>
+                    </td>
+                    <td style="color:var(--text-muted);">${esc(p.position?.abbreviation || '—')}</td>
+                    <td style="text-align:right;color:var(--text-dim);" class="tnum">${esc(p.jersey || '—')}</td>
+                  </tr>`
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </div>`
+      : '';
+
+    mount.innerHTML = `
+      <div class="plv-card">
         <div class="scout-header-card">
           <div class="scout-identity">
-            ${
-              player.headshot
-                ? `<img class="scout-avatar" src="${esc(safeUrl(player.headshot))}" alt="" />`
-                : `<div class="scout-avatar" style="display:flex;align-items:center;justify-content:center;font-weight:900;">${esc(player.position || 'P')}</div>`
-            }
+            ${safeUrl(sideTeam?.logo) ? `<img src="${esc(sideTeam.logo)}" alt="" class="scout-avatar logo" />` : ''}
             <div style="min-width:0;">
-              <div class="scout-name">${esc(player.name)} ${esc(player.jersey)}</div>
-              <div class="scout-meta">${esc(team.name)} · ${esc(player.position || 'Active')} · ${esc([player.height, player.weight, player.experience].filter(Boolean).join(' · ') || 'Season Profile')}</div>
+              <div class="scout-name">${esc(sideTeam?.name || 'Team')}</div>
+              <div class="scout-meta">${esc([game.league, sideTeam?.record || teamBundle.record || ''].filter(Boolean).join(' · '))}</div>
             </div>
           </div>
-          ${teamL5Badge}
+          <span class="status-tag info">${esc(game.league)}</span>
         </div>
 
-        <div class="plv-card">
-          <div class="plv-section-hdr">Player Skills &amp; Form Grades</div>
-          ${renderGradeStrip(grades)}
-          ${renderPrimaryStrip(
-            'Season Statistical Profile',
-            pairs.slice(0, 6).map((p) => ({ label: p.label, value: p.display }))
-          )}
-          ${
-            splitRows.length
-              ? renderDivergingBars('Situational Split Comparison', leftTitle, rightTitle, splitRows)
-              : ''
+        <div class="plv-section-hdr">Team Efficiency Grades</div>
+        <div class="plv-grade-grid">${gradesHtml}</div>
+
+        <div class="plv-primary-strip">${stripHtml}</div>
+
+        <div class="plv-section-hdr">Head-to-Head Profile Radar</div>
+        <div class="chart-panel">
+          <div class="plv-radar-wrap"><canvas id="scout-radar-canvas"></canvas></div>
+        </div>
+
+        ${splitsHtml ? `<div class="plv-section-hdr">Matchup Stat Splits</div>${splitsHtml}` : ''}
+        ${leadersHtml}
+        ${rosterHtml}
+      </div>`;
+
+    // Render 6-axis comparison radar with real opponent metrics
+    const canvas = mount.querySelector('#scout-radar-canvas');
+    if (canvas && typeof global.Chart === 'function') {
+      const style = getComputedStyle(document.documentElement);
+      const accent = style.getPropertyValue('--accent').trim() || '#10b981';
+      const blue = style.getPropertyValue('--blue').trim() || '#38bdf8';
+      const muted = style.getPropertyValue('--text-muted').trim() || '#94a3b8';
+
+      const chart = new global.Chart(canvas.getContext('2d'), {
+        type: 'radar',
+        data: {
+          labels: profile.radarLabels,
+          datasets: [
+            {
+              label: sideTeam?.short || sideTeam?.name || 'Team',
+              data: profile.teamAxes,
+              borderColor: accent,
+              backgroundColor: 'rgba(16, 185, 129, 0.18)',
+              borderWidth: 2,
+              pointRadius: 2.5
+            },
+            {
+              label: oppTeam?.short || oppTeam?.name || 'Opponent',
+              data: profile.oppAxes,
+              borderColor: blue,
+              backgroundColor: 'rgba(56, 189, 248, 0.12)',
+              borderWidth: 1.8,
+              pointRadius: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0,
+              max: 100,
+              ticks: { display: false, stepSize: 25 },
+              grid: { color: 'rgba(148,163,184,0.16)' },
+              angleLines: { color: 'rgba(148,163,184,0.16)' },
+              pointLabels: { color: muted, font: { size: 10, weight: '700' } }
+            }
+          },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: muted, boxWidth: 10, font: { size: 10.5, weight: '700' } }
+            }
           }
-
-          <div class="chart-panel">
-            <div class="dossier-card-title" style="margin-bottom:4px;">
-              <span>Player Skill Radar (${esc(player.shortName)})</span>
-              <span style="font-size:10px;color:var(--text-muted);">Normalized Index</span>
-            </div>
-            <div class="plv-radar-wrap"><canvas id="scout-player-radar"></canvas></div>
-          </div>
-
-          <div>
-            <div class="dossier-card-title" style="margin-bottom:6px;">
-              <span>Recent Game Log (${gl.rows.length})</span>
-              ${logSparkBadges ? `<div style="display:flex;gap:4px;">${logSparkBadges}</div>` : ''}
-            </div>
-            <div class="table-scroll">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Matchup</th>
-                    <th>Res</th>
-                    ${logCols.map((c) => `<th style="text-align:right;">${esc(c)}</th>`).join('')}
-                  </tr>
-                </thead>
-                <tbody>
-                  ${
-                    gl.rows.length
-                      ? gl.rows
-                          .map(
-                            (r) => `<tr>
-                              <td style="white-space:nowrap;">${esc(r.date || '—')}</td>
-                              <td style="white-space:nowrap;"><strong>${esc(r.opp)}</strong></td>
-                              <td><span class="status-tag ${String(r.result).toUpperCase() === 'W' ? 'ok' : 'out'}">${esc(r.result || '—')}</span></td>
-                              ${logCols
-                                .map((_, idx) => `<td style="text-align:right;">${esc(r.stats[idx] ?? '—')}</td>`)
-                                .join('')}
-                            </tr>`
-                          )
-                          .join('')
-                      : '<tr><td colspan="9" style="color:var(--text-muted);">No recent game log entries returned by ESPN for this athlete yet.</td></tr>'
-                  }
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-
-    renderRadarChart('scout-player-radar', radarLabels, { label: player.shortName, values: radarVals }, null);
-  }
-
-  // --- PUBLIC CONTROLLER ---
-
-  async function renderCurrent() {
-    if (!state.container || !state.game) return;
-    destroyCharts();
-    const g = state.game;
-    const isCombat = Boolean(g.isCombat || g.isMma || COMBAT_LEAGUES.has(g.league));
-
-    if (isCombat) {
-      await renderCombatScouting(state.container, g);
-      return;
-    }
-
-    if (state.view === 'player' && state.selectedPlayer) {
-      await renderPlayerScoutCard(state.container, g, state.selectedPlayer);
-    } else if (state.view === 'players') {
-      await renderRosterView(state.container, g);
-    } else {
-      await renderTeamView(state.container, g);
+        }
+      });
+      _charts.set('scout-radar', chart);
     }
   }
 
-  global.AlignIQScouting = {
-    destroyCharts,
-    async renderScoutingTab(containerEl, game, summary, options = {}) {
-      state.container = containerEl;
-      state.game = game;
-      state.summary = summary || null;
-      state.side = options.initialSide || state.side || 'away';
-      state.view = options.initialView || (game.isCombat || game.isMma || COMBAT_LEAGUES.has(game.league) ? 'fighter' : 'team');
-      state.selectedPlayer = null;
-      state.rosterQuery = '';
-      await renderCurrent();
+  const api = {
+    VERSION: MODULE_VERSION,
+    renderScoutingTab,
+    switchSide(side) {
+      if (_ctx.container && _ctx.game) renderScoutingTab(_ctx.container, _ctx.game, side);
     },
-    setSide(side) {
-      if (side !== 'away' && side !== 'home') return;
-      state.side = side;
-      state.selectedPlayer = null;
-      if (state.view === 'player') state.view = 'players';
-      renderCurrent();
+    backToTeam() {
+      if (_ctx.container && _ctx.game) renderScoutingTab(_ctx.container, _ctx.game, _ctx.side);
     },
-    setView(view) {
-      state.view = view;
-      if (view !== 'player') state.selectedPlayer = null;
-      renderCurrent();
+    openPlayerById(id, name, pos, headshot) {
+      const mount = _ctx.container?.querySelector('#scout-card-mount');
+      if (!mount || !_ctx.game) return;
+      renderPlayerCardInto(mount, _ctx.game.league, { id, displayName: name, position: { abbreviation: pos }, headshot: { href: headshot } });
     },
-    filterRoster(q) {
-      state.rosterQuery = String(q || '');
-      renderCurrent();
-    },
-    async openPlayer(playerId) {
-      if (!state.game) return;
-      const team = state.side === 'home' ? state.game.home : state.game.away;
-      const roster = await fetchTeamRoster(state.game, team.id);
-      const found = roster.find((p) => String(p.id) === String(playerId));
-      if (!found) return;
-      state.selectedPlayer = found;
-      state.view = 'player';
-      renderCurrent();
-    }
+    loadFightersDb,
+    lookupFighter,
+    fetchPlayerGameLog,
+    computePropHitRate,
+    renderPropBarChartHTML,
+    destroyCharts
   };
-})(window);
+
+  global.AlignIQScouting = api;
+  global.AlignIQMetrics = api;
+})(typeof window !== 'undefined' ? window : globalThis);
