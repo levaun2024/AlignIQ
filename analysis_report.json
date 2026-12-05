@@ -2,8 +2,8 @@
   "schema_version": "2.3.0",
   "council_version": "2.1.0",
   "engine_version": "aligniq-v2.1",
-  "run_id": "run-20261205-055047-gh38",
-  "generated_at": "2026-12-05T05:50:56Z",
+  "run_id": "run-20261205-124311-gh39",
+  "generated_at": "2026-12-05T12:43:18Z",
   "report_date": "2026-12-05",
   "executive_summary": {
     "signed_off_by": {
@@ -23,9 +23,9 @@
     "qa_status": "PASS",
     "publish_approved": true,
     "headline_metrics": {
-      "live_60d_record": "421-206-6",
-      "live_60d_win_rate_pct": 67.15,
-      "live_60d_roi_pct": 23.9,
+      "live_60d_record": "422-206-6",
+      "live_60d_win_rate_pct": 67.2,
+      "live_60d_roi_pct": 23.91,
       "live_60d_kelly_roi_pct": 38.25,
       "live_60d_avg_clv_pct": 0.4,
       "backtest_sample_size": 554,
@@ -36,7 +36,7 @@
       "pending_ceo_approvals": 1
     },
     "highlights": [
-      "Live pre-game archive: 421-206-6 (67.15% win rate, Brier 0.2124, Flat ROI +23.90%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%).",
+      "Live pre-game archive: 422-206-6 (67.2% win rate, Brier 0.2123, Flat ROI +23.91%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%).",
       "500+ Game Historical Backtest: 554 matches tested (367-187-6, 66.25% win rate, Brier 0.2129, Flat ROI +26.47%, 1/4 Kelly ROI +46.51%) at 0 Odds API credits.",
       "Walk-forward audit scanned 8 league(s); current weights held strong with 0 forced shifts."
     ]
@@ -82,8 +82,8 @@
         "audit_trail.json"
       ],
       "status": "PASS",
-      "last_run_summary": "Orchestrated DAG run run-20261205-055047-gh38 across all 12 council roles.",
-      "work_done": "Executed deterministic 12-agent pipeline run `run-20261205-055047-gh38`, validated typed handoffs, and synced durable council state."
+      "last_run_summary": "Orchestrated DAG run run-20261205-124311-gh39 across all 12 council roles.",
+      "work_done": "Executed deterministic 12-agent pipeline run `run-20261205-124311-gh39`, validated typed handoffs, and synced durable council state."
     },
     {
       "id": "vp_analytics",
@@ -149,7 +149,7 @@
         "algo_config.json (proposals)"
       ],
       "status": "PASS",
-      "last_run_summary": "Live pre-game archive: 421-206-6 (67.15% win rate, Brier 0.2124, Flat ROI +23.90%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%).",
+      "last_run_summary": "Live pre-game archive: 422-206-6 (67.2% win rate, Brier 0.2123, Flat ROI +23.91%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%).",
       "work_done": "Recomputed 60-day Brier/ROI/CLV% & Apex 85%+ cohort, ran leakage-free walk-forward checks across 8 league(s), and prepared CEO Gate proposals."
     },
     {
@@ -300,8 +300,8 @@
         "history.json (raw_ingest)"
       ],
       "status": "PASS",
-      "last_run_summary": "Locked 0 today / 155 tomorrow; graded 43.",
-      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL): locked 0 today and 155 tomorrow; graded 43 completed matchup(s)."
+      "last_run_summary": "Locked 0 today / 0 tomorrow; graded 1.",
+      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL): locked 0 today and 0 tomorrow; graded 1 completed matchup(s)."
     }
   ],
   "ceo_gate": {
@@ -956,18 +956,18 @@
         "badge": "DATA WORKER"
       },
       "status": "PASS",
-      "executed_at": "2026-12-05T05:50:56Z",
+      "executed_at": "2026-12-05T12:43:17Z",
       "metrics": {
         "purged_legacy_rows": 0,
         "pruned_expired_rows": 0,
         "hydrated_identities": 0,
         "locked_today": 0,
-        "locked_tomorrow": 155,
-        "graded_this_run": 43,
-        "boxscores_fetched": 47,
+        "locked_tomorrow": 0,
+        "graded_this_run": 1,
+        "boxscores_fetched": 5,
         "total_archive_games": 1016,
-        "total_graded_games": 633,
-        "total_locked_upcoming": 383,
+        "total_graded_games": 634,
+        "total_locked_upcoming": 382,
         "odds_api_credits_used": 0
       },
       "api_errors": [],
@@ -983,7 +983,7 @@
         "badge": "DATA SUPERVISOR"
       },
       "status": "PASS",
-      "checked_at": "2026-12-05T05:50:56Z",
+      "checked_at": "2026-12-05T12:43:17Z",
       "validated_games": 1016,
       "quarantined_this_run": 0,
       "duplicates_removed": 0,
@@ -1004,29 +1004,29 @@
         "badge": "LEAD QUANT"
       },
       "status": "PASS",
-      "executed_at": "2026-12-05T05:50:56Z",
+      "executed_at": "2026-12-05T12:43:18Z",
       "engine_version": "aligniq-v2.1",
       "live_60d": {
         "dataset": "live_60d_pregame_locked",
-        "sample_size": 627,
-        "record": "421-206-6",
-        "wins": 421,
+        "sample_size": 628,
+        "record": "422-206-6",
+        "wins": 422,
         "losses": 206,
         "pushes": 6,
-        "win_rate_pct": 67.15,
-        "brier_score": 0.2124,
-        "log_loss": 0.6139,
+        "win_rate_pct": 67.2,
+        "brier_score": 0.2123,
+        "log_loss": 0.6137,
         "flat_1u": {
-          "staked_units": 627.0,
-          "profit_units": 149.82,
-          "roi_pct": 23.9
+          "staked_units": 628.0,
+          "profit_units": 150.17,
+          "roi_pct": 23.91
         },
         "priced_ml_only": {
-          "games": 81,
-          "coverage_pct": 12.9,
-          "record": "60-21",
-          "profit_units": 6.64,
-          "roi_pct": 8.2
+          "games": 82,
+          "coverage_pct": 13.1,
+          "record": "61-21",
+          "profit_units": 6.99,
+          "roi_pct": 8.52
         },
         "quarter_kelly": {
           "bets_sized": 14,
@@ -1072,14 +1072,14 @@
           {
             "tier": "MODERATE",
             "range": "60-69%",
-            "games": 202,
-            "wins": 148,
+            "games": 203,
+            "wins": 149,
             "losses": 54,
-            "win_rate_pct": 73.3,
+            "win_rate_pct": 73.4,
             "avg_predicted_conf_pct": 63.6,
-            "calibration_error_pct": 9.7,
-            "profit_units": 70.12,
-            "roi_pct": 34.71
+            "calibration_error_pct": 9.8,
+            "profit_units": 70.47,
+            "roi_pct": 34.72
           },
           {
             "tier": "HIGH",
@@ -1125,27 +1125,27 @@
         "factor_attribution": {
           "gem": {
             "label": "Pattern Signals (4-Cipher Gematria)",
-            "directional_games": 235,
+            "directional_games": 236,
             "even_games": 392,
             "wins": 119,
-            "losses": 116,
-            "accuracy_pct": 50.64
+            "losses": 117,
+            "accuracy_pct": 50.42
           },
           "h2h": {
             "label": "Market Odds & Consensus Line",
-            "directional_games": 601,
+            "directional_games": 602,
             "even_games": 26,
-            "wins": 408,
+            "wins": 409,
             "losses": 193,
-            "accuracy_pct": 67.89
+            "accuracy_pct": 67.94
           },
           "ros": {
             "label": "Form, Rest, Injuries & Venue Splits",
-            "directional_games": 573,
+            "directional_games": 574,
             "even_games": 54,
-            "wins": 399,
+            "wins": 400,
             "losses": 174,
-            "accuracy_pct": 69.63
+            "accuracy_pct": 69.69
           }
         },
         "pillar_consensus": {
@@ -1158,10 +1158,10 @@
             "roi_pct": 0.0
           },
           "split_pillars": {
-            "games": 533,
-            "wins": 353,
+            "games": 534,
+            "wins": 354,
             "losses": 180,
-            "win_rate_pct": 66.23,
+            "win_rate_pct": 66.29,
             "profit_units": 0.0,
             "roi_pct": 0.0
           }
@@ -1176,22 +1176,22 @@
             "roi_pct": 31.06
           },
           "non_positive_edge": {
-            "games": 613,
-            "wins": 412,
+            "games": 614,
+            "wins": 413,
             "losses": 201,
-            "win_rate_pct": 67.21,
-            "profit_units": 145.47,
-            "roi_pct": 23.73
+            "win_rate_pct": 67.26,
+            "profit_units": 145.83,
+            "roi_pct": 23.75
           }
         },
         "market_role_split": {
           "favorites": {
-            "games": 621,
-            "wins": 418,
+            "games": 622,
+            "wins": 419,
             "losses": 203,
-            "win_rate_pct": 67.31,
-            "profit_units": 149.99,
-            "roi_pct": 24.15
+            "win_rate_pct": 67.36,
+            "profit_units": 150.35,
+            "roi_pct": 24.17
           },
           "underdogs": {
             "games": 6,
@@ -1271,13 +1271,13 @@
           },
           {
             "league": "NCAAF",
-            "games": 4,
-            "wins": 3,
+            "games": 5,
+            "wins": 4,
             "losses": 1,
-            "win_rate_pct": 75.0,
-            "profit_units": 0.48,
-            "roi_pct": 12.07,
-            "brier_score": 0.251
+            "win_rate_pct": 80.0,
+            "profit_units": 0.83,
+            "roi_pct": 16.68,
+            "brier_score": 0.2282
           },
           {
             "league": "MLS",
@@ -1338,12 +1338,12 @@
           },
           {
             "date": "2026-12-04",
-            "games": 45,
-            "wins": 31,
+            "games": 46,
+            "wins": 32,
             "losses": 14,
-            "daily_profit_units": 12.35,
-            "cumulative_profit_units": 149.82,
-            "cumulative_win_rate_pct": 67.15
+            "daily_profit_units": 12.7,
+            "cumulative_profit_units": 150.17,
+            "cumulative_win_rate_pct": 67.2
           }
         ]
       },
@@ -1898,8 +1898,8 @@
         },
         {
           "league": "NCAAF",
-          "sample_games": 57,
-          "holdout_games": 20,
+          "sample_games": 58,
+          "holdout_games": 21,
           "current_weights": {
             "gem": 4,
             "h2h": 64,
@@ -1910,14 +1910,14 @@
             "h2h": 54,
             "ros": 42
           },
-          "baseline_brier": 0.2037,
-          "candidate_brier": 0.20439,
-          "brier_improvement": -0.00069,
+          "baseline_brier": 0.20017,
+          "candidate_brier": 0.20153,
+          "brier_improvement": -0.00136,
           "roi_lift_pct": 0.0,
           "win_rate_lift_pct": 0.0,
           "triggered_proposal": false,
           "status": "HOLDING_CURRENT",
-          "note": "Current 4/64/32 weights held; closest shift 4/54/42 yielded holdout Brier -0.0007 & ROI +0.00%."
+          "note": "Current 4/64/32 weights held; closest shift 4/54/42 yielded holdout Brier -0.0014 & ROI +0.00%."
         },
         {
           "league": "EPL",
@@ -1990,7 +1990,7 @@
         }
       ],
       "highlights": [
-        "Live pre-game archive: 421-206-6 (67.15% win rate, Brier 0.2124, Flat ROI +23.90%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%).",
+        "Live pre-game archive: 422-206-6 (67.2% win rate, Brier 0.2123, Flat ROI +23.91%, 1/4 Kelly ROI +38.25%, Avg CLV +0.40%).",
         "500+ Game Historical Backtest: 554 matches tested (367-187-6, 66.25% win rate, Brier 0.2129, Flat ROI +26.47%, 1/4 Kelly ROI +46.51%) at 0 Odds API credits.",
         "Walk-forward audit scanned 8 league(s); current weights held strong with 0 forced shifts."
       ],
@@ -2006,7 +2006,7 @@
         "badge": "FINOPS LEAD"
       },
       "status": "PASS",
-      "executed_at": "2026-12-05T05:50:56Z",
+      "executed_at": "2026-12-05T12:43:18Z",
       "plan": {
         "provider": "The Odds API",
         "tier": "Paid 20K Monthly",
@@ -2042,7 +2042,7 @@
         "badge": "DEVOPS / SRE"
       },
       "status": "WARN",
-      "executed_at": "2026-12-05T05:50:56Z",
+      "executed_at": "2026-12-05T12:43:18Z",
       "espn_uptime": {
         "probes": 31,
         "healthy": 31,
@@ -2052,7 +2052,7 @@
       "edge_gateway": {
         "ok": true,
         "url": "https://alighiq-gate.levaun2024.workers.dev/health",
-        "latency_ms": 86,
+        "latency_ms": 176,
         "worker_version": "2.1.0",
         "error": null
       },
@@ -2065,7 +2065,7 @@
       "artifacts": {
         "history.json": {
           "exists": true,
-          "bytes": 5093363,
+          "bytes": 5910587,
           "valid_json": true
         },
         "backtest_report.json": {
@@ -2085,27 +2085,27 @@
         },
         "agent_report.json": {
           "exists": true,
-          "bytes": 809404,
+          "bytes": 809521,
           "valid_json": true
         },
         "analysis_report.json": {
           "exists": true,
-          "bytes": 591580,
+          "bytes": 592124,
           "valid_json": true
         },
         "council_state.json": {
           "exists": true,
-          "bytes": 5363,
+          "bytes": 5367,
           "valid_json": true
         },
         "audit_trail.json": {
           "exists": true,
-          "bytes": 21841,
+          "bytes": 22681,
           "valid_json": true
         }
       },
       "incidents": [
-        "Oversized JSON artifact(s): history.json (4.86 MB)"
+        "Oversized JSON artifact(s): history.json (5.64 MB)"
       ],
       "handoff_to": [
         "Devon Brooks (STAFF ENGINEER)",
@@ -2119,7 +2119,7 @@
         "badge": "STAFF ENGINEER"
       },
       "status": "WARN",
-      "executed_at": "2026-12-05T05:50:56Z",
+      "executed_at": "2026-12-05T12:43:18Z",
       "checks": {
         "python_scoring_self_test": true,
         "js_py_version_parity": true,
@@ -2152,7 +2152,7 @@
         "badge": "PRODUCT & UX"
       },
       "status": "PASS",
-      "executed_at": "2026-12-05T05:50:56Z",
+      "executed_at": "2026-12-05T12:43:18Z",
       "ux_score": 100,
       "data_ux_checks": {
         "total_archive_games": 1016,
@@ -2176,7 +2176,7 @@
         "badge": "SECURITY & GOV"
       },
       "status": "PASS",
-      "executed_at": "2026-12-05T05:50:56Z",
+      "executed_at": "2026-12-05T12:43:18Z",
       "checks": {
         "zero_secret_leaks": true,
         "locked_pick_immutability": true,
@@ -2196,7 +2196,7 @@
       },
       "status": "PASS",
       "publish_approved": true,
-      "executed_at": "2026-12-05T05:50:56Z",
+      "executed_at": "2026-12-05T12:43:18Z",
       "critic_refiner_passes": 1,
       "metrics": {
         "input_games": 1016,
@@ -3132,6 +3132,249 @@
         {
           "label": "ESPN Official Boxscore",
           "url": "https://www.espn.com/nhl/boxscore/_/gameId/401892857"
+        }
+      ]
+    },
+    {
+      "event_id": "401874049",
+      "league": "NCAAF",
+      "date": "2026-12-04",
+      "tipoff_utc": "2026-12-05T02:00Z",
+      "venue": "University Stadium (NM)",
+      "matchup": "North Dakota State Bison @ New Mexico Lobos",
+      "away_team": {
+        "id": "2449",
+        "name": "North Dakota State Bison",
+        "short": "N Dakota St",
+        "abbr": "NDSU",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2449.png",
+        "record": "10-2",
+        "home_away_split": ""
+      },
+      "home_team": {
+        "id": "167",
+        "name": "New Mexico Lobos",
+        "short": "New Mexico",
+        "abbr": "UNM",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/167.png",
+        "record": "10-2",
+        "home_away_split": ""
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 27,
+        "home": 30,
+        "display": "27 - 30",
+        "winner_side": "home",
+        "winner_name": "New Mexico Lobos"
+      },
+      "verdict_header": {
+        "picked_side": "home",
+        "picked_team_name": "New Mexico Lobos",
+        "opponent_team_name": "North Dakota State Bison",
+        "confidence_pct": 63,
+        "confidence_tier": "MODERATE",
+        "fair_pick_prob_pct": 71.0,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": -8.0,
+        "ev_pct": -14.89,
+        "picked_ml": -285,
+        "picked_ml_display": "-285",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "UNM -7",
+        "over_under": 39.5,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.1",
+        "weights_at_pick": {
+          "gem": 10.0,
+          "h2h": 60.0,
+          "ros": 30.0
+        },
+        "locked_at": "2026-12-03T07:15:57Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Pattern Signals (10.0%)",
+            "Market Odds (60.0%)",
+            "Form & Rest (30.0%)"
+          ],
+          "away_label": "N Dakota St",
+          "home_label": "New Mexico",
+          "away_weighted": [
+            3.4,
+            17.44,
+            21.09
+          ],
+          "home_weighted": [
+            1.53,
+            44.36,
+            21.99
+          ],
+          "away_normalized": [
+            34.0,
+            29.1,
+            70.3
+          ],
+          "home_normalized": [
+            15.3,
+            73.9,
+            73.3
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "New Mexico Lobos",
+          "model_confidence_pct": 63,
+          "no_vig_market_pct": 71.0,
+          "closing_market_pct": null,
+          "book_implied_pct": 74.0,
+          "edge_pct": -8.0,
+          "ev_pct": -14.89,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "away",
+        "h2h": "home",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "10-2",
+        "home_record": "10-2",
+        "away_split": "",
+        "home_split": "",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "DraftKings",
+        "vig_pct": 4.33
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Turnovers",
+            "away": "1",
+            "home": "1"
+          },
+          {
+            "label": "Total Yards",
+            "away": "371",
+            "home": "290"
+          },
+          {
+            "label": "3rd down efficiency",
+            "away": "1-15",
+            "home": "3-17"
+          },
+          {
+            "label": "Possession",
+            "away": "29:04",
+            "home": "30:56"
+          },
+          {
+            "label": "1st Downs",
+            "away": "17",
+            "home": "17"
+          },
+          {
+            "label": "4th down efficiency",
+            "away": "3-4",
+            "home": "3-4"
+          },
+          {
+            "label": "Passing",
+            "away": "214",
+            "home": "240"
+          },
+          {
+            "label": "Comp/Att",
+            "away": "16/36",
+            "home": "24/45"
+          },
+          {
+            "label": "Yards per pass",
+            "away": "5.9",
+            "home": "5.3"
+          },
+          {
+            "label": "Rushing",
+            "away": "157",
+            "home": "50"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Nathan Hayes",
+              "position": "QB",
+              "category": "Passing Yards",
+              "line": "16/36, 214 YDS, 1 TD, 1 INT"
+            },
+            {
+              "name": "Mekhi Collins",
+              "position": "WR",
+              "category": "Receiving Yards",
+              "line": "6 REC, 158 YDS, 1 TD"
+            },
+            {
+              "name": "Gavin Sell",
+              "position": "LB",
+              "category": "Sacks",
+              "line": "1"
+            }
+          ],
+          "home": [
+            {
+              "name": "Luke Moga",
+              "position": "QB",
+              "category": "Passing Yards",
+              "line": "23/44, 232 YDS, 1 TD, 1 INT"
+            },
+            {
+              "name": "Kiefer Sibley",
+              "position": "RB",
+              "category": "Rushing Yards",
+              "line": "18 CAR, 47 YDS, 2 TD"
+            },
+            {
+              "name": "Miles Williams",
+              "position": "WR",
+              "category": "Receiving Yards",
+              "line": "6 REC, 92 YDS"
+            }
+          ]
+        },
+        "notes": "New Mexico wins Mountain West Conference championship 30-27 after NDSU misses late field goal"
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected New Mexico Lobos over North Dakota State Bison at 63% confidence (MODERATE tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
+        "market_context": "No-Vig market consensus priced New Mexico Lobos at 71.0%. locked ML -285. model edge -8.0%. estimated EV -14.9%.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: New Mexico Lobos won (27 - 30). Decisive boxscore swings: New Mexico won 3rd down efficiency (3-17 vs 1-15); New Mexico won Comp/Att (24/45 vs 16/36); New Mexico won Passing (240 vs 214).",
+        "decisive_boxscore_drivers": [
+          "New Mexico won 3rd down efficiency (3-17 vs 1-15)",
+          "New Mexico won Comp/Att (24/45 vs 16/36)",
+          "New Mexico won Passing (240 vs 214)"
+        ],
+        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
+      },
+      "verified_sources": [
+        {
+          "label": "ESPN Official Gamecast",
+          "url": "https://www.espn.com/college-football/game/_/gameId/401874049"
+        },
+        {
+          "label": "ESPN Official Boxscore",
+          "url": "https://www.espn.com/college-football/boxscore/_/gameId/401874049"
         }
       ]
     },
@@ -13747,237 +13990,6 @@
         {
           "label": "ESPN Official Boxscore",
           "url": "https://www.espn.com/nhl/boxscore/_/gameId/401892853"
-        }
-      ]
-    },
-    {
-      "event_id": "401892854",
-      "league": "NHL",
-      "date": "2026-12-03",
-      "tipoff_utc": "2026-12-04T03:00Z",
-      "venue": "crypto.com Arena",
-      "matchup": "Minnesota Wild @ Los Angeles Kings",
-      "away_team": {
-        "id": "30",
-        "name": "Minnesota Wild",
-        "short": "Wild",
-        "abbr": "MIN",
-        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/min.png",
-        "record": "19-5-6",
-        "home_away_split": "Away 13-4-3"
-      },
-      "home_team": {
-        "id": "8",
-        "name": "Los Angeles Kings",
-        "short": "Kings",
-        "abbr": "LA",
-        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/la.png",
-        "record": "11-12-2",
-        "home_away_split": "Home 4-8-0"
-      },
-      "status": "GRADED",
-      "result": "WIN",
-      "final_score": {
-        "away": 5,
-        "home": 3,
-        "display": "5 - 3",
-        "winner_side": "away",
-        "winner_name": "Minnesota Wild"
-      },
-      "verdict_header": {
-        "picked_side": "away",
-        "picked_team_name": "Minnesota Wild",
-        "opponent_team_name": "Los Angeles Kings",
-        "confidence_pct": 56,
-        "confidence_tier": "LEAN",
-        "fair_pick_prob_pct": null,
-        "closing_fair_pick_pct": null,
-        "clv_pct": null,
-        "edge_pct": null,
-        "ev_pct": 0.0,
-        "picked_ml": null,
-        "picked_ml_display": "N/A",
-        "closing_ml": null,
-        "closing_ml_display": "N/A",
-        "spread": "PK",
-        "over_under": null,
-        "quarter_kelly_units": 0.0,
-        "is_underdog_pick": false,
-        "dog_gate_triggered": false,
-        "engine_version": "aligniq-v2.0",
-        "weights_at_pick": {
-          "gem": 10.0,
-          "h2h": 60.0,
-          "ros": 30.0
-        },
-        "locked_at": "2026-12-02T07:04:15Z"
-      },
-      "charts": {
-        "pillar_attribution": {
-          "labels": [
-            "Pattern Signals (10.0%)",
-            "Market Odds (60.0%)",
-            "Form & Rest (30.0%)"
-          ],
-          "away_label": "Wild",
-          "home_label": "Kings",
-          "away_weighted": [
-            2.38,
-            34.4,
-            19.32
-          ],
-          "home_weighted": [
-            4.51,
-            25.6,
-            14.97
-          ],
-          "away_normalized": [
-            23.8,
-            57.3,
-            64.4
-          ],
-          "home_normalized": [
-            45.1,
-            42.7,
-            49.9
-          ]
-        },
-        "probability_comparison": {
-          "picked_team": "Minnesota Wild",
-          "model_confidence_pct": 56,
-          "no_vig_market_pct": null,
-          "closing_market_pct": null,
-          "book_implied_pct": null,
-          "edge_pct": null,
-          "ev_pct": 0.0,
-          "clv_pct": null
-        }
-      },
-      "pillar_leans": {
-        "gem": "home",
-        "h2h": "away",
-        "ros": "away"
-      },
-      "context_flags": {
-        "away_record": "19-5-6",
-        "home_record": "11-12-2",
-        "away_split": "Away 13-4-3",
-        "home_split": "Home 4-8-0",
-        "away_b2b": false,
-        "home_b2b": false,
-        "away_l5_pct": null,
-        "home_l5_pct": null,
-        "away_injury_out": 0,
-        "home_injury_out": 0,
-        "odds_source": "Form-Derived Baseline",
-        "vig_pct": 0.0
-      },
-      "boxscore": {
-        "available": true,
-        "team_stats": [
-          {
-            "label": "Blocked Shots",
-            "away": "23",
-            "home": "18"
-          },
-          {
-            "label": "Shots",
-            "away": "30",
-            "home": "23"
-          },
-          {
-            "label": "Power Play Goals",
-            "away": "0",
-            "home": "1"
-          },
-          {
-            "label": "Power Play Opportunities",
-            "away": "2",
-            "home": "1"
-          },
-          {
-            "label": "Power Play Percentage",
-            "away": "0.0",
-            "home": "100.0"
-          },
-          {
-            "label": "Hits",
-            "away": "17",
-            "home": "23"
-          },
-          {
-            "label": "Faceoffs Won",
-            "away": "39",
-            "home": "36"
-          },
-          {
-            "label": "Takeaways",
-            "away": "3",
-            "home": "4"
-          },
-          {
-            "label": "Short Handed Goals",
-            "away": "0",
-            "home": "0"
-          },
-          {
-            "label": "Shootout Goals",
-            "away": "0",
-            "home": "0"
-          }
-        ],
-        "top_performers": {
-          "away": [
-            {
-              "name": "Ryan Hartman",
-              "position": "RW",
-              "category": "Goals",
-              "line": "1"
-            },
-            {
-              "name": "Brock Faber",
-              "position": "D",
-              "category": "Assists",
-              "line": "2"
-            }
-          ],
-          "home": [
-            {
-              "name": "Trevor Moore",
-              "position": "LW",
-              "category": "Goals",
-              "line": "1"
-            },
-            {
-              "name": "Mats Zuccarello",
-              "position": "RW",
-              "category": "Assists",
-              "line": "1"
-            }
-          ]
-        },
-        "notes": "Wild goalie Jesper Wallstedt scores in 5-3 victory over the Kings"
-      },
-      "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Minnesota Wild over Los Angeles Kings at 56% confidence (LEAN tier); backed by Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt); while absorbing dissent from Pattern Signals (10.0% wt).",
-        "market_context": "Standard pre-game market baseline.",
-        "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Minnesota Wild won (5 - 3). Decisive boxscore swings: Wild won Power Play Opportunities (2 vs 1); Wild won Shots (30 vs 23); Wild won Blocked Shots (23 vs 18).",
-        "decisive_boxscore_drivers": [
-          "Wild won Power Play Opportunities (2 vs 1)",
-          "Wild won Shots (30 vs 23)",
-          "Wild won Blocked Shots (23 vs 18)"
-        ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (60.0% wt), Form, Rest & Injuries (30.0% wt)) improved 60-day Brier calibration."
-      },
-      "verified_sources": [
-        {
-          "label": "ESPN Official Gamecast",
-          "url": "https://www.espn.com/nhl/game/_/gameId/401892854"
-        },
-        {
-          "label": "ESPN Official Boxscore",
-          "url": "https://www.espn.com/nhl/boxscore/_/gameId/401892854"
         }
       ]
     }

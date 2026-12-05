@@ -1,7 +1,7 @@
 {
   "schema_version": "2.1.0",
   "engine_version": "aligniq-v2.1",
-  "updated_at": "2026-12-05T05:50:56Z",
+  "updated_at": "2026-12-05T12:43:17Z",
   "rolling_window_days": 60,
   "purged_legacy_dates": [
     "2026-11-23",
@@ -11,8 +11,8 @@
   ],
   "summary": {
     "total_games": 1016,
-    "graded_games": 633,
-    "locked_upcoming": 383,
+    "graded_games": 634,
+    "locked_upcoming": 382,
     "quarantined_total": 0
   },
   "games": [
@@ -65033,7 +65033,12 @@
         "home_l5_pct": 0.3,
         "away_l5_pct": 0.9,
         "home_injury_out": 0,
-        "away_injury_out": 0
+        "away_injury_out": 0,
+        "closing_ml": 105,
+        "closing_spread": "LIV +105",
+        "closing_fair_pick_pct": 62.0,
+        "clv_pct": 0.0,
+        "clv_captured_at": "2026-12-05T12:43:16Z"
       },
       "status": "LOCKED",
       "result": null,
@@ -66283,11 +66288,114 @@
         "home_injury_out": 0,
         "away_injury_out": 0
       },
-      "status": "LOCKED",
-      "result": null,
-      "graded_at": null,
-      "final_score": null,
-      "boxscore": null,
+      "status": "GRADED",
+      "result": "WIN",
+      "graded_at": "2026-12-05T12:43:16Z",
+      "final_score": {
+        "away": 27,
+        "home": 30,
+        "display": "27 - 30",
+        "winner_side": "home",
+        "winner_name": "New Mexico Lobos"
+      },
+      "boxscore": {
+        "team_stats": [
+          {
+            "label": "Turnovers",
+            "away": "1",
+            "home": "1"
+          },
+          {
+            "label": "Total Yards",
+            "away": "371",
+            "home": "290"
+          },
+          {
+            "label": "3rd down efficiency",
+            "away": "1-15",
+            "home": "3-17"
+          },
+          {
+            "label": "Possession",
+            "away": "29:04",
+            "home": "30:56"
+          },
+          {
+            "label": "1st Downs",
+            "away": "17",
+            "home": "17"
+          },
+          {
+            "label": "4th down efficiency",
+            "away": "3-4",
+            "home": "3-4"
+          },
+          {
+            "label": "Passing",
+            "away": "214",
+            "home": "240"
+          },
+          {
+            "label": "Comp/Att",
+            "away": "16/36",
+            "home": "24/45"
+          },
+          {
+            "label": "Yards per pass",
+            "away": "5.9",
+            "home": "5.3"
+          },
+          {
+            "label": "Rushing",
+            "away": "157",
+            "home": "50"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Nathan Hayes",
+              "position": "QB",
+              "category": "Passing Yards",
+              "line": "16/36, 214 YDS, 1 TD, 1 INT"
+            },
+            {
+              "name": "Mekhi Collins",
+              "position": "WR",
+              "category": "Receiving Yards",
+              "line": "6 REC, 158 YDS, 1 TD"
+            },
+            {
+              "name": "Gavin Sell",
+              "position": "LB",
+              "category": "Sacks",
+              "line": "1"
+            }
+          ],
+          "home": [
+            {
+              "name": "Luke Moga",
+              "position": "QB",
+              "category": "Passing Yards",
+              "line": "23/44, 232 YDS, 1 TD, 1 INT"
+            },
+            {
+              "name": "Kiefer Sibley",
+              "position": "RB",
+              "category": "Rushing Yards",
+              "line": "18 CAR, 47 YDS, 2 TD"
+            },
+            {
+              "name": "Miles Williams",
+              "position": "WR",
+              "category": "Receiving Yards",
+              "line": "6 REC, 92 YDS"
+            }
+          ]
+        },
+        "notes": "New Mexico wins Mountain West Conference championship 30-27 after NDSU misses late field goal",
+        "fetched_at": "2026-12-05T12:43:16Z"
+      },
       "sources": {
         "espn_gamecast": "https://www.espn.com/college-football/game/_/gameId/401874049",
         "espn_boxscore": "https://www.espn.com/college-football/boxscore/_/gameId/401874049",
@@ -176149,7 +176257,7 @@
           ]
         },
         "notes": "Shamiere Green, Marsai Mason lead Lindenwood to 84-61 victory over Missouri State",
-        "fetched_at": "2026-12-05T05:50:55Z"
+        "fetched_at": "2026-12-05T12:43:17Z"
       },
       "sources": {
         "espn_gamecast": "https://www.espn.com/mens-college-basketball/game/_/gameId/401928625",
@@ -188513,7 +188621,7 @@
           ]
         },
         "notes": "Casmir Chavis’ 13 lead North Texas past Drake 62-47 at Snake River Invitational",
-        "fetched_at": "2026-12-05T05:50:56Z"
+        "fetched_at": "2026-12-05T12:43:17Z"
       },
       "sources": {
         "espn_gamecast": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925830",
@@ -188713,7 +188821,7 @@
           ]
         },
         "notes": "",
-        "fetched_at": "2026-12-05T05:50:56Z"
+        "fetched_at": "2026-12-05T12:43:17Z"
       },
       "sources": {
         "espn_gamecast": "https://www.espn.com/womens-college-basketball/game/_/gameId/401929191",
@@ -198611,7 +198719,7 @@
           ]
         },
         "notes": "",
-        "fetched_at": "2026-12-05T05:50:56Z"
+        "fetched_at": "2026-12-05T12:43:17Z"
       },
       "sources": {
         "espn_gamecast": "https://www.espn.com/womens-college-basketball/game/_/gameId/401919079",
