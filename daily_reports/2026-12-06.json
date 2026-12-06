@@ -1,8 +1,8 @@
 {
   "schema_version": "2.4.0",
   "date": "2026-12-06",
-  "run_id": "run-20261206-054842-gh41",
-  "generated_at": "2026-12-06T05:48:53Z",
+  "run_id": "run-20261206-124032-gh42",
+  "generated_at": "2026-12-06T12:40:53Z",
   "signed_off_by": {
     "id": "vp_analytics",
     "name": "Elena Rostova",
@@ -137,7 +137,7 @@
     {
       "league": "NCAAB",
       "weight_mode": "core_2pillar",
-      "sample_games": 372,
+      "sample_games": 373,
       "holdout_games": 131,
       "current_weights": {
         "gem": 0,
@@ -149,9 +149,9 @@
         "h2h": 70,
         "ros": 30
       },
-      "baseline_brier": 0.21534,
-      "candidate_brier": 0.21559,
-      "brier_improvement": -0.00025,
+      "baseline_brier": 0.21573,
+      "candidate_brier": 0.21604,
+      "brier_improvement": -0.00031,
       "roi_lift_pct": 0.0,
       "win_rate_lift_pct": 0.0,
       "triggered_proposal": false,
@@ -283,7 +283,7 @@
     {
       "league": "NCAAB",
       "weight_mode": "alt_signals_3pillar",
-      "sample_games": 372,
+      "sample_games": 373,
       "holdout_games": 131,
       "current_weights": {
         "gem": 6,
@@ -295,14 +295,14 @@
         "h2h": 64,
         "ros": 34
       },
-      "baseline_brier": 0.21742,
-      "candidate_brier": 0.21624,
+      "baseline_brier": 0.21782,
+      "candidate_brier": 0.21664,
       "brier_improvement": 0.00118,
-      "roi_lift_pct": 1.46,
+      "roi_lift_pct": 1.45,
       "win_rate_lift_pct": 0.77,
       "triggered_proposal": true,
       "status": "PROPOSED_TO_CEO",
-      "note": "Alt-Signals 3-Pillar passed holdout gate (Brier +0.0012, ROI +1.46%) — queued in CEO Gate."
+      "note": "Alt-Signals 3-Pillar passed holdout gate (Brier +0.0012, ROI +1.45%) — queued in CEO Gate."
     },
     {
       "league": "NHL",
@@ -502,22 +502,22 @@
           "ros": 34
         }
       },
-      "sample_games": 372,
-      "train_games": 241,
+      "sample_games": 373,
+      "train_games": 242,
       "holdout_games": 131,
       "holdout_proof": {
-        "baseline_brier": 0.21742,
-        "proposed_brier": 0.21624,
+        "baseline_brier": 0.21782,
+        "proposed_brier": 0.21664,
         "brier_improvement": 0.00118,
         "baseline_win_rate_pct": 66.41,
         "proposed_win_rate_pct": 67.18,
-        "baseline_roi_pct": 26.03,
-        "proposed_roi_pct": 27.49,
-        "roi_lift_pct": 1.46
+        "baseline_roi_pct": 25.97,
+        "proposed_roi_pct": 27.42,
+        "roi_lift_pct": 1.45
       },
-      "rationale": "Validated across 372 NCAAB games (131 out-of-sample holdout) in Alt-Signals 3-Pillar mode. Improves holdout Brier by +0.0012 and ROI by +1.46% while staying within the +/-10% governance guardrail.",
+      "rationale": "Validated across 373 NCAAB games (131 out-of-sample holdout) in Alt-Signals 3-Pillar mode. Improves holdout Brier by +0.0012 and ROI by +1.45% while staying within the +/-10% governance guardrail.",
       "status": "PENDING_CEO_APPROVAL",
-      "detail": "Validated across 372 NCAAB games (131 out-of-sample holdout) in Alt-Signals 3-Pillar mode. Improves holdout Brier by +0.0012 and ROI by +1.46% while staying within the +/-10% governance guardrail.",
+      "detail": "Validated across 373 NCAAB games (131 out-of-sample holdout) in Alt-Signals 3-Pillar mode. Improves holdout Brier by +0.0012 and ROI by +1.45% while staying within the +/-10% governance guardrail.",
       "owner": "Dr. Priya Nair (LEAD QUANT)",
       "ceo_decision": "PENDING"
     },
@@ -598,8 +598,8 @@
       "name": "Marcus Vance",
       "badge": "CHIEF OF STAFF",
       "status": "PASS",
-      "summary": "Orchestrated DAG run run-20261206-054842-gh41 across all 12 council roles.",
-      "work_done": "Executed deterministic 12-agent pipeline run `run-20261206-054842-gh41`, validated typed handoffs, and synced durable council state."
+      "summary": "Orchestrated DAG run run-20261206-124032-gh42 across all 12 council roles.",
+      "work_done": "Executed deterministic 12-agent pipeline run `run-20261206-124032-gh42`, validated typed handoffs, and synced durable council state."
     },
     {
       "id": "vp_analytics",
@@ -622,7 +622,7 @@
       "name": "Dr. Priya Nair",
       "badge": "LEAD QUANT",
       "status": "PASS",
-      "summary": "Live pre-game archive: 563-288-9 (66.16% win rate, Brier 0.2143, Flat ROI +22.62%, 1/4 Kelly ROI +32.11%, Avg CLV +0.27%).",
+      "summary": "Live pre-game archive: 564-288-9 (66.2% win rate, Brier 0.2143, Flat ROI +22.68%, 1/4 Kelly ROI +32.11%, Avg CLV +0.27%).",
       "work_done": "Recomputed 60-day Brier/ROI/CLV% and ran dual-mode (Core 2-Pillar & Alt 3-Pillar) walk-forward checks across 8 league(s)."
     },
     {
@@ -678,18 +678,18 @@
       "name": "Sam Reyes",
       "badge": "DATA WORKER",
       "status": "PASS",
-      "summary": "Locked 0 today / 47 tomorrow; graded 175.",
-      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 47 tomorrow; graded 175."
+      "summary": "Locked 0 today / 0 tomorrow; graded 1.",
+      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 0 tomorrow; graded 1."
     }
   ],
   "live_60d": {
-    "sample_size": 851,
-    "record": "563-288-9",
-    "win_rate_pct": 66.16,
+    "sample_size": 852,
+    "record": "564-288-9",
+    "win_rate_pct": 66.2,
     "brier_score": 0.2143,
     "avg_clv_pct": 0.27,
-    "flat_roi_pct": 22.62,
-    "flat_profit_units": 192.46,
+    "flat_roi_pct": 22.68,
+    "flat_profit_units": 193.28,
     "quarter_kelly_roi_pct": 32.11,
     "quarter_kelly_profit_units": 20.98
   },
@@ -824,7 +824,7 @@
   },
   "pending_ceo_approvals": 2,
   "highlights": [
-    "Live pre-game archive: 563-288-9 (66.16% win rate, Brier 0.2143, Flat ROI +22.62%, 1/4 Kelly ROI +32.11%, Avg CLV +0.27%).",
+    "Live pre-game archive: 564-288-9 (66.2% win rate, Brier 0.2143, Flat ROI +22.68%, 1/4 Kelly ROI +32.11%, Avg CLV +0.27%).",
     "500+ Game Historical Backtest (Core 2-Pillar): 555 matches tested (408-147-5, 73.51% win rate, Brier 0.1936, Flat ROI +40.34%, 1/4 Kelly ROI +56.85%) at 0 Odds API credits.",
     "Apex 80%+ Conviction Cohort (Backtest): 13-1 (92.86% win rate, +77.27% ROI).",
     "Prepared 1 holdout-verified walk-forward weight proposal(s) for CEO Gate review."
@@ -842,7 +842,7 @@
       "name": "Marcus Vance",
       "badge": "CHIEF OF STAFF",
       "status": "PASS",
-      "summary": "Orchestrated DAG run run-20261206-054842-gh41 across all 12 council roles."
+      "summary": "Orchestrated DAG run run-20261206-124032-gh42 across all 12 council roles."
     },
     {
       "id": "vp_analytics",
@@ -863,7 +863,7 @@
       "name": "Dr. Priya Nair",
       "badge": "LEAD QUANT",
       "status": "PASS",
-      "summary": "Live pre-game archive: 563-288-9 (66.16% win rate, Brier 0.2143, Flat ROI +22.62%, 1/4 Kelly ROI +32.11%, Avg CLV +0.27%)."
+      "summary": "Live pre-game archive: 564-288-9 (66.2% win rate, Brier 0.2143, Flat ROI +22.68%, 1/4 Kelly ROI +32.11%, Avg CLV +0.27%)."
     },
     {
       "id": "staff_engineer",
@@ -912,11 +912,249 @@
       "name": "Sam Reyes",
       "badge": "DATA WORKER",
       "status": "PASS",
-      "summary": "Locked 0 today / 47 tomorrow; graded 175."
+      "summary": "Locked 0 today / 0 tomorrow; graded 1."
     }
   ],
   "graded_today": [],
   "recent_graded": [
+    {
+      "event_id": "401926138",
+      "league": "NCAAB",
+      "date": "2026-12-05",
+      "tipoff_utc": "2026-12-06T04:30Z",
+      "venue": "Honda Center",
+      "matchup": "Gonzaga Bulldogs @ UCLA Bruins",
+      "away_team": {
+        "id": "2250",
+        "name": "Gonzaga Bulldogs",
+        "short": "Gonzaga",
+        "abbr": "GONZ",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2250.png",
+        "record": "6-2",
+        "home_away_split": "Away 0-0"
+      },
+      "home_team": {
+        "id": "26",
+        "name": "UCLA Bruins",
+        "short": "UCLA",
+        "abbr": "UCLA",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/26.png",
+        "record": "8-1",
+        "home_away_split": "Home 6-0"
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 81,
+        "home": 89,
+        "display": "81 - 89",
+        "winner_side": "home",
+        "winner_name": "UCLA Bruins"
+      },
+      "verdict_header": {
+        "picked_side": "home",
+        "picked_team_name": "UCLA Bruins",
+        "opponent_team_name": "Gonzaga Bulldogs",
+        "confidence_pct": 54,
+        "confidence_tier": "LEAN",
+        "fair_pick_prob_pct": 52.6,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": 1.4,
+        "ev_pct": -1.74,
+        "picked_ml": -122,
+        "picked_ml_display": "-122",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "UCLA -1.5",
+        "over_under": 152.5,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
+        "weights_at_pick": {
+          "gem": 10.0,
+          "h2h": 60.0,
+          "ros": 30.0
+        },
+        "locked_at": "2026-12-04T05:52:07Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
+          ],
+          "away_label": "Gonzaga",
+          "home_label": "UCLA",
+          "away_weighted": [
+            28.42,
+            19.65,
+            1.53
+          ],
+          "home_weighted": [
+            31.58,
+            23.64,
+            1.53
+          ],
+          "away_normalized": [
+            47.4,
+            65.5,
+            15.3
+          ],
+          "home_normalized": [
+            52.6,
+            78.8,
+            15.3
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "UCLA Bruins",
+          "model_confidence_pct": 54,
+          "no_vig_market_pct": 52.6,
+          "closing_market_pct": null,
+          "book_implied_pct": 55.0,
+          "edge_pct": 1.4,
+          "ev_pct": -1.74,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "even",
+        "h2h": "home",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "6-2",
+        "home_record": "8-1",
+        "away_split": "Away 0-0",
+        "home_split": "Home 6-0",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "DraftKings",
+        "vig_pct": 4.46
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "41",
+            "home": "54"
+          },
+          {
+            "label": "Three Point %",
+            "away": "28",
+            "home": "50"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "75",
+            "home": "58"
+          },
+          {
+            "label": "Rebounds",
+            "away": "37",
+            "home": "38"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "8",
+            "home": "6"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "29",
+            "home": "32"
+          },
+          {
+            "label": "Assists",
+            "away": "14",
+            "home": "21"
+          },
+          {
+            "label": "Turnovers",
+            "away": "11",
+            "home": "11"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "11",
+            "home": "11"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Davis Fogle",
+              "position": "G",
+              "category": "Points",
+              "line": "16"
+            },
+            {
+              "name": "Xaivian Lee",
+              "position": "G",
+              "category": "Assists",
+              "line": "8"
+            },
+            {
+              "name": "Massamba Diop",
+              "position": "C",
+              "category": "Rebounds",
+              "line": "9"
+            }
+          ],
+          "home": [
+            {
+              "name": "Trent Perry",
+              "position": "G",
+              "category": "Points",
+              "line": "22"
+            },
+            {
+              "name": "Nikola Kusturica",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "9"
+            }
+          ]
+        },
+        "notes": "No. 14 UCLA beats Gonzaga 89-81 in overtime behind Perry and Booker"
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected UCLA Bruins over Gonzaga Bulldogs at 54% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
+        "market_context": "No-Vig market consensus priced UCLA Bruins at 52.6%. locked ML -122. model edge +1.4%. estimated EV -1.7%.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: UCLA Bruins won (81 - 89). Decisive boxscore swings: UCLA won Three Point % (50 vs 28); UCLA won Assists (21 vs 14); UCLA won Field Goal % (54 vs 41).",
+        "decisive_boxscore_drivers": [
+          "UCLA won Three Point % (50 vs 28)",
+          "UCLA won Assists (21 vs 14)",
+          "UCLA won Field Goal % (54 vs 41)"
+        ],
+        "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
+      },
+      "verified_sources": [
+        {
+          "label": "Gamecast",
+          "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401926138"
+        },
+        {
+          "label": "Boxscore",
+          "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401926138"
+        }
+      ]
+    },
     {
       "event_id": "401913062",
       "league": "NCAAW",
@@ -3062,250 +3300,6 @@
         {
           "label": "Boxscore",
           "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401913423"
-        }
-      ]
-    },
-    {
-      "event_id": "401911474",
-      "league": "NCAAB",
-      "date": "2026-12-05",
-      "tipoff_utc": "2026-12-06T02:00Z",
-      "venue": "Provident Credit Union Event Center",
-      "matchup": "Seattle U Redhawks @ San José State Spartans",
-      "away_team": {
-        "id": "2547",
-        "name": "Seattle U Redhawks",
-        "short": "Seattle U",
-        "abbr": "SEA",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2547.png",
-        "record": "6-3",
-        "home_away_split": "Away 1-1"
-      },
-      "home_team": {
-        "id": "23",
-        "name": "San José State Spartans",
-        "short": "San José St",
-        "abbr": "SJSU",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/23.png",
-        "record": "5-3",
-        "home_away_split": "Home 3-1"
-      },
-      "status": "GRADED",
-      "result": "LOSS",
-      "final_score": {
-        "away": 73,
-        "home": 62,
-        "display": "73 - 62",
-        "winner_side": "away",
-        "winner_name": "Seattle U Redhawks"
-      },
-      "verdict_header": {
-        "picked_side": "home",
-        "picked_team_name": "San José State Spartans",
-        "opponent_team_name": "Seattle U Redhawks",
-        "confidence_pct": 52,
-        "confidence_tier": "LEAN",
-        "fair_pick_prob_pct": null,
-        "closing_fair_pick_pct": null,
-        "clv_pct": null,
-        "edge_pct": null,
-        "ev_pct": 0.0,
-        "picked_ml": null,
-        "picked_ml_display": "N/A",
-        "closing_ml": null,
-        "closing_ml_display": "N/A",
-        "spread": "PK",
-        "over_under": null,
-        "quarter_kelly_units": 0.0,
-        "is_underdog_pick": false,
-        "dog_gate_triggered": false,
-        "engine_version": "aligniq-v2.1",
-        "model_mode": "alt_signals_3pillar",
-        "weights_at_pick": {
-          "gem": 10.0,
-          "h2h": 60.0,
-          "ros": 30.0
-        },
-        "locked_at": "2026-12-04T05:52:07Z"
-      },
-      "charts": {
-        "pillar_attribution": {
-          "labels": [
-            "Market Odds (60%)",
-            "Form & Rest (30%)",
-            "Pattern Signals (10%)"
-          ],
-          "away_label": "Seattle U",
-          "home_label": "San José St",
-          "away_weighted": [
-            28.84,
-            17.19,
-            1.53
-          ],
-          "home_weighted": [
-            31.16,
-            19.14,
-            1.53
-          ],
-          "away_normalized": [
-            48.1,
-            57.3,
-            15.3
-          ],
-          "home_normalized": [
-            51.9,
-            63.8,
-            15.3
-          ]
-        },
-        "probability_comparison": {
-          "picked_team": "San José State Spartans",
-          "model_confidence_pct": 52,
-          "no_vig_market_pct": null,
-          "closing_market_pct": null,
-          "book_implied_pct": null,
-          "edge_pct": null,
-          "ev_pct": 0.0,
-          "clv_pct": null
-        }
-      },
-      "pillar_leans": {
-        "gem": "even",
-        "h2h": "home",
-        "ros": "home"
-      },
-      "context_flags": {
-        "away_record": "6-3",
-        "home_record": "5-3",
-        "away_split": "Away 1-1",
-        "home_split": "Home 3-1",
-        "away_b2b": false,
-        "home_b2b": false,
-        "away_l5_pct": null,
-        "home_l5_pct": null,
-        "away_injury_out": 0,
-        "home_injury_out": 0,
-        "odds_source": "Form-Derived Baseline",
-        "vig_pct": 0.0
-      },
-      "boxscore": {
-        "available": true,
-        "team_stats": [
-          {
-            "label": "Field Goal %",
-            "away": "39",
-            "home": "40"
-          },
-          {
-            "label": "Three Point %",
-            "away": "32",
-            "home": "15"
-          },
-          {
-            "label": "Free Throw %",
-            "away": "70",
-            "home": "68"
-          },
-          {
-            "label": "Rebounds",
-            "away": "45",
-            "home": "38"
-          },
-          {
-            "label": "Offensive Rebounds",
-            "away": "19",
-            "home": "14"
-          },
-          {
-            "label": "Defensive Rebounds",
-            "away": "26",
-            "home": "24"
-          },
-          {
-            "label": "Assists",
-            "away": "14",
-            "home": "15"
-          },
-          {
-            "label": "Turnovers",
-            "away": "15",
-            "home": "17"
-          },
-          {
-            "label": "Team Turnovers",
-            "away": "0",
-            "home": "0"
-          },
-          {
-            "label": "Total Turnovers",
-            "away": "15",
-            "home": "17"
-          }
-        ],
-        "top_performers": {
-          "away": [
-            {
-              "name": "Mason Williams",
-              "position": "G",
-              "category": "Points",
-              "line": "25"
-            },
-            {
-              "name": "Jaden Bailes",
-              "position": "G",
-              "category": "Assists",
-              "line": "4"
-            },
-            {
-              "name": "Will Heimbrodt",
-              "position": "F",
-              "category": "Rebounds",
-              "line": "12"
-            }
-          ],
-          "home": [
-            {
-              "name": "Joey Chammaa",
-              "position": "G",
-              "category": "Points",
-              "line": "21"
-            },
-            {
-              "name": "Mekhi Mason",
-              "position": "G",
-              "category": "Assists",
-              "line": "4"
-            },
-            {
-              "name": "Robert Vaihola",
-              "position": "F",
-              "category": "Rebounds",
-              "line": "10"
-            }
-          ]
-        },
-        "notes": ""
-      },
-      "executive_critique": {
-        "pregame_thesis": "Pre-game model projected San José State Spartans over Seattle U Redhawks at 52% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
-        "market_context": "Standard pre-game market baseline.",
-        "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Projection missed: Seattle U Redhawks prevailed (73 - 62) against the 52% model call on San José State Spartans. Decisive boxscore swings: Seattle U won Three Point % (32 vs 15); Seattle U won Offensive Rebounds (19 vs 14); Seattle U won Rebounds (45 vs 38).",
-        "decisive_boxscore_drivers": [
-          "Seattle U won Three Point % (32 vs 15)",
-          "Seattle U won Offensive Rebounds (19 vs 14)",
-          "Seattle U won Rebounds (45 vs 38)"
-        ],
-        "quant_calibration_impact": "High-variance upset against unanimous 52% projection; adds calibration penalty to NCAAB Brier score."
-      },
-      "verified_sources": [
-        {
-          "label": "Gamecast",
-          "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911474"
-        },
-        {
-          "label": "Boxscore",
-          "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401911474"
         }
       ]
     }

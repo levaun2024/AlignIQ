@@ -19,29 +19,29 @@
   "qa_status": "PASS",
   "day_recap": {
     "date": "2026-12-05",
-    "record": "141-82-3",
-    "wins": 141,
+    "record": "142-82-3",
+    "wins": 142,
     "losses": 82,
     "pushes": 3,
-    "pending_locked": 1,
-    "win_rate_pct": 63.2,
-    "flat_roi_pct": 18.96,
+    "pending_locked": 0,
+    "win_rate_pct": 63.4,
+    "flat_roi_pct": 19.24,
     "quarter_kelly_roi_pct": 43.95,
     "avg_clv_pct": -7.4,
     "factor_attribution": {
       "h2h": {
         "label": "Market Odds & Consensus",
-        "wins": 138,
+        "wins": 139,
         "losses": 76,
-        "games": 214,
-        "accuracy_pct": 64.5
+        "games": 215,
+        "accuracy_pct": 64.7
       },
       "ros": {
         "label": "Form, Rest & Injuries",
-        "wins": 132,
+        "wins": 133,
         "losses": 78,
-        "games": 210,
-        "accuracy_pct": 62.9
+        "games": 211,
+        "accuracy_pct": 63.0
       },
       "gem": {
         "label": "Pattern Signals (Alt Lab)",
@@ -57,7 +57,7 @@
         "losses": 10
       },
       "split_pillars": {
-        "wins": 131,
+        "wins": 132,
         "losses": 72
       }
     },
@@ -67,6 +67,27 @@
       "missed_upsets": 7
     },
     "games_and_fights": [
+      {
+        "event_id": "401926138",
+        "league": "NCAAB",
+        "matchup": "Gonzaga Bulldogs @ UCLA Bruins",
+        "picked_team_name": "UCLA Bruins",
+        "confidence_pct": 54,
+        "confidence_tier": "LEAN",
+        "clv_pct": null,
+        "result": "WIN",
+        "final_score": "81 - 89",
+        "determining_factors": [
+          "Market Odds",
+          "Form & Rest"
+        ],
+        "boxscore_drivers": [
+          "UCLA won Three Point % (50 vs 28)",
+          "UCLA won Assists (21 vs 14)",
+          "UCLA won Field Goal % (54 vs 41)"
+        ],
+        "outcome_note": "Thesis validated: UCLA Bruins won (81 - 89). Decisive boxscore swings: UCLA won Three Point % (50 vs 28); UCLA won Assists (21 vs 14); UCLA won Field Goal % (54 vs 41)."
+      },
       {
         "event_id": "401913062",
         "league": "NCAAW",
@@ -1290,27 +1311,6 @@
           "Tennessee Tech won Total Turnovers (6 vs 14)"
         ],
         "outcome_note": "Thesis validated: Tennessee Tech Golden Eagles won (101 - 108). Decisive boxscore swings: Tennessee Tech won Offensive Rebounds (25 vs 6); Tennessee Tech won Turnovers (6 vs 14); Tennessee Tech won Total Turnovers (6 vs 14)."
-      },
-      {
-        "event_id": "401911042",
-        "league": "NCAAB",
-        "matchup": "Miami (OH) RedHawks @ Buffalo Bulls",
-        "picked_team_name": "Miami (OH) RedHawks",
-        "confidence_pct": 67,
-        "confidence_tier": "MODERATE",
-        "clv_pct": null,
-        "result": "LOSS",
-        "final_score": "72 - 75",
-        "determining_factors": [
-          "Market Odds",
-          "Form & Rest"
-        ],
-        "boxscore_drivers": [
-          "Buffalo won Turnovers (10 vs 13)",
-          "Buffalo won Total Turnovers (10 vs 13)",
-          "Buffalo won Field Goal % (47 vs 39)"
-        ],
-        "outcome_note": "Projection missed: Buffalo Bulls prevailed (72 - 75) against the 67% model call on Miami (OH) RedHawks. Decisive boxscore swings: Buffalo won Turnovers (10 vs 13); Buffalo won Total Turnovers (10 vs 13); Buffalo won Field Goal % (47 vs 39)."
       }
     ]
   },
@@ -2078,6 +2078,244 @@
     }
   ],
   "graded_today": [
+    {
+      "event_id": "401926138",
+      "league": "NCAAB",
+      "date": "2026-12-05",
+      "tipoff_utc": "2026-12-06T04:30Z",
+      "venue": "Honda Center",
+      "matchup": "Gonzaga Bulldogs @ UCLA Bruins",
+      "away_team": {
+        "id": "2250",
+        "name": "Gonzaga Bulldogs",
+        "short": "Gonzaga",
+        "abbr": "GONZ",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2250.png",
+        "record": "6-2",
+        "home_away_split": "Away 0-0"
+      },
+      "home_team": {
+        "id": "26",
+        "name": "UCLA Bruins",
+        "short": "UCLA",
+        "abbr": "UCLA",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/26.png",
+        "record": "8-1",
+        "home_away_split": "Home 6-0"
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 81,
+        "home": 89,
+        "display": "81 - 89",
+        "winner_side": "home",
+        "winner_name": "UCLA Bruins"
+      },
+      "verdict_header": {
+        "picked_side": "home",
+        "picked_team_name": "UCLA Bruins",
+        "opponent_team_name": "Gonzaga Bulldogs",
+        "confidence_pct": 54,
+        "confidence_tier": "LEAN",
+        "fair_pick_prob_pct": 52.6,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": 1.4,
+        "ev_pct": -1.74,
+        "picked_ml": -122,
+        "picked_ml_display": "-122",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "UCLA -1.5",
+        "over_under": 152.5,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.1",
+        "model_mode": "alt_signals_3pillar",
+        "weights_at_pick": {
+          "gem": 10.0,
+          "h2h": 60.0,
+          "ros": 30.0
+        },
+        "locked_at": "2026-12-04T05:52:07Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Market Odds (60%)",
+            "Form & Rest (30%)",
+            "Pattern Signals (10%)"
+          ],
+          "away_label": "Gonzaga",
+          "home_label": "UCLA",
+          "away_weighted": [
+            28.42,
+            19.65,
+            1.53
+          ],
+          "home_weighted": [
+            31.58,
+            23.64,
+            1.53
+          ],
+          "away_normalized": [
+            47.4,
+            65.5,
+            15.3
+          ],
+          "home_normalized": [
+            52.6,
+            78.8,
+            15.3
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "UCLA Bruins",
+          "model_confidence_pct": 54,
+          "no_vig_market_pct": 52.6,
+          "closing_market_pct": null,
+          "book_implied_pct": 55.0,
+          "edge_pct": 1.4,
+          "ev_pct": -1.74,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "even",
+        "h2h": "home",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "6-2",
+        "home_record": "8-1",
+        "away_split": "Away 0-0",
+        "home_split": "Home 6-0",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "DraftKings",
+        "vig_pct": 4.46
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "41",
+            "home": "54"
+          },
+          {
+            "label": "Three Point %",
+            "away": "28",
+            "home": "50"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "75",
+            "home": "58"
+          },
+          {
+            "label": "Rebounds",
+            "away": "37",
+            "home": "38"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "8",
+            "home": "6"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "29",
+            "home": "32"
+          },
+          {
+            "label": "Assists",
+            "away": "14",
+            "home": "21"
+          },
+          {
+            "label": "Turnovers",
+            "away": "11",
+            "home": "11"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "11",
+            "home": "11"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Davis Fogle",
+              "position": "G",
+              "category": "Points",
+              "line": "16"
+            },
+            {
+              "name": "Xaivian Lee",
+              "position": "G",
+              "category": "Assists",
+              "line": "8"
+            },
+            {
+              "name": "Massamba Diop",
+              "position": "C",
+              "category": "Rebounds",
+              "line": "9"
+            }
+          ],
+          "home": [
+            {
+              "name": "Trent Perry",
+              "position": "G",
+              "category": "Points",
+              "line": "22"
+            },
+            {
+              "name": "Nikola Kusturica",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "9"
+            }
+          ]
+        },
+        "notes": "No. 14 UCLA beats Gonzaga 89-81 in overtime behind Perry and Booker"
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected UCLA Bruins over Gonzaga Bulldogs at 54% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
+        "market_context": "No-Vig market consensus priced UCLA Bruins at 52.6%. locked ML -122. model edge +1.4%. estimated EV -1.7%.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: UCLA Bruins won (81 - 89). Decisive boxscore swings: UCLA won Three Point % (50 vs 28); UCLA won Assists (21 vs 14); UCLA won Field Goal % (54 vs 41).",
+        "decisive_boxscore_drivers": [
+          "UCLA won Three Point % (50 vs 28)",
+          "UCLA won Assists (21 vs 14)",
+          "UCLA won Field Goal % (54 vs 41)"
+        ],
+        "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
+      },
+      "verified_sources": [
+        {
+          "label": "Gamecast",
+          "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401926138"
+        },
+        {
+          "label": "Boxscore",
+          "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401926138"
+        }
+      ]
+    },
     {
       "event_id": "401913062",
       "league": "NCAAW",
@@ -11234,250 +11472,6 @@
           "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401912234"
         }
       ]
-    },
-    {
-      "event_id": "401911383",
-      "league": "NCAAB",
-      "date": "2026-12-05",
-      "tipoff_utc": "2026-12-06T00:00Z",
-      "venue": "Smith-Hammond-Middleton Memorial Center",
-      "matchup": "Charleston Southern Buccaneers @ South Carolina State Bulldogs",
-      "away_team": {
-        "id": "2127",
-        "name": "Charleston Southern Buccaneers",
-        "short": "Charleston So",
-        "abbr": "CHSO",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2127.png",
-        "record": "5-5",
-        "home_away_split": "Away 1-4"
-      },
-      "home_team": {
-        "id": "2569",
-        "name": "South Carolina State Bulldogs",
-        "short": "SC State",
-        "abbr": "SCST",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2569.png",
-        "record": "3-6",
-        "home_away_split": "Home 1-2"
-      },
-      "status": "GRADED",
-      "result": "LOSS",
-      "final_score": {
-        "away": 54,
-        "home": 59,
-        "display": "54 - 59",
-        "winner_side": "home",
-        "winner_name": "South Carolina State Bulldogs"
-      },
-      "verdict_header": {
-        "picked_side": "away",
-        "picked_team_name": "Charleston Southern Buccaneers",
-        "opponent_team_name": "South Carolina State Bulldogs",
-        "confidence_pct": 52,
-        "confidence_tier": "LEAN",
-        "fair_pick_prob_pct": null,
-        "closing_fair_pick_pct": null,
-        "clv_pct": null,
-        "edge_pct": null,
-        "ev_pct": 0.0,
-        "picked_ml": null,
-        "picked_ml_display": "N/A",
-        "closing_ml": null,
-        "closing_ml_display": "N/A",
-        "spread": "PK",
-        "over_under": null,
-        "quarter_kelly_units": 0.0,
-        "is_underdog_pick": false,
-        "dog_gate_triggered": false,
-        "engine_version": "aligniq-v2.1",
-        "model_mode": "alt_signals_3pillar",
-        "weights_at_pick": {
-          "gem": 10.0,
-          "h2h": 60.0,
-          "ros": 30.0
-        },
-        "locked_at": "2026-12-04T05:52:07Z"
-      },
-      "charts": {
-        "pillar_attribution": {
-          "labels": [
-            "Market Odds (60%)",
-            "Form & Rest (30%)",
-            "Pattern Signals (10%)"
-          ],
-          "away_label": "Charleston So",
-          "home_label": "SC State",
-          "away_weighted": [
-            32.12,
-            13.47,
-            1.53
-          ],
-          "home_weighted": [
-            27.88,
-            13.29,
-            1.53
-          ],
-          "away_normalized": [
-            53.5,
-            44.9,
-            15.3
-          ],
-          "home_normalized": [
-            46.5,
-            44.3,
-            15.3
-          ]
-        },
-        "probability_comparison": {
-          "picked_team": "Charleston Southern Buccaneers",
-          "model_confidence_pct": 52,
-          "no_vig_market_pct": null,
-          "closing_market_pct": null,
-          "book_implied_pct": null,
-          "edge_pct": null,
-          "ev_pct": 0.0,
-          "clv_pct": null
-        }
-      },
-      "pillar_leans": {
-        "gem": "even",
-        "h2h": "away",
-        "ros": "even"
-      },
-      "context_flags": {
-        "away_record": "5-5",
-        "home_record": "3-6",
-        "away_split": "Away 1-4",
-        "home_split": "Home 1-2",
-        "away_b2b": false,
-        "home_b2b": false,
-        "away_l5_pct": null,
-        "home_l5_pct": null,
-        "away_injury_out": 0,
-        "home_injury_out": 0,
-        "odds_source": "Form-Derived Baseline",
-        "vig_pct": 0.0
-      },
-      "boxscore": {
-        "available": true,
-        "team_stats": [
-          {
-            "label": "Field Goal %",
-            "away": "29",
-            "home": "32"
-          },
-          {
-            "label": "Three Point %",
-            "away": "26",
-            "home": "19"
-          },
-          {
-            "label": "Free Throw %",
-            "away": "62",
-            "home": "56"
-          },
-          {
-            "label": "Rebounds",
-            "away": "43",
-            "home": "41"
-          },
-          {
-            "label": "Offensive Rebounds",
-            "away": "15",
-            "home": "16"
-          },
-          {
-            "label": "Defensive Rebounds",
-            "away": "28",
-            "home": "25"
-          },
-          {
-            "label": "Assists",
-            "away": "9",
-            "home": "10"
-          },
-          {
-            "label": "Turnovers",
-            "away": "19",
-            "home": "8"
-          },
-          {
-            "label": "Team Turnovers",
-            "away": "3",
-            "home": "0"
-          },
-          {
-            "label": "Total Turnovers",
-            "away": "19",
-            "home": "8"
-          }
-        ],
-        "top_performers": {
-          "away": [
-            {
-              "name": "Anthony Ruffolo",
-              "position": "G",
-              "category": "Points",
-              "line": "21"
-            },
-            {
-              "name": "DJ Hubbard",
-              "position": "G",
-              "category": "Assists",
-              "line": "4"
-            },
-            {
-              "name": "Mathok Majok",
-              "position": "F",
-              "category": "Rebounds",
-              "line": "15"
-            }
-          ],
-          "home": [
-            {
-              "name": "Noah Treadwell",
-              "position": "G",
-              "category": "Points",
-              "line": "12"
-            },
-            {
-              "name": "Derwin Hodge Jr.",
-              "position": "F",
-              "category": "Assists",
-              "line": "3"
-            },
-            {
-              "name": "Andre NGomabie",
-              "position": "F",
-              "category": "Rebounds",
-              "line": "9"
-            }
-          ]
-        },
-        "notes": "Treadwell scores 12 in South Carolina State's 59-54 win against Charleston Southern"
-      },
-      "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Charleston Southern Buccaneers over South Carolina State Bulldogs at 52% confidence (LEAN tier); backed by Market Odds (60% wt).",
-        "market_context": "Standard pre-game market baseline.",
-        "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Projection missed: South Carolina State Bulldogs prevailed (54 - 59) against the 52% model call on Charleston Southern Buccaneers. Decisive boxscore swings: SC State won Team Turnovers (0 vs 3); SC State won Turnovers (8 vs 19); SC State won Total Turnovers (8 vs 19).",
-        "decisive_boxscore_drivers": [
-          "SC State won Team Turnovers (0 vs 3)",
-          "SC State won Turnovers (8 vs 19)",
-          "SC State won Total Turnovers (8 vs 19)"
-        ],
-        "quant_calibration_impact": "High-variance upset against unanimous 52% projection; adds calibration penalty to NCAAB Brier score."
-      },
-      "verified_sources": [
-        {
-          "label": "Gamecast",
-          "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911383"
-        },
-        {
-          "label": "Boxscore",
-          "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401911383"
-        }
-      ]
     }
   ],
   "recent_graded": [
@@ -13820,5 +13814,5 @@
       ]
     }
   ],
-  "finalized_at": "2026-12-06T05:48:53Z"
+  "finalized_at": "2026-12-06T12:40:53Z"
 }
