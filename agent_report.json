@@ -2,8 +2,8 @@
   "schema_version": "2.4.0",
   "council_version": "2.2.0",
   "engine_version": "aligniq-v2.2",
-  "run_id": "run-20261207-055914-gh44",
-  "updated_at": "2026-12-07T05:59:28Z",
+  "run_id": "run-20261207-124823-gh45",
+  "updated_at": "2026-12-07T12:48:42Z",
   "report_date": "2026-12-07",
   "signed_off_by": {
     "id": "vp_analytics",
@@ -194,10 +194,11 @@
     "alt_signals_enabled_default": false
   },
   "platform_health": {
-    "score": 95,
-    "grade": "A+",
-    "status": "OPTIMAL",
+    "score": 87,
+    "grade": "B",
+    "status": "HEALTHY",
     "deductions": [
+      "-8: SRE hygiene warning(s) active",
       "-5: Pending engineering cleanup ticket(s)"
     ]
   },
@@ -16103,11 +16104,94 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "38",
+            "home": "44"
+          },
+          {
+            "label": "Three Point %",
+            "away": "22",
+            "home": "33"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "86",
+            "home": "52"
+          },
+          {
+            "label": "Rebounds",
+            "away": "26",
+            "home": "38"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "4",
+            "home": "8"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "22",
+            "home": "30"
+          },
+          {
+            "label": "Assists",
+            "away": "8",
+            "home": "17"
+          },
+          {
+            "label": "Turnovers",
+            "away": "12",
+            "home": "20"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "12",
+            "home": "20"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Laylah Reese",
+              "position": "G",
+              "category": "Points",
+              "line": "21"
+            },
+            {
+              "name": "Cheyanne Kemp",
+              "position": "G",
+              "category": "Assists",
+              "line": "3"
+            }
+          ],
+          "home": [
+            {
+              "name": "Lainie Douglas",
+              "position": "F",
+              "category": "Points",
+              "line": "19"
+            },
+            {
+              "name": "JaNyla Bush",
+              "position": "G",
+              "category": "Assists",
+              "line": "6"
+            },
+            {
+              "name": "Kaemyn Bekemeier",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "10"
+            }
+          ]
         },
         "notes": ""
       },
@@ -16115,8 +16199,12 @@
         "pregame_thesis": "Pre-game model projected Missouri State Lady Bears over Central Arkansas Sugar Bears at 58% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Missouri State Lady Bears won (54 - 58).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Missouri State Lady Bears won (54 - 58). Decisive boxscore swings: Missouri St won Team Turnovers (0 vs 1); Missouri St won Assists (17 vs 8); Missouri St won Offensive Rebounds (8 vs 4).",
+        "decisive_boxscore_drivers": [
+          "Missouri St won Team Turnovers (0 vs 1)",
+          "Missouri St won Assists (17 vs 8)",
+          "Missouri St won Offensive Rebounds (8 vs 4)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -16254,11 +16342,94 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "22",
+            "home": "55"
+          },
+          {
+            "label": "Three Point %",
+            "away": "6",
+            "home": "41"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "83",
+            "home": "70"
+          },
+          {
+            "label": "Rebounds",
+            "away": "35",
+            "home": "60"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "16",
+            "home": "19"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "19",
+            "home": "41"
+          },
+          {
+            "label": "Assists",
+            "away": "5",
+            "home": "28"
+          },
+          {
+            "label": "Turnovers",
+            "away": "18",
+            "home": "19"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "1"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "18",
+            "home": "19"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Sherry Zheng",
+              "position": "PG",
+              "category": "Points",
+              "line": "13"
+            },
+            {
+              "name": "Somah Kamara",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "6"
+            }
+          ],
+          "home": [
+            {
+              "name": "Amirah Anderson",
+              "position": "G",
+              "category": "Points",
+              "line": "22"
+            },
+            {
+              "name": "Ace Austin",
+              "position": "G",
+              "category": "Assists",
+              "line": "7"
+            },
+            {
+              "name": "Aaliyah Roberson",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "9"
+            }
+          ]
         },
         "notes": ""
       },
@@ -16266,8 +16437,12 @@
         "pregame_thesis": "Pre-game model projected Alabama Crimson Tide over Tennessee State Lady Tigers at 72% confidence (HIGH tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt), Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Alabama Crimson Tide won (43 - 109).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Alabama Crimson Tide won (43 - 109). Decisive boxscore swings: Alabama won Three Point % (41 vs 6); Alabama won Assists (28 vs 5); Alabama won Field Goal % (55 vs 22).",
+        "decisive_boxscore_drivers": [
+          "Alabama won Three Point % (41 vs 6)",
+          "Alabama won Assists (28 vs 5)",
+          "Alabama won Field Goal % (55 vs 22)"
+        ],
         "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
       },
       "verified_sources": [
@@ -16405,11 +16580,100 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "39",
+            "home": "57"
+          },
+          {
+            "label": "Three Point %",
+            "away": "13",
+            "home": "47"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "61",
+            "home": "77"
+          },
+          {
+            "label": "Rebounds",
+            "away": "24",
+            "home": "34"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "5",
+            "home": "6"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "19",
+            "home": "28"
+          },
+          {
+            "label": "Assists",
+            "away": "4",
+            "home": "14"
+          },
+          {
+            "label": "Turnovers",
+            "away": "22",
+            "home": "14"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "22",
+            "home": "14"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Brooklyn Vaughn",
+              "position": "F",
+              "category": "Points",
+              "line": "16"
+            },
+            {
+              "name": "MD Ntambue",
+              "position": "G",
+              "category": "Assists",
+              "line": "2"
+            },
+            {
+              "name": "Gemma Wichmann",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "8"
+            }
+          ],
+          "home": [
+            {
+              "name": "Mya Babbitt",
+              "position": "G",
+              "category": "Points",
+              "line": "16"
+            },
+            {
+              "name": "Sienna Harvey",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            },
+            {
+              "name": "Alex-Anne Bessette",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "7"
+            }
+          ]
         },
         "notes": ""
       },
@@ -16417,8 +16681,12 @@
         "pregame_thesis": "Pre-game model projected Iowa State Cyclones over Loyola Chicago Ramblers at 74% confidence (HIGH tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Iowa State Cyclones won (50 - 85).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Iowa State Cyclones won (50 - 85). Decisive boxscore swings: Iowa State won Team Turnovers (0 vs 1); Iowa State won Three Point % (47 vs 13); Iowa State won Assists (14 vs 4).",
+        "decisive_boxscore_drivers": [
+          "Iowa State won Team Turnovers (0 vs 1)",
+          "Iowa State won Three Point % (47 vs 13)",
+          "Iowa State won Assists (14 vs 4)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -16556,11 +16824,88 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "34",
+            "home": "39"
+          },
+          {
+            "label": "Three Point %",
+            "away": "24",
+            "home": "41"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "100",
+            "home": "70"
+          },
+          {
+            "label": "Rebounds",
+            "away": "36",
+            "home": "41"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "12",
+            "home": "16"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "24",
+            "home": "25"
+          },
+          {
+            "label": "Assists",
+            "away": "11",
+            "home": "12"
+          },
+          {
+            "label": "Turnovers",
+            "away": "15",
+            "home": "8"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "15",
+            "home": "8"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Belle Ratliff",
+              "position": "F",
+              "category": "Points",
+              "line": "10"
+            },
+            {
+              "name": "Alexa Washington",
+              "position": "G",
+              "category": "Assists",
+              "line": "5"
+            }
+          ],
+          "home": [
+            {
+              "name": "Vivian Iwuchukwu",
+              "position": "F",
+              "category": "Points",
+              "line": "20"
+            },
+            {
+              "name": "Skye Owen",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            }
+          ]
         },
         "notes": ""
       },
@@ -16568,8 +16913,12 @@
         "pregame_thesis": "Pre-game model projected North Florida Ospreys over Florida Gators at 50% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt); while absorbing dissent from Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Projection missed: Florida Gators prevailed (51 - 73) against the 50% model call on North Florida Ospreys.",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Projection missed: Florida Gators prevailed (51 - 73) against the 50% model call on North Florida Ospreys. Decisive boxscore swings: Florida won Team Turnovers (0 vs 1); Florida won Turnovers (8 vs 15); Florida won Total Turnovers (8 vs 15).",
+        "decisive_boxscore_drivers": [
+          "Florida won Team Turnovers (0 vs 1)",
+          "Florida won Turnovers (8 vs 15)",
+          "Florida won Total Turnovers (8 vs 15)"
+        ],
         "quant_calibration_impact": "Dissenting pillar(s) (Pattern Signals (10% wt)) flagged the upset risk; Dr. Priya Nair logged this game into the 60-day factor attribution ledger."
       },
       "verified_sources": [
@@ -16710,7 +17059,26 @@
         "available": false,
         "team_stats": [],
         "top_performers": {
-          "away": [],
+          "away": [
+            {
+              "name": "Gabby Casey",
+              "position": "G",
+              "category": "Points",
+              "line": "16"
+            },
+            {
+              "name": "Deja Evans",
+              "position": "F",
+              "category": "Assists",
+              "line": "4"
+            },
+            {
+              "name": "Jill Jekot",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "7"
+            }
+          ],
           "home": []
         },
         "notes": ""
@@ -16858,20 +17226,101 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "45",
+            "home": "54"
+          },
+          {
+            "label": "Three Point %",
+            "away": "36",
+            "home": "52"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "86",
+            "home": "74"
+          },
+          {
+            "label": "Rebounds",
+            "away": "20",
+            "home": "31"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "6",
+            "home": "9"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "14",
+            "home": "22"
+          },
+          {
+            "label": "Assists",
+            "away": "14",
+            "home": "17"
+          },
+          {
+            "label": "Turnovers",
+            "away": "13",
+            "home": "15"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "2"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "13",
+            "home": "15"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Quan Lax",
+              "position": "G",
+              "category": "Points",
+              "line": "17"
+            },
+            {
+              "name": "Jacobe Whitted",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "4"
+            }
+          ],
+          "home": [
+            {
+              "name": "Keyshuan Tillery",
+              "position": "G",
+              "category": "Points",
+              "line": "19"
+            },
+            {
+              "name": "Dorian Finister",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "8"
+            }
+          ]
         },
-        "notes": ""
+        "notes": "Tillery and Conyers each score 19 to help Charlotte knock off North Alabama 89-78"
       },
       "executive_critique": {
         "pregame_thesis": "Pre-game model projected Charlotte 49ers over North Alabama Lions at 59% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Charlotte 49ers won (78 - 89).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Charlotte 49ers won (78 - 89). Decisive boxscore swings: Charlotte won Defensive Rebounds (22 vs 14); Charlotte won Rebounds (31 vs 20); Charlotte won Offensive Rebounds (9 vs 6).",
+        "decisive_boxscore_drivers": [
+          "Charlotte won Defensive Rebounds (22 vs 14)",
+          "Charlotte won Rebounds (31 vs 20)",
+          "Charlotte won Offensive Rebounds (9 vs 6)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -17009,20 +17458,101 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "49",
+            "home": "47"
+          },
+          {
+            "label": "Three Point %",
+            "away": "55",
+            "home": "28"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "50",
+            "home": "74"
+          },
+          {
+            "label": "Rebounds",
+            "away": "42",
+            "home": "34"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "17",
+            "home": "9"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "25",
+            "home": "25"
+          },
+          {
+            "label": "Assists",
+            "away": "14",
+            "home": "12"
+          },
+          {
+            "label": "Turnovers",
+            "away": "5",
+            "home": "12"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "2",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "5",
+            "home": "12"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Sam Brown",
+              "position": "G",
+              "category": "Points",
+              "line": "23"
+            },
+            {
+              "name": "Ian Platteeuw",
+              "position": "C",
+              "category": "Assists",
+              "line": "7"
+            }
+          ],
+          "home": [
+            {
+              "name": "Ben Bradford",
+              "position": "G",
+              "category": "Points",
+              "line": "17"
+            },
+            {
+              "name": "Tavari Johnson",
+              "position": "G",
+              "category": "Assists",
+              "line": "5"
+            }
+          ]
         },
-        "notes": ""
+        "notes": "Davidson wins 98-79 over Charleston (SC)"
       },
       "executive_critique": {
         "pregame_thesis": "Pre-game model projected Davidson Wildcats over Charleston Cougars at 51% confidence (LEAN tier); backed by Market Odds (60% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Davidson Wildcats won (98 - 79).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Davidson Wildcats won (98 - 79). Decisive boxscore swings: Davidson won Turnovers (5 vs 12); Davidson won Total Turnovers (5 vs 12); Davidson won Three Point % (55 vs 28).",
+        "decisive_boxscore_drivers": [
+          "Davidson won Turnovers (5 vs 12)",
+          "Davidson won Total Turnovers (5 vs 12)",
+          "Davidson won Three Point % (55 vs 28)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -17160,20 +17690,113 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "41",
+            "home": "51"
+          },
+          {
+            "label": "Three Point %",
+            "away": "25",
+            "home": "50"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "72",
+            "home": "79"
+          },
+          {
+            "label": "Rebounds",
+            "away": "27",
+            "home": "34"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "14",
+            "home": "12"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "13",
+            "home": "22"
+          },
+          {
+            "label": "Assists",
+            "away": "11",
+            "home": "12"
+          },
+          {
+            "label": "Turnovers",
+            "away": "7",
+            "home": "11"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "3"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "7",
+            "home": "11"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Kedrick Curtis",
+              "position": "F",
+              "category": "Points",
+              "line": "17"
+            },
+            {
+              "name": "Jaden Slaughter",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            },
+            {
+              "name": "Abdou Yadd",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "7"
+            }
+          ],
+          "home": [
+            {
+              "name": "Xavier Thomas",
+              "position": "F",
+              "category": "Points",
+              "line": "23"
+            },
+            {
+              "name": "Elijah Perkins",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            },
+            {
+              "name": "Jordan Mathews",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "8"
+            }
+          ]
         },
-        "notes": ""
+        "notes": "Saint Peter's earns 79-64 victory against Sacred Heart"
       },
       "executive_critique": {
         "pregame_thesis": "Pre-game model projected Sacred Heart Pioneers over Saint Peter's Peacocks at 61% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Projection missed: Saint Peter's Peacocks prevailed (64 - 79) against the 61% model call on Sacred Heart Pioneers.",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Projection missed: Saint Peter's Peacocks prevailed (64 - 79) against the 61% model call on Sacred Heart Pioneers. Decisive boxscore swings: Saint Peter's won Three Point % (50 vs 25); Saint Peter's won Defensive Rebounds (22 vs 13); Saint Peter's won Rebounds (34 vs 27).",
+        "decisive_boxscore_drivers": [
+          "Saint Peter's won Three Point % (50 vs 25)",
+          "Saint Peter's won Defensive Rebounds (22 vs 13)",
+          "Saint Peter's won Rebounds (34 vs 27)"
+        ],
         "quant_calibration_impact": "High-variance upset against unanimous 61% projection; adds calibration penalty to NCAAB Brier score."
       },
       "verified_sources": [
@@ -17311,20 +17934,107 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "55",
+            "home": "40"
+          },
+          {
+            "label": "Three Point %",
+            "away": "48",
+            "home": "33"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "71",
+            "home": "68"
+          },
+          {
+            "label": "Rebounds",
+            "away": "37",
+            "home": "33"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "8",
+            "home": "11"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "29",
+            "home": "22"
+          },
+          {
+            "label": "Assists",
+            "away": "21",
+            "home": "11"
+          },
+          {
+            "label": "Turnovers",
+            "away": "9",
+            "home": "14"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "1"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "9",
+            "home": "14"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Pace Prosser",
+              "position": "G",
+              "category": "Points",
+              "line": "25"
+            },
+            {
+              "name": "Tim Ibukunoluwa",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "10"
+            }
+          ],
+          "home": [
+            {
+              "name": "Nate Guerengomba",
+              "position": "G",
+              "category": "Points",
+              "line": "15"
+            },
+            {
+              "name": "Tai Turnage",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            },
+            {
+              "name": "Keith McKnight",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "10"
+            }
+          ]
         },
-        "notes": ""
+        "notes": "Siena beats Quinnipiac 99-78"
       },
       "executive_critique": {
         "pregame_thesis": "Pre-game model projected Siena Saints over Quinnipiac Bobcats at 58% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Siena Saints won (99 - 78).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Siena Saints won (99 - 78). Decisive boxscore swings: Siena won Team Turnovers (0 vs 1); Siena won Assists (21 vs 11); Siena won Turnovers (9 vs 14).",
+        "decisive_boxscore_drivers": [
+          "Siena won Team Turnovers (0 vs 1)",
+          "Siena won Assists (21 vs 11)",
+          "Siena won Turnovers (9 vs 14)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -17462,20 +18172,107 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "42",
+            "home": "46"
+          },
+          {
+            "label": "Three Point %",
+            "away": "37",
+            "home": "33"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "64",
+            "home": "74"
+          },
+          {
+            "label": "Rebounds",
+            "away": "30",
+            "home": "38"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "7",
+            "home": "8"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "23",
+            "home": "30"
+          },
+          {
+            "label": "Assists",
+            "away": "13",
+            "home": "8"
+          },
+          {
+            "label": "Turnovers",
+            "away": "11",
+            "home": "11"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "1"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "11",
+            "home": "11"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Rich Brisco",
+              "position": "F",
+              "category": "Points",
+              "line": "14"
+            },
+            {
+              "name": "Mark Butler",
+              "position": "G",
+              "category": "Assists",
+              "line": "6"
+            },
+            {
+              "name": "Kam Wylie",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "8"
+            }
+          ],
+          "home": [
+            {
+              "name": "Logan Woods",
+              "position": "G",
+              "category": "Points",
+              "line": "20"
+            },
+            {
+              "name": "Ruey Ruey",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            }
+          ]
         },
-        "notes": ""
+        "notes": "Woods puts up 20 in Niagara's 80-75 OT victory over Rider"
       },
       "executive_critique": {
         "pregame_thesis": "Pre-game model projected Niagara Purple Eagles over Rider Broncs at 56% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Niagara Purple Eagles won (75 - 80).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Niagara Purple Eagles won (75 - 80). Decisive boxscore swings: Niagara won Defensive Rebounds (30 vs 23); Niagara won Rebounds (38 vs 30); Niagara won Free Throw % (74 vs 64).",
+        "decisive_boxscore_drivers": [
+          "Niagara won Defensive Rebounds (30 vs 23)",
+          "Niagara won Rebounds (38 vs 30)",
+          "Niagara won Free Throw % (74 vs 64)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -17613,20 +18410,113 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "39",
+            "home": "60"
+          },
+          {
+            "label": "Three Point %",
+            "away": "14",
+            "home": "42"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "77",
+            "home": "58"
+          },
+          {
+            "label": "Rebounds",
+            "away": "23",
+            "home": "47"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "4",
+            "home": "14"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "19",
+            "home": "33"
+          },
+          {
+            "label": "Assists",
+            "away": "12",
+            "home": "34"
+          },
+          {
+            "label": "Turnovers",
+            "away": "16",
+            "home": "12"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "16",
+            "home": "12"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Braxton Highbaugh",
+              "position": "F",
+              "category": "Points",
+              "line": "12"
+            },
+            {
+              "name": "Aden Slone",
+              "position": "G",
+              "category": "Assists",
+              "line": "3"
+            },
+            {
+              "name": "Evin Eversole",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "7"
+            }
+          ],
+          "home": [
+            {
+              "name": "Ja'Corey Lipkins",
+              "position": "G",
+              "category": "Points",
+              "line": "16"
+            },
+            {
+              "name": "Tylon Chatman",
+              "position": "G",
+              "category": "Assists",
+              "line": "7"
+            },
+            {
+              "name": "Daniel Thomas",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "11"
+            }
+          ]
         },
-        "notes": ""
+        "notes": "Lipkins' 16 help UNC Asheville take down Alice Lloyd 109-59"
       },
       "executive_critique": {
         "pregame_thesis": "Pre-game model projected Alice Lloyd Eagles over UNC Asheville Bulldogs at 51% confidence (LEAN tier).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Projection missed: UNC Asheville Bulldogs prevailed (59 - 109) against the 51% model call on Alice Lloyd Eagles.",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Projection missed: UNC Asheville Bulldogs prevailed (59 - 109) against the 51% model call on Alice Lloyd Eagles. Decisive boxscore swings: UNC Asheville won Team Turnovers (0 vs 1); UNC Asheville won Offensive Rebounds (14 vs 4); UNC Asheville won Three Point % (42 vs 14).",
+        "decisive_boxscore_drivers": [
+          "UNC Asheville won Team Turnovers (0 vs 1)",
+          "UNC Asheville won Offensive Rebounds (14 vs 4)",
+          "UNC Asheville won Three Point % (42 vs 14)"
+        ],
         "quant_calibration_impact": "High-variance upset against unanimous 51% projection; adds calibration penalty to NCAAB Brier score."
       },
       "verified_sources": [
@@ -17764,20 +18654,101 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "42",
+            "home": "63"
+          },
+          {
+            "label": "Three Point %",
+            "away": "35",
+            "home": "52"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "69",
+            "home": "58"
+          },
+          {
+            "label": "Rebounds",
+            "away": "25",
+            "home": "41"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "10",
+            "home": "14"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "15",
+            "home": "27"
+          },
+          {
+            "label": "Assists",
+            "away": "14",
+            "home": "26"
+          },
+          {
+            "label": "Turnovers",
+            "away": "13",
+            "home": "15"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "13",
+            "home": "15"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "James Jones",
+              "position": "G",
+              "category": "Points",
+              "line": "15"
+            },
+            {
+              "name": "Omari Bolden",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            }
+          ],
+          "home": [
+            {
+              "name": "Josh Dalton",
+              "position": "F",
+              "category": "Points",
+              "line": "20"
+            },
+            {
+              "name": "Isaiah Mbeng",
+              "position": "G",
+              "category": "Assists",
+              "line": "6"
+            }
+          ]
         },
-        "notes": ""
+        "notes": "Elon wins 102-68 over North Carolina Wesleyan"
       },
       "executive_critique": {
         "pregame_thesis": "Pre-game model projected Elon Phoenix over North Carolina Wesleyan Battling Bishops at 52% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Elon Phoenix won (68 - 102).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Elon Phoenix won (68 - 102). Decisive boxscore swings: Elon won Team Turnovers (0 vs 1); Elon won Assists (26 vs 14); Elon won Defensive Rebounds (27 vs 15).",
+        "decisive_boxscore_drivers": [
+          "Elon won Team Turnovers (0 vs 1)",
+          "Elon won Assists (26 vs 14)",
+          "Elon won Defensive Rebounds (27 vs 15)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -18153,11 +19124,100 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "40",
+            "home": "44"
+          },
+          {
+            "label": "Three Point %",
+            "away": "37",
+            "home": "38"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "50",
+            "home": "61"
+          },
+          {
+            "label": "Rebounds",
+            "away": "22",
+            "home": "57"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "3",
+            "home": "24"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "19",
+            "home": "33"
+          },
+          {
+            "label": "Assists",
+            "away": "14",
+            "home": "21"
+          },
+          {
+            "label": "Turnovers",
+            "away": "16",
+            "home": "8"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "16",
+            "home": "8"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Drew Hamilton",
+              "position": "G",
+              "category": "Points",
+              "line": "16"
+            },
+            {
+              "name": "Immanuel Weaver",
+              "position": "G",
+              "category": "Assists",
+              "line": "8"
+            },
+            {
+              "name": "Wade Hill",
+              "position": "C",
+              "category": "Rebounds",
+              "line": "5"
+            }
+          ],
+          "home": [
+            {
+              "name": "Dan Civello",
+              "position": "C",
+              "category": "Points",
+              "line": "17"
+            },
+            {
+              "name": "CJ Aldrich III",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            },
+            {
+              "name": "Tyler Garrett",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "13"
+            }
+          ]
         },
         "notes": ""
       },
@@ -18165,8 +19225,12 @@
         "pregame_thesis": "Pre-game model projected Dartmouth Big Green over Maine Maritime Mariners at 50% confidence (LEAN tier); backed by Market Odds (60% wt); while absorbing dissent from Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Underdog blocked: lacked dual-pillar agreement, >=22 form gap, or >=3% sharp steam.",
-        "outcome_analysis": "Thesis validated: Dartmouth Big Green won (61 - 98).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Dartmouth Big Green won (61 - 98). Decisive boxscore swings: Dartmouth won Offensive Rebounds (24 vs 3); Dartmouth won Rebounds (57 vs 22); Dartmouth won Turnovers (8 vs 16).",
+        "decisive_boxscore_drivers": [
+          "Dartmouth won Offensive Rebounds (24 vs 3)",
+          "Dartmouth won Rebounds (57 vs 22)",
+          "Dartmouth won Turnovers (8 vs 16)"
+        ],
         "quant_calibration_impact": "Underdog Agreement Gate saved a unit by blocking an unsupported underdog flip."
       },
       "verified_sources": [
@@ -18304,20 +19368,107 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "56",
+            "home": "49"
+          },
+          {
+            "label": "Three Point %",
+            "away": "41",
+            "home": "39"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "61",
+            "home": "74"
+          },
+          {
+            "label": "Rebounds",
+            "away": "30",
+            "home": "20"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "4",
+            "home": "0"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "26",
+            "home": "20"
+          },
+          {
+            "label": "Assists",
+            "away": "19",
+            "home": "14"
+          },
+          {
+            "label": "Turnovers",
+            "away": "14",
+            "home": "11"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "1"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "14",
+            "home": "11"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Deion Ware",
+              "position": "G",
+              "category": "Points",
+              "line": "21"
+            },
+            {
+              "name": "Trent Middleton Jr.",
+              "position": "G",
+              "category": "Assists",
+              "line": "5"
+            }
+          ],
+          "home": [
+            {
+              "name": "Krystian Lewis",
+              "position": "G",
+              "category": "Points",
+              "line": "19"
+            },
+            {
+              "name": "KJ Greene",
+              "position": "G",
+              "category": "Assists",
+              "line": "6"
+            },
+            {
+              "name": "Joah Chappelle",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "6"
+            }
+          ]
         },
-        "notes": ""
+        "notes": "Ware’s 21 lead Louisiana over Tulane 78-73"
       },
       "executive_critique": {
         "pregame_thesis": "Pre-game model projected Tulane Green Wave over Louisiana Ragin' Cajuns at 61% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Projection missed: Louisiana Ragin' Cajuns prevailed (78 - 73) against the 61% model call on Tulane Green Wave.",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Projection missed: Louisiana Ragin' Cajuns prevailed (78 - 73) against the 61% model call on Tulane Green Wave. Decisive boxscore swings: Louisiana won Offensive Rebounds (4 vs 0); Louisiana won Team Turnovers (0 vs 1); Louisiana won Rebounds (30 vs 20).",
+        "decisive_boxscore_drivers": [
+          "Louisiana won Offensive Rebounds (4 vs 0)",
+          "Louisiana won Team Turnovers (0 vs 1)",
+          "Louisiana won Rebounds (30 vs 20)"
+        ],
         "quant_calibration_impact": "High-variance upset against unanimous 61% projection; adds calibration penalty to NCAAB Brier score."
       },
       "verified_sources": [
@@ -18455,20 +19606,95 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "39",
+            "home": "46"
+          },
+          {
+            "label": "Three Point %",
+            "away": "20",
+            "home": "39"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "77",
+            "home": "66"
+          },
+          {
+            "label": "Rebounds",
+            "away": "38",
+            "home": "41"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "15",
+            "home": "18"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "23",
+            "home": "23"
+          },
+          {
+            "label": "Assists",
+            "away": "11",
+            "home": "16"
+          },
+          {
+            "label": "Turnovers",
+            "away": "17",
+            "home": "16"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "17",
+            "home": "16"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "David Burnett",
+              "position": "G",
+              "category": "Points",
+              "line": "23"
+            }
+          ],
+          "home": [
+            {
+              "name": "Kam Sanders",
+              "position": "G",
+              "category": "Points",
+              "line": "20"
+            },
+            {
+              "name": "Caleb Walker",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "13"
+            }
+          ]
         },
-        "notes": ""
+        "notes": "Kam Sanders, Caleb Walker guide Air Force to 88-74 victory over Navy"
       },
       "executive_critique": {
         "pregame_thesis": "Pre-game model projected Air Force Falcons over Navy Midshipmen at 55% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Air Force Falcons won (74 - 88).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Air Force Falcons won (74 - 88). Decisive boxscore swings: Air Force won Three Point % (39 vs 20); Air Force won Assists (16 vs 11); Air Force won Offensive Rebounds (18 vs 15).",
+        "decisive_boxscore_drivers": [
+          "Air Force won Three Point % (39 vs 20)",
+          "Air Force won Assists (16 vs 11)",
+          "Air Force won Offensive Rebounds (18 vs 15)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -18606,20 +19832,101 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "43",
+            "home": "54"
+          },
+          {
+            "label": "Three Point %",
+            "away": "48",
+            "home": "23"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "72",
+            "home": "78"
+          },
+          {
+            "label": "Rebounds",
+            "away": "26",
+            "home": "40"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "9",
+            "home": "15"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "17",
+            "home": "25"
+          },
+          {
+            "label": "Assists",
+            "away": "12",
+            "home": "10"
+          },
+          {
+            "label": "Turnovers",
+            "away": "14",
+            "home": "8"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "1"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "14",
+            "home": "8"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Fontaine Williams Jr.",
+              "position": "G",
+              "category": "Points",
+              "line": "22"
+            },
+            {
+              "name": "Darrion Sutton",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "6"
+            }
+          ],
+          "home": [
+            {
+              "name": "Kellen Thames",
+              "position": "G",
+              "category": "Points",
+              "line": "20"
+            },
+            {
+              "name": "Quentin Jones",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            }
+          ]
         },
-        "notes": ""
+        "notes": "Saint Louis wins 98-73 over Southeast Missouri State"
       },
       "executive_critique": {
         "pregame_thesis": "Pre-game model projected Saint Louis Billikens over Southeast Missouri State Redhawks at 60% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Saint Louis Billikens won (73 - 98).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Saint Louis Billikens won (73 - 98). Decisive boxscore swings: Saint Louis won Turnovers (8 vs 14); Saint Louis won Total Turnovers (8 vs 14); Saint Louis won Offensive Rebounds (15 vs 9).",
+        "decisive_boxscore_drivers": [
+          "Saint Louis won Turnovers (8 vs 14)",
+          "Saint Louis won Total Turnovers (8 vs 14)",
+          "Saint Louis won Offensive Rebounds (15 vs 9)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -18757,20 +20064,100 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "47",
+            "home": "41"
+          },
+          {
+            "label": "Three Point %",
+            "away": "36",
+            "home": "15"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "50",
+            "home": "71"
+          },
+          {
+            "label": "Rebounds",
+            "away": "39",
+            "home": "37"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "13",
+            "home": "13"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "26",
+            "home": "24"
+          },
+          {
+            "label": "Assists",
+            "away": "12",
+            "home": "13"
+          },
+          {
+            "label": "Turnovers",
+            "away": "17",
+            "home": "14"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "1"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "17",
+            "home": "14"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Jessica Dimaro",
+              "position": "C",
+              "category": "Points",
+              "line": "19"
+            },
+            {
+              "name": "Leila Wells",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            }
+          ],
+          "home": [
+            {
+              "name": "Toby Fournier",
+              "position": "F",
+              "category": "Points",
+              "line": "19"
+            },
+            {
+              "name": "Autumn Fleary",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            }
+          ]
         },
-        "notes": ""
+        "notes": "Jessica Dimaro’s double-double boosts Virginia Tech past No. 9 Duke 69-64"
       },
       "executive_critique": {
         "pregame_thesis": "Pre-game model projected Virginia Tech Hokies over Duke Blue Devils at 55% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt); while absorbing dissent from Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Virginia Tech Hokies won (69 - 64).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Virginia Tech Hokies won (69 - 64). Decisive boxscore swings: Virginia Tech won Three Point % (36 vs 15); Virginia Tech won Field Goal % (47 vs 41).",
+        "decisive_boxscore_drivers": [
+          "Virginia Tech won Three Point % (36 vs 15)",
+          "Virginia Tech won Field Goal % (47 vs 41)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -18908,20 +20295,113 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "25",
+            "home": "52"
+          },
+          {
+            "label": "Three Point %",
+            "away": "9",
+            "home": "32"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "67",
+            "home": "43"
+          },
+          {
+            "label": "Rebounds",
+            "away": "36",
+            "home": "41"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "12",
+            "home": "13"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "24",
+            "home": "28"
+          },
+          {
+            "label": "Assists",
+            "away": "5",
+            "home": "18"
+          },
+          {
+            "label": "Turnovers",
+            "away": "17",
+            "home": "6"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "17",
+            "home": "6"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Savannah Rowland",
+              "position": "G",
+              "category": "Points",
+              "line": "10"
+            },
+            {
+              "name": "Triniti Ralston",
+              "position": "G",
+              "category": "Assists",
+              "line": "3"
+            },
+            {
+              "name": "Coumba Keita",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "5"
+            }
+          ],
+          "home": [
+            {
+              "name": "Me'Arah O'Neal",
+              "position": "F",
+              "category": "Points",
+              "line": "24"
+            },
+            {
+              "name": "Ajsa Sivka",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            },
+            {
+              "name": "Clara Strack",
+              "position": "C",
+              "category": "Rebounds",
+              "line": "13"
+            }
+          ]
         },
-        "notes": ""
+        "notes": "O'Neal scores 24, Strack delivers double-double and No. 11 Kentucky women roll again"
       },
       "executive_critique": {
         "pregame_thesis": "Pre-game model projected Kentucky Wildcats over Bellarmine Knights at 76% confidence (ELITE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt); while absorbing dissent from Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Kentucky Wildcats won (43 - 85).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Kentucky Wildcats won (43 - 85). Decisive boxscore swings: Kentucky won Team Turnovers (0 vs 1); Kentucky won Assists (18 vs 5); Kentucky won Three Point % (32 vs 9).",
+        "decisive_boxscore_drivers": [
+          "Kentucky won Team Turnovers (0 vs 1)",
+          "Kentucky won Assists (18 vs 5)",
+          "Kentucky won Three Point % (32 vs 9)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -19059,20 +20539,113 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "23",
+            "home": "43"
+          },
+          {
+            "label": "Three Point %",
+            "away": "23",
+            "home": "29"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "80",
+            "home": "79"
+          },
+          {
+            "label": "Rebounds",
+            "away": "35",
+            "home": "43"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "14",
+            "home": "15"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "21",
+            "home": "28"
+          },
+          {
+            "label": "Assists",
+            "away": "8",
+            "home": "20"
+          },
+          {
+            "label": "Turnovers",
+            "away": "22",
+            "home": "11"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "2"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "22",
+            "home": "11"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Terren Coffil",
+              "position": "G",
+              "category": "Points",
+              "line": "15"
+            },
+            {
+              "name": "Cam Golston",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            },
+            {
+              "name": "Deborah Orianegbena",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "8"
+            }
+          ],
+          "home": [
+            {
+              "name": "Mikayla Blakes",
+              "position": "G",
+              "category": "Points",
+              "line": "26"
+            },
+            {
+              "name": "Aubrey Galvan",
+              "position": "G",
+              "category": "Assists",
+              "line": "6"
+            },
+            {
+              "name": "Aiyana Mitchell",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "11"
+            }
+          ]
         },
-        "notes": ""
+        "notes": "Blakes scores 26 points, No. 13 Vanderbilt women use 32-0 run to overwhelm South Alabama 83-39"
       },
       "executive_critique": {
         "pregame_thesis": "Pre-game model projected Vanderbilt Commodores over South Alabama Jaguars at 67% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Vanderbilt Commodores won (39 - 83).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Vanderbilt Commodores won (39 - 83). Decisive boxscore swings: Vanderbilt won Assists (20 vs 8); Vanderbilt won Turnovers (11 vs 22); Vanderbilt won Total Turnovers (11 vs 22).",
+        "decisive_boxscore_drivers": [
+          "Vanderbilt won Assists (20 vs 8)",
+          "Vanderbilt won Turnovers (11 vs 22)",
+          "Vanderbilt won Total Turnovers (11 vs 22)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -19210,20 +20783,107 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "52",
+            "home": "42"
+          },
+          {
+            "label": "Three Point %",
+            "away": "56",
+            "home": "29"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "60",
+            "home": "85"
+          },
+          {
+            "label": "Rebounds",
+            "away": "40",
+            "home": "28"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "9",
+            "home": "5"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "31",
+            "home": "23"
+          },
+          {
+            "label": "Assists",
+            "away": "25",
+            "home": "10"
+          },
+          {
+            "label": "Turnovers",
+            "away": "15",
+            "home": "8"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "15",
+            "home": "8"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Natalie Kussow",
+              "position": "G",
+              "category": "Points",
+              "line": "24"
+            },
+            {
+              "name": "Grace Grocholski",
+              "position": "G",
+              "category": "Assists",
+              "line": "8"
+            }
+          ],
+          "home": [
+            {
+              "name": "Hannah Wickstrom",
+              "position": "G",
+              "category": "Points",
+              "line": "18"
+            },
+            {
+              "name": "Jelena Bulajic",
+              "position": "G",
+              "category": "Assists",
+              "line": "3"
+            },
+            {
+              "name": "Averi Aaron",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "5"
+            }
+          ]
         },
-        "notes": ""
+        "notes": "Freshman Natalie Kussow leads No. 17 Minnesota women over Purdue 85-72 in Big Ten opener"
       },
       "executive_critique": {
         "pregame_thesis": "Pre-game model projected Minnesota Golden Gophers over Purdue Boilermakers at 55% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Minnesota Golden Gophers won (85 - 73).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Minnesota Golden Gophers won (85 - 73). Decisive boxscore swings: Minnesota won Assists (25 vs 10); Minnesota won Three Point % (56 vs 29); Minnesota won Offensive Rebounds (9 vs 5).",
+        "decisive_boxscore_drivers": [
+          "Minnesota won Assists (25 vs 10)",
+          "Minnesota won Three Point % (56 vs 29)",
+          "Minnesota won Offensive Rebounds (9 vs 5)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -19361,20 +21021,107 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "45",
+            "home": "41"
+          },
+          {
+            "label": "Three Point %",
+            "away": "65",
+            "home": "26"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "76",
+            "home": "79"
+          },
+          {
+            "label": "Rebounds",
+            "away": "38",
+            "home": "35"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "8",
+            "home": "12"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "30",
+            "home": "23"
+          },
+          {
+            "label": "Assists",
+            "away": "12",
+            "home": "17"
+          },
+          {
+            "label": "Turnovers",
+            "away": "27",
+            "home": "14"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "27",
+            "home": "14"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "LaNae' Corbett",
+              "position": "F",
+              "category": "Points",
+              "line": "15"
+            },
+            {
+              "name": "Ashanti Fox",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            },
+            {
+              "name": "Tamia Watkins",
+              "position": "C",
+              "category": "Rebounds",
+              "line": "10"
+            }
+          ],
+          "home": [
+            {
+              "name": "Kate Harpring",
+              "position": "G",
+              "category": "Points",
+              "line": "19"
+            },
+            {
+              "name": "Reniya Kelly",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            }
+          ]
         },
-        "notes": ""
+        "notes": "Harpring's first career double-double helps No. 24 UNC women get past Elon 78-75"
       },
       "executive_critique": {
         "pregame_thesis": "Pre-game model projected North Carolina Tar Heels over Elon Phoenix at 56% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: North Carolina Tar Heels won (75 - 78).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: North Carolina Tar Heels won (75 - 78). Decisive boxscore swings: North Carolina won Team Turnovers (0 vs 1); North Carolina won Turnovers (14 vs 27); North Carolina won Total Turnovers (14 vs 27).",
+        "decisive_boxscore_drivers": [
+          "North Carolina won Team Turnovers (0 vs 1)",
+          "North Carolina won Turnovers (14 vs 27)",
+          "North Carolina won Total Turnovers (14 vs 27)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -20000,11 +21747,94 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "45",
+            "home": "40"
+          },
+          {
+            "label": "Three Point %",
+            "away": "42",
+            "home": "33"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "64",
+            "home": "73"
+          },
+          {
+            "label": "Rebounds",
+            "away": "39",
+            "home": "31"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "8",
+            "home": "8"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "31",
+            "home": "23"
+          },
+          {
+            "label": "Assists",
+            "away": "7",
+            "home": "14"
+          },
+          {
+            "label": "Turnovers",
+            "away": "19",
+            "home": "10"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "2"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "19",
+            "home": "10"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Lanae Riley",
+              "position": "F",
+              "category": "Points",
+              "line": "21"
+            },
+            {
+              "name": "Kensley Feltner",
+              "position": "G",
+              "category": "Assists",
+              "line": "3"
+            }
+          ],
+          "home": [
+            {
+              "name": "Carmen Richardson",
+              "position": "G",
+              "category": "Points",
+              "line": "14"
+            },
+            {
+              "name": "Anala Nelson",
+              "position": "G",
+              "category": "Assists",
+              "line": "6"
+            },
+            {
+              "name": "Lucia France",
+              "position": "C",
+              "category": "Rebounds",
+              "line": "8"
+            }
+          ]
         },
         "notes": ""
       },
@@ -20012,8 +21842,12 @@
         "pregame_thesis": "Pre-game model projected East Tennessee State Buccaneers over Morehead State Eagles at 76% confidence (ELITE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt), Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: East Tennessee State Buccaneers won (62 - 70).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: East Tennessee State Buccaneers won (62 - 70). Decisive boxscore swings: ETSU won Assists (14 vs 7); ETSU won Turnovers (10 vs 19); ETSU won Total Turnovers (10 vs 19).",
+        "decisive_boxscore_drivers": [
+          "ETSU won Assists (14 vs 7)",
+          "ETSU won Turnovers (10 vs 19)",
+          "ETSU won Total Turnovers (10 vs 19)"
+        ],
         "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
       },
       "verified_sources": [
@@ -20151,11 +21985,94 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "34",
+            "home": "45"
+          },
+          {
+            "label": "Three Point %",
+            "away": "30",
+            "home": "39"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "70",
+            "home": "73"
+          },
+          {
+            "label": "Rebounds",
+            "away": "36",
+            "home": "43"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "11",
+            "home": "13"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "25",
+            "home": "30"
+          },
+          {
+            "label": "Assists",
+            "away": "13",
+            "home": "15"
+          },
+          {
+            "label": "Turnovers",
+            "away": "18",
+            "home": "13"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "18",
+            "home": "13"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Gigi Gamble",
+              "position": "G",
+              "category": "Points",
+              "line": "20"
+            },
+            {
+              "name": "Kathy Kersaint",
+              "position": "G",
+              "category": "Assists",
+              "line": "6"
+            },
+            {
+              "name": "Divine Dibula",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "9"
+            }
+          ],
+          "home": [
+            {
+              "name": "Destiny Bynum-Johnson",
+              "position": "G",
+              "category": "Points",
+              "line": "24"
+            },
+            {
+              "name": "Ariella Henigan",
+              "position": "G",
+              "category": "Assists",
+              "line": "7"
+            }
+          ]
         },
         "notes": ""
       },
@@ -20163,8 +22080,12 @@
         "pregame_thesis": "Pre-game model projected Monmouth Hawks over Howard Bison at 64% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt), Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Projection missed: Howard Bison prevailed (64 - 83) against the 64% model call on Monmouth Hawks.",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Projection missed: Howard Bison prevailed (64 - 83) against the 64% model call on Monmouth Hawks. Decisive boxscore swings: Howard won Turnovers (13 vs 18); Howard won Total Turnovers (13 vs 18); Howard won Field Goal % (45 vs 34).",
+        "decisive_boxscore_drivers": [
+          "Howard won Turnovers (13 vs 18)",
+          "Howard won Total Turnovers (13 vs 18)",
+          "Howard won Field Goal % (45 vs 34)"
+        ],
         "quant_calibration_impact": "High-variance upset against unanimous 64% projection; adds calibration penalty to NCAAW Brier score."
       },
       "verified_sources": [
@@ -20302,11 +22223,88 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "38",
+            "home": "44"
+          },
+          {
+            "label": "Three Point %",
+            "away": "27",
+            "home": "44"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "67",
+            "home": "81"
+          },
+          {
+            "label": "Rebounds",
+            "away": "34",
+            "home": "34"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "13",
+            "home": "7"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "21",
+            "home": "27"
+          },
+          {
+            "label": "Assists",
+            "away": "10",
+            "home": "11"
+          },
+          {
+            "label": "Turnovers",
+            "away": "13",
+            "home": "19"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "2"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "13",
+            "home": "19"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Cerina Rolle",
+              "position": "G",
+              "category": "Points",
+              "line": "19"
+            },
+            {
+              "name": "Lily Zeinstra",
+              "position": "G",
+              "category": "Assists",
+              "line": "2"
+            }
+          ],
+          "home": [
+            {
+              "name": "Niah Rhodes",
+              "position": "G",
+              "category": "Points",
+              "line": "18"
+            },
+            {
+              "name": "Miya Giles-Jones",
+              "position": "G",
+              "category": "Assists",
+              "line": "3"
+            }
+          ]
         },
         "notes": ""
       },
@@ -20314,8 +22312,12 @@
         "pregame_thesis": "Pre-game model projected Florida Gulf Coast Eagles over Florida A&M Rattlers at 55% confidence (LEAN tier); backed by Market Odds (60% wt); while absorbing dissent from Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Florida Gulf Coast Eagles won (70 - 68).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Florida Gulf Coast Eagles won (70 - 68). Decisive boxscore swings: FGCU won Team Turnovers (0 vs 2); FGCU won Offensive Rebounds (13 vs 7); FGCU won Turnovers (13 vs 19).",
+        "decisive_boxscore_drivers": [
+          "FGCU won Team Turnovers (0 vs 2)",
+          "FGCU won Offensive Rebounds (13 vs 7)",
+          "FGCU won Turnovers (13 vs 19)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -20453,11 +22455,94 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "43",
+            "home": "58"
+          },
+          {
+            "label": "Three Point %",
+            "away": "29",
+            "home": "38"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "76",
+            "home": "62"
+          },
+          {
+            "label": "Rebounds",
+            "away": "34",
+            "home": "35"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "14",
+            "home": "7"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "20",
+            "home": "28"
+          },
+          {
+            "label": "Assists",
+            "away": "19",
+            "home": "21"
+          },
+          {
+            "label": "Turnovers",
+            "away": "18",
+            "home": "18"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "1"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "18",
+            "home": "18"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Ally Timm",
+              "position": "G",
+              "category": "Points",
+              "line": "19"
+            },
+            {
+              "name": "Mikaia Litza",
+              "position": "G",
+              "category": "Assists",
+              "line": "13"
+            },
+            {
+              "name": "Louis Volker",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "12"
+            }
+          ],
+          "home": [
+            {
+              "name": "Destiny Agubata",
+              "position": "G",
+              "category": "Points",
+              "line": "34"
+            },
+            {
+              "name": "Khia Miller",
+              "position": "G",
+              "category": "Assists",
+              "line": "6"
+            }
+          ]
         },
         "notes": ""
       },
@@ -20465,8 +22550,12 @@
         "pregame_thesis": "Pre-game model projected DePaul Blue Demons over Georgetown Hoyas at 55% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt); while absorbing dissent from Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Projection missed: Georgetown Hoyas prevailed (83 - 96) against the 55% model call on DePaul Blue Demons.",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Projection missed: Georgetown Hoyas prevailed (83 - 96) against the 55% model call on DePaul Blue Demons. Decisive boxscore swings: Georgetown won Defensive Rebounds (28 vs 20); Georgetown won Field Goal % (58 vs 43); Georgetown won Three Point % (38 vs 29).",
+        "decisive_boxscore_drivers": [
+          "Georgetown won Defensive Rebounds (28 vs 20)",
+          "Georgetown won Field Goal % (58 vs 43)",
+          "Georgetown won Three Point % (38 vs 29)"
+        ],
         "quant_calibration_impact": "Dissenting pillar(s) (Pattern Signals (10% wt)) flagged the upset risk; Dr. Priya Nair logged this game into the 60-day factor attribution ledger."
       },
       "verified_sources": [
@@ -20848,11 +22937,100 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "54",
+            "home": "24"
+          },
+          {
+            "label": "Three Point %",
+            "away": "35",
+            "home": "14"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "53",
+            "home": "92"
+          },
+          {
+            "label": "Rebounds",
+            "away": "42",
+            "home": "26"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "17",
+            "home": "12"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "25",
+            "home": "14"
+          },
+          {
+            "label": "Assists",
+            "away": "20",
+            "home": "8"
+          },
+          {
+            "label": "Turnovers",
+            "away": "18",
+            "home": "29"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "2"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "18",
+            "home": "29"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Hilke Feldrappe",
+              "position": "F",
+              "category": "Points",
+              "line": "16"
+            },
+            {
+              "name": "Mia Broom",
+              "position": "G",
+              "category": "Assists",
+              "line": "6"
+            },
+            {
+              "name": "Blau Tor",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "9"
+            }
+          ],
+          "home": [
+            {
+              "name": "Agatha Agba",
+              "position": "G",
+              "category": "Points",
+              "line": "17"
+            },
+            {
+              "name": "Lana Beslic",
+              "position": "G",
+              "category": "Assists",
+              "line": "5"
+            },
+            {
+              "name": "Janna Dauer",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "5"
+            }
+          ]
         },
         "notes": ""
       },
@@ -20860,8 +23038,12 @@
         "pregame_thesis": "Pre-game model projected Columbia Lions over Wagner Seahawks at 67% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt), Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Columbia Lions won (81 - 38).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Columbia Lions won (81 - 38). Decisive boxscore swings: Columbia won Three Point % (35 vs 14); Columbia won Assists (20 vs 8); Columbia won Field Goal % (54 vs 24).",
+        "decisive_boxscore_drivers": [
+          "Columbia won Three Point % (35 vs 14)",
+          "Columbia won Assists (20 vs 8)",
+          "Columbia won Field Goal % (54 vs 24)"
+        ],
         "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
       },
       "verified_sources": [
@@ -20999,11 +23181,88 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "47",
+            "home": "60"
+          },
+          {
+            "label": "Three Point %",
+            "away": "46",
+            "home": "40"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "64",
+            "home": "70"
+          },
+          {
+            "label": "Rebounds",
+            "away": "24",
+            "home": "26"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "9",
+            "home": "4"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "15",
+            "home": "22"
+          },
+          {
+            "label": "Assists",
+            "away": "12",
+            "home": "18"
+          },
+          {
+            "label": "Turnovers",
+            "away": "10",
+            "home": "16"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "10",
+            "home": "16"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Jayden Terry",
+              "position": "G",
+              "category": "Points",
+              "line": "23"
+            },
+            {
+              "name": "Olivia Brown",
+              "position": "G",
+              "category": "Assists",
+              "line": "5"
+            }
+          ],
+          "home": [
+            {
+              "name": "Meegan Fahy",
+              "position": "G",
+              "category": "Points",
+              "line": "19"
+            },
+            {
+              "name": "Claire Gregwer",
+              "position": "F",
+              "category": "Assists",
+              "line": "5"
+            }
+          ]
         },
         "notes": ""
       },
@@ -21011,8 +23270,12 @@
         "pregame_thesis": "Pre-game model projected Purdue Fort Wayne Mastodons over Wright State Raiders at 68% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Projection missed: Wright State Raiders prevailed (74 - 71) against the 68% model call on Purdue Fort Wayne Mastodons.",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Projection missed: Wright State Raiders prevailed (74 - 71) against the 68% model call on Purdue Fort Wayne Mastodons. Decisive boxscore swings: Wright St won Offensive Rebounds (9 vs 4); Wright St won Turnovers (10 vs 16); Wright St won Total Turnovers (10 vs 16).",
+        "decisive_boxscore_drivers": [
+          "Wright St won Offensive Rebounds (9 vs 4)",
+          "Wright St won Turnovers (10 vs 16)",
+          "Wright St won Total Turnovers (10 vs 16)"
+        ],
         "quant_calibration_impact": "High-variance upset against unanimous 68% projection; adds calibration penalty to NCAAW Brier score."
       },
       "verified_sources": [
@@ -21150,11 +23413,88 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "31",
+            "home": "43"
+          },
+          {
+            "label": "Three Point %",
+            "away": "27",
+            "home": "24"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "73",
+            "home": "67"
+          },
+          {
+            "label": "Rebounds",
+            "away": "44",
+            "home": "41"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "16",
+            "home": "10"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "28",
+            "home": "31"
+          },
+          {
+            "label": "Assists",
+            "away": "10",
+            "home": "12"
+          },
+          {
+            "label": "Turnovers",
+            "away": "13",
+            "home": "18"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "2",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "13",
+            "home": "18"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Hailey Smith",
+              "position": "G",
+              "category": "Points",
+              "line": "20"
+            }
+          ],
+          "home": [
+            {
+              "name": "Makenzie Luehring",
+              "position": "G",
+              "category": "Points",
+              "line": "26"
+            },
+            {
+              "name": "Cece Bonner",
+              "position": "G",
+              "category": "Assists",
+              "line": "5"
+            },
+            {
+              "name": "Lianna Baxter",
+              "position": "C",
+              "category": "Rebounds",
+              "line": "8"
+            }
+          ]
         },
         "notes": ""
       },
@@ -21162,8 +23502,12 @@
         "pregame_thesis": "Pre-game model projected Oakland Golden Grizzlies over IU Indianapolis Jaguars at 56% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt); while absorbing dissent from Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Oakland Golden Grizzlies won (70 - 71).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Oakland Golden Grizzlies won (70 - 71). Decisive boxscore swings: Oakland won Team Turnovers (0 vs 2); Oakland won Field Goal % (43 vs 31); Oakland won Assists (12 vs 10).",
+        "decisive_boxscore_drivers": [
+          "Oakland won Team Turnovers (0 vs 2)",
+          "Oakland won Field Goal % (43 vs 31)",
+          "Oakland won Assists (12 vs 10)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -21301,11 +23645,94 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "40",
+            "home": "52"
+          },
+          {
+            "label": "Three Point %",
+            "away": "31",
+            "home": "25"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "58",
+            "home": "72"
+          },
+          {
+            "label": "Rebounds",
+            "away": "34",
+            "home": "36"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "15",
+            "home": "8"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "19",
+            "home": "28"
+          },
+          {
+            "label": "Assists",
+            "away": "15",
+            "home": "18"
+          },
+          {
+            "label": "Turnovers",
+            "away": "9",
+            "home": "11"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "9",
+            "home": "11"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Ashlynn Brooke",
+              "position": "G",
+              "category": "Points",
+              "line": "16"
+            },
+            {
+              "name": "Anna Stromberg",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "8"
+            }
+          ],
+          "home": [
+            {
+              "name": "Silvia Gonzalez",
+              "position": "F",
+              "category": "Points",
+              "line": "26"
+            },
+            {
+              "name": "Chloe Oliver",
+              "position": "G",
+              "category": "Assists",
+              "line": "5"
+            },
+            {
+              "name": "Macie Taylor",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "9"
+            }
+          ]
         },
         "notes": ""
       },
@@ -21313,8 +23740,12 @@
         "pregame_thesis": "Pre-game model projected Cleveland State Vikings over Northern Illinois Huskies at 57% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Cleveland State Vikings won (70 - 79).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Cleveland State Vikings won (70 - 79). Decisive boxscore swings: Cleveland St won Defensive Rebounds (28 vs 19); Cleveland St won Field Goal % (52 vs 40); Cleveland St won Free Throw % (72 vs 58).",
+        "decisive_boxscore_drivers": [
+          "Cleveland St won Defensive Rebounds (28 vs 19)",
+          "Cleveland St won Field Goal % (52 vs 40)",
+          "Cleveland St won Free Throw % (72 vs 58)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -21452,11 +23883,94 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "34",
+            "home": "50"
+          },
+          {
+            "label": "Three Point %",
+            "away": "6",
+            "home": "41"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "71",
+            "home": "50"
+          },
+          {
+            "label": "Rebounds",
+            "away": "44",
+            "home": "31"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "21",
+            "home": "10"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "23",
+            "home": "21"
+          },
+          {
+            "label": "Assists",
+            "away": "8",
+            "home": "25"
+          },
+          {
+            "label": "Turnovers",
+            "away": "28",
+            "home": "20"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "2",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "28",
+            "home": "20"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Shania James",
+              "position": "G",
+              "category": "Points",
+              "line": "14"
+            },
+            {
+              "name": "Grace Ezebilo",
+              "position": "F",
+              "category": "Assists",
+              "line": "4"
+            }
+          ],
+          "home": [
+            {
+              "name": "Uche Izoje",
+              "position": "C",
+              "category": "Points",
+              "line": "20"
+            },
+            {
+              "name": "Angelica Velez",
+              "position": "G",
+              "category": "Assists",
+              "line": "7"
+            },
+            {
+              "name": "Sarah Rambus",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "9"
+            }
+          ]
         },
         "notes": ""
       },
@@ -21464,8 +23978,12 @@
         "pregame_thesis": "Pre-game model projected Syracuse Orange over SMU Mustangs at 62% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt), Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Syracuse Orange won (55 - 73).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Syracuse Orange won (55 - 73). Decisive boxscore swings: Syracuse won Team Turnovers (0 vs 2); Syracuse won Three Point % (41 vs 6); Syracuse won Assists (25 vs 8).",
+        "decisive_boxscore_drivers": [
+          "Syracuse won Team Turnovers (0 vs 2)",
+          "Syracuse won Three Point % (41 vs 6)",
+          "Syracuse won Assists (25 vs 8)"
+        ],
         "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
       },
       "verified_sources": [
@@ -21603,11 +24121,94 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "50",
+            "home": "31"
+          },
+          {
+            "label": "Three Point %",
+            "away": "54",
+            "home": "21"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "91",
+            "home": "86"
+          },
+          {
+            "label": "Rebounds",
+            "away": "34",
+            "home": "33"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "7",
+            "home": "14"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "27",
+            "home": "19"
+          },
+          {
+            "label": "Assists",
+            "away": "20",
+            "home": "12"
+          },
+          {
+            "label": "Turnovers",
+            "away": "11",
+            "home": "10"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "1"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "11",
+            "home": "10"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Daniele Paunksnyte",
+              "position": "G",
+              "category": "Points",
+              "line": "29"
+            },
+            {
+              "name": "Grace Oliver",
+              "position": "F",
+              "category": "Assists",
+              "line": "5"
+            },
+            {
+              "name": "Eunicia Salgado",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "8"
+            }
+          ],
+          "home": [
+            {
+              "name": "Kymora Johnson",
+              "position": "G",
+              "category": "Points",
+              "line": "15"
+            },
+            {
+              "name": "Breona Hurd",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "8"
+            }
+          ]
         },
         "notes": ""
       },
@@ -21615,8 +24216,12 @@
         "pregame_thesis": "Pre-game model projected Virginia Cavaliers over Boston College Eagles at 63% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt), Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Projection missed: Boston College Eagles prevailed (75 - 56) against the 63% model call on Virginia Cavaliers.",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Projection missed: Boston College Eagles prevailed (75 - 56) against the 63% model call on Virginia Cavaliers. Decisive boxscore swings: Boston College won Three Point % (54 vs 21); Boston College won Assists (20 vs 12); Boston College won Field Goal % (50 vs 31).",
+        "decisive_boxscore_drivers": [
+          "Boston College won Three Point % (54 vs 21)",
+          "Boston College won Assists (20 vs 12)",
+          "Boston College won Field Goal % (50 vs 31)"
+        ],
         "quant_calibration_impact": "High-variance upset against unanimous 63% projection; adds calibration penalty to NCAAW Brier score."
       },
       "verified_sources": [
@@ -21754,11 +24359,94 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "53",
+            "home": "37"
+          },
+          {
+            "label": "Three Point %",
+            "away": "50",
+            "home": "17"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "57",
+            "home": "72"
+          },
+          {
+            "label": "Rebounds",
+            "away": "36",
+            "home": "30"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "5",
+            "home": "10"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "31",
+            "home": "20"
+          },
+          {
+            "label": "Assists",
+            "away": "13",
+            "home": "12"
+          },
+          {
+            "label": "Turnovers",
+            "away": "21",
+            "home": "14"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "2",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "21",
+            "home": "14"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Caliyah DeVillasee",
+              "position": "G",
+              "category": "Points",
+              "line": "19"
+            },
+            {
+              "name": "Amber Bullard",
+              "position": "C",
+              "category": "Rebounds",
+              "line": "8"
+            }
+          ],
+          "home": [
+            {
+              "name": "Evalyse Cole",
+              "position": "F",
+              "category": "Points",
+              "line": "15"
+            },
+            {
+              "name": "Kendall Carruthers",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            },
+            {
+              "name": "Miriam Diala",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "6"
+            }
+          ]
         },
         "notes": ""
       },
@@ -21766,8 +24454,12 @@
         "pregame_thesis": "Pre-game model projected Toledo Rockets over Cincinnati Bearcats at 53% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Projection missed: Cincinnati Bearcats prevailed (68 - 61) against the 53% model call on Toledo Rockets.",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Projection missed: Cincinnati Bearcats prevailed (68 - 61) against the 53% model call on Toledo Rockets. Decisive boxscore swings: Cincinnati won Three Point % (50 vs 17); Cincinnati won Defensive Rebounds (31 vs 20); Cincinnati won Field Goal % (53 vs 37).",
+        "decisive_boxscore_drivers": [
+          "Cincinnati won Three Point % (50 vs 17)",
+          "Cincinnati won Defensive Rebounds (31 vs 20)",
+          "Cincinnati won Field Goal % (53 vs 37)"
+        ],
         "quant_calibration_impact": "High-variance upset against unanimous 53% projection; adds calibration penalty to NCAAW Brier score."
       },
       "verified_sources": [
@@ -21905,11 +24597,100 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "48",
+            "home": "46"
+          },
+          {
+            "label": "Three Point %",
+            "away": "35",
+            "home": "32"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "50",
+            "home": "64"
+          },
+          {
+            "label": "Rebounds",
+            "away": "39",
+            "home": "25"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "12",
+            "home": "5"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "27",
+            "home": "20"
+          },
+          {
+            "label": "Assists",
+            "away": "15",
+            "home": "15"
+          },
+          {
+            "label": "Turnovers",
+            "away": "29",
+            "home": "21"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "2",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "29",
+            "home": "21"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Destinee Salgado",
+              "position": "F",
+              "category": "Points",
+              "line": "16"
+            },
+            {
+              "name": "Da'Brya Clark",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            },
+            {
+              "name": "Charish Thompson",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "7"
+            }
+          ],
+          "home": [
+            {
+              "name": "Macy Spencer",
+              "position": "G",
+              "category": "Points",
+              "line": "22"
+            },
+            {
+              "name": "Ada Toribio Saez",
+              "position": "G",
+              "category": "Assists",
+              "line": "3"
+            },
+            {
+              "name": "Ann Zachariah",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "5"
+            }
+          ]
         },
         "notes": ""
       },
@@ -21917,8 +24698,12 @@
         "pregame_thesis": "Pre-game model projected VCU Rams over Charlotte 49ers at 62% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt), Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: VCU Rams won (68 - 71).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: VCU Rams won (68 - 71). Decisive boxscore swings: VCU won Team Turnovers (0 vs 2); VCU won Turnovers (21 vs 29); VCU won Total Turnovers (21 vs 29).",
+        "decisive_boxscore_drivers": [
+          "VCU won Team Turnovers (0 vs 2)",
+          "VCU won Turnovers (21 vs 29)",
+          "VCU won Total Turnovers (21 vs 29)"
+        ],
         "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
       },
       "verified_sources": [
@@ -22056,11 +24841,88 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "39",
+            "home": "48"
+          },
+          {
+            "label": "Three Point %",
+            "away": "15",
+            "home": "33"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "68",
+            "home": "71"
+          },
+          {
+            "label": "Rebounds",
+            "away": "38",
+            "home": "34"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "14",
+            "home": "9"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "24",
+            "home": "25"
+          },
+          {
+            "label": "Assists",
+            "away": "8",
+            "home": "15"
+          },
+          {
+            "label": "Turnovers",
+            "away": "14",
+            "home": "14"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "14",
+            "home": "14"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Ashley Buragas",
+              "position": "F",
+              "category": "Points",
+              "line": "20"
+            },
+            {
+              "name": "Eli Clark",
+              "position": "G",
+              "category": "Assists",
+              "line": "3"
+            }
+          ],
+          "home": [
+            {
+              "name": "Trinity Jones",
+              "position": "G",
+              "category": "Points",
+              "line": "15"
+            },
+            {
+              "name": "Clarke Jackson",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "7"
+            }
+          ]
         },
         "notes": ""
       },
@@ -22068,8 +24930,12 @@
         "pregame_thesis": "Pre-game model projected Cornell Big Red over Le Moyne Dolphins at 61% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Cornell Big Red won (64 - 74).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Cornell Big Red won (64 - 74). Decisive boxscore swings: Cornell won Three Point % (33 vs 15); Cornell won Assists (15 vs 8); Cornell won Field Goal % (48 vs 39).",
+        "decisive_boxscore_drivers": [
+          "Cornell won Three Point % (33 vs 15)",
+          "Cornell won Assists (15 vs 8)",
+          "Cornell won Field Goal % (48 vs 39)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -22207,11 +25073,88 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "50",
+            "home": "31"
+          },
+          {
+            "label": "Three Point %",
+            "away": "27",
+            "home": "10"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "57",
+            "home": "67"
+          },
+          {
+            "label": "Rebounds",
+            "away": "34",
+            "home": "42"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "12",
+            "home": "21"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "22",
+            "home": "21"
+          },
+          {
+            "label": "Assists",
+            "away": "11",
+            "home": "4"
+          },
+          {
+            "label": "Turnovers",
+            "away": "15",
+            "home": "26"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "15",
+            "home": "26"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Grace O'Gara",
+              "position": "G",
+              "category": "Points",
+              "line": "18"
+            },
+            {
+              "name": "Parris Parham",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            }
+          ],
+          "home": [
+            {
+              "name": "Anisa Akinola",
+              "position": "G",
+              "category": "Points",
+              "line": "11"
+            },
+            {
+              "name": "Mia Moore",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "7"
+            }
+          ]
         },
         "notes": ""
       },
@@ -22219,8 +25162,12 @@
         "pregame_thesis": "Pre-game model projected West Georgia Wolves over Queens University Royals at 57% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: West Georgia Wolves won (78 - 48).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: West Georgia Wolves won (78 - 48). Decisive boxscore swings: West Georgia won Assists (11 vs 4); West Georgia won Three Point % (27 vs 10); West Georgia won Turnovers (15 vs 26).",
+        "decisive_boxscore_drivers": [
+          "West Georgia won Assists (11 vs 4)",
+          "West Georgia won Three Point % (27 vs 10)",
+          "West Georgia won Turnovers (15 vs 26)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -22358,11 +25305,82 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "35",
+            "home": "41"
+          },
+          {
+            "label": "Three Point %",
+            "away": "30",
+            "home": "42"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "38",
+            "home": "74"
+          },
+          {
+            "label": "Rebounds",
+            "away": "35",
+            "home": "42"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "9",
+            "home": "12"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "26",
+            "home": "30"
+          },
+          {
+            "label": "Assists",
+            "away": "11",
+            "home": "17"
+          },
+          {
+            "label": "Turnovers",
+            "away": "17",
+            "home": "14"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "17",
+            "home": "14"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Mari Milton",
+              "position": "G",
+              "category": "Points",
+              "line": "20"
+            },
+            {
+              "name": "Ma'Riya Vincent",
+              "position": "G",
+              "category": "Assists",
+              "line": "3"
+            }
+          ],
+          "home": [
+            {
+              "name": "Aaliyah Blanchard",
+              "position": "G",
+              "category": "Points",
+              "line": "23"
+            }
+          ]
         },
         "notes": ""
       },
@@ -22370,8 +25388,12 @@
         "pregame_thesis": "Pre-game model projected Middle Tennessee Blue Raiders over Wichita State Shockers at 62% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Middle Tennessee Blue Raiders won (50 - 75).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Middle Tennessee Blue Raiders won (50 - 75). Decisive boxscore swings: MTSU won Team Turnovers (0 vs 1); MTSU won Free Throw % (74 vs 38); MTSU won Assists (17 vs 11).",
+        "decisive_boxscore_drivers": [
+          "MTSU won Team Turnovers (0 vs 1)",
+          "MTSU won Free Throw % (74 vs 38)",
+          "MTSU won Assists (17 vs 11)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -22509,11 +25531,88 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "47",
+            "home": "42"
+          },
+          {
+            "label": "Three Point %",
+            "away": "38",
+            "home": "33"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "88",
+            "home": "68"
+          },
+          {
+            "label": "Rebounds",
+            "away": "31",
+            "home": "30"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "8",
+            "home": "12"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "23",
+            "home": "18"
+          },
+          {
+            "label": "Assists",
+            "away": "10",
+            "home": "13"
+          },
+          {
+            "label": "Turnovers",
+            "away": "18",
+            "home": "16"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "18",
+            "home": "16"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Mak Moore",
+              "position": "G",
+              "category": "Points",
+              "line": "34"
+            },
+            {
+              "name": "Kalise Hill",
+              "position": "G",
+              "category": "Assists",
+              "line": "3"
+            }
+          ],
+          "home": [
+            {
+              "name": "Kendall Sneed",
+              "position": "G",
+              "category": "Points",
+              "line": "20"
+            },
+            {
+              "name": "Mildred Dibua",
+              "position": "F",
+              "category": "Assists",
+              "line": "3"
+            }
+          ]
         },
         "notes": ""
       },
@@ -22521,8 +25620,12 @@
         "pregame_thesis": "Pre-game model projected East Carolina Pirates over Maryland Eastern Shore Hawks at 64% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt), Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Projection missed: Maryland Eastern Shore Hawks prevailed (70 - 66) against the 64% model call on East Carolina Pirates.",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Projection missed: Maryland Eastern Shore Hawks prevailed (70 - 66) against the 64% model call on East Carolina Pirates. Decisive boxscore swings: MD Eastern won Free Throw % (88 vs 68); MD Eastern won Defensive Rebounds (23 vs 18); MD Eastern won Three Point % (38 vs 33).",
+        "decisive_boxscore_drivers": [
+          "MD Eastern won Free Throw % (88 vs 68)",
+          "MD Eastern won Defensive Rebounds (23 vs 18)",
+          "MD Eastern won Three Point % (38 vs 33)"
+        ],
         "quant_calibration_impact": "High-variance upset against unanimous 64% projection; adds calibration penalty to NCAAW Brier score."
       },
       "verified_sources": [
@@ -22660,11 +25763,94 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "41",
+            "home": "41"
+          },
+          {
+            "label": "Three Point %",
+            "away": "24",
+            "home": "43"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "75",
+            "home": "72"
+          },
+          {
+            "label": "Rebounds",
+            "away": "25",
+            "home": "42"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "9",
+            "home": "19"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "16",
+            "home": "23"
+          },
+          {
+            "label": "Assists",
+            "away": "16",
+            "home": "18"
+          },
+          {
+            "label": "Turnovers",
+            "away": "15",
+            "home": "20"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "2",
+            "home": "2"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "15",
+            "home": "20"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Nalyce Dudley",
+              "position": "F",
+              "category": "Points",
+              "line": "19"
+            },
+            {
+              "name": "Sophie Nascimento",
+              "position": "G",
+              "category": "Assists",
+              "line": "5"
+            },
+            {
+              "name": "Emma Kirby",
+              "position": "C",
+              "category": "Rebounds",
+              "line": "7"
+            }
+          ],
+          "home": [
+            {
+              "name": "Taylor Barbot",
+              "position": "G",
+              "category": "Points",
+              "line": "17"
+            },
+            {
+              "name": "Taryn Barbot",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "10"
+            }
+          ]
         },
         "notes": ""
       },
@@ -22672,8 +25858,12 @@
         "pregame_thesis": "Pre-game model projected Pittsburgh Panthers over Sacred Heart Pioneers at 73% confidence (HIGH tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Pittsburgh Panthers won (62 - 74).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Pittsburgh Panthers won (62 - 74). Decisive boxscore swings: Pitt won Offensive Rebounds (19 vs 9); Pitt won Three Point % (43 vs 24); Pitt won Rebounds (42 vs 25).",
+        "decisive_boxscore_drivers": [
+          "Pitt won Offensive Rebounds (19 vs 9)",
+          "Pitt won Three Point % (43 vs 24)",
+          "Pitt won Rebounds (42 vs 25)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -22811,11 +26001,100 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "35",
+            "home": "50"
+          },
+          {
+            "label": "Three Point %",
+            "away": "26",
+            "home": "29"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "33",
+            "home": "71"
+          },
+          {
+            "label": "Rebounds",
+            "away": "27",
+            "home": "35"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "8",
+            "home": "10"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "19",
+            "home": "25"
+          },
+          {
+            "label": "Assists",
+            "away": "8",
+            "home": "13"
+          },
+          {
+            "label": "Turnovers",
+            "away": "17",
+            "home": "16"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "2",
+            "home": "2"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "17",
+            "home": "16"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Deb Okechukwu",
+              "position": "G",
+              "category": "Points",
+              "line": "9"
+            },
+            {
+              "name": "Johanna Potter",
+              "position": "F",
+              "category": "Assists",
+              "line": "2"
+            },
+            {
+              "name": "Leah Philpotts",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "5"
+            }
+          ],
+          "home": [
+            {
+              "name": "Gal Raviv",
+              "position": "G",
+              "category": "Points",
+              "line": "23"
+            },
+            {
+              "name": "Ahnay Adams",
+              "position": "G",
+              "category": "Assists",
+              "line": "5"
+            },
+            {
+              "name": "Gianna Corbitt",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "7"
+            }
+          ]
         },
         "notes": ""
       },
@@ -22823,8 +26102,12 @@
         "pregame_thesis": "Pre-game model projected Miami Hurricanes over Stony Brook Seawolves at 56% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt), Pattern Signals (10% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Miami Hurricanes won (44 - 66).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Miami Hurricanes won (44 - 66). Decisive boxscore swings: Miami won Free Throw % (71 vs 33); Miami won Assists (13 vs 8); Miami won Field Goal % (50 vs 35).",
+        "decisive_boxscore_drivers": [
+          "Miami won Free Throw % (71 vs 33)",
+          "Miami won Assists (13 vs 8)",
+          "Miami won Field Goal % (50 vs 35)"
+        ],
         "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
       },
       "verified_sources": [
@@ -23200,11 +26483,100 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "32",
+            "home": "46"
+          },
+          {
+            "label": "Three Point %",
+            "away": "12",
+            "home": "45"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "59",
+            "home": "86"
+          },
+          {
+            "label": "Rebounds",
+            "away": "44",
+            "home": "34"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "21",
+            "home": "9"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "23",
+            "home": "25"
+          },
+          {
+            "label": "Assists",
+            "away": "8",
+            "home": "16"
+          },
+          {
+            "label": "Turnovers",
+            "away": "15",
+            "home": "7"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "2",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "15",
+            "home": "7"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Rose Simpson",
+              "position": "G",
+              "category": "Points",
+              "line": "14"
+            },
+            {
+              "name": "Savannah Robinson-Holmes",
+              "position": "G",
+              "category": "Assists",
+              "line": "3"
+            },
+            {
+              "name": "Clara Felix",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "11"
+            }
+          ],
+          "home": [
+            {
+              "name": "Ally Sweeney",
+              "position": "G",
+              "category": "Points",
+              "line": "21"
+            },
+            {
+              "name": "Aneisha Scott",
+              "position": "G",
+              "category": "Assists",
+              "line": "5"
+            },
+            {
+              "name": "Arisa Ihara",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "7"
+            }
+          ]
         },
         "notes": ""
       },
@@ -23212,8 +26584,12 @@
         "pregame_thesis": "Pre-game model projected Richmond Spiders over UNC Greensboro Spartans at 61% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Richmond Spiders won (52 - 80).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Richmond Spiders won (52 - 80). Decisive boxscore swings: Richmond won Team Turnovers (0 vs 2); Richmond won Three Point % (45 vs 12); Richmond won Turnovers (7 vs 15).",
+        "decisive_boxscore_drivers": [
+          "Richmond won Team Turnovers (0 vs 2)",
+          "Richmond won Three Point % (45 vs 12)",
+          "Richmond won Turnovers (7 vs 15)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -23595,11 +26971,94 @@
         "vig_pct": 0.0
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "28",
+            "home": "49"
+          },
+          {
+            "label": "Three Point %",
+            "away": "27",
+            "home": "43"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "53",
+            "home": "56"
+          },
+          {
+            "label": "Rebounds",
+            "away": "32",
+            "home": "42"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "9",
+            "home": "10"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "23",
+            "home": "32"
+          },
+          {
+            "label": "Assists",
+            "away": "8",
+            "home": "21"
+          },
+          {
+            "label": "Turnovers",
+            "away": "20",
+            "home": "13"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "20",
+            "home": "13"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Faith Acker",
+              "position": "F",
+              "category": "Points",
+              "line": "10"
+            },
+            {
+              "name": "Katie Fox",
+              "position": "G",
+              "category": "Assists",
+              "line": "2"
+            }
+          ],
+          "home": [
+            {
+              "name": "Taryn Sides",
+              "position": "G",
+              "category": "Points",
+              "line": "19"
+            },
+            {
+              "name": "Gina Garcia",
+              "position": "G",
+              "category": "Assists",
+              "line": "6"
+            },
+            {
+              "name": "Tzoana Tampakou",
+              "position": "C",
+              "category": "Rebounds",
+              "line": "7"
+            }
+          ]
         },
         "notes": ""
       },
@@ -23607,8 +27066,12 @@
         "pregame_thesis": "Pre-game model projected Kansas State Wildcats over Stephen F. Austin Ladyjacks at 59% confidence (LEAN tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "Standard pre-game market baseline.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Kansas State Wildcats won (44 - 79).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Kansas State Wildcats won (44 - 79). Decisive boxscore swings: Kansas St won Team Turnovers (0 vs 1); Kansas St won Assists (21 vs 8); Kansas St won Field Goal % (49 vs 28).",
+        "decisive_boxscore_drivers": [
+          "Kansas St won Team Turnovers (0 vs 1)",
+          "Kansas St won Assists (21 vs 8)",
+          "Kansas St won Field Goal % (49 vs 28)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -23746,20 +27209,113 @@
         "vig_pct": 4.27
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Turnovers",
+            "away": "0",
+            "home": "2"
+          },
+          {
+            "label": "Total Yards",
+            "away": "336",
+            "home": "282"
+          },
+          {
+            "label": "3rd down efficiency",
+            "away": "1-10",
+            "home": "1-12"
+          },
+          {
+            "label": "Possession",
+            "away": "32:42",
+            "home": "27:18"
+          },
+          {
+            "label": "1st Downs",
+            "away": "19",
+            "home": "17"
+          },
+          {
+            "label": "Passing 1st downs",
+            "away": "11",
+            "home": "12"
+          },
+          {
+            "label": "Rushing 1st downs",
+            "away": "8",
+            "home": "3"
+          },
+          {
+            "label": "1st downs from penalties",
+            "away": "0",
+            "home": "2"
+          },
+          {
+            "label": "4th down efficiency",
+            "away": "0-0",
+            "home": "1-2"
+          },
+          {
+            "label": "Total Plays",
+            "away": "64",
+            "home": "62"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Jared Goff",
+              "position": "QB",
+              "category": "Passing Yards",
+              "line": "19/29, 258 YDS, 1 TD"
+            },
+            {
+              "name": "Sione Vaki",
+              "position": "RB",
+              "category": "Rushing Yards",
+              "line": "9 CAR, 50 YDS"
+            },
+            {
+              "name": "Jahmyr Gibbs",
+              "position": "RB",
+              "category": "Receiving Yards",
+              "line": "5 REC, 91 YDS"
+            }
+          ],
+          "home": [
+            {
+              "name": "Andy Dalton",
+              "position": "QB",
+              "category": "Passing Yards",
+              "line": "23/40, 253 YDS, 1 TD, 2 INT"
+            },
+            {
+              "name": "Bijan Robinson",
+              "position": "RB",
+              "category": "Rushing Yards",
+              "line": "15 CAR, 18 YDS"
+            },
+            {
+              "name": "Drake London",
+              "position": "WR",
+              "category": "Receiving Yards",
+              "line": "8 REC, 88 YDS, 1 TD"
+            }
+          ]
         },
-        "notes": ""
+        "notes": "Gibbs runs for touchdown and Lions defense dominates in 20-12 win over reeling Falcons"
       },
       "executive_critique": {
         "pregame_thesis": "Pre-game model projected Detroit Lions over Atlanta Falcons at 68% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "No-Vig market consensus priced Detroit Lions at 72.9%. locked ML -317. model edge -4.9%. estimated EV -10.6%.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Detroit Lions won (20 - 12).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Detroit Lions won (20 - 12). Decisive boxscore swings: Lions won Turnovers (0 vs 2); Lions won 1st downs from penalties (0 vs 2); Lions won Rushing 1st downs (8 vs 3).",
+        "decisive_boxscore_drivers": [
+          "Lions won Turnovers (0 vs 2)",
+          "Lions won 1st downs from penalties (0 vs 2)",
+          "Lions won Rushing 1st downs (8 vs 3)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -23897,20 +27453,113 @@
         "vig_pct": 4.04
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Turnovers",
+            "away": "4",
+            "home": "0"
+          },
+          {
+            "label": "Total Yards",
+            "away": "245",
+            "home": "316"
+          },
+          {
+            "label": "3rd down efficiency",
+            "away": "3-16",
+            "home": "5-17"
+          },
+          {
+            "label": "Possession",
+            "away": "31:56",
+            "home": "28:04"
+          },
+          {
+            "label": "1st Downs",
+            "away": "13",
+            "home": "12"
+          },
+          {
+            "label": "Passing 1st downs",
+            "away": "6",
+            "home": "8"
+          },
+          {
+            "label": "Rushing 1st downs",
+            "away": "6",
+            "home": "3"
+          },
+          {
+            "label": "1st downs from penalties",
+            "away": "1",
+            "home": "1"
+          },
+          {
+            "label": "4th down efficiency",
+            "away": "2-4",
+            "home": "0-0"
+          },
+          {
+            "label": "Total Plays",
+            "away": "64",
+            "home": "62"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Trevor Lawrence",
+              "position": "QB",
+              "category": "Passing Yards",
+              "line": "18/38, 149 YDS, 3 INT"
+            },
+            {
+              "name": "Ameer Abdullah",
+              "position": "RB",
+              "category": "Rushing Yards",
+              "line": "12 CAR, 51 YDS"
+            },
+            {
+              "name": "Jakobi Meyers",
+              "position": "WR",
+              "category": "Receiving Yards",
+              "line": "9 REC, 83 YDS"
+            }
+          ],
+          "home": [
+            {
+              "name": "Caleb Williams",
+              "position": "QB",
+              "category": "Passing Yards",
+              "line": "17/34, 234 YDS, 3 TD"
+            },
+            {
+              "name": "Kyle Monangai",
+              "position": "RB",
+              "category": "Rushing Yards",
+              "line": "12 CAR, 55 YDS"
+            },
+            {
+              "name": "Rome Odunze",
+              "position": "WR",
+              "category": "Receiving Yards",
+              "line": "5 REC, 129 YDS, 2 TD"
+            }
+          ]
         },
-        "notes": ""
+        "notes": "Caleb Williams passes for 3 TDs in rainy conditions as the Bears beat the Jaguars 27-9"
       },
       "executive_critique": {
         "pregame_thesis": "Pre-game model projected Chicago Bears over Jacksonville Jaguars at 60% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt), Pattern Signals (10% wt).",
         "market_context": "No-Vig market consensus priced Chicago Bears at 60.1%. locked ML -167. model edge -0.1%. estimated EV -4.1%.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Chicago Bears won (9 - 27).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Chicago Bears won (9 - 27). Decisive boxscore swings: Bears won Turnovers (0 vs 4); Bears won 3rd down efficiency (5-17 vs 3-16); Bears won Passing 1st downs (8 vs 6).",
+        "decisive_boxscore_drivers": [
+          "Bears won Turnovers (0 vs 4)",
+          "Bears won 3rd down efficiency (5-17 vs 3-16)",
+          "Bears won Passing 1st downs (8 vs 6)"
+        ],
         "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
       },
       "verified_sources": [
@@ -24048,20 +27697,113 @@
         "vig_pct": 4.09
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Turnovers",
+            "away": "2",
+            "home": "1"
+          },
+          {
+            "label": "Total Yards",
+            "away": "358",
+            "home": "367"
+          },
+          {
+            "label": "3rd down efficiency",
+            "away": "3-13",
+            "home": "5-12"
+          },
+          {
+            "label": "Possession",
+            "away": "31:20",
+            "home": "28:40"
+          },
+          {
+            "label": "1st Downs",
+            "away": "21",
+            "home": "16"
+          },
+          {
+            "label": "Passing 1st downs",
+            "away": "15",
+            "home": "7"
+          },
+          {
+            "label": "Rushing 1st downs",
+            "away": "4",
+            "home": "8"
+          },
+          {
+            "label": "1st downs from penalties",
+            "away": "2",
+            "home": "1"
+          },
+          {
+            "label": "4th down efficiency",
+            "away": "1-1",
+            "home": "0-0"
+          },
+          {
+            "label": "Total Plays",
+            "away": "69",
+            "home": "54"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Joe Burrow",
+              "position": "QB",
+              "category": "Passing Yards",
+              "line": "24/46, 306 YDS, 1 INT"
+            },
+            {
+              "name": "Chase Brown",
+              "position": "RB",
+              "category": "Rushing Yards",
+              "line": "4 CAR, 26 YDS"
+            },
+            {
+              "name": "Ja'Marr Chase",
+              "position": "WR",
+              "category": "Receiving Yards",
+              "line": "12 REC, 172 YDS"
+            }
+          ],
+          "home": [
+            {
+              "name": "Shedeur Sanders",
+              "position": "QB",
+              "category": "Passing Yards",
+              "line": "14/21, 209 YDS, 2 TD"
+            },
+            {
+              "name": "KC Concepcion",
+              "position": "WR",
+              "category": "Receiving Yards",
+              "line": "3 REC, 84 YDS, 1 TD"
+            },
+            {
+              "name": "Jared Verse",
+              "position": "DE",
+              "category": "Sacks",
+              "line": "1.5"
+            }
+          ]
         },
-        "notes": ""
+        "notes": "Shedeur Sanders throws 2 TD passes and Browns sack Joe Burrow 5 times in 27-10 win over Bengals"
       },
       "executive_critique": {
         "pregame_thesis": "Pre-game model projected Cincinnati Bengals over Cleveland Browns at 66% confidence (MODERATE tier); backed by Market Odds (60% wt).",
         "market_context": "No-Vig market consensus priced Cincinnati Bengals at 74.4%. locked ML -343. model edge -8.4%. estimated EV -14.8%.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Projection missed: Cleveland Browns prevailed (10 - 27) against the 66% model call on Cincinnati Bengals.",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Projection missed: Cleveland Browns prevailed (10 - 27) against the 66% model call on Cincinnati Bengals. Decisive boxscore swings: Browns won Turnovers (1 vs 2); Browns won Rushing 1st downs (8 vs 4); Browns won 1st downs from penalties (1 vs 2).",
+        "decisive_boxscore_drivers": [
+          "Browns won Turnovers (1 vs 2)",
+          "Browns won Rushing 1st downs (8 vs 4)",
+          "Browns won 1st downs from penalties (1 vs 2)"
+        ],
         "quant_calibration_impact": "High-variance upset against unanimous 66% projection; adds calibration penalty to NFL Brier score."
       },
       "verified_sources": [
@@ -24199,20 +27941,113 @@
         "vig_pct": 4.06
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Turnovers",
+            "away": "1",
+            "home": "0"
+          },
+          {
+            "label": "Total Yards",
+            "away": "333",
+            "home": "391"
+          },
+          {
+            "label": "3rd down efficiency",
+            "away": "3-9",
+            "home": "9-19"
+          },
+          {
+            "label": "Possession",
+            "away": "22:01",
+            "home": "37:59"
+          },
+          {
+            "label": "1st Downs",
+            "away": "15",
+            "home": "18"
+          },
+          {
+            "label": "Passing 1st downs",
+            "away": "9",
+            "home": "10"
+          },
+          {
+            "label": "Rushing 1st downs",
+            "away": "6",
+            "home": "7"
+          },
+          {
+            "label": "1st downs from penalties",
+            "away": "0",
+            "home": "1"
+          },
+          {
+            "label": "4th down efficiency",
+            "away": "0-0",
+            "home": "2-2"
+          },
+          {
+            "label": "Total Plays",
+            "away": "53",
+            "home": "70"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Marcus Mariota",
+              "position": "QB",
+              "category": "Passing Yards",
+              "line": "14/24, 240 YDS"
+            },
+            {
+              "name": "Treylon Burks",
+              "position": "WR",
+              "category": "Receiving Yards",
+              "line": "2 REC, 76 YDS"
+            },
+            {
+              "name": "Dorance Armstrong",
+              "position": "DE",
+              "category": "Sacks",
+              "line": "0.5"
+            }
+          ],
+          "home": [
+            {
+              "name": "Cam Ward",
+              "position": "QB",
+              "category": "Passing Yards",
+              "line": "19/25, 285 YDS, 2 TD"
+            },
+            {
+              "name": "Tony Pollard",
+              "position": "RB",
+              "category": "Rushing Yards",
+              "line": "37 CAR, 105 YDS"
+            },
+            {
+              "name": "Carnell Tate",
+              "position": "WR",
+              "category": "Receiving Yards",
+              "line": "6 REC, 187 YDS, 1 TD"
+            }
+          ]
         },
-        "notes": ""
+        "notes": "Cam Ward sparks Titans with an 83-yard TD on first play in a 27-20 win over Commanders"
       },
       "executive_critique": {
         "pregame_thesis": "Pre-game model projected Washington Commanders over Tennessee Titans at 63% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt), Pattern Signals (10% wt).",
         "market_context": "No-Vig market consensus priced Washington Commanders at 64.3%. locked ML -202. model edge -1.3%. estimated EV -5.8%.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Projection missed: Tennessee Titans prevailed (20 - 27) against the 63% model call on Washington Commanders.",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Projection missed: Tennessee Titans prevailed (20 - 27) against the 63% model call on Washington Commanders. Decisive boxscore swings: Titans won Turnovers (0 vs 1); Titans won 4th down efficiency (2-2 vs 0-0); Titans won Possession (37:59 vs 22:01).",
+        "decisive_boxscore_drivers": [
+          "Titans won Turnovers (0 vs 1)",
+          "Titans won 4th down efficiency (2-2 vs 0-0)",
+          "Titans won Possession (37:59 vs 22:01)"
+        ],
         "quant_calibration_impact": "High-variance upset against unanimous 63% projection; adds calibration penalty to NFL Brier score."
       },
       "verified_sources": [
@@ -24350,20 +28185,113 @@
         "vig_pct": 4.01
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Turnovers",
+            "away": "1",
+            "home": "3"
+          },
+          {
+            "label": "Total Yards",
+            "away": "415",
+            "home": "341"
+          },
+          {
+            "label": "3rd down efficiency",
+            "away": "2-11",
+            "home": "7-15"
+          },
+          {
+            "label": "Possession",
+            "away": "26:25",
+            "home": "33:35"
+          },
+          {
+            "label": "1st Downs",
+            "away": "17",
+            "home": "23"
+          },
+          {
+            "label": "Passing 1st downs",
+            "away": "13",
+            "home": "7"
+          },
+          {
+            "label": "Rushing 1st downs",
+            "away": "3",
+            "home": "14"
+          },
+          {
+            "label": "1st downs from penalties",
+            "away": "1",
+            "home": "2"
+          },
+          {
+            "label": "4th down efficiency",
+            "away": "1-2",
+            "home": "1-1"
+          },
+          {
+            "label": "Total Plays",
+            "away": "59",
+            "home": "69"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Jordan Love",
+              "position": "QB",
+              "category": "Passing Yards",
+              "line": "19/31, 344 YDS, 3 TD, 1 INT"
+            },
+            {
+              "name": "Josh Jacobs",
+              "position": "RB",
+              "category": "Rushing Yards",
+              "line": "18 CAR, 69 YDS"
+            },
+            {
+              "name": "Matthew Golden",
+              "position": "WR",
+              "category": "Receiving Yards",
+              "line": "6 REC, 136 YDS, 1 TD"
+            }
+          ],
+          "home": [
+            {
+              "name": "Spencer Rattler",
+              "position": "QB",
+              "category": "Passing Yards",
+              "line": "12/24, 114 YDS, 2 TD, 1 INT"
+            },
+            {
+              "name": "Travis Etienne Jr.",
+              "position": "RB",
+              "category": "Rushing Yards",
+              "line": "17 CAR, 118 YDS"
+            },
+            {
+              "name": "Jordyn Tyson",
+              "position": "WR",
+              "category": "Receiving Yards",
+              "line": "2 REC, 38 YDS"
+            }
+          ]
         },
-        "notes": ""
+        "notes": "Jordan Love's 344 yards and 3 TDs lift the Packers over the reeling Saints, 33-20"
       },
       "executive_critique": {
         "pregame_thesis": "Pre-game model projected Green Bay Packers over New Orleans Saints at 64% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt); while absorbing dissent from Pattern Signals (10% wt).",
         "market_context": "No-Vig market consensus priced Green Bay Packers at 70.5%. locked ML -275. model edge -6.5%. estimated EV -12.7%.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Green Bay Packers won (33 - 20).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Green Bay Packers won (33 - 20). Decisive boxscore swings: Packers won Turnovers (1 vs 3); Packers won 1st downs from penalties (1 vs 2); Packers won Passing 1st downs (13 vs 7).",
+        "decisive_boxscore_drivers": [
+          "Packers won Turnovers (1 vs 3)",
+          "Packers won 1st downs from penalties (1 vs 2)",
+          "Packers won Passing 1st downs (13 vs 7)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -24501,20 +28429,113 @@
         "vig_pct": 4.11
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Turnovers",
+            "away": "1",
+            "home": "2"
+          },
+          {
+            "label": "Total Yards",
+            "away": "436",
+            "home": "287"
+          },
+          {
+            "label": "3rd down efficiency",
+            "away": "7-11",
+            "home": "7-11"
+          },
+          {
+            "label": "Possession",
+            "away": "31:17",
+            "home": "28:43"
+          },
+          {
+            "label": "1st Downs",
+            "away": "28",
+            "home": "19"
+          },
+          {
+            "label": "Passing 1st downs",
+            "away": "19",
+            "home": "10"
+          },
+          {
+            "label": "Rushing 1st downs",
+            "away": "6",
+            "home": "6"
+          },
+          {
+            "label": "1st downs from penalties",
+            "away": "3",
+            "home": "3"
+          },
+          {
+            "label": "4th down efficiency",
+            "away": "0-0",
+            "home": "0-1"
+          },
+          {
+            "label": "Total Plays",
+            "away": "64",
+            "home": "56"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Brock Purdy",
+              "position": "QB",
+              "category": "Passing Yards",
+              "line": "25/34, 308 YDS, 4 TD"
+            },
+            {
+              "name": "Christian McCaffrey",
+              "position": "RB",
+              "category": "Rushing Yards",
+              "line": "15 CAR, 95 YDS"
+            },
+            {
+              "name": "Keenan Allen",
+              "position": "WR",
+              "category": "Receiving Yards",
+              "line": "7 REC, 99 YDS, 1 TD"
+            }
+          ],
+          "home": [
+            {
+              "name": "J.J. McCarthy",
+              "position": "QB",
+              "category": "Passing Yards",
+              "line": "19/34, 238 YDS, 2 TD, 2 INT"
+            },
+            {
+              "name": "Devin Singletary",
+              "position": "RB",
+              "category": "Rushing Yards",
+              "line": "8 CAR, 21 YDS"
+            },
+            {
+              "name": "Darnell Mooney",
+              "position": "WR",
+              "category": "Receiving Yards",
+              "line": "3 REC, 106 YDS"
+            }
+          ]
         },
-        "notes": ""
+        "notes": "Now a father of 2 girls, Brock Purdy throws 4 TD passes as the 49ers pull away from the Giants 33-23"
       },
       "executive_critique": {
         "pregame_thesis": "Pre-game model projected San Francisco 49ers over New York Giants at 64% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt); while absorbing dissent from Pattern Signals (10% wt).",
         "market_context": "No-Vig market consensus priced San Francisco 49ers at 72.2%. locked ML -302. model edge -8.2%. estimated EV -14.8%.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: San Francisco 49ers won (33 - 23).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: San Francisco 49ers won (33 - 23). Decisive boxscore swings: 49ers won Turnovers (1 vs 2); 49ers won Passing 1st downs (19 vs 10); 49ers won Total Yards (436 vs 287).",
+        "decisive_boxscore_drivers": [
+          "49ers won Turnovers (1 vs 2)",
+          "49ers won Passing 1st downs (19 vs 10)",
+          "49ers won Total Yards (436 vs 287)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
@@ -24652,20 +28673,113 @@
         "vig_pct": 4.07
       },
       "boxscore": {
-        "available": false,
-        "team_stats": [],
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Turnovers",
+            "away": "2",
+            "home": "2"
+          },
+          {
+            "label": "Total Yards",
+            "away": "245",
+            "home": "330"
+          },
+          {
+            "label": "3rd down efficiency",
+            "away": "6-13",
+            "home": "9-16"
+          },
+          {
+            "label": "Possession",
+            "away": "25:47",
+            "home": "34:13"
+          },
+          {
+            "label": "1st Downs",
+            "away": "17",
+            "home": "22"
+          },
+          {
+            "label": "Passing 1st downs",
+            "away": "11",
+            "home": "15"
+          },
+          {
+            "label": "Rushing 1st downs",
+            "away": "4",
+            "home": "6"
+          },
+          {
+            "label": "1st downs from penalties",
+            "away": "2",
+            "home": "1"
+          },
+          {
+            "label": "4th down efficiency",
+            "away": "0-0",
+            "home": "2-2"
+          },
+          {
+            "label": "Total Plays",
+            "away": "52",
+            "home": "67"
+          }
+        ],
         "top_performers": {
-          "away": [],
-          "home": []
+          "away": [
+            {
+              "name": "Justin Herbert",
+              "position": "QB",
+              "category": "Passing Yards",
+              "line": "17/28, 189 YDS, 2 INT"
+            },
+            {
+              "name": "Omarion Hampton",
+              "position": "RB",
+              "category": "Rushing Yards",
+              "line": "16 CAR, 49 YDS"
+            },
+            {
+              "name": "Ladd McConkey",
+              "position": "WR",
+              "category": "Receiving Yards",
+              "line": "6 REC, 112 YDS"
+            }
+          ],
+          "home": [
+            {
+              "name": "Baker Mayfield",
+              "position": "QB",
+              "category": "Passing Yards",
+              "line": "19/27, 234 YDS, 1 TD, 1 INT"
+            },
+            {
+              "name": "Bucky Irving",
+              "position": "RB",
+              "category": "Rushing Yards",
+              "line": "30 CAR, 85 YDS"
+            },
+            {
+              "name": "Cade Otton",
+              "position": "TE",
+              "category": "Receiving Yards",
+              "line": "4 REC, 58 YDS"
+            }
+          ]
         },
-        "notes": ""
+        "notes": "Baker Mayfield throws for a TD, runs for another to pace Buccaneers' 20-12 win over Chargers"
       },
       "executive_critique": {
         "pregame_thesis": "Pre-game model projected Tampa Bay Buccaneers over Los Angeles Chargers at 66% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (30% wt).",
         "market_context": "No-Vig market consensus priced Tampa Bay Buccaneers at 72.3%. locked ML -304. model edge -6.3%. estimated EV -12.3%.",
         "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Tampa Bay Buccaneers won (12 - 20).",
-        "decisive_boxscore_drivers": [],
+        "outcome_analysis": "Thesis validated: Tampa Bay Buccaneers won (12 - 20). Decisive boxscore swings: Buccaneers won 4th down efficiency (2-2 vs 0-0); Buccaneers won 1st downs from penalties (1 vs 2); Buccaneers won Rushing 1st downs (6 vs 4).",
+        "decisive_boxscore_drivers": [
+          "Buccaneers won 4th down efficiency (2-2 vs 0-0)",
+          "Buccaneers won 1st downs from penalties (1 vs 2)",
+          "Buccaneers won Rushing 1st downs (6 vs 4)"
+        ],
         "quant_calibration_impact": "Winning pillars (Market Odds (60% wt), Form, Rest & Injuries (30% wt)) improved 60-day Brier calibration."
       },
       "verified_sources": [
