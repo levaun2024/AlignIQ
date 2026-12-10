@@ -1,4 +1,4 @@
-// audit_analytics.js — AlignIQ Boardroom Audit Dossiers, Monthly Calendar & 12-Agent Council UI (v71.0)
+// audit_analytics.js — AlignIQ Boardroom Audit Dossiers, Monthly Calendar & 12-Agent Council UI (v72.0)
 // Powers:
 //   - Primary Audits Tab (#audits-view-body) + Full Modal (#graded-audit-modal)
 //   - Full 60-day dossier hydration (agent_report.json + history.json fallback synthesis)
@@ -8,7 +8,7 @@
 (function (global) {
   'use strict';
 
-  const MODULE_VERSION = '71.0';
+  const MODULE_VERSION = '72.0';
   const _charts = new Map();
   let _cache = {
     agentReport: null,
@@ -34,7 +34,7 @@
     briefDate: '',
     ceoSubTab: 'pending',
     modifyProposalId: null,
-    qaThreads: {}
+    submittingId: null
   };
 
   // --- ESCAPING & FORMATTERS ---
@@ -77,6 +77,10 @@
     if (n === null || n === 0) return 'N/A';
     const iv = Math.round(n);
     return iv > 0 ? `+${iv}` : String(iv);
+  }
+
+  function notify(msg) {
+    if (typeof global.showToast === 'function') global.showToast(msg);
   }
 
   function destroyCharts(prefix = '') {
@@ -128,7 +132,7 @@
     return snap;
   }
 
-  // --- FULL 60-DAY DOSSIER SYNTHESIS (FIXES 180-ITEM TRUNCATION ON PAST DATES) ---
+  // --- FULL 60-DAY DOSSIER SYNTHESIS ---
 
   function synthesizeDossierFromHistory(rec) {
     const away = rec.away_team || {};
@@ -461,11 +465,9 @@
     const allDossiers = getMergedDossiers();
     const live = _cache.agentReport?.live_60d || {};
     const dailyMap = buildDailyAuditMap(allDossiers);
-
-    // Build league filter options
     const leagues = ['ALL', ...new Set(allDossiers.map((d) => d.league).filter(Boolean))].sort();
 
-    let filtered = allDossiers.filter((d) => {
+    const filtered = allDossiers.filter((d) => {
       if (_auditState.statusFilter !== 'ALL' && String(d.status || '').toUpperCase() !== _auditState.statusFilter) {
         return false;
       }
@@ -653,7 +655,7 @@
       <div class="dossier-card">
         <div class="dossier-card-title">
           <span>12-Agent Council Status</span>
-          <button type="button" class="mini-btn" onclick="window.ownerDispatchWorkflow && window.ownerDispatchWorkflow()">Run Pipeline</button>
+          <button type="button" class="mini-btn" onclick="window.AlignIQAudits.runPipeline()">Run Pipeline</button>
         </div>
         <div style="display:flex;flex-direction:column;gap:6px;">
           ${roster
@@ -861,8 +863,42 @@
         .map((p) => {
           const pid = String(p.proposal_id || '');
           const isMod = _ownerState.modifyProposalId === pid;
+          const isBusy = _ownerState.submittingId === pid;
           const pw = p.proposed_weights || p.parameter_patch?.weights || null;
           const isAltMode = p.weight_mode === 'alt_signals_3pillar' || (pw && pw.gem > 0);
+
+          let modStudioHtml = '';
+          if (isMod && pw) {
+            modStudioHtml = `
+              <div class="ceo-modify-studio">
+                <div style="font-size:11px;font-weight:800;color:var(--purple);">Custom Weight Override (${isAltMode ? 'Alt 3-Pillar' : 'Core 2-Pillar'})</div>
+                <div class="ceo-param-grid">
+                  <div class="ceo-slider-row">
+                    <div class="ceo-slider-top"><span>Market Odds (H2H)</span><strong id="mod-h2h-val-${esc(pid)}" class="tnum">${pw.h2h}%</strong></div>
+                    <input id="mod-h2h-${esc(pid)}" type="range" min="45" max="78" step="2" value="${pw.h2h}" oninput="window.AlignIQAudits.syncModSliders('${esc(pid)}', ${isAltMode ? pw.gem : 0})" />
+                  </div>
+                  <div class="ceo-slider-row">
+                    <div class="ceo-slider-top"><span>Form &amp; Rest (ROS)</span><strong id="mod-ros-val-${esc(pid)}" class="tnum">${pw.ros}%</strong></div>
+                  </div>
+                  ${
+                    isAltMode
+                      ? `<div class="ceo-slider-row"><div class="ceo-slider-top"><span>Pattern Signals (Alt)</span><strong class="tnum">${pw.gem}%</strong></div></div>`
+                      : ''
+                  }
+                </div>
+                <input id="mod-note-${esc(pid)}" class="form-input" placeholder="Optional CEO note..." />
+                <button type="button" class="primary-btn" ${isBusy ? 'disabled' : ''} onclick="window.AlignIQAudits.submitCeoDecision('${esc(pid)}','MODIFIED')">${isBusy ? 'Committing...' : 'Commit Modified Weights'}</button>
+              </div>`;
+          } else if (isMod) {
+            modStudioHtml = `
+              <div class="ceo-modify-studio">
+                <div style="font-size:11px;font-weight:800;color:var(--purple);">CEO Modification Directive</div>
+                <div style="font-size:11px;color:var(--text-muted);line-height:1.4;">Record custom scope or follow-up instructions for this ticket before committing.</div>
+                <input id="mod-note-${esc(pid)}" class="form-input" placeholder="e.g. Defer until Phase 2 or adjust scope..." />
+                <button type="button" class="primary-btn" ${isBusy ? 'disabled' : ''} onclick="window.AlignIQAudits.submitCeoDecision('${esc(pid)}','MODIFIED')">${isBusy ? 'Committing...' : 'Commit Modified Directive'}</button>
+              </div>`;
+          }
+
           return `
             <div class="dossier-card">
               <div class="dossier-card-title">
@@ -871,33 +907,11 @@
               </div>
               <div style="font-size:11px;color:var(--text-muted);line-height:1.45;">${esc(p.rationale || p.detail || '')}</div>
               <div class="ceo-action-row">
-                <button type="button" class="ceo-btn-approve" onclick="window.AlignIQAudits.submitCeoDecision('${esc(pid)}','APPROVED')">Approve</button>
-                <button type="button" class="ceo-btn-modify" onclick="window.AlignIQAudits.toggleModify('${esc(pid)}')">Modify</button>
-                <button type="button" class="ceo-btn-decline" onclick="window.AlignIQAudits.submitCeoDecision('${esc(pid)}','DECLINED')">Decline</button>
+                <button type="button" class="ceo-btn-approve" ${isBusy ? 'disabled' : ''} onclick="window.AlignIQAudits.submitCeoDecision('${esc(pid)}','APPROVED')">${isBusy ? '...' : 'Approve'}</button>
+                <button type="button" class="ceo-btn-modify" ${isBusy ? 'disabled' : ''} onclick="window.AlignIQAudits.toggleModify('${esc(pid)}')">${isMod ? 'Close' : 'Modify'}</button>
+                <button type="button" class="ceo-btn-decline" ${isBusy ? 'disabled' : ''} onclick="window.AlignIQAudits.submitCeoDecision('${esc(pid)}','DECLINED')">${isBusy ? '...' : 'Decline'}</button>
               </div>
-              ${
-                isMod && pw
-                  ? `<div class="ceo-modify-studio">
-                       <div style="font-size:11px;font-weight:800;color:var(--purple);">Custom Weight Override (${isAltMode ? 'Alt 3-Pillar' : 'Core 2-Pillar'})</div>
-                       <div class="ceo-param-grid">
-                         <div class="ceo-slider-row">
-                           <div class="ceo-slider-top"><span>Market Odds (H2H)</span><strong id="mod-h2h-val-${esc(pid)}" class="tnum">${pw.h2h}%</strong></div>
-                           <input id="mod-h2h-${esc(pid)}" type="range" min="45" max="78" step="2" value="${pw.h2h}" oninput="window.AlignIQAudits.syncModSliders('${esc(pid)}', ${isAltMode ? pw.gem : 0})" />
-                         </div>
-                         <div class="ceo-slider-row">
-                           <div class="ceo-slider-top"><span>Form &amp; Rest (ROS)</span><strong id="mod-ros-val-${esc(pid)}" class="tnum">${pw.ros}%</strong></div>
-                         </div>
-                         ${
-                           isAltMode
-                             ? `<div class="ceo-slider-row"><div class="ceo-slider-top"><span>Pattern Signals (Alt)</span><strong class="tnum">${pw.gem}%</strong></div></div>`
-                             : ''
-                         }
-                       </div>
-                       <input id="mod-note-${esc(pid)}" class="form-input" placeholder="Optional CEO note..." />
-                       <button type="button" class="primary-btn" onclick="window.AlignIQAudits.submitCeoDecision('${esc(pid)}','MODIFIED')">Commit Modified Weights</button>
-                     </div>`
-                  : ''
-              }
+              ${modStudioHtml}
             </div>`;
         })
         .join('')
@@ -1065,10 +1079,30 @@
       h2hVal.textContent = `${h2h}%`;
       rosVal.textContent = `${ros}%`;
     },
+    async runPipeline() {
+      if (typeof global.AlignIQGateway?.dispatchWorkflow !== 'function') {
+        notify('Gateway unavailable — sign in as owner and reload.');
+        return;
+      }
+      notify('Dispatching 12-Agent Council pipeline...');
+      const res = await global.AlignIQGateway.dispatchWorkflow({ dry_run: false, force_backtest: false });
+      if (res?.ok) {
+        notify('Pipeline dispatched to GitHub Actions.');
+      } else {
+        notify(res?.error || 'Unable to dispatch pipeline.');
+      }
+    },
     async submitCeoDecision(pid, decision) {
+      if (typeof global.AlignIQGateway?.submitApproval !== 'function') {
+        notify('Gateway unavailable — sign in as owner and reload.');
+        return;
+      }
       const pending = _cache.analysisReport?.ceo_gate?.pending_proposals || [];
       const prop = pending.find((p) => String(p.proposal_id) === String(pid));
-      if (!prop || typeof global.ownerSaveApproval !== 'function') return;
+      if (!prop) {
+        notify('Proposal not found in current queue — reload and retry.');
+        return;
+      }
 
       let patch = prop.parameter_patch ? { ...prop.parameter_patch } : {};
       let proposedWeights = prop.proposed_weights || null;
@@ -1077,20 +1111,29 @@
       if (decision === 'MODIFIED') {
         const h2hEl = document.getElementById(`mod-h2h-${pid}`);
         const noteEl = document.getElementById(`mod-note-${pid}`);
-        const gemFixed = prop.weight_mode === 'alt_signals_3pillar' ? (proposedWeights?.gem || 6) : 0;
-        const h2h = h2hEl ? Number(h2hEl.value) : (proposedWeights?.h2h || 64);
-        const ros = 100 - gemFixed - h2h;
-        proposedWeights = { gem: gemFixed, h2h, ros };
-        patch = {
-          ...patch,
-          league: prop.league || 'GLOBAL',
-          weight_mode: gemFixed > 0 ? 'alt_signals_3pillar' : 'core_2pillar',
-          weights: proposedWeights
-        };
-        note = (noteEl?.value || '').trim() || `Modified weights to ${gemFixed}/${h2h}/${ros} by CEO.`;
+        const customNote = (noteEl?.value || '').trim();
+        if (proposedWeights || h2hEl) {
+          const gemFixed = prop.weight_mode === 'alt_signals_3pillar' ? (proposedWeights?.gem || 6) : 0;
+          const h2h = h2hEl ? Number(h2hEl.value) : (proposedWeights?.h2h || 64);
+          const ros = 100 - gemFixed - h2h;
+          proposedWeights = { gem: gemFixed, h2h, ros };
+          patch = {
+            ...patch,
+            league: prop.league || 'GLOBAL',
+            weight_mode: gemFixed > 0 ? 'alt_signals_3pillar' : 'core_2pillar',
+            weights: proposedWeights
+          };
+          note = customNote || `Modified weights to ${gemFixed}/${h2h}/${ros} by CEO.`;
+        } else {
+          note = customNote || 'Modified directive logged by CEO.';
+        }
       }
 
-      const res = await global.ownerSaveApproval({
+      _ownerState.submittingId = pid;
+      const body = document.getElementById('owner-analytics-body');
+      if (body) renderOwnerBody(body);
+
+      const res = await global.AlignIQGateway.submitApproval({
         proposal_id: pid,
         title: prop.title || pid,
         decision,
@@ -1100,16 +1143,19 @@
         owner_agent: prop.owner_agent,
         league: prop.league,
         proposed_weights: proposedWeights,
-        parameter_patch: patch,
+        parameter_patch: Object.keys(patch).length ? patch : null,
         original_proposal: prop
       });
 
+      _ownerState.submittingId = null;
+
       if (res?.ok) {
         _ownerState.modifyProposalId = null;
-        if (typeof global.showToast === 'function') global.showToast(`CEO Gate: ${decision} committed`);
+        notify(`CEO Gate: ${decision} committed`);
         await renderOwnerModal('ceo');
-      } else if (typeof global.showToast === 'function') {
-        global.showToast(res?.error || 'Unable to commit CEO decision');
+      } else {
+        if (body) renderOwnerBody(body);
+        notify(res?.error || 'Unable to commit CEO decision');
       }
     }
   };
