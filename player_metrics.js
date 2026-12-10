@@ -1099,6 +1099,7 @@
   const api = {
     VERSION: MODULE_VERSION,
     renderScoutingTab,
+    fetchTeamBundle,
     switchSide(side) {
       if (_ctx.container && _ctx.game) renderScoutingTab(_ctx.container, _ctx.game, side);
     },
