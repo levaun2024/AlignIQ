@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AlignIQ" />
   <title>AlignIQ — Sports Analytics &amp; Market Intelligence</title>
-  <link rel="icon" type="image/jpeg" href="./icon.jpg" />
-  <link rel="apple-touch-icon" href="./icon.jpg" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="styles.css?v=18" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
@@ -24,7 +24,8 @@
 
       <div class="auth-card">
         <div class="logo-badge" aria-hidden="true">
-          <img src="./icon.jpg" alt="" class="logo-badge-img" />
+          <img src="./icon.png" alt="AlignIQ" class="logo-badge-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <span style="display:none;align-items:center;justify-content:center;width:100%;height:100%;font-weight:900;font-size:18px;letter-spacing:-0.5px;color:var(--accent);">AQ</span>
         </div>
 
         <div class="live-pill">
@@ -33,7 +34,7 @@
         </div>
 
         <h1 class="auth-title">Align<span>IQ</span></h1>
-        <p class="auth-sub">Live sportsbook &amp; prediction-exchange pricing, player prop hit rates, and verified pre-game projections.</p>
+        <p class="auth-sub">Live DFS &amp; prediction-exchange pricing, player prop hit rates, and verified pre-game projections.</p>
 
         <button type="button" class="oauth-btn" onclick="signInGoogle()">
           <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
@@ -98,7 +99,7 @@
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
               </svg>
             </button>
-            <button type="button" id="mybooks-header-btn" class="icon-circle-btn" onclick="openMyBooksModal()" title="My Sportsbooks &amp; Exchanges" aria-label="Filter sportsbooks">
+            <button type="button" id="mybooks-header-btn" class="icon-circle-btn" onclick="openMyBooksModal()" title="My Platforms &amp; Exchanges" aria-label="Filter platforms">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
               </svg>
@@ -113,7 +114,7 @@
           </div>
         </div>
 
-        <!-- COLLAPSIBLE SEARCH BAR (RECLAIMS MOBILE VIEWPORT HEIGHT) -->
+        <!-- COLLAPSIBLE SEARCH BAR -->
         <div id="search-wrap" class="search-row" style="display:none;">
           <div class="search-field">
             <svg class="search-field-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -214,7 +215,6 @@
 
       <!-- === VIEW 1: SLATE (LIVE & UPCOMING MATCHUPS) === -->
       <section id="view-slate" class="primary-view active">
-        <!-- COMPACT PERFORMANCE STRIP -->
         <section id="accuracy-banner" onclick="switchPrimaryView('audits')" role="button" tabindex="0">
           <div class="acc-left">
             <strong id="acc-record" class="tnum">Today: 0–0</strong>
@@ -245,7 +245,7 @@
           <div class="feed-header">
             <div>
               <div class="feed-title">+EV &amp; Market Edge</div>
-              <div class="feed-sub">Fee-adjusted sportsbook vs. exchange pricing</div>
+              <div class="feed-sub">Fee-adjusted DFS &amp; exchange pricing</div>
             </div>
             <button type="button" class="mini-btn" onclick="openToolsModal('calc')">Calculators</button>
           </div>
@@ -301,7 +301,7 @@
         </section>
       </section>
 
-      <!-- FIXED 5-TAB COMMERCIAL BOTTOM NAVIGATION (CRISP SVG ICONS) -->
+      <!-- FIXED 5-TAB COMMERCIAL BOTTOM NAVIGATION -->
       <nav class="bottom-nav" aria-label="Primary navigation">
         <button type="button" id="bnav-slate" class="bnav-btn active" onclick="switchPrimaryView('slate')">
           <svg class="bnav-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -358,7 +358,8 @@
     <aside id="nav-drawer" aria-label="Navigation drawer">
       <div class="drawer-head">
         <div class="drawer-brand">
-          <img src="./icon.jpg" alt="" class="drawer-logo-img" />
+          <img src="./icon.png" alt="AlignIQ" class="drawer-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />
+          <span class="drawer-logo-img" style="display:none;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent);font-weight:900;font-size:11px;">AQ</span>
           <div class="brand-name">Align<span>IQ</span></div>
         </div>
         <button type="button" class="close-btn" onclick="closeNavDrawer()" aria-label="Close menu">×</button>
@@ -637,14 +638,14 @@
     }
   </script>
   <script src="scoring_engine.js?v=22"></script>
-  <script src="player_metrics.js?v=12"></script>
+  <script src="player_metrics.js?v=13"></script>
   <script src="app.js?v=18"></script>
-  <script src="audit_analytics.js?v=71"></script>
+  <script src="audit_analytics.js?v=72"></script>
   <script type="module" src="security.js?v=21"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=24').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=25').catch(() => {});
       });
     }
   </script>
