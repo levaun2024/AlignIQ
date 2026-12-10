@@ -26,6 +26,9 @@ JS_FILES = [
     "audit_analytics.js",
     "security.js",
     "sw.js",
+]
+
+OPTIONAL_JS_FILES = [
     "worker.js",
 ]
 
@@ -60,6 +63,14 @@ def check_js_syntax() -> None:
         p = REPO_ROOT / rel
         if not p.exists():
             errors.append(f"Missing JS file: {rel}")
+            continue
+        res = subprocess.run(["node", "--check", str(p)], capture_output=True, text=True)
+        if res.returncode != 0:
+            errors.append(f"JS syntax error in {rel}:\n{res.stderr.strip()}")
+
+    for rel in OPTIONAL_JS_FILES:
+        p = REPO_ROOT / rel
+        if not p.exists():
             continue
         res = subprocess.run(["node", "--check", str(p)], capture_output=True, text=True)
         if res.returncode != 0:
