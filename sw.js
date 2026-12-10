@@ -1,8 +1,8 @@
-// sw.js — AlignIQ Network-First App-Shell Service Worker (v2.4)
+// sw.js — AlignIQ Network-First App-Shell Service Worker (v2.5)
 // Scoped strictly to same-origin static shell files.
 // Cross-origin APIs (Cloudflare Worker, ESPN, MLB Stats API, Firebase, CDNs) and live JSON reports bypass SW completely.
 
-const CACHE_NAME = 'aligniq-shell-v5';
+const CACHE_NAME = 'aligniq-shell-v6';
 
 const STATIC_EXT_RE = /\.(?:html|css|js|png|jpe?g|svg|ico|webp|woff2?)$/i;
 
@@ -16,7 +16,7 @@ const CORE_SHELL_PATHS = [
   './security.js',
   './audit_analytics.js',
   './manifest.json',
-  './icon.jpg'
+  './icon.png'
 ];
 
 function isCacheableAppShell(request) {
