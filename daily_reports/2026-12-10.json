@@ -1,8 +1,8 @@
 {
   "schema_version": "2.4.0",
   "date": "2026-12-10",
-  "run_id": "run-20261210-063851-gh53",
-  "generated_at": "2026-12-10T06:39:08Z",
+  "run_id": "run-20261210-131905-gh54",
+  "generated_at": "2026-12-10T13:19:13Z",
   "signed_off_by": {
     "id": "vp_analytics",
     "name": "Elena Rostova",
@@ -138,7 +138,7 @@
     {
       "league": "NCAAB",
       "weight_mode": "core_2pillar",
-      "sample_games": 543,
+      "sample_games": 544,
       "holdout_games": 191,
       "current_weights": {
         "gem": 0,
@@ -150,8 +150,8 @@
         "h2h": 68,
         "ros": 32
       },
-      "baseline_brier": 0.18839,
-      "candidate_brier": 0.18781,
+      "baseline_brier": 0.18641,
+      "candidate_brier": 0.18583,
       "brier_improvement": 0.00058,
       "roi_lift_pct": 0.0,
       "win_rate_lift_pct": 0.0,
@@ -284,7 +284,7 @@
     {
       "league": "NCAAB",
       "weight_mode": "alt_signals_3pillar",
-      "sample_games": 543,
+      "sample_games": 544,
       "holdout_games": 191,
       "current_weights": {
         "gem": 6,
@@ -296,9 +296,9 @@
         "h2h": 66,
         "ros": 32
       },
-      "baseline_brier": 0.19006,
-      "candidate_brier": 0.18858,
-      "brier_improvement": 0.00148,
+      "baseline_brier": 0.18811,
+      "candidate_brier": 0.1866,
+      "brier_improvement": 0.00151,
       "roi_lift_pct": 0.0,
       "win_rate_lift_pct": 0.0,
       "triggered_proposal": false,
@@ -563,8 +563,8 @@
       "name": "Marcus Vance",
       "badge": "CHIEF OF STAFF",
       "status": "PASS",
-      "summary": "Orchestrated DAG run run-20261210-063851-gh53 across all 12 council roles.",
-      "work_done": "Executed deterministic 12-agent pipeline run `run-20261210-063851-gh53`, validated typed handoffs, and synced durable council state."
+      "summary": "Orchestrated DAG run run-20261210-131905-gh54 across all 12 council roles.",
+      "work_done": "Executed deterministic 12-agent pipeline run `run-20261210-131905-gh54`, validated typed handoffs, and synced durable council state."
     },
     {
       "id": "vp_analytics",
@@ -587,7 +587,7 @@
       "name": "Dr. Priya Nair",
       "badge": "LEAD QUANT",
       "status": "PASS",
-      "summary": "Live pre-game archive: 870-375-11 (69.88% win rate, Brier 0.2056, Flat ROI +30.35%, 1/4 Kelly ROI +21.07%, Avg CLV +0.27%).",
+      "summary": "Live pre-game archive: 871-375-11 (69.9% win rate, Brier 0.2055, Flat ROI +30.39%, 1/4 Kelly ROI +21.07%, Avg CLV +0.27%).",
       "work_done": "Recomputed 60-day Brier/ROI/CLV% and ran dual-mode (Core 2-Pillar & Alt 3-Pillar) walk-forward checks across 8 league(s)."
     },
     {
@@ -643,18 +643,18 @@
       "name": "Sam Reyes",
       "badge": "DATA WORKER",
       "status": "PASS",
-      "summary": "Locked 0 today / 36 tomorrow; graded 92.",
-      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 36 tomorrow; graded 92."
+      "summary": "Locked 0 today / 0 tomorrow; graded 1.",
+      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 0 tomorrow; graded 1."
     }
   ],
   "live_60d": {
-    "sample_size": 1245,
-    "record": "870-375-11",
-    "win_rate_pct": 69.88,
-    "brier_score": 0.2056,
+    "sample_size": 1246,
+    "record": "871-375-11",
+    "win_rate_pct": 69.9,
+    "brier_score": 0.2055,
     "avg_clv_pct": 0.27,
-    "flat_roi_pct": 30.35,
-    "flat_profit_units": 377.8,
+    "flat_roi_pct": 30.39,
+    "flat_profit_units": 378.7,
     "quarter_kelly_roi_pct": 21.07,
     "quarter_kelly_profit_units": 16.51
   },
@@ -789,7 +789,7 @@
   },
   "pending_ceo_approvals": 1,
   "highlights": [
-    "Live pre-game archive: 870-375-11 (69.88% win rate, Brier 0.2056, Flat ROI +30.35%, 1/4 Kelly ROI +21.07%, Avg CLV +0.27%).",
+    "Live pre-game archive: 871-375-11 (69.9% win rate, Brier 0.2055, Flat ROI +30.39%, 1/4 Kelly ROI +21.07%, Avg CLV +0.27%).",
     "500+ Game Historical Backtest (Core 2-Pillar): 555 matches tested (408-147-5, 73.51% win rate, Brier 0.1936, Flat ROI +40.34%, 1/4 Kelly ROI +56.85%) at 0 Odds API credits.",
     "Apex 80%+ Conviction Cohort (Backtest): 13-1 (92.86% win rate, +77.27% ROI).",
     "Dual-mode walk-forward audit scanned 8 league(s) across Core 2-Pillar & Alt-Signals 3-Pillar; current weights held strong."
@@ -807,7 +807,7 @@
       "name": "Marcus Vance",
       "badge": "CHIEF OF STAFF",
       "status": "PASS",
-      "summary": "Orchestrated DAG run run-20261210-063851-gh53 across all 12 council roles."
+      "summary": "Orchestrated DAG run run-20261210-131905-gh54 across all 12 council roles."
     },
     {
       "id": "vp_analytics",
@@ -828,7 +828,7 @@
       "name": "Dr. Priya Nair",
       "badge": "LEAD QUANT",
       "status": "PASS",
-      "summary": "Live pre-game archive: 870-375-11 (69.88% win rate, Brier 0.2056, Flat ROI +30.35%, 1/4 Kelly ROI +21.07%, Avg CLV +0.27%)."
+      "summary": "Live pre-game archive: 871-375-11 (69.9% win rate, Brier 0.2055, Flat ROI +30.39%, 1/4 Kelly ROI +21.07%, Avg CLV +0.27%)."
     },
     {
       "id": "staff_engineer",
@@ -877,11 +877,244 @@
       "name": "Sam Reyes",
       "badge": "DATA WORKER",
       "status": "PASS",
-      "summary": "Locked 0 today / 36 tomorrow; graded 92."
+      "summary": "Locked 0 today / 0 tomorrow; graded 1."
     }
   ],
   "graded_today": [],
   "recent_graded": [
+    {
+      "event_id": "401929006",
+      "league": "NCAAB",
+      "date": "2026-12-09",
+      "tipoff_utc": "2026-12-10T04:59Z",
+      "venue": "Stan Sheriff Center",
+      "matchup": "Hawaiʻi Hilo Vulcans @ Hawai'i Rainbow Warriors",
+      "away_team": {
+        "id": "2267",
+        "name": "Hawaiʻi Hilo Vulcans",
+        "short": "Hawaiʻi Hilo",
+        "abbr": "HAWH",
+        "logo": "",
+        "record": "0-0",
+        "home_away_split": ""
+      },
+      "home_team": {
+        "id": "62",
+        "name": "Hawai'i Rainbow Warriors",
+        "short": "Hawai'i",
+        "abbr": "HAW",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/62.png",
+        "record": "5-3",
+        "home_away_split": "Home 4-1"
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 70,
+        "home": 92,
+        "display": "70 - 92",
+        "winner_side": "home",
+        "winner_name": "Hawai'i Rainbow Warriors"
+      },
+      "verdict_header": {
+        "picked_side": "home",
+        "picked_team_name": "Hawai'i Rainbow Warriors",
+        "opponent_team_name": "Hawaiʻi Hilo Vulcans",
+        "confidence_pct": 71,
+        "confidence_tier": "HIGH",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.2",
+        "model_mode": "core_2pillar",
+        "weights_at_pick": {
+          "gem": 0.0,
+          "h2h": 64.0,
+          "ros": 36.0
+        },
+        "locked_at": "2026-12-08T05:52:14Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Market Odds (64%)",
+            "Form & Rest (36%)"
+          ],
+          "away_label": "Hawaiʻi Hilo",
+          "home_label": "Hawai'i",
+          "away_weighted": [
+            17.14,
+            11.66
+          ],
+          "home_weighted": [
+            46.86,
+            23.33
+          ],
+          "away_normalized": [
+            26.8,
+            32.4
+          ],
+          "home_normalized": [
+            73.2,
+            64.8
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Hawai'i Rainbow Warriors",
+          "model_confidence_pct": 71,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "off",
+        "h2h": "home",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "0-0",
+        "home_record": "5-3",
+        "away_split": "",
+        "home_split": "Home 4-1",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "38",
+            "home": "52"
+          },
+          {
+            "label": "Three Point %",
+            "away": "40",
+            "home": "48"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "80",
+            "home": "68"
+          },
+          {
+            "label": "Rebounds",
+            "away": "21",
+            "home": "48"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "8",
+            "home": "19"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "13",
+            "home": "29"
+          },
+          {
+            "label": "Assists",
+            "away": "8",
+            "home": "18"
+          },
+          {
+            "label": "Turnovers",
+            "away": "7",
+            "home": "15"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "7",
+            "home": "15"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Quinlan Daly",
+              "position": "G",
+              "category": "Points",
+              "line": "14"
+            },
+            {
+              "name": "Dre Nobles",
+              "position": "G",
+              "category": "Assists",
+              "line": "3"
+            },
+            {
+              "name": "Jamal Turay",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "5"
+            }
+          ],
+          "home": [
+            {
+              "name": "Zack Davidson",
+              "position": "F",
+              "category": "Points",
+              "line": "21"
+            },
+            {
+              "name": "Chance Trujillo",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            }
+          ]
+        },
+        "notes": "Davidson scores 21 off the bench, Hawaii defeats Hawaii-Hilo 92-70"
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Hawai'i Rainbow Warriors over Hawaiʻi Hilo Vulcans at 71% confidence (HIGH tier); backed by Market Odds (64% wt), Form, Rest & Injuries (36% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: Hawai'i Rainbow Warriors won (70 - 92). Decisive boxscore swings: Hawai'i won Team Turnovers (0 vs 1); Hawai'i won Offensive Rebounds (19 vs 8); Hawai'i won Rebounds (48 vs 21).",
+        "decisive_boxscore_drivers": [
+          "Hawai'i won Team Turnovers (0 vs 1)",
+          "Hawai'i won Offensive Rebounds (19 vs 8)",
+          "Hawai'i won Rebounds (48 vs 21)"
+        ],
+        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
+      },
+      "verified_sources": [
+        {
+          "label": "Gamecast",
+          "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401929006"
+        },
+        {
+          "label": "Boxscore",
+          "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401929006"
+        }
+      ]
+    },
     {
       "event_id": "401921743",
       "league": "NCAAB",
@@ -2939,233 +3172,6 @@
         {
           "label": "Boxscore",
           "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401920346"
-        }
-      ]
-    },
-    {
-      "event_id": "401920300",
-      "league": "NCAAB",
-      "date": "2026-12-09",
-      "tipoff_utc": "2026-12-10T02:00Z",
-      "venue": "Save Mart Center",
-      "matchup": "Cal State Northridge Matadors @ Fresno State Bulldogs",
-      "away_team": {
-        "id": "2463",
-        "name": "Cal State Northridge Matadors",
-        "short": "CSU Northridge",
-        "abbr": "CSUN",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2463.png",
-        "record": "4-4",
-        "home_away_split": "Away 2-3"
-      },
-      "home_team": {
-        "id": "278",
-        "name": "Fresno State Bulldogs",
-        "short": "Fresno St",
-        "abbr": "FRES",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/278.png",
-        "record": "7-3",
-        "home_away_split": "Home 5-0"
-      },
-      "status": "GRADED",
-      "result": "WIN",
-      "final_score": {
-        "away": 75,
-        "home": 89,
-        "display": "75 - 89",
-        "winner_side": "home",
-        "winner_name": "Fresno State Bulldogs"
-      },
-      "verdict_header": {
-        "picked_side": "home",
-        "picked_team_name": "Fresno State Bulldogs",
-        "opponent_team_name": "Cal State Northridge Matadors",
-        "confidence_pct": 62,
-        "confidence_tier": "MODERATE",
-        "fair_pick_prob_pct": null,
-        "closing_fair_pick_pct": null,
-        "clv_pct": null,
-        "edge_pct": null,
-        "ev_pct": 0.0,
-        "picked_ml": null,
-        "picked_ml_display": "N/A",
-        "closing_ml": null,
-        "closing_ml_display": "N/A",
-        "spread": "PK",
-        "over_under": null,
-        "quarter_kelly_units": 0.0,
-        "is_underdog_pick": false,
-        "dog_gate_triggered": false,
-        "engine_version": "aligniq-v2.2",
-        "model_mode": "core_2pillar",
-        "weights_at_pick": {
-          "gem": 0.0,
-          "h2h": 64.0,
-          "ros": 36.0
-        },
-        "locked_at": "2026-12-08T05:52:14Z"
-      },
-      "charts": {
-        "pillar_attribution": {
-          "labels": [
-            "Market Odds (64%)",
-            "Form & Rest (36%)"
-          ],
-          "away_label": "CSU Northridge",
-          "home_label": "Fresno St",
-          "away_weighted": [
-            24.0,
-            17.64
-          ],
-          "home_weighted": [
-            40.0,
-            25.81
-          ],
-          "away_normalized": [
-            37.5,
-            49.0
-          ],
-          "home_normalized": [
-            62.5,
-            71.7
-          ]
-        },
-        "probability_comparison": {
-          "picked_team": "Fresno State Bulldogs",
-          "model_confidence_pct": 62,
-          "no_vig_market_pct": null,
-          "closing_market_pct": null,
-          "book_implied_pct": null,
-          "edge_pct": null,
-          "ev_pct": 0.0,
-          "clv_pct": null
-        }
-      },
-      "pillar_leans": {
-        "gem": "off",
-        "h2h": "home",
-        "ros": "home"
-      },
-      "context_flags": {
-        "away_record": "4-4",
-        "home_record": "7-3",
-        "away_split": "Away 2-3",
-        "home_split": "Home 5-0",
-        "away_b2b": false,
-        "home_b2b": false,
-        "away_l5_pct": null,
-        "home_l5_pct": null,
-        "away_injury_out": 0,
-        "home_injury_out": 0,
-        "odds_source": "Form-Derived Baseline",
-        "vig_pct": 0.0
-      },
-      "boxscore": {
-        "available": true,
-        "team_stats": [
-          {
-            "label": "Field Goal %",
-            "away": "35",
-            "home": "52"
-          },
-          {
-            "label": "Three Point %",
-            "away": "23",
-            "home": "56"
-          },
-          {
-            "label": "Free Throw %",
-            "away": "88",
-            "home": "74"
-          },
-          {
-            "label": "Rebounds",
-            "away": "48",
-            "home": "33"
-          },
-          {
-            "label": "Offensive Rebounds",
-            "away": "25",
-            "home": "7"
-          },
-          {
-            "label": "Defensive Rebounds",
-            "away": "23",
-            "home": "26"
-          },
-          {
-            "label": "Assists",
-            "away": "11",
-            "home": "10"
-          },
-          {
-            "label": "Turnovers",
-            "away": "11",
-            "home": "10"
-          },
-          {
-            "label": "Team Turnovers",
-            "away": "0",
-            "home": "1"
-          },
-          {
-            "label": "Total Turnovers",
-            "away": "11",
-            "home": "10"
-          }
-        ],
-        "top_performers": {
-          "away": [
-            {
-              "name": "Jael Martin",
-              "position": "F",
-              "category": "Points",
-              "line": "12"
-            },
-            {
-              "name": "Brooklyn Hicks",
-              "position": "G",
-              "category": "Assists",
-              "line": "4"
-            }
-          ],
-          "home": [
-            {
-              "name": "Brian Amuneke",
-              "position": "G",
-              "category": "Points",
-              "line": "21"
-            },
-            {
-              "name": "Dragos Lungu",
-              "position": "G",
-              "category": "Rebounds",
-              "line": "8"
-            }
-          ]
-        },
-        "notes": "Brian Amuneke, Roger Fabrega Urpina lead Fresno State over Cal State Northridge 89-75"
-      },
-      "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Fresno State Bulldogs over Cal State Northridge Matadors at 62% confidence (MODERATE tier); backed by Market Odds (64% wt), Form, Rest & Injuries (36% wt).",
-        "market_context": "Standard pre-game market baseline.",
-        "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Fresno State Bulldogs won (75 - 89). Decisive boxscore swings: Fresno St won Three Point % (56 vs 23); Fresno St won Field Goal % (52 vs 35); Fresno St won Defensive Rebounds (26 vs 23).",
-        "decisive_boxscore_drivers": [
-          "Fresno St won Three Point % (56 vs 23)",
-          "Fresno St won Field Goal % (52 vs 35)",
-          "Fresno St won Defensive Rebounds (26 vs 23)"
-        ],
-        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
-      },
-      "verified_sources": [
-        {
-          "label": "Gamecast",
-          "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920300"
-        },
-        {
-          "label": "Boxscore",
-          "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401920300"
         }
       ]
     }
