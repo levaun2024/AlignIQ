@@ -2,8 +2,8 @@
   "schema_version": "2.4.0",
   "council_version": "2.2.0",
   "engine_version": "aligniq-v2.2",
-  "run_id": "run-20261210-131905-gh54",
-  "generated_at": "2026-12-10T13:19:13Z",
+  "run_id": "run-20261210-153029-gh55",
+  "generated_at": "2026-12-10T15:30:40Z",
   "report_date": "2026-12-10",
   "executive_summary": {
     "signed_off_by": {
@@ -33,7 +33,7 @@
       "backtest_brier_score": 0.1936,
       "backtest_roi_pct": 40.34,
       "backtest_kelly_roi_pct": 56.85,
-      "pending_ceo_approvals": 1
+      "pending_ceo_approvals": 0
     },
     "highlights": [
       "Live pre-game archive: 871-375-11 (69.9% win rate, Brier 0.2055, Flat ROI +30.39%, 1/4 Kelly ROI +21.07%, Avg CLV +0.27%).",
@@ -60,9 +60,9 @@
       "owned_artifacts": [
         "owner_approvals.json"
       ],
-      "status": "ACTION_REQUIRED",
-      "last_run_summary": "1 pending · 8 archived decision(s).",
-      "work_done": "Reconciled CEO Gate queue (`owner_approvals.json`): 1 active proposal(s) and 8 archived for research."
+      "status": "CLEAR",
+      "last_run_summary": "0 pending · 9 archived decision(s).",
+      "work_done": "Reconciled CEO Gate queue (`owner_approvals.json`): 0 active proposal(s) and 9 archived for research."
     },
     {
       "id": "chief_of_staff",
@@ -83,8 +83,8 @@
         "audit_trail.json"
       ],
       "status": "PASS",
-      "last_run_summary": "Orchestrated DAG run run-20261210-131905-gh54 across all 12 council roles.",
-      "work_done": "Executed deterministic 12-agent pipeline run `run-20261210-131905-gh54`, validated typed handoffs, and synced durable council state."
+      "last_run_summary": "Orchestrated DAG run run-20261210-153029-gh55 across all 12 council roles.",
+      "work_done": "Executed deterministic 12-agent pipeline run `run-20261210-153029-gh55`, validated typed handoffs, and synced durable council state."
     },
     {
       "id": "vp_analytics",
@@ -107,7 +107,7 @@
         "analysis_report.json"
       ],
       "status": "PASS",
-      "last_run_summary": "Published v2.4.0 daily brief (0-0 today) & 1 CEO Gate item(s).",
+      "last_run_summary": "Published v2.4.0 daily brief (0-0 today) & 0 CEO Gate item(s).",
       "work_done": "Signed off on 2026-12-10 daily brief (0-0), finalized yesterday's archive, and synced CEO Gate."
     },
     {
@@ -301,15 +301,16 @@
         "history.json (raw_ingest)"
       ],
       "status": "PASS",
-      "last_run_summary": "Locked 0 today / 0 tomorrow; graded 1.",
-      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 0 tomorrow; graded 1."
+      "last_run_summary": "Locked 0 today / 0 tomorrow; graded 0.",
+      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 0 tomorrow; graded 0."
     }
   ],
   "ceo_gate": {
-    "pending_count": 1,
-    "archived_count": 8,
+    "pending_count": 0,
+    "archived_count": 9,
     "total_count": 2,
-    "pending_proposals": [
+    "pending_proposals": [],
+    "archived_decisions": [
       {
         "proposal_id": "eng-remove-retired-assets",
         "category": "ENGINEERING",
@@ -321,13 +322,12 @@
         "lane": "Features & Analytics",
         "detail": "Retired files still present: owner_agents.py. Delete to keep repository clean.",
         "owner": "Devon Brooks (STAFF ENGINEER)",
-        "ceo_decision": "PENDING",
-        "ceo_note": "",
-        "decided_at": null,
-        "decided_by": null
-      }
-    ],
-    "archived_decisions": [
+        "ceo_decision": "DECLINED",
+        "ceo_note": "Declined by CEO.",
+        "decided_at": "2026-12-10T15:30:03.949Z",
+        "decided_by": "levaun2024@gmail.com",
+        "qa_transcript": []
+      },
       {
         "proposal_id": "sug-algo-watch-NBA-2026-12",
         "title": "Walk-Forward Shift Option (NBA): 8/60/32 -> 12/58/30",
@@ -672,10 +672,11 @@
         "lane": "Features & Analytics",
         "detail": "Retired files still present: owner_agents.py. Delete to keep repository clean.",
         "owner": "Devon Brooks (STAFF ENGINEER)",
-        "ceo_decision": "PENDING",
-        "ceo_note": "",
-        "decided_at": null,
-        "decided_by": null
+        "ceo_decision": "DECLINED",
+        "ceo_note": "Declined by CEO.",
+        "decided_at": "2026-12-10T15:30:03.949Z",
+        "decided_by": "levaun2024@gmail.com",
+        "qa_transcript": []
       }
     ],
     "all_proposals": [
@@ -745,10 +746,11 @@
         "lane": "Features & Analytics",
         "detail": "Retired files still present: owner_agents.py. Delete to keep repository clean.",
         "owner": "Devon Brooks (STAFF ENGINEER)",
-        "ceo_decision": "PENDING",
-        "ceo_note": "",
-        "decided_at": null,
-        "decided_by": null
+        "ceo_decision": "DECLINED",
+        "ceo_note": "Declined by CEO.",
+        "decided_at": "2026-12-10T15:30:03.949Z",
+        "decided_by": "levaun2024@gmail.com",
+        "qa_transcript": []
       }
     ]
   },
@@ -760,15 +762,15 @@
         "badge": "DATA WORKER"
       },
       "status": "PASS",
-      "executed_at": "2026-12-10T13:19:12Z",
+      "executed_at": "2026-12-10T15:30:39Z",
       "metrics": {
         "purged_legacy_rows": 0,
         "pruned_expired_rows": 0,
         "hydrated_identities": 0,
         "locked_today": 0,
         "locked_tomorrow": 0,
-        "graded_this_run": 1,
-        "boxscores_fetched": 38,
+        "graded_this_run": 0,
+        "boxscores_fetched": 10,
         "total_archive_games": 1366,
         "total_graded_games": 1257,
         "total_locked_upcoming": 108,
@@ -787,7 +789,7 @@
         "badge": "DATA SUPERVISOR"
       },
       "status": "PASS",
-      "checked_at": "2026-12-10T13:19:12Z",
+      "checked_at": "2026-12-10T15:30:39Z",
       "validated_games": 1366,
       "quarantined_this_run": 0,
       "duplicates_removed": 0,
@@ -808,7 +810,7 @@
         "badge": "LEAD QUANT"
       },
       "status": "PASS",
-      "executed_at": "2026-12-10T13:19:13Z",
+      "executed_at": "2026-12-10T15:30:40Z",
       "engine_version": "aligniq-v2.2",
       "live_60d": {
         "dataset": "live_60d_pregame_locked",
@@ -2161,7 +2163,7 @@
         "badge": "FINOPS LEAD"
       },
       "status": "PASS",
-      "executed_at": "2026-12-10T13:19:13Z",
+      "executed_at": "2026-12-10T15:30:40Z",
       "plan": {
         "provider": "The Odds API",
         "tier": "Paid 20K Monthly",
@@ -2197,7 +2199,7 @@
         "badge": "DEVOPS / SRE"
       },
       "status": "WARN",
-      "executed_at": "2026-12-10T13:19:13Z",
+      "executed_at": "2026-12-10T15:30:40Z",
       "espn_uptime": {
         "probes": 30,
         "healthy": 30,
@@ -2207,7 +2209,7 @@
       "edge_gateway": {
         "ok": true,
         "url": "https://alighiq-gate.levaun2024.workers.dev/health",
-        "latency_ms": 83,
+        "latency_ms": 89,
         "worker_version": "2.2.0",
         "cache_ttl_sec": 1800,
         "error": null
@@ -2242,31 +2244,31 @@
         },
         "owner_approvals.json": {
           "exists": true,
-          "bytes": 18437,
+          "bytes": 20980,
           "valid_json": true,
           "measured": "disk"
         },
         "agent_report.json": {
           "exists": true,
-          "bytes": 1858090,
+          "bytes": 1919964,
           "valid_json": true,
           "measured": "disk"
         },
         "analysis_report.json": {
           "exists": true,
-          "bytes": 580161,
+          "bytes": 580411,
           "valid_json": true,
           "measured": "disk"
         },
         "council_state.json": {
           "exists": true,
-          "bytes": 5371,
+          "bytes": 5368,
           "valid_json": true,
           "measured": "disk"
         },
         "audit_trail.json": {
           "exists": true,
-          "bytes": 35299,
+          "bytes": 36139,
           "valid_json": true,
           "measured": "disk"
         }
@@ -2286,7 +2288,7 @@
         "badge": "STAFF ENGINEER"
       },
       "status": "WARN",
-      "executed_at": "2026-12-10T13:19:13Z",
+      "executed_at": "2026-12-10T15:30:40Z",
       "checks": {
         "python_scoring_self_test": true,
         "js_py_version_parity": true,
@@ -2321,7 +2323,7 @@
         "badge": "PRODUCT & UX"
       },
       "status": "PASS",
-      "executed_at": "2026-12-10T13:19:13Z",
+      "executed_at": "2026-12-10T15:30:40Z",
       "ux_score": 100,
       "data_ux_checks": {
         "total_archive_games": 1366,
@@ -2345,7 +2347,7 @@
         "badge": "SECURITY & GOV"
       },
       "status": "PASS",
-      "executed_at": "2026-12-10T13:19:13Z",
+      "executed_at": "2026-12-10T15:30:40Z",
       "checks": {
         "zero_secret_leaks": true,
         "locked_pick_immutability": true,
@@ -2365,7 +2367,7 @@
       },
       "status": "PASS",
       "publish_approved": true,
-      "executed_at": "2026-12-10T13:19:13Z",
+      "executed_at": "2026-12-10T15:30:40Z",
       "critic_refiner_passes": 1,
       "metrics": {
         "input_games": 1366,
