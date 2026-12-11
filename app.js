@@ -1,8 +1,9 @@
-// app.js — AlignIQ DFS & Prediction-Exchange Market Intelligence Engine (v19.0)
+// app.js — AlignIQ DFS & Prediction-Exchange Market Intelligence Engine (v20.0)
 // Powers:
 //   - Strict us_ex (Exchanges) + us_dfs (DFS / Pick'em) market gating
 //   - 5 primary tabs: Slate · +EV · Props · Tracker · Audits
 //   - Dual-mode per-sport weights: Core 2-Pillar (default) vs. Alternative Signals Lab (3-Pillar)
+//   - Transparent Model Edge factor breakdown per sport with numbers & source links
 //   - Outlier-style L5/L10 Player Prop hit-rate bar charts
 //   - Multi-Platform Parlay Optimizer + localStorage Personal Bet Tracker (Monthly P/L Calendar + JSON Backup)
 //   - Immutable FINAL card rendering from history.json & team-filtered Context tab
@@ -139,7 +140,6 @@
     try {
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.MY_BOOKS) || '[]');
       if (!Array.isArray(raw)) return [];
-      // Keep only active us_ex / us_dfs platforms (auto-clears legacy sportsbook keys)
       return [...new Set(raw.map((k) => canonicalBookKey(k)).filter((k) => Boolean(BOOK_REGISTRY[k])))];
     } catch {
       return [];
@@ -809,7 +809,6 @@
     return best;
   }
 
-  // Strictly builds offers ONLY from active us_ex & us_dfs platforms
   function buildBookOffers(oddsEv, home, away, league = '') {
     const offers = [];
     const seenCanon = new Set();
@@ -1156,7 +1155,6 @@
           const uniqueId = isMma ? `${lg.key.toLowerCase()}-${evId}-${comp.id}` : evId;
           const lockedRecord = state.archivedByEventId.get(uniqueId) || state.archivedByEventId.get(evId) || null;
 
-          // Phase 2 Gate: On live/upcoming slates, exclude games with zero us_ex / us_dfs markets
           if (isTodayOrFuture && statusState !== 'post' && offers.length === 0) {
             return;
           }
@@ -1266,7 +1264,6 @@
     state.games = assembled;
     state.loading = false;
 
-    // Reset league filter to ALL if previously selected league has 0 active us_ex/us_dfs markets today
     if (state.selectedLeague !== 'ALL' && !assembled.some((g) => g.league === state.selectedLeague)) {
       state.selectedLeague = 'ALL';
       syncWeightsPanelUI();
@@ -1322,7 +1319,6 @@
       counts[g.league] = (counts[g.league] || 0) + 1;
     });
 
-    // Hide any league that has 0 active us_ex/us_dfs markets on this date
     const visibleLeagues = LEAGUES.filter((lg) => lg.key === 'ALL' || (counts[lg.key] || 0) > 0);
 
     bar.innerHTML = visibleLeagues.map((lg) => {
@@ -2716,11 +2712,74 @@
       </div>`;
   }
 
+  // --- PHASE 3B: TRANSPARENT SPORT-SPECIFIC MODEL EDGE TAB ---
+
+  function getSportFactorRows(g) {
+    const lg = String(g.league || '').toUpperCase();
+    const aRec = g.away.record || '—';
+    const hRec = g.home.record || '—';
+    const aSplit = g.away.split || 'Road';
+    const hSplit = g.home.split || 'Home';
+    const aL5 = g.away.l5Pct != null ? `${Math.round(g.away.l5Pct * 100)}%` : '—';
+    const hL5 = g.home.l5Pct != null ? `${Math.round(g.home.l5Pct * 100)}%` : '—';
+    const aRest = g.awayB2b ? 'B2B (-6.5)' : 'Rested';
+    const hRest = g.homeB2b ? 'B2B (-6.5)' : 'Rested';
+    const aInj = `${g.away.injuryOut || 0} OUT / ${g.away.injuryDoubtful || 0} D`;
+    const hInj = `${g.home.injuryOut || 0} OUT / ${g.home.injuryDoubtful || 0} D`;
+
+    const baseRows = [
+      { factor: 'Season Record', away: aRec, home: hRec },
+      { factor: 'Venue / Split', away: aSplit, home: hSplit },
+      { factor: 'Last 5 Form', away: aL5, home: hL5 }
+    ];
+
+    if (g.isCombat) {
+      return [
+        { factor: 'Fight Record', away: aRec, home: hRec },
+        { factor: 'Bout Format', away: g.venue || 'Card', home: g.venue || 'Card' },
+        { factor: 'Weigh-In / Cut', away: 'Standard', home: 'Standard' }
+      ];
+    }
+    if (['NBA', 'WNBA', 'NCAAB', 'NCAAW'].includes(lg)) {
+      return [
+        ...baseRows,
+        { factor: 'Rest & B2B', away: aRest, home: hRest },
+        { factor: 'Roster Injuries', away: aInj, home: hInj }
+      ];
+    }
+    if (lg === 'NFL' || lg === 'NCAAF') {
+      return [
+        ...baseRows,
+        { factor: 'Injury Report', away: aInj, home: hInj },
+        { factor: 'Field & Venue', away: 'Visitor', home: g.venue || 'Home Field' }
+      ];
+    }
+    if (lg === 'NHL') {
+      return [
+        ...baseRows,
+        { factor: 'Back-to-Back', away: aRest, home: hRest },
+        { factor: 'Injury Report', away: aInj, home: hInj }
+      ];
+    }
+    return [
+      ...baseRows,
+      { factor: 'Match Format', away: THREE_WAY_LEAGUES.has(lg) ? '3-Way (W/D/L)' : '2-Way', home: g.venue || 'Venue' }
+    ];
+  }
+
   async function renderModelEdgeTab(body, g) {
     const sc = g.scored;
     const p = sc.pillars;
     const w = sc.weightsUsed;
     const pickedTeam = sc.pick === 'home' ? g.home : g.away;
+    const factorRows = getSportFactorRows(g);
+
+    const noVigAway = g.noVig?.valid
+      ? `${((g.noVig.isThreeWay ? g.noVig.awayProb : g.noVig.awayTwoWayProb) * 100).toFixed(1)}%`
+      : '—';
+    const noVigHome = g.noVig?.valid
+      ? `${((g.noVig.isThreeWay ? g.noVig.homeProb : g.noVig.homeTwoWayProb) * 100).toFixed(1)}%`
+      : '—';
 
     body.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
@@ -2730,13 +2789,38 @@
             <span class="edge-chip pos">${esc(sc.confidenceTier)}</span>
           </div>
           <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
-            Composite: <strong class="tnum">${esc(g.away.abbr)} ${esc(sc.awayScore)}</strong> vs <strong class="tnum">${esc(g.home.abbr)} ${esc(sc.homeScore)}</strong> · ${esc(sc.dogGateReason)}
+            Mode: <strong style="color:var(--text);">${esc(sc.mode === 'alt_signals_3pillar' ? 'Alt Signals (3-Pillar)' : 'Core (2-Pillar)')}</strong>
+            · Weights: <span class="tnum">H2H ${w.h2h}% / ROS ${w.ros}%${w.gem > 0 ? ` / Alt ${w.gem}%` : ''}</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
+            Composite: <strong class="tnum">${esc(g.away.abbr)} ${esc(sc.awayScore)}</strong> vs <strong class="tnum">${esc(g.home.abbr)} ${esc(sc.homeScore)}</strong>
+            · No-Vig Fair: <strong class="tnum">${esc(g.away.abbr)} ${noVigAway}</strong> / <strong class="tnum">${esc(g.home.abbr)} ${noVigHome}</strong>
+          </div>
+          <div style="font-size:11px;color:var(--text-dim);">Gate: ${esc(sc.dogGateReason)}</div>
+        </div>
+
+        <div class="dossier-card">
+          <div class="dossier-card-title"><span>${esc(g.league)} Sport-Specific Factor Inputs</span></div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead><tr><th>Factor</th><th>${esc(g.away.abbr)}</th><th>${esc(g.home.abbr)}</th></tr></thead>
+              <tbody>
+                ${factorRows
+                  .map((r) => `<tr><td><strong>${esc(r.factor)}</strong></td><td class="tnum">${esc(r.away)}</td><td class="tnum">${esc(r.home)}</td></tr>`)
+                  .join('')}
+              </tbody>
+            </table>
           </div>
         </div>
 
         <div class="chart-panel">
-          <div class="dossier-card-title" style="margin-bottom:6px;"><span>Pillar Contribution (${esc(sc.mode === 'alt_signals_3pillar' ? 'Alt 3-Pillar' : 'Core 2-Pillar')})</span></div>
+          <div class="dossier-card-title" style="margin-bottom:6px;"><span>Weighted Pillar Attribution</span></div>
           <div class="chart-canvas-wrap"><canvas id="detail-pillar-chart"></canvas></div>
+        </div>
+
+        <div class="resource-grid">
+          <a class="resource-link" href="${esc(safeUrl(g.gamecastUrl))}" target="_blank" rel="noopener noreferrer"><span>ESPN Gamecast</span><span>↗</span></a>
+          <a class="resource-link" href="${esc(safeUrl(g.leagueMeta?.stand))}" target="_blank" rel="noopener noreferrer"><span>${esc(g.league)} Standings</span><span>↗</span></a>
         </div>
       </div>`;
 
