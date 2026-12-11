@@ -1,7 +1,7 @@
 # council/quants.py — Dr. Priya Nair (LEAD QUANT)
 # 60-day live calibration, Closing Line Value (CLV%) telemetry, factor attribution, Apex cohort tracking,
-# +EV/ROI & Quarter-Kelly tracking, dual-mode (Core 2-Pillar + Alt-Signals 3-Pillar) walk-forward weight tuning,
-# and the leakage-free 500+ game ESPN historical backtest engine (0 Odds API credits).
+# +EV/ROI & Quarter-Kelly tracking, dual-mode (Core 2-Pillar + Alt-Signals 3-Pillar) large-scale walk-forward
+# weight tuning, and the leakage-free 500+ game ESPN historical backtest engine (0 Odds API credits).
 from __future__ import annotations
 
 import math
@@ -50,6 +50,13 @@ MIN_BACKTEST_REQUIRED_GAMES: int = 500
 MAX_BACKTEST_LOOKBACK_DAYS: int = 50
 BACKTEST_REFRESH_DAYS: int = 7
 MAX_WEIGHT_STEP_PCT: int = 10
+
+# Phase 3A Large-Scale Walk-Forward Guardrails (prevents single-game / short-streak weight shifts)
+MIN_WALK_FORWARD_GAMES: int = 60
+MIN_WALK_FORWARD_HOLDOUT: int = 21
+MIN_HOLDOUT_BRIER_GAIN: float = 0.0030
+MIN_HOLDOUT_ROI_FLOOR: float = 0.0
+MIN_TIER_MONOTONICITY_SAMPLE: int = 3
 
 
 # --- ALGO CONFIG & CEO APPROVAL APPLICATION (DUAL-MODE + APPROVED/MODIFIED) ---
@@ -665,7 +672,7 @@ def evaluate_dataset(
     }
 
 
-# --- DUAL-MODE WALK-FORWARD OUT-OF-SAMPLE WEIGHT OPTIMIZER (CORE 2-PILLAR & ALT 3-PILLAR) ---
+# --- DUAL-MODE LARGE-SCALE WALK-FORWARD WEIGHT OPTIMIZER (CORE 2-PILLAR & ALT 3-PILLAR) ---
 
 
 def _rescore_subset(
@@ -674,11 +681,16 @@ def _rescore_subset(
     weights: Dict[str, int],
     *,
     use_gematria: bool,
-) -> Dict[str, float]:
-    """Re-score games using a candidate weight vector and return Brier score, win rate, and ROI."""
+) -> Dict[str, Any]:
+    """Re-score games using a candidate weight vector and return Brier, win rate, ROI, and tier monotonicity."""
     wins = losses = 0
     brier_sum = 0.0
     profit = 0.0
+    tier_counts: Dict[str, Dict[str, int]] = {
+        "MODERATE": {"wins": 0, "losses": 0},
+        "HIGH":     {"wins": 0, "losses": 0},
+        "ELITE":    {"wins": 0, "losses": 0},
+    }
 
     for g in games:
         pillars = g.get("pillars") if isinstance(g.get("pillars"), dict) else {}
@@ -721,6 +733,10 @@ def _rescore_subset(
         else:
             losses += 1
 
+        tier_key = str(scored.get("confidence_tier") or "").upper()
+        if tier_key in tier_counts:
+            tier_counts[tier_key]["wins" if is_win else "losses"] += 1
+
         prob = se.clamp(scored["pregame_confidence"] / 100.0, 0.01, 0.99)
         brier_sum += (prob - (1.0 if is_win else 0.0)) ** 2
 
@@ -729,12 +745,27 @@ def _rescore_subset(
 
     n = wins + losses
     if n == 0:
-        return {"games": 0, "brier": 1.0, "win_rate": 0.0, "roi": 0.0}
+        return {"games": 0, "brier": 1.0, "win_rate": 0.0, "roi": 0.0, "tier_monotonic": True}
+
+    # Check monotonicity across populated upper tiers (ELITE >= HIGH >= MODERATE)
+    populated_rates: List[float] = []
+    for t_name in ("MODERATE", "HIGH", "ELITE"):
+        tc = tier_counts[t_name]
+        tn = tc["wins"] + tc["losses"]
+        if tn >= MIN_TIER_MONOTONICITY_SAMPLE:
+            populated_rates.append(tc["wins"] / tn)
+
+    tier_monotonic = all(
+        populated_rates[i] <= populated_rates[i + 1] + 1e-9
+        for i in range(len(populated_rates) - 1)
+    )
+
     return {
         "games": n,
         "brier": round(brier_sum / n, 5),
         "win_rate": round((wins / n) * 100.0, 2),
         "roi": round((profit / n) * 100.0, 2),
+        "tier_monotonic": tier_monotonic,
     }
 
 
@@ -745,7 +776,7 @@ def _evaluate_mode_walk_forward(
     use_gematria: bool,
     period_tag: str,
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
-    """Run 65/35 chronological walk-forward tuning for either Core 2-Pillar or Alt-Signals 3-Pillar mode."""
+    """Run large-scale 65/35 chronological walk-forward tuning for Core 2-Pillar or Alt-Signals 3-Pillar mode."""
     proposals: List[Dict[str, Any]] = []
     watchlist: List[Dict[str, Any]] = []
     mode_key = "alt_signals_3pillar" if use_gematria else "core_2pillar"
@@ -757,7 +788,7 @@ def _evaluate_mode_walk_forward(
         chron = sorted(lg_games, key=lambda x: (str(x.get("date") or ""), str(x.get("event_id") or "")))
         cur_w = dict(league_weights_map.get(lg, builtin_table.get(lg, builtin_default)))
 
-        if len(chron) < 40:
+        if len(chron) < MIN_WALK_FORWARD_GAMES:
             if len(chron) >= 8:
                 watchlist.append(
                     {
@@ -774,7 +805,7 @@ def _evaluate_mode_walk_forward(
                         "win_rate_lift_pct": 0.0,
                         "triggered_proposal": False,
                         "status": "GATHERING_SAMPLE",
-                        "note": f"Need {40 - len(chron)} more decided {lg} games before {mode_label} tuning activates.",
+                        "note": f"Need {MIN_WALK_FORWARD_GAMES - len(chron)} more decided {lg} games (min {MIN_WALK_FORWARD_GAMES}) before {mode_label} tuning activates.",
                     }
                 )
             continue
@@ -782,7 +813,7 @@ def _evaluate_mode_walk_forward(
         split_idx = int(len(chron) * 0.65)
         train_set = chron[:split_idx]
         holdout_set = chron[split_idx:]
-        if len(holdout_set) < 14:
+        if len(holdout_set) < MIN_WALK_FORWARD_HOLDOUT:
             continue
 
         base_train = _rescore_subset(train_set, lg, cur_w, use_gematria=use_gematria)
@@ -825,7 +856,7 @@ def _evaluate_mode_walk_forward(
             if res_tr["brier"] < closest_train_brier:
                 closest_train_brier = res_tr["brier"]
                 closest_cand = (cand_w, res_tr)
-            if res_tr["brier"] < best_train_brier - 0.0005:
+            if res_tr["brier"] < best_train_brier - 0.0010:
                 best_train_brier = res_tr["brier"]
                 best_cand = (cand_w, res_tr)
 
@@ -839,8 +870,15 @@ def _evaluate_mode_walk_forward(
         brier_gain = round(base_holdout["brier"] - cand_holdout["brier"], 5)
         roi_gain = round(cand_holdout["roi"] - base_holdout["roi"], 2)
         wr_gain = round(cand_holdout["win_rate"] - base_holdout["win_rate"], 2)
+        mono_ok = bool(cand_holdout.get("tier_monotonic", True))
 
-        triggered = bool(best_cand and brier_gain >= 0.001 and (roi_gain >= 0.5 or wr_gain >= 0.5))
+        triggered = bool(
+            best_cand
+            and brier_gain >= MIN_HOLDOUT_BRIER_GAIN
+            and cand_holdout["roi"] >= MIN_HOLDOUT_ROI_FLOOR
+            and roi_gain >= 0.0
+            and mono_ok
+        )
 
         cur_str = f"{cur_w['gem']}/{cur_w['h2h']}/{cur_w['ros']}" if use_gematria else f"{cur_w['h2h']}/{cur_w['ros']}"
         cand_str = f"{cand_w['gem']}/{cand_w['h2h']}/{cand_w['ros']}" if use_gematria else f"{cand_w['h2h']}/{cand_w['ros']}"
@@ -858,10 +896,12 @@ def _evaluate_mode_walk_forward(
                 "brier_improvement": brier_gain,
                 "roi_lift_pct": roi_gain,
                 "win_rate_lift_pct": wr_gain,
+                "tier_monotonic": mono_ok,
                 "triggered_proposal": triggered,
                 "status": "PROPOSED_TO_CEO" if triggered else "HOLDING_CURRENT",
                 "note": (
-                    f"{mode_label} passed holdout gate (Brier {brier_gain:+.4f}, ROI {roi_gain:+.2f}%) — queued in CEO Gate."
+                    f"{mode_label} cleared large-scale holdout gate (Brier {brier_gain:+.4f} >= +{MIN_HOLDOUT_BRIER_GAIN:.4f}, "
+                    f"Holdout ROI {cand_holdout['roi']:+.2f}%, Tier Monotonicity PASS) — queued in CEO Gate."
                     if triggered
                     else f"Current {cur_str} held ({mode_label}); closest {cand_str} yielded holdout Brier {brier_gain:+.4f} & ROI {roi_gain:+.2f}%."
                 ),
@@ -895,11 +935,13 @@ def _evaluate_mode_walk_forward(
                         "baseline_roi_pct": base_holdout["roi"],
                         "proposed_roi_pct": cand_holdout["roi"],
                         "roi_lift_pct": roi_gain,
+                        "tier_monotonic": mono_ok,
                     },
                     "rationale": (
                         f"Validated across {len(chron)} {lg} games ({len(holdout_set)} out-of-sample holdout) in {mode_label} mode. "
-                        f"Improves holdout Brier by {brier_gain:+.4f} and ROI by {roi_gain:+.2f}% "
-                        f"while staying within the +/-{MAX_WEIGHT_STEP_PCT}% governance guardrail."
+                        f"Improves holdout Brier by {brier_gain:+.4f} (threshold +{MIN_HOLDOUT_BRIER_GAIN:.4f}), "
+                        f"maintains non-negative holdout ROI ({cand_holdout['roi']:+.2f}%, lift {roi_gain:+.2f}%), "
+                        f"preserves tier monotonicity, and stays within the +/-{MAX_WEIGHT_STEP_PCT}% governance guardrail."
                     ),
                     "status": "PENDING_CEO_APPROVAL",
                 }
@@ -908,7 +950,7 @@ def _evaluate_mode_walk_forward(
     watchlist.sort(
         key=lambda w: (
             1 if w["triggered_proposal"] else 0,
-            1 if w["sample_games"] >= 40 else 0,
+            1 if w["sample_games"] >= MIN_WALK_FORWARD_GAMES else 0,
             float(w["brier_improvement"] or 0.0),
         ),
         reverse=True,
@@ -922,7 +964,7 @@ def evaluate_walk_forward_candidates(
     algo_config: Dict[str, Any],
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], List[Dict[str, Any]]]:
     """
-    Dual-mode walk-forward weight optimizer (65% chronological train / 35% holdout).
+    Dual-mode large-scale walk-forward weight optimizer (65% chronological train / 35% holdout).
     Returns (all_triggered_proposals, core_2pillar_watchlist, alt_3pillar_watchlist).
     """
     period_tag = now_et().strftime("%Y-%m")
@@ -1409,11 +1451,11 @@ def run_quant_layer(
         )
     if proposals:
         highlights.append(
-            f"Prepared {len(proposals)} holdout-verified walk-forward weight proposal(s) for CEO Gate review."
+            f"Prepared {len(proposals)} large-scale holdout-verified walk-forward weight proposal(s) for CEO Gate review."
         )
     elif core_watchlist:
         highlights.append(
-            f"Dual-mode walk-forward audit scanned {len(core_watchlist)} league(s) across Core 2-Pillar & Alt-Signals 3-Pillar; current weights held strong."
+            f"Large-scale walk-forward audit scanned {len(core_watchlist)} league(s) across Core 2-Pillar & Alt-Signals 3-Pillar (min {MIN_WALK_FORWARD_GAMES} games / +{MIN_HOLDOUT_BRIER_GAIN:.4f} Brier); current weights held strong."
         )
 
     quant_report = {
