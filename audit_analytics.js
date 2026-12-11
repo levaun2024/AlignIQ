@@ -1,14 +1,14 @@
-// audit_analytics.js — AlignIQ Boardroom Audit Dossiers, Monthly Calendar & 12-Agent Council UI (v72.0)
+// audit_analytics.js — AlignIQ Boardroom Audit Dossiers, Monthly Calendar & 12-Agent Council UI (v73.0)
 // Powers:
 //   - Primary Audits Tab (#audits-view-body) + Full Modal (#graded-audit-modal)
 //   - Full 60-day dossier hydration (agent_report.json + history.json fallback synthesis)
 //   - Pikkit-style color-coded monthly Verified Audits Calendar
-//   - Owner 12-Agent Council, Executive Daily Brief (v2.4.0), Backtest & Dual-Mode CEO Gate
+//   - Owner 12-Agent Council, Executive Daily Brief (v2.4.0), Backtest & Instant-Sync CEO Gate
 
 (function (global) {
   'use strict';
 
-  const MODULE_VERSION = '72.0';
+  const MODULE_VERSION = '73.0';
   const _charts = new Map();
   let _cache = {
     agentReport: null,
@@ -103,23 +103,85 @@
     }
   }
 
+  // --- LIVE CEO APPROVAL RECONCILIATION ---
+
+  function reconcileLiveApprovals(ar, decisionsMap) {
+    if (!ar || !ar.ceo_gate || !decisionsMap || typeof decisionsMap !== 'object') return;
+    const ceo = ar.ceo_gate;
+    const pending = Array.isArray(ceo.pending_proposals) ? ceo.pending_proposals : [];
+    const archived = Array.isArray(ceo.archived_decisions) ? ceo.archived_decisions : [];
+    const archivedIds = new Set(archived.map((a) => String(a.proposal_id || '')));
+
+    const stillPending = [];
+    for (const p of pending) {
+      const pid = String(p.proposal_id || '');
+      const live = decisionsMap[pid];
+      const dec = live ? String(live.decision || '').toUpperCase() : 'PENDING';
+      if (live && dec && dec !== 'PENDING') {
+        if (!archivedIds.has(pid)) {
+          archived.unshift({
+            ...p,
+            ceo_decision: dec,
+            ceo_note: live.note || '',
+            decided_at: live.decided_at || new Date().toISOString(),
+            decided_by: live.decided_by || 'CEO'
+          });
+          archivedIds.add(pid);
+        }
+      } else {
+        stillPending.push(p);
+      }
+    }
+
+    ceo.pending_proposals = stillPending;
+    ceo.archived_decisions = archived;
+    ceo.pending_count = stillPending.length;
+    ceo.archived_count = archived.length;
+
+    if (ar.executive_summary?.headline_metrics) {
+      ar.executive_summary.headline_metrics.pending_ceo_approvals = stillPending.length;
+    }
+
+    if (Array.isArray(ar.council_roster)) {
+      const gateRole = ar.council_roster.find((a) => a && a.id === 'ceo_gate');
+      if (gateRole) {
+        gateRole.status = stillPending.length > 0 ? 'ACTION_REQUIRED' : 'CLEAR';
+        gateRole.last_run_summary = `${stillPending.length} pending · ${archived.length} archived decision(s).`;
+      }
+    }
+  }
+
   async function ensureCoreData(force = false) {
     const now = Date.now();
     if (!force && _cache.agentReport && now - _cache.loadedAt < 90 * 1000) {
       return _cache;
     }
-    const [agentReport, analysisReport, historyDoc, backtestReport, dailyIndex] = await Promise.all([
+
+    const approvalsPromise =
+      global.ALIGNIQ_IS_OWNER && typeof global.AlignIQGateway?.getApprovals === 'function'
+        ? global.AlignIQGateway.getApprovals().catch(() => null)
+        : Promise.resolve(null);
+
+    const [agentReport, analysisReport, historyDoc, backtestReport, dailyIndex, liveApprovals] = await Promise.all([
       fetchJsonFresh('./agent_report.json'),
       fetchJsonFresh('./analysis_report.json'),
       fetchJsonFresh('./history.json'),
       fetchJsonFresh('./backtest_report.json'),
-      fetchJsonFresh('./daily_reports/index.json')
+      fetchJsonFresh('./daily_reports/index.json'),
+      approvalsPromise
     ]);
+
     _cache.agentReport = agentReport || _cache.agentReport;
     _cache.analysisReport = analysisReport || _cache.analysisReport;
     _cache.historyDoc = historyDoc || _cache.historyDoc;
     _cache.backtestReport = backtestReport || _cache.backtestReport;
     _cache.dailyIndex = dailyIndex || _cache.dailyIndex;
+
+    const liveDecisions = liveApprovals?.approvals?.decisions || liveApprovals?.decisions || null;
+    if (liveDecisions && _cache.analysisReport) {
+      reconcileLiveApprovals(_cache.analysisReport, liveDecisions);
+    }
+
     _cache.loadedAt = now;
     return _cache;
   }
@@ -546,7 +608,7 @@
     }
   }
 
-  // --- OWNER 12-AGENT COUNCIL, EXECUTIVE DAILY BRIEF & DUAL-MODE CEO GATE ---
+  // --- OWNER 12-AGENT COUNCIL, EXECUTIVE DAILY BRIEF & INSTANT-SYNC CEO GATE ---
 
   function showAgentInfo(agentId) {
     const roster = _cache.analysisReport?.council_roster || [];
@@ -1151,8 +1213,17 @@
 
       if (res?.ok) {
         _ownerState.modifyProposalId = null;
+        reconcileLiveApprovals(_cache.analysisReport, {
+          [pid]: {
+            proposal_id: pid,
+            decision,
+            note,
+            decided_at: new Date().toISOString(),
+            decided_by: 'CEO'
+          }
+        });
         notify(`CEO Gate: ${decision} committed`);
-        await renderOwnerModal('ceo');
+        if (body) renderOwnerBody(body);
       } else {
         if (body) renderOwnerBody(body);
         notify(res?.error || 'Unable to commit CEO decision');
