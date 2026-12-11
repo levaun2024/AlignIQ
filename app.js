@@ -1,11 +1,10 @@
-// app.js — AlignIQ Commercial Sports Analytics & Market Intelligence Engine (v18.0)
+// app.js — AlignIQ DFS & Prediction-Exchange Market Intelligence Engine (v19.0)
 // Powers:
+//   - Strict us_ex (Exchanges) + us_dfs (DFS / Pick'em) market gating
 //   - 5 primary tabs: Slate · +EV · Props · Tracker · Audits
 //   - Dual-mode per-sport weights: Core 2-Pillar (default) vs. Alternative Signals Lab (3-Pillar)
-//   - Live odds with us,us_ex credit optimization, deduplicated books, main spreads & deep links
-//   - +EV, Arbitrage & Sportsbook-vs-Exchange Dislocation feed
 //   - Outlier-style L5/L10 Player Prop hit-rate bar charts
-//   - Multi-Book Parlay Optimizer + localStorage Personal Bet Tracker (Monthly P/L Calendar + JSON Backup)
+//   - Multi-Platform Parlay Optimizer + localStorage Personal Bet Tracker (Monthly P/L Calendar + JSON Backup)
 //   - Immutable FINAL card rendering from history.json & team-filtered Context tab
 
 (function (global) {
@@ -44,33 +43,32 @@
     { key: 'BOXING', label: 'Boxing', sport: 'boxing', espn: null, oddsKey: 'boxing_boxing', isCombat: true, isMma: false, path: 'boxing/', box: 'boxing/', stand: 'https://www.espn.com/boxing/' }
   ];
 
-  // Canonical US Sportsbooks & Exchanges (prevents duplicate keys like polymarket vs polymarket_us)
+  // Canonical US Prediction Exchanges (us_ex) & DFS / Pick'em Platforms (us_dfs) ONLY
   const BOOK_REGISTRY = {
-    draftkings:   { id: 'draftkings',   name: 'DraftKings',      type: 'Sportsbook', web: 'https://sportsbook.draftkings.com', ios: 'https://apps.apple.com/us/app/draftkings-sports-casino/id1375031369', android: 'https://play.google.com/store/apps/details?id=com.draftkings.sportsbook' },
-    fanduel:      { id: 'fanduel',      name: 'FanDuel',         type: 'Sportsbook', web: 'https://sportsbook.fanduel.com', ios: 'https://apps.apple.com/us/app/fanduel-sportsbook-casino/id1413721906', android: 'https://play.google.com/store/apps/details?id=com.fanduel.sportsbook' },
-    betmgm:       { id: 'betmgm',       name: 'BetMGM',          type: 'Sportsbook', web: 'https://sports.betmgm.com', ios: 'https://apps.apple.com/us/app/betmgm-sportsbook-casino/id1430875409', android: 'https://play.google.com/store/apps/details?id=com.playmgm.nj.sports' },
-    caesars:      { id: 'caesars',      name: 'Caesars',         type: 'Sportsbook', web: 'https://sportsbook.caesars.com', ios: 'https://apps.apple.com/us/app/caesars-sportsbook-casino/id1413099571', android: 'https://play.google.com/store/apps/details?id=com.williamhill.us.nj.sports' },
-    fanatics:     { id: 'fanatics',     name: 'Fanatics',        type: 'Sportsbook', web: 'https://sportsbook.fanatics.com', ios: 'https://apps.apple.com/us/app/fanatics-sports-casino/id1616738407', android: 'https://play.google.com/store/apps/details?id=com.betfanatics.sportsbook.android' },
-    betrivers:    { id: 'betrivers',    name: 'BetRivers',       type: 'Sportsbook', web: 'https://www.betrivers.com', ios: 'https://apps.apple.com/us/app/betrivers-casino-sportsbook/id1635357259', android: 'https://play.google.com/store/apps/details?id=com.rush.ri' },
-    hardrockbet:  { id: 'hardrockbet',  name: 'Hard Rock Bet',   type: 'Sportsbook', web: 'https://app.hardrock.bet', ios: 'https://apps.apple.com/us/app/hard-rock-bet-sportsbook/id1572525917', android: 'https://play.google.com/store/apps/details?id=com.hardrockdigital.client' },
-    bet365:       { id: 'bet365',       name: 'bet365',          type: 'Sportsbook', web: 'https://www.bet365.com', ios: 'https://apps.apple.com/us/app/bet365-sportsbook-casino/id1465717844', android: 'https://play.google.com/store/apps/details?id=com.bet365SportsNJ.Bet365_ApplicationNJ' },
-    thescorebet:  { id: 'thescorebet',  name: 'theScore Bet',    type: 'Sportsbook', web: 'https://thescore.bet', ios: 'https://apps.apple.com/us/app/thescore-bet-sportsbook-casino/id6463805689', android: 'https://play.google.com/store/apps/details?id=bet.thescore.android' },
-    kalshi:       { id: 'kalshi',       name: 'Kalshi',          type: 'Exchange',   web: 'https://kalshi.com', ios: 'https://apps.apple.com/us/app/kalshi-trade-sports-events/id1632713844', android: 'https://play.google.com/store/apps/details?id=com.kalshi.mobile' },
-    novig:        { id: 'novig',        name: 'Novig',           type: 'Exchange',   web: 'https://www.novig.us', ios: 'https://apps.apple.com/us/app/novig-prediction-market/id6443958997', android: 'https://play.google.com/store/apps/details?id=us.novig.app' },
-    polymarket:   { id: 'polymarket',   name: 'Polymarket (US)', type: 'Exchange',   web: 'https://polymarket.com', ios: 'https://apps.apple.com/us/app/polymarket-trade-live-sports/id6648798962', android: 'https://play.google.com/store/apps/details?id=com.polymarket.android' },
-    betopenly:    { id: 'betopenly',    name: 'BetOpenly',       type: 'Exchange',   web: 'https://app.betopenly.com', ios: 'https://apps.apple.com/us/app/betopenly/id6471480892', android: 'https://play.google.com/store/apps/details?id=com.opengames.betopenly' },
-    prophetx:     { id: 'prophetx',     name: 'ProphetX',        type: 'Exchange',   web: 'https://prophetx.co', ios: 'https://apps.apple.com/us/app/prophetx/id6449852002', android: null },
-    bovada:       { id: 'bovada',       name: 'Bovada',          type: 'Sportsbook', web: 'https://www.bovada.lv/sports', ios: null, android: null },
-    betonlineag:  { id: 'betonlineag',  name: 'BetOnline',       type: 'Sportsbook', web: 'https://www.betonline.ag/sportsbook', ios: null, android: null }
+    kalshi:      { id: 'kalshi',      name: 'Kalshi',           type: 'Exchange', web: 'https://kalshi.com', ios: 'https://apps.apple.com/us/app/kalshi-trade-sports-events/id1632713844', android: 'https://play.google.com/store/apps/details?id=com.kalshi.mobile' },
+    novig:       { id: 'novig',       name: 'Novig',            type: 'Exchange', web: 'https://www.novig.us', ios: 'https://apps.apple.com/us/app/novig-prediction-market/id6443958997', android: 'https://play.google.com/store/apps/details?id=us.novig.app' },
+    polymarket:  { id: 'polymarket',  name: 'Polymarket (US)',  type: 'Exchange', web: 'https://polymarket.com', ios: 'https://apps.apple.com/us/app/polymarket-trade-live-sports/id6648798962', android: 'https://play.google.com/store/apps/details?id=com.polymarket.android' },
+    betopenly:   { id: 'betopenly',   name: 'BetOpenly',        type: 'Exchange', web: 'https://app.betopenly.com', ios: 'https://apps.apple.com/us/app/betopenly/id6471480892', android: 'https://play.google.com/store/apps/details?id=com.opengames.betopenly' },
+    prophetx:    { id: 'prophetx',    name: 'ProphetX',         type: 'Exchange', web: 'https://prophetx.co', ios: 'https://apps.apple.com/us/app/prophetx/id6449852002', android: null },
+    limitless:   { id: 'limitless',   name: 'Limitless',        type: 'Exchange', web: 'https://limitless.exchange', ios: null, android: null },
+    prizepicks:  { id: 'prizepicks',  name: 'PrizePicks',       type: 'DFS',      web: 'https://app.prizepicks.com', ios: 'https://apps.apple.com/us/app/prizepicks-fantasy-sports/id1438090964', android: 'https://play.google.com/store/apps/details?id=com.prizepicks.app' },
+    underdog:    { id: 'underdog',    name: 'Underdog Fantasy', type: 'DFS',      web: 'https://underdogfantasy.com', ios: 'https://apps.apple.com/us/app/underdog-fantasy-sports/id1514665962', android: 'https://play.google.com/store/apps/details?id=com.underdogsports.fantasy' },
+    pick6:       { id: 'pick6',       name: 'DraftKings Pick6', type: 'DFS',      web: 'https://pick6.draftkings.com', ios: 'https://apps.apple.com/us/app/draftkings-pick6-fantasy/id6469087857', android: 'https://play.google.com/store/apps/details?id=com.draftkings.pick6' },
+    parlayplay:  { id: 'parlayplay',  name: 'ParlayPlay',       type: 'DFS',      web: 'https://parlayplay.io', ios: 'https://apps.apple.com/us/app/parlayplay-fantasy-sports/id1558301060', android: 'https://play.google.com/store/apps/details?id=io.parlayplay.app' },
+    dabble:      { id: 'dabble',      name: 'Dabble',           type: 'DFS',      web: 'https://www.dabble.com', ios: 'https://apps.apple.com/us/app/dabble-real-money-dfs/id6449757766', android: 'https://play.google.com/store/apps/details?id=com.dabble.us' },
+    sleeper:     { id: 'sleeper',     name: 'Sleeper',          type: 'DFS',      web: 'https://sleeper.com', ios: 'https://apps.apple.com/us/app/sleeper-fantasy-sports/id987367543', android: 'https://play.google.com/store/apps/details?id=com.sleeperbot' },
+    betr_us_dfs: { id: 'betr_us_dfs', name: 'Betr Picks',       type: 'DFS',      web: 'https://www.betr.app', ios: 'https://apps.apple.com/us/app/betr-picks-fantasy-sports/id1641517271', android: 'https://play.google.com/store/apps/details?id=com.betr.picks' }
   };
 
   const BOOK_ALIAS = {
-    williamhill_us: 'caesars',
-    espnbet: 'thescorebet',
     polymarket_us: 'polymarket',
-    mybookieag: 'betonlineag',
-    lowvig: 'betonlineag',
-    betus: 'betonlineag'
+    underdog_fantasy: 'underdog',
+    draftkings_pick6: 'pick6',
+    dk_pick6: 'pick6',
+    dabble_au: 'dabble',
+    dabble_us: 'dabble',
+    betr: 'betr_us_dfs',
+    betr_picks: 'betr_us_dfs'
   };
 
   const BODY_ZONES = [
@@ -140,7 +138,9 @@
   function loadMyBooksPref() {
     try {
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.MY_BOOKS) || '[]');
-      return Array.isArray(raw) ? raw.map((k) => canonicalBookKey(k)).filter(Boolean) : [];
+      if (!Array.isArray(raw)) return [];
+      // Keep only active us_ex / us_dfs platforms (auto-clears legacy sportsbook keys)
+      return [...new Set(raw.map((k) => canonicalBookKey(k)).filter((k) => Boolean(BOOK_REGISTRY[k])))];
     } catch {
       return [];
     }
@@ -156,14 +156,19 @@
     return mapped;
   }
 
+  function isSupportedPlatform(rawKey, titleFallback) {
+    const canon = canonicalBookKey(rawKey || titleFallback);
+    return Boolean(BOOK_REGISTRY[canon]);
+  }
+
   function resolveBookMeta(rawKey, titleFallback) {
     const canon = canonicalBookKey(rawKey || titleFallback);
     if (BOOK_REGISTRY[canon]) return { ...BOOK_REGISTRY[canon], key: canon };
     return {
-      id: canon || 'book',
-      key: canon || 'book',
-      name: titleFallback || String(rawKey || 'Sportsbook').trim(),
-      type: 'Sportsbook',
+      id: canon || 'platform',
+      key: canon || 'platform',
+      name: titleFallback || String(rawKey || 'Platform').trim(),
+      type: 'Exchange',
       web: '',
       ios: null,
       android: null
@@ -286,6 +291,12 @@
   function safeUrl(u) {
     const s = String(u || '').trim();
     return /^https?:\/\//i.test(s) ? s : '';
+  }
+
+  function toNum(v, fallback = null) {
+    if (v === null || v === undefined || v === '' || typeof v === 'boolean') return fallback;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : fallback;
   }
 
   function cleanTeamTitle(name) {
@@ -599,7 +610,7 @@
     document.getElementById('tuner-panel')?.classList.toggle('open');
   };
 
-  // --- ESPN & ODDS API INGESTION (30-MIN KV CACHE + us,us_ex QUOTA GUARDRAIL) ---
+  // --- ESPN & ODDS API INGESTION (STRICT us_ex + us_dfs REGIONS) ---
 
   async function fetchEspnScoreboard(leagueObj, isoDate) {
     if (!leagueObj.espn) return null;
@@ -617,7 +628,7 @@
 
   async function fetchOddsByKey(oddsKey, forceBypass = false) {
     if (!oddsKey) return [];
-    const url = `https://api.the-odds-api.com/v4/sports/${oddsKey}/odds/?regions=us,us_ex&markets=h2h,spreads,totals&oddsFormat=american&includeLinks=true&includeSids=true`;
+    const url = `https://api.the-odds-api.com/v4/sports/${oddsKey}/odds/?regions=us_ex,us_dfs&markets=h2h,spreads,totals&oddsFormat=american&includeLinks=true&includeSids=true`;
     try {
       const headers = {};
       if (forceBypass && global.ALIGNIQ_IS_OWNER) {
@@ -782,7 +793,6 @@
     return null;
   }
 
-  // Select main spread closest to -110 instead of extreme alternate ladder lines (e.g. -46.5)
   function pickMainSpreadOutcome(outcomes, home, away) {
     if (!Array.isArray(outcomes) || !outcomes.length) return null;
     const hMatched = outcomes.filter((o) => teamsMatch(o.name, home.name));
@@ -799,14 +809,15 @@
     return best;
   }
 
-  function buildBookOffers(oddsEv, espnComp, home, away, league = '') {
+  // Strictly builds offers ONLY from active us_ex & us_dfs platforms
+  function buildBookOffers(oddsEv, home, away, league = '') {
     const offers = [];
     const seenCanon = new Set();
 
     if (oddsEv && Array.isArray(oddsEv.bookmakers)) {
       for (const bm of oddsEv.bookmakers) {
+        if (!isSupportedPlatform(bm.key, bm.title)) continue;
         const meta = resolveBookMeta(bm.key, bm.title);
-        // Deduplicate canonical books (e.g., polymarket vs polymarket_us)
         if (seenCanon.has(meta.key)) continue;
 
         const bookEventLink = resolveDeepLink(bm.link, meta.web);
@@ -870,32 +881,6 @@
       }
     }
 
-    const espnOdds = espnComp?.odds?.[0] || null;
-    if (espnOdds && !seenCanon.has('thescorebet')) {
-      const hMl = Number(espnOdds.homeTeamOdds?.moneyLine ?? espnOdds.moneyline?.home?.close?.odds ?? NaN);
-      const aMl = Number(espnOdds.awayTeamOdds?.moneyLine ?? espnOdds.moneyline?.away?.close?.odds ?? NaN);
-      const dMl = Number(espnOdds.drawOdds?.moneyLine ?? espnOdds.moneyline?.draw?.close?.odds ?? NaN);
-      const meta = resolveBookMeta('thescorebet', espnOdds.provider?.name || 'theScore Bet');
-      const fallbackUrl = resolveDeepLink(espnOdds.moneyline?.home?.close?.link?.href, meta.web);
-      if (Number.isFinite(hMl) || Number.isFinite(aMl) || espnOdds.details) {
-        seenCanon.add('thescorebet');
-        offers.push({
-          key: 'thescorebet',
-          name: espnOdds.provider?.name || meta.name,
-          type: 'Consensus',
-          bookMeta: meta,
-          bookLink: fallbackUrl,
-          homeMl: Number.isFinite(hMl) && hMl !== 0 ? hMl : null,
-          awayMl: Number.isFinite(aMl) && aMl !== 0 ? aMl : null,
-          drawMl: Number.isFinite(dMl) && dMl !== 0 ? dMl : null,
-          homeMlLink: fallbackUrl, awayMlLink: fallbackUrl,
-          spread: espnOdds.details || '', spreadLink: fallbackUrl,
-          total: espnOdds.overUnder ? `O/U ${espnOdds.overUnder}` : '', totalLink: fallbackUrl
-        });
-      }
-    }
-
-    // Attach 3-way flag for soccer leagues
     if (THREE_WAY_LEAGUES.has(String(league || '').toUpperCase())) {
       for (const o of offers) o.isThreeWay = true;
     }
@@ -906,8 +891,7 @@
   function getFilteredOffers(g) {
     if (!state.myBooks.length) return g.offers || [];
     const allowed = new Set(state.myBooks);
-    const matching = (g.offers || []).filter((o) => allowed.has(canonicalBookKey(o.key)));
-    return matching.length ? matching : (g.offers || []);
+    return (g.offers || []).filter((o) => allowed.has(canonicalBookKey(o.key)));
   }
 
   function findBestOffer(offers, side) {
@@ -930,16 +914,14 @@
   }
 
   function findBestExchangeOffer(offers, side) {
-    const exOffers = (offers || []).filter((o) => o.type === 'Exchange');
-    return findBestOffer(exOffers, side);
+    return findBestOffer((offers || []).filter((o) => o.type === 'Exchange'), side);
   }
 
-  function findBestBookOffer(offers, side) {
-    const sbOffers = (offers || []).filter((o) => o.type !== 'Exchange');
-    return findBestOffer(sbOffers, side);
+  function findBestDfsOffer(offers, side) {
+    return findBestOffer((offers || []).filter((o) => o.type === 'DFS'), side);
   }
 
-  // --- DUAL-MODE SCORING (CORE 2-PILLAR VS ALTERNATIVE SIGNALS LAB 3-PILLAR) ---
+  // --- DUAL-MODE SCORING ---
 
   function computeGameScore(game) {
     if (!Scoring) return;
@@ -1068,10 +1050,10 @@
     game.isApexValue = isApexValue;
   }
 
-  // --- SLATE SYNC & IMMUTABLE HISTORICAL FINAL HYDRATION ---
+  // --- SLATE SYNC (GATED TO ACTIVE us_ex & us_dfs MARKETS ON LIVE/UPCOMING SLATES) ---
 
   window.manualRefreshSlate = function () {
-    showToast('Syncing live lines & scouting data...');
+    showToast('Syncing live us_ex & us_dfs lines...');
     return window.loadSlate(false, true);
   };
 
@@ -1082,7 +1064,7 @@
     const feedEl = document.getElementById('games-feed');
     if (badgeEl) badgeEl.textContent = 'Syncing...';
     if (!silent && feedEl && !state.games.length) {
-      feedEl.innerHTML = '<div class="empty-card">Syncing live markets, scouting rosters &amp; projections...</div>';
+      feedEl.innerHTML = '<div class="empty-card">Syncing live Exchange (us_ex) &amp; DFS (us_dfs) markets...</div>';
     }
 
     await syncCouncilMetadata();
@@ -1169,13 +1151,18 @@
           const venue = String(comp.venue?.fullName || '');
 
           const oddsEv = matchOddsEvent(oddsList, home.name, away.name);
-          const offers = buildBookOffers(oddsEv, comp, home, away, lg.key);
-
-          const homeSignals = scoreTeamSignals(home.name, state.selectedDate, venue);
-          const awaySignals = scoreTeamSignals(away.name, state.selectedDate, venue);
+          const offers = buildBookOffers(oddsEv, home, away, lg.key);
 
           const uniqueId = isMma ? `${lg.key.toLowerCase()}-${evId}-${comp.id}` : evId;
           const lockedRecord = state.archivedByEventId.get(uniqueId) || state.archivedByEventId.get(evId) || null;
+
+          // Phase 2 Gate: On live/upcoming slates, exclude games with zero us_ex / us_dfs markets
+          if (isTodayOrFuture && statusState !== 'post' && offers.length === 0) {
+            return;
+          }
+
+          const homeSignals = scoreTeamSignals(home.name, state.selectedDate, venue);
+          const awaySignals = scoreTeamSignals(away.name, state.selectedDate, venue);
 
           const gameObj = {
             id: uniqueId,
@@ -1237,7 +1224,8 @@
 
         const home = { id: `box-h-${ev.id}`, name: cleanTeamTitle(ev.home_team), short: cleanTeamTitle(ev.home_team), abbr: initialsForName(ev.home_team), logo: '', record: 'Pro', split: '', overallPct: null, splitPct: null, l5Pct: null, injuryOut: 0, injuryDoubtful: 0, score: '' };
         const away = { id: `box-a-${ev.id}`, name: cleanTeamTitle(ev.away_team), short: cleanTeamTitle(ev.away_team), abbr: initialsForName(ev.away_team), logo: '', record: 'Pro', split: '', overallPct: null, splitPct: null, l5Pct: null, injuryOut: 0, injuryDoubtful: 0, score: '' };
-        const offers = buildBookOffers(ev, null, home, away, 'BOXING');
+        const offers = buildBookOffers(ev, home, away, 'BOXING');
+        if (offers.length === 0) return;
 
         const gameObj = {
           id: `boxing-${ev.id}`,
@@ -1278,17 +1266,23 @@
     state.games = assembled;
     state.loading = false;
 
+    // Reset league filter to ALL if previously selected league has 0 active us_ex/us_dfs markets today
+    if (state.selectedLeague !== 'ALL' && !assembled.some((g) => g.league === state.selectedLeague)) {
+      state.selectedLeague = 'ALL';
+      syncWeightsPanelUI();
+    }
+
     renderSportsBar();
     renderCurrentPrimaryView();
 
     const todaySlate = assembled.filter((g) => g.exactDateMatch);
     const liveCnt = todaySlate.filter((g) => g.statusState === 'in').length;
     if (badgeEl) {
-      badgeEl.textContent = liveCnt > 0 ? `${liveCnt} Live · ${todaySlate.length} Games` : `${todaySlate.length} Matchups`;
+      badgeEl.textContent = liveCnt > 0 ? `${liveCnt} Live · ${todaySlate.length} Active` : `${todaySlate.length} Markets`;
     }
     const subEl = document.getElementById('feed-sub');
     if (subEl) {
-      subEl.textContent = `${formatDisplayDate(state.selectedDate)} · ${state.altSignalsEnabled ? 'Alt 3-Pillar' : 'Core 2-Pillar'}`;
+      subEl.textContent = `${formatDisplayDate(state.selectedDate)} · us_ex + us_dfs · ${state.altSignalsEnabled ? 'Alt 3-Pillar' : 'Core 2-Pillar'}`;
     }
   };
 
@@ -1328,7 +1322,10 @@
       counts[g.league] = (counts[g.league] || 0) + 1;
     });
 
-    bar.innerHTML = LEAGUES.map((lg) => {
+    // Hide any league that has 0 active us_ex/us_dfs markets on this date
+    const visibleLeagues = LEAGUES.filter((lg) => lg.key === 'ALL' || (counts[lg.key] || 0) > 0);
+
+    bar.innerHTML = visibleLeagues.map((lg) => {
       const cnt = counts[lg.key] || 0;
       const active = state.selectedLeague === lg.key ? 'active' : '';
       return `<button type="button" class="sport-pill ${active}" onclick="selectLeague('${lg.key}')">${esc(lg.label)} <span class="tnum" style="opacity:0.72;">${cnt}</span></button>`;
@@ -1418,6 +1415,9 @@
       } else if (g.league !== state.selectedLeague) {
         return false;
       }
+      if (state.myBooks.length && g.statusState !== 'post' && getFilteredOffers(g).length === 0) {
+        return false;
+      }
       if (query) {
         const hay = `${g.league} ${g.away.name} ${g.home.name} ${g.away.abbr} ${g.home.abbr} ${g.venue}`.toLowerCase();
         if (!hay.includes(query)) return false;
@@ -1426,7 +1426,7 @@
     });
   }
 
-  // --- MAIN SLATE FEED (IMMUTABLE FINAL LOCKS + PLAYABLE VALUE SORTING) ---
+  // --- MAIN SLATE FEED ---
 
   window.renderFeed = function () {
     const feed = document.getElementById('games-feed');
@@ -1449,14 +1449,13 @@
       if (state.sortBy === 'ev') return (b.evPct || -999) - (a.evPct || -999);
       if (state.sortBy === 'conf') return (b.scored?.confidence || 50) - (a.scored?.confidence || 50);
       if (state.sortBy === 'time') return String(a.tipoffUtc || '').localeCompare(String(b.tipoffUtc || ''));
-      // Default 'playable': prioritize playable value + high confidence, push blowout -400+ lines down
       const aScore = (a.isPlayable ? 100 : 0) + (a.evPct > 0 ? a.evPct * 2 : 0) + (a.scored?.confidence || 50) * 0.2;
       const bScore = (b.isPlayable ? 100 : 0) + (b.evPct > 0 ? b.evPct * 2 : 0) + (b.scored?.confidence || 50) * 0.2;
       return bScore - aScore;
     });
 
     if (!filtered.length) {
-      feed.innerHTML = `<div class="empty-card">No matchups match this filter on ${esc(formatDisplayDate(state.selectedDate))}.</div>`;
+      feed.innerHTML = `<div class="empty-card">No active Exchange (us_ex) or DFS (us_dfs) markets match this filter on ${esc(formatDisplayDate(state.selectedDate))}.</div>`;
       return;
     }
 
@@ -1467,7 +1466,6 @@
     const isFinal = g.statusState === 'post';
     const lr = g.lockedRecord;
 
-    // On completed games, honor immutable pre-game pick & logged ML from history.json when available
     if (isFinal && lr) {
       const pickSide = lr.picked_side === 'home' ? 'home' : 'away';
       const conf = Number(lr.pregame_confidence ?? lr.confidence ?? g.scored?.confidence ?? 55);
@@ -1492,7 +1490,7 @@
       pickSide,
       confidence: g.scored.confidence,
       pickedTeam: pickSide === 'home' ? g.home : g.away,
-      bestLineText: g.bestPickOffer ? `${fmtMl(g.bestPickOffer.ml)} (${esc(g.bestPickOffer.book)})` : 'Awaiting Odds',
+      bestLineText: g.bestPickOffer ? `${fmtMl(g.bestPickOffer.ml)} (${esc(g.bestPickOffer.book)})` : 'Active Market',
       bestOfferMl: g.bestPickOffer?.ml ?? null,
       gradeResult: '',
       finalScoreText: ''
@@ -1618,7 +1616,7 @@
       </article>`;
   }
 
-  // --- NEW TAB 2: +EV, ARBITRAGE & EXCHANGE DISLOCATIONS ---
+  // --- TAB 2: +EV, ARBITRAGE & EXCHANGE vs. DFS DISLOCATIONS ---
 
   function renderEvFeed() {
     const el = document.getElementById('ev-feed');
@@ -1630,7 +1628,7 @@
         const side = g.scored.pick;
         const pickedTeam = side === 'home' ? g.home : g.away;
         const offers = getFilteredOffers(g);
-        const sbBest = findBestBookOffer(offers, side);
+        const dfsBest = findBestDfsOffer(offers, side);
         const exBest = findBestExchangeOffer(offers, side);
         const bestAny = g.bestPickOffer;
 
@@ -1640,31 +1638,31 @@
           if (inv < 1) arbPct = Math.round(((1 / inv) - 1) * 1000) / 10;
         }
 
-        const sbEv = sbBest ? Scoring.computeExchangeEvPct(g.modelWinProb01, sbBest.ml, sbBest.bookKey) : -999;
+        const dfsEv = dfsBest ? Scoring.computeExchangeEvPct(g.modelWinProb01, dfsBest.ml, dfsBest.bookKey) : -999;
         const exEv = exBest ? Scoring.computeExchangeEvPct(g.modelWinProb01, exBest.ml, exBest.bookKey) : -999;
         const dislocationCents =
-          sbBest && exBest
-            ? Scoring.americanToCents(exBest.ml) - Scoring.americanToCents(sbBest.ml)
+          dfsBest && exBest
+            ? Scoring.americanToCents(exBest.ml) - Scoring.americanToCents(dfsBest.ml)
             : null;
 
         return {
           game: g,
           pickedTeam,
           bestAny,
-          sbBest,
+          dfsBest,
           exBest,
-          sbEv,
+          dfsEv,
           exEv,
           arbPct,
           dislocationCents,
-          topEv: Math.max(g.evPct, sbEv, exEv)
+          topEv: Math.max(g.evPct, dfsEv, exEv)
         };
       })
       .filter((item) => item.topEv > 0 || item.arbPct !== null || item.dislocationCents !== null)
       .sort((a, b) => (b.arbPct || 0) - (a.arbPct || 0) || b.topEv - a.topEv);
 
     if (!candidates.length) {
-      el.innerHTML = '<div class="empty-card">No playable +EV or exchange dislocation edges on this slate yet. Check back closer to tipoff.</div>';
+      el.innerHTML = '<div class="empty-card">No playable +EV or Exchange/DFS dislocations on this slate yet. Check back closer to tipoff.</div>';
       return;
     }
 
@@ -1672,7 +1670,7 @@
       .map((c) => {
         const g = c.game;
         const link = safeUrl(c.bestAny?.link);
-        const sbLink = safeUrl(c.sbBest?.link);
+        const dfsLink = safeUrl(c.dfsBest?.link);
         const exLink = safeUrl(c.exBest?.link);
         return `
           <div class="ev-card ${c.arbPct ? 'arb' : ''}">
@@ -1684,7 +1682,7 @@
                   <span class="tnum" style="font-size:11px;color:var(--text-muted);">${esc(g.away.abbr)} @ ${esc(g.home.abbr)}</span>
                 </div>
                 <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">
-                  Model <strong class="tnum">${g.scored.confidence}%</strong> · Playable Best: <strong class="tnum" style="color:var(--accent);">${fmtMl(c.bestAny.ml)}</strong> (${esc(c.bestAny.book)})
+                  Model <strong class="tnum">${g.scored.confidence}%</strong> · Best: <strong class="tnum" style="color:var(--accent);">${fmtMl(c.bestAny.ml)}</strong> (${esc(c.bestAny.book)})
                 </div>
               </div>
               <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
@@ -1695,12 +1693,12 @@
 
             <div class="disloc-grid">
               <div class="disloc-box">
-                <span style="font-size:9.5px;font-weight:800;color:var(--text-dim);">SPORTSBOOK</span>
-                <strong class="tnum" style="font-size:12px;">${c.sbBest ? `${fmtMl(c.sbBest.ml)} · ${esc(c.sbBest.book)}` : '—'}</strong>
-                <span class="tnum" style="font-size:10px;color:${c.sbEv > 0 ? 'var(--accent)' : 'var(--text-muted)'};">${c.sbBest ? `Net EV ${fmtSigned(c.sbEv, '%')}` : 'No line'}</span>
+                <span style="font-size:9.5px;font-weight:800;color:var(--text-dim);">DFS / PICK'EM (us_dfs)</span>
+                <strong class="tnum" style="font-size:12px;">${c.dfsBest ? `${fmtMl(c.dfsBest.ml)} · ${esc(c.dfsBest.book)}` : '—'}</strong>
+                <span class="tnum" style="font-size:10px;color:${c.dfsEv > 0 ? 'var(--accent)' : 'var(--text-muted)'};">${c.dfsBest ? `Net EV ${fmtSigned(c.dfsEv, '%')}` : 'No DFS line'}</span>
               </div>
               <div class="disloc-box">
-                <span style="font-size:9.5px;font-weight:800;color:var(--blue);">EXCHANGE (KALSHI / NOVIG)</span>
+                <span style="font-size:9.5px;font-weight:800;color:var(--blue);">EXCHANGE (us_ex)</span>
                 <strong class="tnum" style="font-size:12px;">${c.exBest ? `${fmtMl(c.exBest.ml)} (${Scoring.americanToCents(c.exBest.ml)}¢) · ${esc(c.exBest.book)}` : '—'}</strong>
                 <span class="tnum" style="font-size:10px;color:${c.exEv > 0 ? 'var(--accent)' : 'var(--text-muted)'};">${c.exBest ? `Fee-Adj EV ${fmtSigned(c.exEv, '%')}` : 'No exchange line'}</span>
               </div>
@@ -1708,9 +1706,9 @@
 
             <div class="card-footer">
               <div class="card-actions">
-                ${link ? `<a class="mini-btn saved" style="text-decoration:none;" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Bet Slip ↗</a>` : ''}
+                ${link ? `<a class="mini-btn saved" style="text-decoration:none;" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Open ↗</a>` : ''}
                 ${exLink && exLink !== link ? `<a class="mini-btn" style="text-decoration:none;" href="${esc(exLink)}" target="_blank" rel="noopener noreferrer">Exchange ↗</a>` : ''}
-                ${sbLink && sbLink !== link ? `<a class="mini-btn" style="text-decoration:none;" href="${esc(sbLink)}" target="_blank" rel="noopener noreferrer">Book ↗</a>` : ''}
+                ${dfsLink && dfsLink !== link ? `<a class="mini-btn" style="text-decoration:none;" href="${esc(dfsLink)}" target="_blank" rel="noopener noreferrer">DFS ↗</a>` : ''}
                 <button type="button" class="mini-btn" onclick="openGameDetail('${esc(g.id)}', 'value')">EV Breakdown</button>
               </div>
               <span class="tnum" style="font-size:10.5px;font-weight:800;color:var(--blue);">1/4K ${g.kellyUnits}u</span>
@@ -1720,7 +1718,7 @@
       .join('');
   }
 
-  // --- NEW TAB 3: PLAYER PROPS WITH OUTLIER-STYLE L5/L10 HIT-RATE CHARTS ---
+  // --- TAB 3: PLAYER PROPS WITH OUTLIER-STYLE L5/L10 HIT-RATE CHARTS ---
 
   const PROP_MARKET_DEFS = {
     basketball: [
@@ -1751,13 +1749,12 @@
     const slate = getSlateFilteredGames().filter((g) => !g.isCombat && PROP_MARKET_DEFS[g.sport]);
     if (!slate.length) {
       if (badge) badge.textContent = '0 Boards';
-      el.innerHTML = '<div class="empty-card">Select a team sport slate or league to inspect L5/L10 player prop hit rates.</div>';
+      el.innerHTML = '<div class="empty-card">No active us_ex / us_dfs team matchups with player prop logs on this date.</div>';
       return;
     }
 
     el.innerHTML = '<div class="empty-card">Building L5/L10 player hit-rate charts from team leaders &amp; game logs...</div>';
 
-    // Pull top leaders from first 8 matchups on the active filter
     const targets = slate.slice(0, 8);
     const cards = [];
 
@@ -1787,12 +1784,7 @@
 
         const rate = hitInfo.l10?.ratePct;
         const pillCls = rate >= 70 ? 'hot' : rate >= 50 ? 'mid' : 'cold';
-        cards.push({
-          game: g,
-          player: lead,
-          info: hitInfo,
-          pillCls
-        });
+        cards.push({ game: g, player: lead, info: hitInfo, pillCls });
       }
     }
 
@@ -1829,14 +1821,14 @@
               <span class="tnum" style="font-size:10.5px;color:var(--text-muted);">
                 L5 Hit: <strong>${info.l5?.hits ?? 0}/${info.l5?.total ?? 0} (${info.l5?.ratePct ?? 0}%)</strong> · Ref Line ${info.l10?.line ?? '—'} ${esc(info.mDef.unit)}
               </span>
-              <span class="decode-link">Matchup Props →</span>
+              <span class="decode-link">DFS Props →</span>
             </div>
           </div>`;
       })
       .join('');
   }
 
-  // --- NEW TAB 4: PERSONAL BET TRACKER, MONTHLY P/L CALENDAR & PARLAY OPTIMIZER ---
+  // --- TAB 4: PERSONAL BET TRACKER, MONTHLY P/L CALENDAR & PARLAY OPTIMIZER ---
 
   window.switchTrackerTab = function (subTab) {
     state.trackerTab = subTab;
@@ -1884,7 +1876,7 @@
     const picked = g ? (g.scored.pick === 'home' ? g.home : g.away) : null;
     const defaultPick = picked ? `${picked.name} ML` : '';
     const defaultOdds = g?.bestPickOffer?.ml ?? -110;
-    const defaultBook = g?.bestPickOffer?.book || 'DraftKings';
+    const defaultBook = g?.bestPickOffer?.book || 'Kalshi';
     const defaultLeague = g?.league || 'NBA';
 
     body.innerHTML = `
@@ -1898,7 +1890,7 @@
           <input id="bet-in-league" class="form-input" value="${esc(defaultLeague)}" />
         </div>
         <div class="form-group">
-          <label>Book / Exchange</label>
+          <label>Exchange / DFS App</label>
           <input id="bet-in-book" class="form-input" value="${esc(defaultBook)}" />
         </div>
         <div class="form-group">
@@ -1922,7 +1914,7 @@
   window.saveLoggedBet = function (eventId = '') {
     const pick = (document.getElementById('bet-in-pick')?.value || '').trim();
     const league = (document.getElementById('bet-in-league')?.value || 'NBA').trim().toUpperCase();
-    const book = (document.getElementById('bet-in-book')?.value || 'Sportsbook').trim();
+    const book = (document.getElementById('bet-in-book')?.value || 'Exchange').trim();
     const odds = Number(document.getElementById('bet-in-odds')?.value || -110);
     const stake = Math.max(0.01, Number(document.getElementById('bet-in-stake')?.value || 10));
     const date = document.getElementById('bet-in-date')?.value || getTodayEtStr(0);
@@ -2041,7 +2033,6 @@
       ? state.bets.filter((b) => b.date === state.calSelectedDate)
       : state.bets;
 
-    // Build monthly calendar HTML reusing Pikkit-style grid
     const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     const firstDay = new Date(state.calYear, state.calMonth, 1).getDay();
     const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
@@ -2147,17 +2138,16 @@
     renderTrackerView();
   };
 
-  // --- MULTI-BOOK PARLAY OPTIMIZER ---
+  // --- MULTI-PLATFORM PARLAY OPTIMIZER ---
 
   function renderParlayOptimizerTab(el) {
     if (!state.slip.length) {
-      el.innerHTML = '<div class="empty-card">Add 2+ picks from the Slate using <strong>+ Slip</strong> to compare combined multi-book parlay payouts.</div>';
+      el.innerHTML = '<div class="empty-card">Add 2+ picks from the Slate using <strong>+ Slip</strong> to compare combined payouts across your Exchanges &amp; DFS apps.</div>';
       return;
     }
 
     const stake = Math.max(1, Number(document.getElementById('parlay-stake-in')?.value || 25));
 
-    // Compare each book's available prices across the legs in state.slip
     const bookTotals = [];
     for (const [bKey, bMeta] of Object.entries(BOOK_REGISTRY)) {
       if (state.myBooks.length && !state.myBooks.includes(bKey)) continue;
@@ -2221,7 +2211,7 @@
       ${
         bookTotals.length
           ? `<div class="dossier-card">
-               <div class="dossier-card-title"><span>Multi-Book Payout Comparison</span></div>
+               <div class="dossier-card-title"><span>Multi-Platform Payout Comparison</span></div>
                ${bookTotals
                  .slice(0, 5)
                  .map(
@@ -2260,7 +2250,7 @@
         matchup: `${g.away.abbr} ${g.isCombat ? 'vs' : '@'} ${g.home.abbr}`,
         pick: `${card.pickedTeam.name} ML`,
         ml: card.bestOfferMl ?? -110,
-        book: g.bestPickOffer?.book || 'Consensus'
+        book: g.bestPickOffer?.book || 'Exchange'
       });
       showToast('Saved to parlay slip');
     }
@@ -2302,7 +2292,7 @@
     switchTrackerTab('bets');
   };
 
-  // --- MY BOOKS & EXCHANGES MODAL ---
+  // --- MY EXCHANGES & DFS PLATFORMS MODAL ---
 
   window.openMyBooksModal = function () {
     const modal = document.getElementById('mybooks-modal');
@@ -2312,7 +2302,7 @@
     const entries = Object.values(BOOK_REGISTRY);
     body.innerHTML = `
       <div style="font-size:11.5px;color:var(--text-muted);line-height:1.4;">
-        Select your active sportsbooks &amp; prediction exchanges. Leave empty to compare across all available US books and exchanges.
+        Select your active Prediction Exchanges (<code>us_ex</code>) &amp; DFS / Pick'em apps (<code>us_dfs</code>). Leave empty to show all supported platforms.
       </div>
       <div class="book-chip-grid">
         ${entries
@@ -2354,7 +2344,7 @@
     renderCurrentPrimaryView();
   };
 
-  // --- MATCHUP DETAIL MODAL (7 CORE TABS + OPTIONAL SIGNALS TAB) ---
+  // --- MATCHUP DETAIL MODAL ---
 
   window.openGameScouting = function (gameId, side = 'away') {
     window.openGameDetail(gameId, 'scouting', side);
@@ -2441,10 +2431,10 @@
     const platform = detectClientPlatform();
     const storeHint =
       platform === 'ios'
-        ? 'Tap any price to open the bet slip or app · Use App Store to install.'
+        ? 'Tap any price to open the Exchange or DFS app · Use App Store to install.'
         : platform === 'android'
-          ? 'Tap any price to open the bet slip or app · Use Play Store to install.'
-          : 'Tap any moneyline, spread, or total to open that sportsbook or exchange.';
+          ? 'Tap any price to open the Exchange or DFS app · Use Play Store to install.'
+          : 'Tap any contract price, spread, or total to open that Exchange or DFS platform.';
 
     body.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
@@ -2453,15 +2443,15 @@
         </div>
         <div class="dossier-card" style="overflow-x:auto;">
           <div class="dossier-card-title">
-            <span>Books &amp; Exchanges (${offers.length})</span>
-            <span style="font-size:10px;color:var(--text-muted);">¢ = Implied</span>
+            <span>Exchanges &amp; DFS (${offers.length})</span>
+            <span style="font-size:10px;color:var(--text-muted);">¢ = Contract Price</span>
           </div>
           ${
             offers.length
               ? `<table class="data-table">
                   <thead>
                     <tr>
-                      <th>Book / Exchange</th>
+                      <th>Platform</th>
                       <th style="text-align:right;">${esc(g.away.abbr)}</th>
                       <th style="text-align:right;">${esc(g.home.abbr)}</th>
                       <th style="text-align:right;">Spread / O-U</th>
@@ -2495,7 +2485,7 @@
                       .join('')}
                   </tbody>
                 </table>`
-              : '<div style="color:var(--text-muted);padding:8px 0;">Lines not posted yet for this matchup.</div>'
+              : '<div style="color:var(--text-muted);padding:8px 0;">No active Exchange or DFS markets posted for this matchup.</div>'
           }
         </div>
       </div>`;
@@ -2581,7 +2571,7 @@
           colors.push('#38bdf8');
         }
         if (bestBookImp !== null) {
-          labels.push('Book Implied');
+          labels.push('Market Implied');
           values.push(bestBookImp);
           colors.push('#f59e0b');
         }
@@ -2608,12 +2598,12 @@
   }
 
   async function renderPropsTab(body, g) {
-    body.innerHTML = '<div class="empty-card">Loading player props &amp; hit-rate logs...</div>';
+    body.innerHTML = '<div class="empty-card">Loading DFS (us_dfs) &amp; Exchange player props...</div>';
     const summary = await fetchGameSummary(g);
     const leadersHtml = renderEspnLeadersHtml(summary);
 
     if (g.isCombat) {
-      body.innerHTML = `<div class="dossier-card"><div class="dossier-card-title">${esc(g.league)} Bout Props</div><div style="font-size:11.5px;color:var(--text-muted);">Fight prop markets appear here when posted by sportsbooks. Use Scouting for fighter profiles.</div></div>`;
+      body.innerHTML = `<div class="dossier-card"><div class="dossier-card-title">${esc(g.league)} Bout Props</div><div style="font-size:11.5px;color:var(--text-muted);">Fight prop markets appear here when posted by DFS or exchange platforms. Use Scouting for fighter profiles.</div></div>`;
       return;
     }
 
@@ -2630,16 +2620,16 @@
       if (matched) {
         const mDefs = PROP_MARKET_DEFS[g.sport] || PROP_MARKET_DEFS.basketball;
         const mktStr = mDefs.map((m) => m.key).join(',');
-        const pRes = await fetch(`https://api.the-odds-api.com/v4/sports/${g.oddsKey}/events/${matched.id}/odds?regions=us&markets=${mktStr}&oddsFormat=american&includeLinks=true&includeSids=true`);
+        const pRes = await fetch(`https://api.the-odds-api.com/v4/sports/${g.oddsKey}/events/${matched.id}/odds?regions=us_dfs,us_ex&markets=${mktStr}&oddsFormat=american&includeLinks=true&includeSids=true`);
         const pData = pRes.ok ? await pRes.json() : null;
-        const bm = pData?.bookmakers?.[0];
+        const bm = (pData?.bookmakers || []).find((b) => isSupportedPlatform(b.key, b.title)) || pData?.bookmakers?.[0];
 
         if (bm && Array.isArray(bm.markets) && bm.markets.length) {
           const meta = resolveBookMeta(bm.key, bm.title);
           const fallback = resolveDeepLink(bm.link, meta.web);
           propsHtml = `
             <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:10px;">
-              <div style="font-size:11px;color:var(--text-muted);">Source: <strong>${esc(meta.name)}</strong> · Tap prices to open slip</div>
+              <div style="font-size:11px;color:var(--text-muted);">Source: <strong>${esc(meta.name)}</strong> (${esc(meta.type)}) · Tap prices to open slip</div>
               ${bm.markets
                 .map((mkt) => {
                   const lbl = String(mkt.key || '').replace(/^player_|^batter_|^pitcher_/, '').replace(/_/g, ' ').toUpperCase();
@@ -2686,7 +2676,7 @@
     } catch {}
 
     if (!propsHtml) {
-      propsHtml = '<div class="dossier-card" style="margin-bottom:10px;"><div class="dossier-card-title">Player Prop Markets</div><div style="font-size:11.5px;color:var(--text-muted);">Prop lines have not posted yet for this matchup. Team leaders are shown below.</div></div>';
+      propsHtml = '<div class="dossier-card" style="margin-bottom:10px;"><div class="dossier-card-title">DFS &amp; Exchange Player Props</div><div style="font-size:11.5px;color:var(--text-muted);">DFS prop lines have not posted yet for this matchup. Season leaders are shown below.</div></div>';
     }
 
     state.propsCache[g.id] = propsHtml;
@@ -2969,7 +2959,6 @@
       </div>`;
   }
 
-  // Team-strict Context & Wire tab (fixes unrelated news items leaking into matchup cards)
   async function renderNewsTab(body, g) {
     body.innerHTML = '<div class="empty-card">Loading matchup context &amp; wire stories...</div>';
     const summary = await fetchGameSummary(g);
@@ -3280,11 +3269,11 @@
 
   window.getHelpAnswer = function (q) {
     const t = String(q || '').toLowerCase();
-    if (/ev|arb|exchange|kalshi|novig/.test(t)) return 'The +EV tab highlights fee-adjusted positive expected value and sportsbook-vs-exchange dislocations on playable odds.';
-    if (/prop|hit|l5|l10/.test(t)) return 'The Props tab plots recent game logs against reference lines so you can spot L5/L10 hit streaks at a glance.';
-    if (/track|bet|parlay|calendar|json/.test(t)) return 'The Tracker tab lets you compare multi-book parlay payouts, log bets locally, view your monthly P/L calendar, and export or import JSON backups.';
+    if (/ev|arb|exchange|kalshi|novig|dfs|prizepicks/.test(t)) return 'The +EV tab highlights fee-adjusted positive expected value and Exchange (us_ex) vs. DFS (us_dfs) dislocations on playable odds.';
+    if (/prop|hit|l5|l10/.test(t)) return 'The Props tab plots recent game logs against reference lines so you can spot L5/L10 hit streaks for DFS and exchange props.';
+    if (/track|bet|parlay|calendar|json/.test(t)) return 'The Tracker tab lets you compare multi-platform parlay payouts, log bets locally, view your monthly P/L calendar, and export or import JSON backups.';
     if (/signal|gematria|weight/.test(t)) return 'Core 2-Pillar weights run by default. Toggle Alternative Signals Lab in the menu to switch to sport-tuned 3-pillar weights.';
-    return 'Use Slate for matchups, +EV for market edges, Props for hit charts, Tracker for slips & P/L, and Audits for verified dossiers.';
+    return 'Use Slate for active us_ex/us_dfs matchups, +EV for market edges, Props for hit charts, Tracker for slips & P/L, and Audits for verified dossiers.';
   };
 
   function renderSettingsTab() {
