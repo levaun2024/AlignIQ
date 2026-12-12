@@ -1,7 +1,7 @@
 # council/quants.py — Dr. Priya Nair (LEAD QUANT)
 # 60-day live calibration, Closing Line Value (CLV%) telemetry, factor attribution, Apex cohort tracking,
 # +EV/ROI & Quarter-Kelly tracking, dual-mode (Core 2-Pillar + Alt-Signals 3-Pillar) large-scale walk-forward
-# weight tuning, and the leakage-free 500+ game ESPN historical backtest engine (0 Odds API credits).
+# weight tuning, per-sport factor profile persistence, and the leakage-free 500+ game ESPN historical backtest engine.
 from __future__ import annotations
 
 import math
@@ -51,7 +51,7 @@ MAX_BACKTEST_LOOKBACK_DAYS: int = 50
 BACKTEST_REFRESH_DAYS: int = 7
 MAX_WEIGHT_STEP_PCT: int = 10
 
-# Phase 3A Large-Scale Walk-Forward Guardrails (prevents single-game / short-streak weight shifts)
+# Large-Scale Walk-Forward Guardrails (prevents single-game / short-streak weight shifts)
 MIN_WALK_FORWARD_GAMES: int = 60
 MIN_WALK_FORWARD_HOLDOUT: int = 21
 MIN_HOLDOUT_BRIER_GAIN: float = 0.0030
@@ -59,7 +59,7 @@ MIN_HOLDOUT_ROI_FLOOR: float = 0.0
 MIN_TIER_MONOTONICITY_SAMPLE: int = 3
 
 
-# --- ALGO CONFIG & CEO APPROVAL APPLICATION (DUAL-MODE + APPROVED/MODIFIED) ---
+# --- ALGO CONFIG & CEO APPROVAL APPLICATION (DUAL-MODE + SPORT PROFILES + APPROVED/MODIFIED) ---
 
 
 def _coerce_core_2pillar(vec: Dict[str, Any], fallback: Dict[str, int]) -> Dict[str, int]:
@@ -86,28 +86,53 @@ def _coerce_alt_3pillar(vec: Dict[str, Any], fallback: Dict[str, int]) -> Dict[s
     return {"gem": gem, "h2h": h2h, "ros": ros}
 
 
+def _default_sport_factor_profiles() -> Dict[str, Dict[str, Any]]:
+    """Build serializable per-sport factor profiles from canonical scoring_engine definitions."""
+    grouped_leagues: Dict[str, List[str]] = {}
+    for lg, prof_key in se.LEAGUE_TO_PROFILE.items():
+        grouped_leagues.setdefault(prof_key, []).append(lg)
+
+    profiles: Dict[str, Dict[str, Any]] = {}
+    for prof_key, spec in se.SPORT_FACTOR_PROFILES.items():
+        if prof_key == "DEFAULT":
+            continue
+        profiles[prof_key] = {
+            "leagues": grouped_leagues.get(prof_key, []),
+            "weights": dict(spec["weights"]),
+            "margin_scale": float(spec["margin_scale"]),
+            "home_bonus": float(spec["home_bonus"]),
+            "b2b_penalty": float(spec["b2b_penalty"]),
+            "injury_out_penalty": float(spec["injury_out_penalty"]),
+            "injury_cap": float(spec["injury_cap"]),
+            "neutral_venue": bool(spec["neutral_venue"]),
+            "matchup_edge_label": str(spec["matchup_edge_label"]),
+        }
+    return profiles
+
+
 def load_or_init_algo_config() -> Dict[str, Any]:
     raw = load_json(ALGO_CONFIG_FILE, default={})
     if not isinstance(raw, dict):
         raw = {}
 
-    is_v22 = str(raw.get("schema_version") or "").startswith("2.2")
+    schema_str = str(raw.get("schema_version") or "")
+    is_v22_plus = schema_str.startswith("2.2") or schema_str.startswith("2.3")
 
-    # 1. Core 2-Pillar weights (0% Gematria)
+    # 1. Core 2-Pillar weights (0% Gematria) — preserves all leagues including Esports & Tennis
     stored_lw = raw.get("league_weights") if isinstance(raw.get("league_weights"), dict) else {}
     league_weights: Dict[str, Dict[str, int]] = {}
     for lg, defaults in se.LEAGUE_WEIGHTS.items():
-        custom = stored_lw.get(lg) if (is_v22 and isinstance(stored_lw.get(lg), dict)) else {}
+        custom = stored_lw.get(lg) if (is_v22_plus and isinstance(stored_lw.get(lg), dict)) else {}
         league_weights[lg] = _coerce_core_2pillar(custom, defaults) if custom else dict(defaults)
 
-    base_w = raw.get("weights") if (is_v22 and isinstance(raw.get("weights"), dict)) else {}
+    base_w = raw.get("weights") if (is_v22_plus and isinstance(raw.get("weights"), dict)) else {}
     global_weights = _coerce_core_2pillar(base_w, se.DEFAULT_WEIGHTS) if base_w else dict(se.DEFAULT_WEIGHTS)
 
     # 2. Alternative Signals 3-Pillar weights (sport-tuned Gematria when toggled ON)
     stored_alt_lw = (
         raw.get("alt_league_weights")
         if isinstance(raw.get("alt_league_weights"), dict)
-        else (stored_lw if not is_v22 else {})
+        else (stored_lw if not is_v22_plus else {})
     )
     alt_league_weights: Dict[str, Dict[str, int]] = {}
     for lg, defaults in se.ALT_LEAGUE_WEIGHTS.items():
@@ -116,6 +141,17 @@ def load_or_init_algo_config() -> Dict[str, Any]:
 
     raw_alt_w = raw.get("alt_weights") if isinstance(raw.get("alt_weights"), dict) else {}
     alt_weights = _coerce_alt_3pillar(raw_alt_w, se.ALT_DEFAULT_WEIGHTS) if raw_alt_w else dict(se.ALT_DEFAULT_WEIGHTS)
+
+    # 3. Per-sport outcome-driving factor profiles (merged over canonical defaults)
+    default_profiles = _default_sport_factor_profiles()
+    stored_profiles = raw.get("sport_factor_profiles") if isinstance(raw.get("sport_factor_profiles"), dict) else {}
+    sport_factor_profiles: Dict[str, Dict[str, Any]] = {}
+    for p_key, p_def in default_profiles.items():
+        custom_p = stored_profiles.get(p_key) if isinstance(stored_profiles.get(p_key), dict) else {}
+        merged_p = {**p_def, **custom_p}
+        if isinstance(custom_p.get("weights"), dict):
+            merged_p["weights"] = {**p_def["weights"], **custom_p["weights"]}
+        sport_factor_profiles[p_key] = merged_p
 
     runtime_tunables = se.get_runtime_tunables(raw.get("runtime_tunables"))
     raw_ui = raw.get("ui_overrides") if isinstance(raw.get("ui_overrides"), dict) else {}
@@ -134,13 +170,14 @@ def load_or_init_algo_config() -> Dict[str, Any]:
         changelog = []
 
     return {
-        "schema_version": "2.2.0",
+        "schema_version": "2.3.0",
         "engine_version": se.ENGINE_VERSION,
         "updated_at": raw.get("updated_at") or iso_utc(),
         "weights": global_weights,
         "league_weights": league_weights,
         "alt_weights": alt_weights,
         "alt_league_weights": alt_league_weights,
+        "sport_factor_profiles": sport_factor_profiles,
         "runtime_tunables": runtime_tunables,
         "ui_overrides": ui_overrides,
         "applied_approval_ids": applied_ids,
@@ -416,7 +453,6 @@ def evaluate_dataset(
             kelly_staked_units += q_units
             kelly_profit_units += profit_1u * q_units
 
-        # Tier calibration
         tier_key = str(rec.get("confidence_tier") or se.classify_confidence_tier(conf)).upper()
         if tier_key not in tiers:
             tier_key = se.classify_confidence_tier(conf)
@@ -424,7 +460,6 @@ def evaluate_dataset(
         tiers[tier_key]["conf_sum"] += conf
         tiers[tier_key]["profit"] += profit_1u
 
-        # Pillar attribution (supports both Core 2-Pillar where gem == "off" and Alt 3-Pillar)
         final_score = rec.get("final_score") if isinstance(rec.get("final_score"), dict) else {}
         winner_side = str(final_score.get("winner_side") or "").lower()
         if winner_side not in ("home", "away"):
@@ -455,7 +490,6 @@ def evaluate_dataset(
         else:
             consensus_split["wins" if is_win else "losses"] += 1
 
-        # Apex high-conviction cohort
         if conf >= apex_threshold:
             apex_all["wins" if is_win else "losses"] += 1
             apex_all["profit"] += profit_1u
@@ -463,7 +497,6 @@ def evaluate_dataset(
                 apex_unanimous["wins" if is_win else "losses"] += 1
                 apex_unanimous["profit"] += profit_1u
 
-        # +EV / Edge cohort
         ev_val = se.to_num(odds_snap.get("ev_pct"), None)
         edge_val = se.to_num(odds_snap.get("edge_pct"), None)
         signal_edge = ev_val if ev_val is not None else edge_val
@@ -473,7 +506,6 @@ def evaluate_dataset(
             bucket["profit"] += profit_1u
             bucket["staked"] += 1.0
 
-        # Underdog & Gate audit
         if rec.get("is_underdog_pick"):
             underdog_picks["wins" if is_win else "losses"] += 1
             underdog_picks["profit"] += profit_1u
@@ -488,7 +520,6 @@ def evaluate_dataset(
             else:
                 dog_gate["missed_upsets"] += 1
 
-        # Per-league summary
         lg = str(rec.get("league") or "OTHER").upper()
         if lg not in by_league:
             by_league[lg] = {"wins": 0, "losses": 0, "profit": 0.0, "brier_sum": 0.0}
@@ -496,7 +527,6 @@ def evaluate_dataset(
         by_league[lg]["profit"] += profit_1u
         by_league[lg]["brier_sum"] += brier
 
-        # Daily equity trend
         d_key = str(rec.get("date") or "unknown")
         if d_key not in by_date:
             by_date[d_key] = {"date": d_key, "wins": 0, "losses": 0, "profit": 0.0}
@@ -535,7 +565,7 @@ def evaluate_dataset(
     pillar_labels = {
         "gem": "Pattern Signals (Alt Lab)",
         "h2h": "Market Odds & Consensus Line",
-        "ros": "Form, Rest, Injuries & Venue Splits",
+        "ros": "Sport-Tuned Form, Rest, Injuries & Matchup",
     }
     factor_attribution: Dict[str, Any] = {}
     for p_key, p_stats in pillars_perf.items():
@@ -747,7 +777,6 @@ def _rescore_subset(
     if n == 0:
         return {"games": 0, "brier": 1.0, "win_rate": 0.0, "roi": 0.0, "tier_monotonic": True}
 
-    # Check monotonicity across populated upper tiers (ELITE >= HIGH >= MODERATE)
     populated_rates: List[float] = []
     for t_name in ("MODERATE", "HIGH", "ELITE"):
         tc = tier_counts[t_name]
@@ -826,7 +855,6 @@ def _evaluate_mode_walk_forward(
 
         candidate_vecs: List[Dict[str, int]] = []
         if not use_gematria:
-            # Core 2-Pillar sweep: gem fixed at 0, tune H2H/ROS split within +/-10%
             for d_h2h in range(-MAX_WEIGHT_STEP_PCT, MAX_WEIGHT_STEP_PCT + 1, 2):
                 if d_h2h == 0:
                     continue
@@ -835,7 +863,6 @@ def _evaluate_mode_walk_forward(
                 if 45 <= c_h2h <= 78 and 22 <= c_ros <= 55:
                     candidate_vecs.append({"gem": 0, "h2h": c_h2h, "ros": c_ros})
         else:
-            # Alt-Signals 3-Pillar sweep: keep sport-tuned gem in [2, 16] within +/-10%
             for d_gem in range(-MAX_WEIGHT_STEP_PCT, MAX_WEIGHT_STEP_PCT + 1, 2):
                 c_gem = cur_w["gem"] + d_gem
                 if c_gem < 2 or c_gem > 16:
@@ -982,7 +1009,7 @@ def evaluate_walk_forward_candidates(
     by_league: Dict[str, List[Dict[str, Any]]] = {}
     for g in merged_by_id.values():
         lg = str(g.get("league") or "").upper()
-        if lg in LEAGUE_CONFIG:
+        if lg in LEAGUE_CONFIG or lg in se.LEAGUE_WEIGHTS:
             by_league.setdefault(lg, []).append(g)
 
     core_proposals, core_watchlist = _evaluate_mode_walk_forward(
@@ -1182,7 +1209,6 @@ def run_historical_backtest(
                 if is_raw_id_or_placeholder(home_id["name"]) or is_raw_id_or_placeholder(away_id["name"]):
                     continue
 
-                # Strip post-game record leakage by backing out this game's own result
                 home_won = True if h_pts > a_pts else (False if h_pts < a_pts else None)
                 away_won = True if a_pts > h_pts else (False if a_pts < h_pts else None)
                 adj_h_ov = _adjust_record_for_pregame_leakage(home_id["record"], home_won)
@@ -1261,6 +1287,7 @@ def run_historical_backtest(
                     {
                         "event_id": ev_id,
                         "league": league,
+                        "sport_profile": scored.get("sport_profile"),
                         "date": d_str,
                         "tipoff_utc": str(comp.get("date") or ""),
                         "matchup": f"{away_id['name']} @ {home_id['name']}",
@@ -1323,11 +1350,11 @@ def run_historical_backtest(
     chron_desc = sorted(records, key=lambda r: (r["date"], r["event_id"]), reverse=True)
     recent_sample = chron_desc[:80]
 
-    # Compact archive stored in full so cached runs retain all 550+ games for dual-mode walk-forward tuning
     compact_archive = [
         {
             "event_id": r["event_id"],
             "league": r["league"],
+            "sport_profile": r.get("sport_profile"),
             "date": r["date"],
             "status": r["status"],
             "result": r["result"],
@@ -1346,7 +1373,7 @@ def run_historical_backtest(
     ]
 
     backtest_report = {
-        "schema_version": "2.4.0",
+        "schema_version": "2.5.0",
         "engine_version": se.ENGINE_VERSION,
         "generated_at": iso_utc(),
         "agent": {
@@ -1355,7 +1382,7 @@ def run_historical_backtest(
             "badge": "LEAD QUANT",
         },
         "methodology": {
-            "source": "ESPN Historical Scoreboards & Consensus Lines (Post-Game Record Leakage Stripped · Core 2-Pillar · Non-D1 Prior · 3-Way Soccer)",
+            "source": "ESPN Historical Scoreboards & Consensus Lines (Post-Game Record Leakage Stripped · Core 2-Pillar · Per-Sport Factor Profiles · Non-D1 Prior · 3-Way Soccer)",
             "odds_api_credits_used": 0,
             "leagues_tested": list(BACKTEST_LEAGUES),
             "date_range": {"start": date_min, "end": date_max},
@@ -1474,6 +1501,7 @@ def run_quant_layer(
             "by_league": algo_config["league_weights"],
             "alt_global": algo_config["alt_weights"],
             "alt_by_league": algo_config["alt_league_weights"],
+            "sport_factor_profiles": algo_config.get("sport_factor_profiles", {}),
             "runtime_tunables": algo_config["runtime_tunables"],
         },
         "applied_ceo_approvals": applied_approvals,

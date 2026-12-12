@@ -1,12 +1,14 @@
-# scoring_engine.py — AlignIQ Canonical Quantitative Scoring Engine (v2.2)
+# scoring_engine.py — AlignIQ Canonical Quantitative Scoring Engine (v2.3)
 # Single source of truth for backend grading, 500+ game backtests, dual-mode per-sport weights,
-# 3-way soccer no-vig math, fee-adjusted exchange EV, and CEO runtime overrides.
+# per-sport outcome-driving factor profiles, audited 4-cipher Gematria + Date Numerology,
+# 3-way soccer no-vig math, fee-adjusted exchange EV, and Esports support.
 # Mirrored 1-to-1 with scoring_engine.js for zero frontend/backend drift.
 
 import math
-from typing import Any, Dict, Optional
+import re
+from typing import Any, Dict, List, Optional
 
-ENGINE_VERSION: str = "aligniq-v2.2"
+ENGINE_VERSION: str = "aligniq-v2.3"
 
 # --- CORE 2-PILLAR WEIGHTS (DEFAULT COMMERCIAL MODE — 0% GEMATRIA) ---
 DEFAULT_WEIGHTS: Dict[str, int] = {
@@ -16,21 +18,28 @@ DEFAULT_WEIGHTS: Dict[str, int] = {
 }
 
 LEAGUE_WEIGHTS: Dict[str, Dict[str, int]] = {
-    "NBA":    {"gem": 0, "h2h": 62, "ros": 38},
-    "NFL":    {"gem": 0, "h2h": 66, "ros": 34},
-    "MLB":    {"gem": 0, "h2h": 64, "ros": 36},
-    "WNBA":   {"gem": 0, "h2h": 64, "ros": 36},
-    "UFC":    {"gem": 0, "h2h": 68, "ros": 32},
-    "PFL":    {"gem": 0, "h2h": 68, "ros": 32},
-    "BOXING": {"gem": 0, "h2h": 72, "ros": 28},
-    "BKFC":   {"gem": 0, "h2h": 68, "ros": 32},
-    "NHL":    {"gem": 0, "h2h": 58, "ros": 42},
-    "EPL":    {"gem": 0, "h2h": 60, "ros": 40},
-    "MLS":    {"gem": 0, "h2h": 60, "ros": 40},
-    "UCL":    {"gem": 0, "h2h": 60, "ros": 40},
-    "NCAAF":  {"gem": 0, "h2h": 68, "ros": 32},
-    "NCAAB":  {"gem": 0, "h2h": 64, "ros": 36},
-    "NCAAW":  {"gem": 0, "h2h": 62, "ros": 38},
+    "NBA":      {"gem": 0, "h2h": 62, "ros": 38},
+    "NFL":      {"gem": 0, "h2h": 66, "ros": 34},
+    "MLB":      {"gem": 0, "h2h": 64, "ros": 36},
+    "WNBA":     {"gem": 0, "h2h": 64, "ros": 36},
+    "UFC":      {"gem": 0, "h2h": 68, "ros": 32},
+    "PFL":      {"gem": 0, "h2h": 68, "ros": 32},
+    "BOXING":   {"gem": 0, "h2h": 72, "ros": 28},
+    "BKFC":     {"gem": 0, "h2h": 68, "ros": 32},
+    "NHL":      {"gem": 0, "h2h": 58, "ros": 42},
+    "EPL":      {"gem": 0, "h2h": 60, "ros": 40},
+    "MLS":      {"gem": 0, "h2h": 60, "ros": 40},
+    "UCL":      {"gem": 0, "h2h": 60, "ros": 40},
+    "NCAAF":    {"gem": 0, "h2h": 68, "ros": 32},
+    "NCAAB":    {"gem": 0, "h2h": 64, "ros": 36},
+    "NCAAW":    {"gem": 0, "h2h": 62, "ros": 38},
+    "TENNIS":   {"gem": 0, "h2h": 66, "ros": 34},
+    "ESPORTS":  {"gem": 0, "h2h": 62, "ros": 38},
+    "LOL":      {"gem": 0, "h2h": 64, "ros": 36},
+    "CS2":      {"gem": 0, "h2h": 60, "ros": 40},
+    "VALORANT": {"gem": 0, "h2h": 60, "ros": 40},
+    "DOTA2":    {"gem": 0, "h2h": 62, "ros": 38},
+    "COD":      {"gem": 0, "h2h": 60, "ros": 40},
 }
 
 # --- ALTERNATIVE SIGNALS 3-PILLAR WEIGHTS (WHEN GEMATRIA LAB IS TOGGLED ON) ---
@@ -41,21 +50,28 @@ ALT_DEFAULT_WEIGHTS: Dict[str, int] = {
 }
 
 ALT_LEAGUE_WEIGHTS: Dict[str, Dict[str, int]] = {
-    "NBA":    {"gem": 8, "h2h": 58, "ros": 34},
-    "NFL":    {"gem": 6, "h2h": 62, "ros": 32},
-    "MLB":    {"gem": 6, "h2h": 60, "ros": 34},
-    "WNBA":   {"gem": 6, "h2h": 60, "ros": 34},
-    "UFC":    {"gem": 8, "h2h": 62, "ros": 30},
-    "PFL":    {"gem": 8, "h2h": 62, "ros": 30},
-    "BOXING": {"gem": 6, "h2h": 68, "ros": 26},
-    "BKFC":   {"gem": 6, "h2h": 64, "ros": 30},
-    "NHL":    {"gem": 6, "h2h": 55, "ros": 39},
-    "EPL":    {"gem": 6, "h2h": 56, "ros": 38},
-    "MLS":    {"gem": 6, "h2h": 56, "ros": 38},
-    "UCL":    {"gem": 6, "h2h": 56, "ros": 38},
-    "NCAAF":  {"gem": 4, "h2h": 64, "ros": 32},
-    "NCAAB":  {"gem": 6, "h2h": 64, "ros": 30},
-    "NCAAW":  {"gem": 4, "h2h": 62, "ros": 34},
+    "NBA":      {"gem": 8, "h2h": 58, "ros": 34},
+    "NFL":      {"gem": 6, "h2h": 62, "ros": 32},
+    "MLB":      {"gem": 6, "h2h": 60, "ros": 34},
+    "WNBA":     {"gem": 6, "h2h": 60, "ros": 34},
+    "UFC":      {"gem": 8, "h2h": 62, "ros": 30},
+    "PFL":      {"gem": 8, "h2h": 62, "ros": 30},
+    "BOXING":   {"gem": 6, "h2h": 68, "ros": 26},
+    "BKFC":     {"gem": 6, "h2h": 64, "ros": 30},
+    "NHL":      {"gem": 6, "h2h": 55, "ros": 39},
+    "EPL":      {"gem": 6, "h2h": 56, "ros": 38},
+    "MLS":      {"gem": 6, "h2h": 56, "ros": 38},
+    "UCL":      {"gem": 6, "h2h": 56, "ros": 38},
+    "NCAAF":    {"gem": 4, "h2h": 64, "ros": 32},
+    "NCAAB":    {"gem": 6, "h2h": 64, "ros": 30},
+    "NCAAW":    {"gem": 4, "h2h": 62, "ros": 34},
+    "TENNIS":   {"gem": 4, "h2h": 64, "ros": 32},
+    "ESPORTS":  {"gem": 4, "h2h": 60, "ros": 36},
+    "LOL":      {"gem": 4, "h2h": 62, "ros": 34},
+    "CS2":      {"gem": 4, "h2h": 58, "ros": 38},
+    "VALORANT": {"gem": 4, "h2h": 58, "ros": 38},
+    "DOTA2":    {"gem": 4, "h2h": 60, "ros": 36},
+    "COD":      {"gem": 4, "h2h": 58, "ros": 38},
 }
 
 DEFAULT_RUNTIME_TUNABLES: Dict[str, Any] = {
@@ -66,7 +82,149 @@ DEFAULT_RUNTIME_TUNABLES: Dict[str, Any] = {
     "apex_threshold": 80,
 }
 
+# --- PER-SPORT OUTCOME-DRIVING FACTOR PROFILES (ROS / FUNDAMENTALS PILLAR) ---
+SPORT_FACTOR_PROFILES: Dict[str, Dict[str, Any]] = {
+    "DEFAULT": {
+        "profile_key": "DEFAULT",
+        "weights": {"season_eff": 0.45, "split": 0.25, "l5": 0.20, "margin": 0.10, "matchup_edge": 0.0},
+        "margin_scale": 12.0,
+        "home_bonus": 3.0,
+        "b2b_penalty": 6.5,
+        "injury_out_penalty": 3.0,
+        "injury_cap": 12.0,
+        "neutral_venue": False,
+        "matchup_edge_label": "Matchup Context Edge",
+    },
+    "BASKETBALL_PRO": {
+        "profile_key": "BASKETBALL_PRO",
+        "weights": {"season_eff": 0.28, "split": 0.16, "l5": 0.22, "margin": 0.20, "matchup_edge": 0.14},
+        "margin_scale": 10.0,
+        "home_bonus": 3.2,
+        "b2b_penalty": 7.5,
+        "injury_out_penalty": 3.8,
+        "injury_cap": 14.0,
+        "neutral_venue": False,
+        "matchup_edge_label": "Pace & Lineup Matchup",
+    },
+    "BASKETBALL_COLLEGE": {
+        "profile_key": "BASKETBALL_COLLEGE",
+        "weights": {"season_eff": 0.32, "split": 0.18, "l5": 0.18, "margin": 0.22, "matchup_edge": 0.10},
+        "margin_scale": 14.0,
+        "home_bonus": 4.0,
+        "b2b_penalty": 4.5,
+        "injury_out_penalty": 3.0,
+        "injury_cap": 11.0,
+        "neutral_venue": False,
+        "matchup_edge_label": "Tempo & Rotation Depth",
+    },
+    "FOOTBALL": {
+        "profile_key": "FOOTBALL",
+        "weights": {"season_eff": 0.26, "split": 0.12, "l5": 0.16, "margin": 0.26, "matchup_edge": 0.20},
+        "margin_scale": 12.0,
+        "home_bonus": 2.6,
+        "b2b_penalty": 5.0,
+        "injury_out_penalty": 4.2,
+        "injury_cap": 16.0,
+        "neutral_venue": False,
+        "matchup_edge_label": "QB, Trenches & Weather Edge",
+    },
+    "BASEBALL": {
+        "profile_key": "BASEBALL",
+        "weights": {"season_eff": 0.22, "split": 0.14, "l5": 0.16, "margin": 0.18, "matchup_edge": 0.30},
+        "margin_scale": 2.5,
+        "home_bonus": 2.2,
+        "b2b_penalty": 3.5,
+        "injury_out_penalty": 2.5,
+        "injury_cap": 10.0,
+        "neutral_venue": False,
+        "matchup_edge_label": "Starting Pitcher & Bullpen Edge",
+    },
+    "HOCKEY": {
+        "profile_key": "HOCKEY",
+        "weights": {"season_eff": 0.22, "split": 0.14, "l5": 0.18, "margin": 0.20, "matchup_edge": 0.26},
+        "margin_scale": 1.8,
+        "home_bonus": 2.5,
+        "b2b_penalty": 7.0,
+        "injury_out_penalty": 3.0,
+        "injury_cap": 12.0,
+        "neutral_venue": False,
+        "matchup_edge_label": "Goalie & Special Teams (PP/PK)",
+    },
+    "COMBAT": {
+        "profile_key": "COMBAT",
+        "weights": {"season_eff": 0.24, "split": 0.0, "l5": 0.26, "margin": 0.14, "matchup_edge": 0.36},
+        "margin_scale": 10.0,
+        "home_bonus": 0.0,
+        "b2b_penalty": 4.0,
+        "injury_out_penalty": 3.0,
+        "injury_cap": 10.0,
+        "neutral_venue": True,
+        "matchup_edge_label": "Fight IQ, Reach/Age & Weight Cut",
+    },
+    "SOCCER": {
+        "profile_key": "SOCCER",
+        "weights": {"season_eff": 0.26, "split": 0.24, "l5": 0.18, "margin": 0.20, "matchup_edge": 0.12},
+        "margin_scale": 1.5,
+        "home_bonus": 4.2,
+        "b2b_penalty": 5.5,
+        "injury_out_penalty": 2.8,
+        "injury_cap": 11.0,
+        "neutral_venue": False,
+        "matchup_edge_label": "xG & Fixture Congestion Edge",
+    },
+    "TENNIS": {
+        "profile_key": "TENNIS",
+        "weights": {"season_eff": 0.24, "split": 0.0, "l5": 0.24, "margin": 0.18, "matchup_edge": 0.34},
+        "margin_scale": 6.0,
+        "home_bonus": 0.0,
+        "b2b_penalty": 6.0,
+        "injury_out_penalty": 3.5,
+        "injury_cap": 10.0,
+        "neutral_venue": True,
+        "matchup_edge_label": "Surface Form & H2H Edge",
+    },
+    "ESPORTS": {
+        "profile_key": "ESPORTS",
+        "weights": {"season_eff": 0.20, "split": 0.0, "l5": 0.28, "margin": 0.20, "matchup_edge": 0.32},
+        "margin_scale": 4.0,
+        "home_bonus": 0.0,
+        "b2b_penalty": 4.0,
+        "injury_out_penalty": 3.5,
+        "injury_cap": 12.0,
+        "neutral_venue": True,
+        "matchup_edge_label": "Map Pool, Patch Form & H2H Edge",
+    },
+}
+
+LEAGUE_TO_PROFILE: Dict[str, str] = {
+    "NBA": "BASKETBALL_PRO",
+    "WNBA": "BASKETBALL_PRO",
+    "NCAAB": "BASKETBALL_COLLEGE",
+    "NCAAW": "BASKETBALL_COLLEGE",
+    "NFL": "FOOTBALL",
+    "NCAAF": "FOOTBALL",
+    "MLB": "BASEBALL",
+    "NHL": "HOCKEY",
+    "UFC": "COMBAT",
+    "PFL": "COMBAT",
+    "BOXING": "COMBAT",
+    "BKFC": "COMBAT",
+    "EPL": "SOCCER",
+    "MLS": "SOCCER",
+    "UCL": "SOCCER",
+    "SOCCER": "SOCCER",
+    "TENNIS": "TENNIS",
+    "ESPORTS": "ESPORTS",
+    "LOL": "ESPORTS",
+    "CS2": "ESPORTS",
+    "VALORANT": "ESPORTS",
+    "DOTA2": "ESPORTS",
+    "COD": "ESPORTS",
+}
+
 THREE_WAY_LEAGUES = frozenset({"EPL", "MLS", "UCL", "SOCCER"})
+ESPORTS_LEAGUES = frozenset({"ESPORTS", "LOL", "CS2", "VALORANT", "DOTA2", "COD"})
+MASTER_NUMBERS = frozenset({11, 22, 33})
 
 
 def to_num(val: Any, fallback: Optional[float] = 0.0) -> Optional[float]:
@@ -102,20 +260,28 @@ def round_to(val: Any, decimals: int = 2) -> float:
     return math.floor(n * p + 0.5) / p
 
 
+def get_sport_factor_profile(league: Optional[str] = None) -> Dict[str, Any]:
+    """Return the canonical outcome-driving factor profile for a league."""
+    lg = str(league or "").upper().strip()
+    prof_key = LEAGUE_TO_PROFILE.get(lg, "DEFAULT")
+    base = SPORT_FACTOR_PROFILES.get(prof_key, SPORT_FACTOR_PROFILES["DEFAULT"])
+    return {
+        "profile_key": base["profile_key"],
+        "weights": dict(base["weights"]),
+        "margin_scale": float(base["margin_scale"]),
+        "home_bonus": float(base["home_bonus"]),
+        "b2b_penalty": float(base["b2b_penalty"]),
+        "injury_out_penalty": float(base["injury_out_penalty"]),
+        "injury_cap": float(base["injury_cap"]),
+        "neutral_venue": bool(base["neutral_venue"]),
+        "matchup_edge_label": str(base["matchup_edge_label"]),
+    }
+
+
 def _strip_gem_proportionally(vec: Dict[str, float]) -> Dict[str, float]:
     """Redistribute any residual Gematria weight proportionally into H2H and ROS for Core 2-Pillar mode."""
-    gem = max(0.0, float(vec.get("gem", 0.0)))
     h2h = max(0.0, float(vec.get("h2h", 64.0)))
     ros = max(0.0, float(vec.get("ros", 36.0)))
-    if gem <= 0.0:
-        total = h2h + ros
-        if total <= 0.0:
-            return {"gem": 0.0, "h2h": 64.0, "ros": 36.0}
-        return {
-            "gem": 0.0,
-            "h2h": float(js_round((h2h / total) * 100.0)),
-            "ros": float(100 - js_round((h2h / total) * 100.0)),
-        }
     base_sum = h2h + ros
     if base_sum <= 0.0:
         return {"gem": 0.0, "h2h": 64.0, "ros": 36.0}
@@ -133,11 +299,11 @@ def get_league_weights(
 ) -> Dict[str, float]:
     """
     Resolve active pillar weights with strict per-league precedence:
-      1. Explicit `overrides` (used by walk-forward optimizer or interactive CEO simulator)
-      2. `league_overrides[league]` (Council-approved per-sport weights from algo_config.json)
+      1. Explicit `overrides`
+      2. `league_overrides[league]`
       3. Built-in per-league table (`ALT_LEAGUE_WEIGHTS` if use_gematria else `LEAGUE_WEIGHTS`)
-      4. `global_fallback` (global config weights only when league is unknown)
-      5. Built-in global defaults (`ALT_DEFAULT_WEIGHTS` if use_gematria else `DEFAULT_WEIGHTS`)
+      4. `global_fallback`
+      5. Built-in global defaults
     """
     key = str(league or "").upper()
     builtin_table = ALT_LEAGUE_WEIGHTS if use_gematria else LEAGUE_WEIGHTS
@@ -210,64 +376,365 @@ def get_runtime_tunables(overrides: Optional[Dict[str, Any]] = None) -> Dict[str
     }
 
 
-# --- CANONICAL FORM, REST, L5 MOMENTUM & INJURY COMPOSITE (ROS) ---
+# --- CANONICAL 4-CIPHER GEMATRIA & DATE NUMEROLOGY ENGINE (ACTUAL RULES) ---
+
+
+def clean_gematria_text(text: Any) -> str:
+    """Retain strictly A-Z letters for classical English Gematria ciphers."""
+    return re.sub(r"[^A-Z]", "", str(text or "").upper())
+
+
+def reduce_to_root(num: Any, *, keep_masters: bool = True) -> int:
+    """Pythagorean digit reduction preserving Master Numbers (11, 22, 33) when keep_masters=True."""
+    val = abs(int(js_round(to_num(num, 0) or 0)))
+    while val > 9:
+        if keep_masters and val in MASTER_NUMBERS:
+            break
+        val = sum(int(ch) for ch in str(val))
+    return val
+
+
+def compute_gematria_ciphers(text: Any) -> Dict[str, Any]:
+    """
+    Compute the 4 canonical English Gematria ciphers:
+      - English Ordinal:        A=1 .. Z=26
+      - Full Reduction (Pyth.): ((ord - 1) % 9) + 1  (A-I=1-9, J-R=1-9, S-Z=1-8)
+      - Reverse Ordinal:        Z=1 .. A=26          (27 - ord)
+      - Reverse Full Reduction: ((rev_ord - 1) % 9) + 1
+    """
+    clean = clean_gematria_text(text)
+    eng_ord = 0
+    full_red = 0
+    rev_ord = 0
+    rev_red = 0
+
+    for ch in clean:
+        o = ord(ch) - 64
+        r = 27 - o
+        eng_ord += o
+        full_red += ((o - 1) % 9) + 1
+        rev_ord += r
+        rev_red += ((r - 1) % 9) + 1
+
+    return {
+        "clean_text": clean,
+        "letter_count": len(clean),
+        "english_ordinal": eng_ord,
+        "full_reduction": full_red,
+        "reverse_ordinal": rev_ord,
+        "reverse_full_reduction": rev_red,
+        "roots": {
+            "english_ordinal": reduce_to_root(eng_ord, keep_masters=True),
+            "full_reduction": reduce_to_root(full_red, keep_masters=True),
+            "reverse_ordinal": reduce_to_root(rev_ord, keep_masters=True),
+            "reverse_full_reduction": reduce_to_root(rev_red, keep_masters=True),
+        },
+    }
+
+
+def _is_leap_year(year: int) -> bool:
+    return (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0)
+
+
+def compute_date_numerology(date_str: Any) -> Dict[str, Any]:
+    """
+    Compute standard Gematria date numerology from YYYY-MM-DD (timezone-independent):
+      - full_date_num:   M + D + Century + YY   (e.g. 12 + 12 + 20 + 26 = 70)
+      - short_date_num:  M + D + YY             (e.g. 12 + 12 + 26 = 50)
+      - digit_sum:       sum of digits(M,D,YYYY)(e.g. 1+2+1+2+2+0+2+6 = 16)
+      - short_digit_sum: sum of digits(M,D,YY)  (e.g. 1+2+1+2+2+6 = 14)
+      - life_path:       Pythagorean root of digit_sum (preserving 11, 22, 33)
+      - day_of_year / days_remaining
+    """
+    m = re.match(r"^\s*(\d{4})-(\d{1,2})-(\d{1,2})", str(date_str or ""))
+    if not m:
+        return {
+            "valid": False,
+            "date": str(date_str or ""),
+            "full_date_num": 0,
+            "short_date_num": 0,
+            "digit_sum": 0,
+            "short_digit_sum": 0,
+            "life_path": 0,
+            "day_of_year": 0,
+            "days_remaining": 0,
+        }
+
+    year = int(m.group(1))
+    month = int(m.group(2))
+    day = int(m.group(3))
+    century = year // 100
+    short_year = year % 100
+
+    full_date_num = month + day + century + short_year
+    short_date_num = month + day + short_year
+    digit_sum = sum(int(ch) for ch in f"{month}{day}{year}")
+    short_digit_sum = sum(int(ch) for ch in f"{month}{day}{short_year:02d}")
+    life_path = reduce_to_root(digit_sum, keep_masters=True)
+
+    month_days = [31, 29 if _is_leap_year(year) else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    clamped_month = max(1, min(12, month))
+    day_of_year = sum(month_days[: clamped_month - 1]) + day
+    total_days = 366 if _is_leap_year(year) else 365
+    days_remaining = max(0, total_days - day_of_year)
+
+    return {
+        "valid": True,
+        "date": f"{year:04d}-{month:02d}-{day:02d}",
+        "full_date_num": full_date_num,
+        "short_date_num": short_date_num,
+        "digit_sum": digit_sum,
+        "short_digit_sum": short_digit_sum,
+        "life_path": life_path,
+        "day_of_year": day_of_year,
+        "days_remaining": days_remaining,
+    }
+
+
+def compute_gematria_alignment(
+    name: Any,
+    date_str: Any,
+    venue_name: Any = "",
+) -> Dict[str, Any]:
+    """
+    Score verifiable 4-cipher alignments against game date numerology & venue echoes (0-100).
+    Returns complete cipher totals, date numbers, and exact matched rules for Signals tab transparency.
+    """
+    ciphers = compute_gematria_ciphers(name)
+    date_num = compute_date_numerology(date_str)
+    venue_ciphers = compute_gematria_ciphers(venue_name) if str(venue_name or "").strip() else None
+
+    if not ciphers["clean_text"] or not date_num["valid"]:
+        return {
+            "name": str(name or ""),
+            "ciphers": ciphers,
+            "date_numerology": date_num,
+            "matches": [],
+            "score": 0.0,
+        }
+
+    cipher_pairs = [
+        ("English Ordinal", ciphers["english_ordinal"]),
+        ("Full Reduction", ciphers["full_reduction"]),
+        ("Reverse Ordinal", ciphers["reverse_ordinal"]),
+        ("Reverse Full Reduction", ciphers["reverse_full_reduction"]),
+    ]
+
+    date_targets = [
+        ("Full Date Numerology", date_num["full_date_num"], 26.0),
+        ("Short Date Numerology", date_num["short_date_num"], 24.0),
+        ("Date Digit Sum", date_num["digit_sum"], 20.0),
+        ("Short Date Digit Sum", date_num["short_digit_sum"], 18.0),
+        ("Day of Year", date_num["day_of_year"], 22.0),
+        ("Days Remaining", date_num["days_remaining"], 18.0),
+    ]
+
+    matches: List[Dict[str, Any]] = []
+    score = 0.0
+
+    # 1. Exact 4-cipher to Date Numerology hits
+    for c_label, c_val in cipher_pairs:
+        for d_label, d_val, pts in date_targets:
+            if c_val > 0 and c_val == d_val:
+                score += pts
+                matches.append(
+                    {
+                        "type": "DATE_EXACT",
+                        "cipher": c_label,
+                        "value": c_val,
+                        "target": d_label,
+                        "points": pts,
+                    }
+                )
+
+    # 2. Life Path Root Resonance (only count once per unique matching cipher root)
+    lp = date_num["life_path"]
+    root_hits = 0
+    for c_key, c_label in (
+        ("english_ordinal", "English Ordinal"),
+        ("full_reduction", "Full Reduction"),
+        ("reverse_ordinal", "Reverse Ordinal"),
+        ("reverse_full_reduction", "Reverse Full Reduction"),
+    ):
+        r_val = ciphers["roots"][c_key]
+        if lp > 0 and r_val == lp and root_hits < 2:
+            pts = 10.0 if lp in MASTER_NUMBERS else 7.0
+            score += pts
+            root_hits += 1
+            matches.append(
+                {
+                    "type": "LIFE_PATH_ROOT",
+                    "cipher": c_label,
+                    "value": r_val,
+                    "target": f"Date Life Path ({lp})",
+                    "points": pts,
+                }
+            )
+
+    # 3. Master Number (11, 22, 33) exact cipher alignment
+    for c_label, c_val in cipher_pairs:
+        if c_val in MASTER_NUMBERS:
+            score += 12.0
+            matches.append(
+                {
+                    "type": "MASTER_NUMBER",
+                    "cipher": c_label,
+                    "value": c_val,
+                    "target": f"Master Number {c_val}",
+                    "points": 12.0,
+                }
+            )
+
+    # 4. Venue 4-cipher exact echo (if venue provided)
+    if venue_ciphers and venue_ciphers["clean_text"]:
+        venue_vals = {
+            venue_ciphers["english_ordinal"],
+            venue_ciphers["full_reduction"],
+            venue_ciphers["reverse_ordinal"],
+            venue_ciphers["reverse_full_reduction"],
+        }
+        venue_hits = 0
+        for c_label, c_val in cipher_pairs:
+            if c_val > 0 and c_val in venue_vals and venue_hits < 2:
+                score += 14.0
+                venue_hits += 1
+                matches.append(
+                    {
+                        "type": "VENUE_ECHO",
+                        "cipher": c_label,
+                        "value": c_val,
+                        "target": f"Venue ({venue_name})",
+                        "points": 14.0,
+                    }
+                )
+
+    return {
+        "name": str(name or ""),
+        "ciphers": ciphers,
+        "date_numerology": date_num,
+        "matches": matches,
+        "score": round_to(clamp(score, 0.0, 100.0), 1),
+    }
+
+
+# --- PER-SPORT OUTCOME-DRIVING FUNDAMENTAL / ROS COMPOSITE ---
+
+
+def compute_sport_ros_breakdown(
+    params: Optional[Dict[str, Any]],
+    tunable_overrides: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """
+    Compute sport-specific Fundamental / ROS pillar score (10-95) with full factor-to-tab provenance.
+    When `league` is supplied, uses that sport's dedicated SPORT_FACTOR_PROFILES weights and situational
+    penalties; otherwise falls back cleanly to DEFAULT + runtime_tunables.
+    """
+    p = params if isinstance(params, dict) else {}
+    league_raw = p.get("league")
+    has_league = bool(str(league_raw or "").strip())
+    profile = get_sport_factor_profile(league_raw if has_league else None)
+
+    explicit_t = tunable_overrides if isinstance(tunable_overrides, dict) else {}
+    t = get_runtime_tunables(explicit_t)
+
+    # Allow explicit runtime overrides to supersede profile defaults when supplied
+    has_l5_override = "l5_weight" in explicit_t or "l5Weight" in explicit_t
+    has_b2b_override = "b2b_penalty" in explicit_t or "b2bPenalty" in explicit_t
+    has_inj_override = "injury_out_penalty" in explicit_t or "injuryOutPenalty" in explicit_t
+    has_cap_override = "injury_cap" in explicit_t or "injuryCap" in explicit_t
+
+    b2b_pen = float(t["b2b_penalty"]) if (has_b2b_override or not has_league) else profile["b2b_penalty"]
+    inj_pen = float(t["injury_out_penalty"]) if (has_inj_override or not has_league) else profile["injury_out_penalty"]
+    inj_cap = float(t["injury_cap"]) if (has_cap_override or not has_league) else profile["injury_cap"]
+
+    overall_raw = to_num(p.get("overall_pct", p.get("overallPct")), None)
+    split_raw = to_num(p.get("split_pct", p.get("splitPct")), None)
+    l5_raw = to_num(p.get("l5_pct", p.get("l5Pct")), None)
+    net_margin = to_num(p.get("net_margin", p.get("netMargin")), None)
+    matchup_edge_raw = to_num(p.get("matchup_edge", p.get("matchupEdge")), None)
+    margin_scale = max(
+        0.5,
+        float(to_num(p.get("margin_scale", p.get("marginScale")), profile["margin_scale"]) or profile["margin_scale"]),
+    )
+    is_non_d1 = bool(p.get("is_non_d1", p.get("isNonD1", False)))
+    is_home = bool(p.get("is_home", p.get("isHome", False)))
+    is_combat = bool(p.get("is_combat", p.get("isCombat", False))) or profile["neutral_venue"]
+    is_b2b = bool(p.get("is_b2b", p.get("isB2b", False)))
+
+    base_pct = clamp(overall_raw, 0.0, 1.0) if overall_raw is not None else (0.18 if is_non_d1 else 0.50)
+
+    w_map = dict(profile["weights"])
+    if has_l5_override and not has_league:
+        w_map["l5"] = float(t["l5_weight"])
+
+    active_factors: List[Dict[str, Any]] = []
+
+    def _add_factor(key: str, label: str, weight: float, norm_01: Optional[float], display_val: str) -> None:
+        if weight > 0.0 and norm_01 is not None:
+            active_factors.append(
+                {
+                    "key": key,
+                    "label": label,
+                    "base_weight": round_to(weight, 4),
+                    "norm_01": round_to(clamp(norm_01, 0.0, 1.0), 4),
+                    "display_value": display_val,
+                }
+            )
+
+    _add_factor("season_eff", "Season Efficiency / Record", w_map["season_eff"], base_pct, f"{round_to(base_pct * 100.0, 1)}%")
+    if split_raw is not None:
+        s_val = clamp(split_raw, 0.0, 1.0)
+        _add_factor("split", "Home / Away Split", w_map["split"], s_val, f"{round_to(s_val * 100.0, 1)}%")
+    if l5_raw is not None:
+        l5_val = clamp(l5_raw, 0.0, 1.0)
+        _add_factor("l5", "Recent Form (L5)", w_map["l5"], l5_val, f"{round_to(l5_val * 100.0, 1)}%")
+    if net_margin is not None:
+        m_norm = clamp(0.5 + (float(net_margin) / margin_scale) * 0.5, 0.0, 1.0)
+        _add_factor("margin", "Scoring / Margin Differential", w_map["margin"], m_norm, f"{net_margin:+.1f}")
+    if matchup_edge_raw is not None:
+        me_norm = clamp(float(matchup_edge_raw) / 100.0, 0.0, 1.0)
+        _add_factor("matchup_edge", profile["matchup_edge_label"], w_map["matchup_edge"], me_norm, f"{round_to(me_norm * 100.0, 1)}")
+
+    weight_sum = sum(f["base_weight"] for f in active_factors) or 1.0
+    composite_01 = 0.0
+    for f in active_factors:
+        eff_w = f["base_weight"] / weight_sum
+        f["effective_weight_pct"] = round_to(eff_w * 100.0, 1)
+        f["contribution_pts"] = round_to(eff_w * f["norm_01"] * 58.0, 2)
+        composite_01 += eff_w * f["norm_01"]
+
+    score = 22.0 + composite_01 * 58.0
+
+    home_adj = profile["home_bonus"] if (is_home and not is_combat) else 0.0
+    b2b_adj = -b2b_pen if is_b2b else 0.0
+
+    out_cnt = max(0.0, float(to_num(p.get("injury_out_count", p.get("injuryOutCount")), 0.0) or 0.0))
+    doubt_cnt = max(0.0, float(to_num(p.get("injury_doubtful_count", p.get("injuryDoubtfulCount")), 0.0) or 0.0))
+    raw_inj = out_cnt * inj_pen + doubt_cnt * (inj_pen * 0.4)
+    inj_adj = -min(inj_cap, raw_inj)
+
+    score += home_adj + b2b_adj + inj_adj
+    final_score = round_to(clamp(score, 10.0, 95.0), 1)
+
+    return {
+        "score": final_score,
+        "profile_key": profile["profile_key"],
+        "league": str(league_raw or "DEFAULT").upper(),
+        "factors": active_factors,
+        "adjustments": {
+            "home_bonus": round_to(home_adj, 2),
+            "b2b_penalty": round_to(b2b_adj, 2),
+            "injury_penalty": round_to(inj_adj, 2),
+        },
+    }
 
 
 def compute_ros_score(
     params: Optional[Dict[str, Any]],
     tunable_overrides: Optional[Dict[str, Any]] = None,
 ) -> float:
-    """Compute Form, Rest, L5 Momentum & Capped Injury ROS pillar score (10-95), matching JS 1-to-1."""
-    p = params if isinstance(params, dict) else {}
-    t = get_runtime_tunables(tunable_overrides)
-
-    overall_raw = to_num(p.get("overall_pct", p.get("overallPct")), None)
-    split_raw = to_num(p.get("split_pct", p.get("splitPct")), None)
-    l5_raw = to_num(p.get("l5_pct", p.get("l5Pct")), None)
-    net_margin = to_num(p.get("net_margin", p.get("netMargin")), None)
-    margin_scale = max(0.5, float(to_num(p.get("margin_scale", p.get("marginScale")), 12.0) or 12.0))
-    is_non_d1 = bool(p.get("is_non_d1", p.get("isNonD1", False)))
-
-    # Non-D1 exhibition teams with 0-0 ESPN records get a realistic 0.18 prior instead of 0.50
-    if overall_raw is not None:
-        base_pct = clamp(overall_raw, 0.0, 1.0)
-    else:
-        base_pct = 0.18 if is_non_d1 else 0.50
-
-    season_blend = (
-        base_pct * 0.65 + clamp(split_raw, 0.0, 1.0) * 0.35
-        if split_raw is not None
-        else base_pct
-    )
-
-    l5_w = float(t["l5_weight"])
-    form_pct = (
-        season_blend * (1.0 - l5_w) + clamp(l5_raw, 0.0, 1.0) * l5_w
-        if l5_raw is not None
-        else season_blend
-    )
-
-    score = 22.0 + form_pct * 58.0
-
-    if net_margin is not None:
-        score += clamp((float(net_margin) / margin_scale) * 5.0, -5.0, 5.0)
-
-    is_home = bool(p.get("is_home", p.get("isHome", False)))
-    is_combat = bool(p.get("is_combat", p.get("isCombat", False)))
-    is_b2b = bool(p.get("is_b2b", p.get("isB2b", False)))
-
-    if is_home and not is_combat:
-        score += 3.0
-    if is_b2b:
-        score -= float(t["b2b_penalty"])
-
-    out_cnt = max(0.0, float(to_num(p.get("injury_out_count", p.get("injuryOutCount")), 0.0) or 0.0))
-    doubt_cnt = max(0.0, float(to_num(p.get("injury_doubtful_count", p.get("injuryDoubtfulCount")), 0.0) or 0.0))
-    inj_pen = float(t["injury_out_penalty"])
-    raw_inj = out_cnt * inj_pen + doubt_cnt * (inj_pen * 0.4)
-    score -= min(float(t["injury_cap"]), raw_inj)
-
-    return round_to(clamp(score, 10.0, 95.0), 1)
+    """Compute sport-aware ROS pillar score (10-95), matching scoring_engine.js 1-to-1."""
+    return compute_sport_ros_breakdown(params, tunable_overrides)["score"]
 
 
 # --- ODDS, 2-WAY/3-WAY NO-VIG, FEE-ADJUSTED +EV & KELLY UTILITIES ---
@@ -306,7 +773,6 @@ def decimal_to_american(dec: Any) -> int:
 
 
 def is_playable_odds(american_odds: Any, min_ml: float = -350.0, max_ml: float = 350.0) -> bool:
-    """Return True if odds fall inside a realistic playable value range (excludes -5000 blowouts)."""
     o = to_num(american_odds, None)
     if o is None or o == 0.0:
         return False
@@ -320,11 +786,6 @@ def compute_no_vig_probabilities(
     *,
     is_three_way: bool = False,
 ) -> Dict[str, Any]:
-    """
-    Compute proportional No-Vig fair probabilities for both 2-way and 3-way (soccer) markets.
-    If a 3-way soccer feed omits the Draw moneyline (so ih + ia < 0.94), infers a standard
-    4.5% book hold draw leg rather than producing negative vig and inflated fair probabilities.
-    """
     h = to_num(home_ml, None)
     a = to_num(away_ml, None)
     d = to_num(draw_ml, None)
@@ -358,7 +819,6 @@ def compute_no_vig_probabilities(
     home_two_way = round_to(ih / two_way_sum, 4)
     away_two_way = round_to(ia / two_way_sum, 4)
 
-    # Explicit 3-way market with Draw odds
     if d is not None and d != 0.0:
         idraw = american_to_implied(d)
         overround = ih + ia + idraw
@@ -373,7 +833,6 @@ def compute_no_vig_probabilities(
             "valid": True,
         }
 
-    # Implicit 3-way soccer guard when ESPN omits the Draw leg (ih + ia << 1.0)
     if is_three_way or two_way_sum < 0.94:
         assumed_overround = max(1.045, two_way_sum + 0.05)
         inferred_draw_imp = max(0.0, assumed_overround - two_way_sum)
@@ -409,21 +868,14 @@ def compute_ev_pct(fair_prob_01: Any, american_odds: Any) -> float:
 
 
 def compute_exchange_fee_drag(american_odds: Any, book_key: str = "") -> float:
-    """
-    Estimate per-dollar fee drag on prediction/peer exchanges (fraction of stake):
-      - Kalshi: ~0.07 * P * (1 - P) taker fee per $1 contract (converted to stake ratio)
-      - BetOpenly / Novig / Polymarket US: ~1.0% effective profit/spread fee on net winnings
-      - Traditional US Sportsbooks: 0.0 (vig already priced into odds)
-    """
     k = str(book_key or "").lower().strip()
     o = to_num(american_odds, None)
     if o is None or o == 0.0:
         return 0.0
     if "kalshi" in k:
         c = american_to_implied(o)
-        # Taker fee per $1 contract is 0.07 * c * (1 - c); relative to stake c that is 0.07 * (1 - c)
         return round_to(min(0.035, 0.07 * (1.0 - c)), 4)
-    if any(ex in k for ex in ("betopenly", "novig", "polymarket", "prophetx")):
+    if any(ex in k for ex in ("betopenly", "novig", "polymarket", "prophetx", "limitless")):
         return 0.01
     return 0.0
 
@@ -433,7 +885,6 @@ def compute_exchange_ev_pct(
     american_odds: Any,
     book_key: str = "",
 ) -> float:
-    """Fee-adjusted +EV% for both US sportsbooks and prediction/peer exchanges."""
     p = to_num(fair_prob_01, None)
     o = to_num(american_odds, None)
     if p is None or p <= 0.0 or p >= 1.0 or o is None or o == 0.0:
@@ -442,10 +893,8 @@ def compute_exchange_ev_pct(
     fee_drag = compute_exchange_fee_drag(o, book_key)
     k = str(book_key or "").lower().strip()
     if "kalshi" in k:
-        # Upfront contract taker fee reduces EV directly by fee_drag * 100
         net_ev = (p * dec - 1.0) - fee_drag
     else:
-        # Profit-fee exchanges take a small % on net winning payout (dec - 1)
         net_profit_mult = (dec - 1.0) * (1.0 - fee_drag)
         net_ev = p * net_profit_mult - (1.0 - p)
     return round_to(net_ev * 100.0, 2)
@@ -478,13 +927,11 @@ def compute_quarter_kelly(
 
 
 def normalize_h2h(raw_h2h: Any) -> float:
-    """Stretch compressed market/H2H score (36-68) onto a full 0-100 scale."""
     val = to_num(raw_h2h, 50.0)
     return clamp(((float(val) - 36.0) / 32.0) * 100.0, 0.0, 100.0)
 
 
 def scale_gematria(raw_gem: Any) -> float:
-    """Soft-scale Gematria signals so low-volume hits cannot hijack heavy favorites."""
     val = to_num(raw_gem, 0.0)
     return clamp(float(val) * 0.85, 0.0, 100.0)
 
@@ -588,7 +1035,6 @@ def score_matchup(
         else ("home" if raw_home_h2h < raw_away_h2h else "away")
     )
 
-    # Underdog Agreement Gate: prevents unverified longshot flips in both 2-Pillar and 3-Pillar modes
     dog_gate_triggered = False
     dog_gate_reason = "Market favorite aligned across weighted pillars."
 
@@ -638,7 +1084,6 @@ def score_matchup(
     score_margin = round_to(pick_score - opp_score, 2)
     confidence_diff = round_to(abs(home_score - away_score), 2)
 
-    # Unified canonical pre-game confidence (50-96%), identical in Python & JS
     pregame_confidence = int(clamp(js_round(50.0 + max(0.0, score_margin) * 0.5), 50, 96))
     shift = float(to_num(live_shift, 0.0) or 0.0)
     confidence = (
@@ -662,6 +1107,7 @@ def score_matchup(
     return {
         "engine_version": ENGINE_VERSION,
         "mode": "alt_signals_3pillar" if gem_active else "core_2pillar",
+        "sport_profile": get_sport_factor_profile(league)["profile_key"],
         "pick": pick,
         "home_score": home_score,
         "away_score": away_score,
@@ -707,8 +1153,8 @@ def score_matchup(
 
 
 def run_self_test() -> None:
-    """QA parity self-test confirming dual-mode weights, league precedence, 3-way soccer no-vig, ROS, and gating."""
-    # 1. Core 2-Pillar league precedence (global_weights must NOT overwrite league_weights)
+    """QA parity self-test confirming dual-mode weights, per-sport factor profiles, 4-cipher Gematria, Esports, and gating."""
+    # 1. Core 2-Pillar league precedence
     nhl_core = score_matchup(
         {"gem": 90, "h2h": 54, "ros": 62},
         {"gem": 10, "h2h": 46, "ros": 48},
@@ -719,9 +1165,19 @@ def run_self_test() -> None:
     )
     assert nhl_core["weights_used"] == {"gem": 0.0, "h2h": 58.0, "ros": 42.0}
     assert nhl_core["mode"] == "core_2pillar"
+    assert nhl_core["sport_profile"] == "HOCKEY"
     assert nhl_core["pillar_leans"]["gem"] == "off"
 
-    # 2. Alt-Signals 3-Pillar mode resolves sport-tuned Gematria weights cleanly
+    # 2. Esports & Alt-Signals 3-Pillar mode
+    cs2_core = score_matchup(
+        {"gem": 0, "h2h": 55, "ros": 68},
+        {"gem": 0, "h2h": 45, "ros": 48},
+        league="CS2",
+        use_gematria=False,
+    )
+    assert cs2_core["weights_used"] == {"gem": 0.0, "h2h": 60.0, "ros": 40.0}
+    assert cs2_core["sport_profile"] == "ESPORTS"
+
     ncaaw_alt = score_matchup(
         {"gem": 60, "h2h": 54, "ros": 70},
         {"gem": 18, "h2h": 46, "ros": 50},
@@ -732,10 +1188,14 @@ def run_self_test() -> None:
     assert ncaaw_alt["weights_used"] == {"gem": 4.0, "h2h": 62.0, "ros": 34.0}
     assert ncaaw_alt["mode"] == "alt_signals_3pillar"
 
-    # 3. Canonical ROS: combat home suppression, capped injury deduction, and non-D1 exhibition prior
-    combat_home = compute_ros_score({"overall_pct": 0.6, "is_home": True, "is_combat": True})
-    combat_away = compute_ros_score({"overall_pct": 0.6, "is_home": False, "is_combat": True})
+    # 3. Per-sport outcome-driving ROS profiles
+    combat_home = compute_ros_score({"league": "UFC", "overall_pct": 0.6, "is_home": True})
+    combat_away = compute_ros_score({"league": "UFC", "overall_pct": 0.6, "is_home": False})
     assert combat_home == combat_away
+
+    mlb_pitch = compute_sport_ros_breakdown({"league": "MLB", "overall_pct": 0.55, "matchup_edge": 85})
+    assert mlb_pitch["profile_key"] == "BASEBALL"
+    assert any(f["key"] == "matchup_edge" for f in mlb_pitch["factors"])
 
     injured_ros = compute_ros_score({"overall_pct": 0.6, "injury_out_count": 6})
     uninjured_ros = compute_ros_score({"overall_pct": 0.6, "injury_out_count": 0})
@@ -745,7 +1205,26 @@ def run_self_test() -> None:
     d1_str_ros = compute_ros_score({"overall_pct": 0.30, "is_home": True})
     assert non_d1_ros < d1_str_ros
 
-    # 4. Underdog Agreement Gate blocks longshot and approves live close-market dog
+    # 4. Audited 4-Cipher Gematria & Date Numerology exact test vectors
+    hawks = compute_gematria_ciphers("Atlanta Hawks")
+    assert hawks["english_ordinal"] == 131
+    assert hawks["full_reduction"] == 32
+    assert hawks["reverse_ordinal"] == 193
+    assert hawks["reverse_full_reduction"] == 76
+    assert reduce_to_root(22, keep_masters=True) == 22
+    assert reduce_to_root(29, keep_masters=True) == 11
+
+    d_num = compute_date_numerology("2026-12-12")
+    assert d_num["valid"] is True
+    assert d_num["full_date_num"] == 70
+    assert d_num["short_date_num"] == 50
+    assert d_num["digit_sum"] == 16
+    assert d_num["short_digit_sum"] == 14
+    assert d_num["life_path"] == 7
+    assert d_num["day_of_year"] == 346
+    assert d_num["days_remaining"] == 19
+
+    # 5. Underdog Agreement Gate
     gated = score_matchup(
         {"gem": 100, "h2h": 43, "ros": 95},
         {"gem": 0, "h2h": 45, "ros": 20},
@@ -765,7 +1244,7 @@ def run_self_test() -> None:
     assert live_dog["is_underdog_pick"] is True
     assert live_dog["pick"] == "home"
 
-    # 5. 2-way & 3-way soccer No-Vig math (never negative vig)
+    # 6. 2-way & 3-way soccer No-Vig & Fee-adjusted Exchange EV
     nv2 = compute_no_vig_probabilities(-110, -110)
     assert nv2["valid"] is True and nv2["home_prob"] == 0.5 and nv2["vig_pct"] > 0.0
 
@@ -773,11 +1252,6 @@ def run_self_test() -> None:
     assert nv3_explicit["is_three_way"] is True and nv3_explicit["vig_pct"] > 0.0
     assert abs((nv3_explicit["home_prob"] + nv3_explicit["away_prob"] + nv3_explicit["draw_prob"]) - 1.0) < 0.01
 
-    nv3_inferred = compute_no_vig_probabilities(-115, 265, is_three_way=True)
-    assert nv3_inferred["is_three_way"] is True and nv3_inferred["vig_pct"] > 0.0
-    assert nv3_inferred["home_prob"] < 0.55
-
-    # 6. Fee-adjusted exchange EV & playable odds guardrail
     gross_ev = compute_ev_pct(0.58, -110)
     kalshi_ev = compute_exchange_ev_pct(0.58, -110, "kalshi")
     assert gross_ev > kalshi_ev

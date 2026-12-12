@@ -5,8 +5,9 @@ Runs on every push/PR via .github/workflows/ci_preflight.yml to catch:
   1. JS syntax errors (node --check)
   2. Missing/wrong-case local assets in index.html, manifest.json & sw.js
   3. Broken cross-file module calls (AlignIQGateway, AlignIQScouting, AlignIQAudits, AlignIQScoring)
-  4. True JS <-> Python scoring_engine parity on identical test matchups
-  5. JSON validity & retired file hygiene
+  4. True JS <-> Python scoring_engine parity (Core/Alt weights, Esports, Per-Sport Factor Profiles,
+     4-Cipher Gematria + Date Numerology, 3-way No-Vig, and Fee-adjusted Exchange EV)
+  5. JSON validity, algo_config engine_version alignment & retired file hygiene
 """
 from __future__ import annotations
 
@@ -180,12 +181,31 @@ def check_js_python_scoring_parity() -> None:
 
     se.run_self_test()
 
+    # Check algo_config.json engine_version alignment
+    cfg_raw = read_text("algo_config.json")
+    if cfg_raw:
+        try:
+            cfg = json.loads(cfg_raw)
+            if cfg.get("engine_version") != se.ENGINE_VERSION:
+                errors.append(
+                    f"algo_config.json engine_version ({cfg.get('engine_version')}) != scoring_engine.py ({se.ENGINE_VERSION})"
+                )
+        except Exception:
+            pass
+
     cases = [
         {
             "name": "nba_core_2pillar",
             "home": {"gem": 80, "h2h": 56, "ros": 64},
             "away": {"gem": 20, "h2h": 44, "ros": 48},
             "league": "NBA",
+            "use_gematria": False,
+        },
+        {
+            "name": "esports_cs2_core",
+            "home": {"gem": 0, "h2h": 55, "ros": 68},
+            "away": {"gem": 0, "h2h": 45, "ros": 48},
+            "league": "CS2",
             "use_gematria": False,
         },
         {
@@ -204,12 +224,23 @@ def check_js_python_scoring_parity() -> None:
         },
     ]
 
+    ros_cases = [
+        {"name": "mlb_pitcher", "league": "MLB", "overall_pct": 0.56, "split_pct": 0.61, "l5_pct": 0.60, "net_margin": 1.4, "matchup_edge": 82, "is_home": True},
+        {"name": "nba_b2b", "league": "NBA", "overall_pct": 0.62, "l5_pct": 0.40, "net_margin": 4.2, "is_home": False, "is_b2b": True, "injury_out_count": 2},
+        {"name": "ufc_neutral", "league": "UFC", "overall_pct": 0.72, "l5_pct": 0.80, "matchup_edge": 76, "is_home": True},
+        {"name": "cs2_esports", "league": "CS2", "overall_pct": 0.65, "l5_pct": 0.80, "net_margin": 2.2, "matchup_edge": 74, "is_home": True},
+    ]
+
     py_out = {
         "version": se.ENGINE_VERSION,
         "cases": [
             se.score_matchup(c["home"], c["away"], league=c["league"], use_gematria=c["use_gematria"])
             for c in cases
         ],
+        "ros": [se.compute_sport_ros_breakdown(r) for r in ros_cases],
+        "gem_ciphers": se.compute_gematria_ciphers("Atlanta Hawks"),
+        "gem_date": se.compute_date_numerology("2026-12-12"),
+        "gem_align": se.compute_gematria_alignment("Atlanta Hawks", "2026-12-12", "State Farm Arena"),
         "nv3": se.compute_no_vig_probabilities(-115, 265, 270),
         "kalshi_ev": se.compute_exchange_ev_pct(0.58, -110, "kalshi"),
     }
@@ -223,9 +254,14 @@ def check_js_python_scoring_parity() -> None:
     vm.runInNewContext(fs.readFileSync({json.dumps(str(REPO_ROOT / 'scoring_engine.js'))}, 'utf8'), sandbox);
     const S = sandbox.AlignIQScoring;
     const cases = {json.dumps(cases)};
+    const rosCases = {json.dumps(ros_cases)};
     const out = {{
       version: S.ENGINE_VERSION,
       cases: cases.map(c => S.scoreMatchup(c.home, c.away, {{ league: c.league, useGematria: c.use_gematria }})),
+      ros: rosCases.map(r => S.computeSportRosBreakdown(r)),
+      gem_ciphers: S.computeGematriaCiphers('Atlanta Hawks'),
+      gem_date: S.computeDateNumerology('2026-12-12'),
+      gem_align: S.computeGematriaAlignment('Atlanta Hawks', '2026-12-12', 'State Farm Arena'),
       nv3: S.computeNoVigProbabilities(-115, 265, 270),
       kalshi_ev: S.computeExchangeEvPct(0.58, -110, 'kalshi')
     }};
@@ -243,11 +279,35 @@ def check_js_python_scoring_parity() -> None:
     for idx, c in enumerate(cases):
         p = py_out["cases"][idx]
         j = js_out["cases"][idx]
-        if p["pick"] != j["pick"] or p["pregame_confidence"] != j["pregameConfidence"] or p["dog_gate_triggered"] != j["dogGateTriggered"]:
+        if (
+            p["pick"] != j["pick"]
+            or p["pregame_confidence"] != j["pregameConfidence"]
+            or p["dog_gate_triggered"] != j["dogGateTriggered"]
+            or p["sport_profile"] != j["sportProfile"]
+        ):
             errors.append(
-                f"Scoring parity drift on '{c['name']}': py=({p['pick']}, {p['pregame_confidence']}%, gate={p['dog_gate_triggered']}) "
-                f"vs js=({j['pick']}, {j['pregameConfidence']}%, gate={j['dogGateTriggered']})"
+                f"Scoring parity drift on '{c['name']}': py=({p['pick']}, {p['pregame_confidence']}%, gate={p['dog_gate_triggered']}, prof={p['sport_profile']}) "
+                f"vs js=({j['pick']}, {j['pregameConfidence']}%, gate={j['dogGateTriggered']}, prof={j['sportProfile']})"
             )
+
+    for idx, r in enumerate(ros_cases):
+        pr = py_out["ros"][idx]
+        jr = js_out["ros"][idx]
+        if abs(pr["score"] - jr["score"]) > 0.05 or pr["profile_key"] != jr["profile_key"]:
+            errors.append(
+                f"Sport ROS breakdown drift on '{r['name']}': py=({pr['score']}, {pr['profile_key']}) vs js=({jr['score']}, {jr['profile_key']})"
+            )
+
+    for key in ("english_ordinal", "full_reduction", "reverse_ordinal", "reverse_full_reduction"):
+        if py_out["gem_ciphers"][key] != js_out["gem_ciphers"][key]:
+            errors.append(f"Gematria cipher drift on '{key}': py={py_out['gem_ciphers'][key]} vs js={js_out['gem_ciphers'][key]}")
+
+    for key in ("full_date_num", "short_date_num", "digit_sum", "short_digit_sum", "life_path", "day_of_year", "days_remaining"):
+        if py_out["gem_date"][key] != js_out["gem_date"][key]:
+            errors.append(f"Date numerology drift on '{key}': py={py_out['gem_date'][key]} vs js={js_out['gem_date'][key]}")
+
+    if abs(py_out["gem_align"]["score"] - js_out["gem_align"]["score"]) > 0.05:
+        errors.append(f"Gematria alignment score drift: py={py_out['gem_align']['score']} vs js={js_out['gem_align']['score']}")
 
     if abs(py_out["nv3"]["home_prob"] - js_out["nv3"]["homeProb"]) > 0.0005:
         errors.append(f"3-way No-Vig drift: py={py_out['nv3']} vs js={js_out['nv3']}")
@@ -277,7 +337,7 @@ def main() -> int:
             print(f"  [X] {e}")
         return 1
 
-    print("AlignIQ Preflight Gate PASSED (JS syntax, assets, exports, JSON & JS/PY scoring parity verified).")
+    print("AlignIQ Preflight Gate PASSED (JS syntax, assets, exports, JSON, Esports, Per-Sport Profiles, Gematria & JS/PY parity verified).")
     return 0
 
 

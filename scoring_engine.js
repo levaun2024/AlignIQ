@@ -1,12 +1,13 @@
-// scoring_engine.js — AlignIQ Canonical Quantitative Scoring Engine (v2.2)
+// scoring_engine.js — AlignIQ Canonical Quantitative Scoring Engine (v2.3)
 // Single source of truth for frontend projections, live cards, dual-mode per-sport weights,
-// 3-way soccer no-vig math, fee-adjusted exchange EV, and CEO runtime overrides.
+// per-sport outcome-driving factor profiles, audited 4-cipher Gematria + Date Numerology,
+// 3-way soccer no-vig math, fee-adjusted exchange EV, and Esports support.
 // Mirrored 1-to-1 with scoring_engine.py for zero frontend/backend drift.
 
 (function (global) {
   'use strict';
 
-  const ENGINE_VERSION = 'aligniq-v2.2';
+  const ENGINE_VERSION = 'aligniq-v2.3';
 
   // --- CORE 2-PILLAR WEIGHTS (DEFAULT COMMERCIAL MODE — 0% GEMATRIA) ---
   const DEFAULT_WEIGHTS = Object.freeze({
@@ -16,21 +17,28 @@
   });
 
   const LEAGUE_WEIGHTS = Object.freeze({
-    NBA:    Object.freeze({ gem: 0, h2h: 62, ros: 38 }),
-    NFL:    Object.freeze({ gem: 0, h2h: 66, ros: 34 }),
-    MLB:    Object.freeze({ gem: 0, h2h: 64, ros: 36 }),
-    WNBA:   Object.freeze({ gem: 0, h2h: 64, ros: 36 }),
-    UFC:    Object.freeze({ gem: 0, h2h: 68, ros: 32 }),
-    PFL:    Object.freeze({ gem: 0, h2h: 68, ros: 32 }),
-    BOXING: Object.freeze({ gem: 0, h2h: 72, ros: 28 }),
-    BKFC:   Object.freeze({ gem: 0, h2h: 68, ros: 32 }),
-    NHL:    Object.freeze({ gem: 0, h2h: 58, ros: 42 }),
-    EPL:    Object.freeze({ gem: 0, h2h: 60, ros: 40 }),
-    MLS:    Object.freeze({ gem: 0, h2h: 60, ros: 40 }),
-    UCL:    Object.freeze({ gem: 0, h2h: 60, ros: 40 }),
-    NCAAF:  Object.freeze({ gem: 0, h2h: 68, ros: 32 }),
-    NCAAB:  Object.freeze({ gem: 0, h2h: 64, ros: 36 }),
-    NCAAW:  Object.freeze({ gem: 0, h2h: 62, ros: 38 })
+    NBA:      Object.freeze({ gem: 0, h2h: 62, ros: 38 }),
+    NFL:      Object.freeze({ gem: 0, h2h: 66, ros: 34 }),
+    MLB:      Object.freeze({ gem: 0, h2h: 64, ros: 36 }),
+    WNBA:     Object.freeze({ gem: 0, h2h: 64, ros: 36 }),
+    UFC:      Object.freeze({ gem: 0, h2h: 68, ros: 32 }),
+    PFL:      Object.freeze({ gem: 0, h2h: 68, ros: 32 }),
+    BOXING:   Object.freeze({ gem: 0, h2h: 72, ros: 28 }),
+    BKFC:     Object.freeze({ gem: 0, h2h: 68, ros: 32 }),
+    NHL:      Object.freeze({ gem: 0, h2h: 58, ros: 42 }),
+    EPL:      Object.freeze({ gem: 0, h2h: 60, ros: 40 }),
+    MLS:      Object.freeze({ gem: 0, h2h: 60, ros: 40 }),
+    UCL:      Object.freeze({ gem: 0, h2h: 60, ros: 40 }),
+    NCAAF:    Object.freeze({ gem: 0, h2h: 68, ros: 32 }),
+    NCAAB:    Object.freeze({ gem: 0, h2h: 64, ros: 36 }),
+    NCAAW:    Object.freeze({ gem: 0, h2h: 62, ros: 38 }),
+    TENNIS:   Object.freeze({ gem: 0, h2h: 66, ros: 34 }),
+    ESPORTS:  Object.freeze({ gem: 0, h2h: 62, ros: 38 }),
+    LOL:      Object.freeze({ gem: 0, h2h: 64, ros: 36 }),
+    CS2:      Object.freeze({ gem: 0, h2h: 60, ros: 40 }),
+    VALORANT: Object.freeze({ gem: 0, h2h: 60, ros: 40 }),
+    DOTA2:    Object.freeze({ gem: 0, h2h: 62, ros: 38 }),
+    COD:      Object.freeze({ gem: 0, h2h: 60, ros: 40 })
   });
 
   // --- ALTERNATIVE SIGNALS 3-PILLAR WEIGHTS (WHEN GEMATRIA LAB IS TOGGLED ON) ---
@@ -41,21 +49,28 @@
   });
 
   const ALT_LEAGUE_WEIGHTS = Object.freeze({
-    NBA:    Object.freeze({ gem: 8, h2h: 58, ros: 34 }),
-    NFL:    Object.freeze({ gem: 6, h2h: 62, ros: 32 }),
-    MLB:    Object.freeze({ gem: 6, h2h: 60, ros: 34 }),
-    WNBA:   Object.freeze({ gem: 6, h2h: 60, ros: 34 }),
-    UFC:    Object.freeze({ gem: 8, h2h: 62, ros: 30 }),
-    PFL:    Object.freeze({ gem: 8, h2h: 62, ros: 30 }),
-    BOXING: Object.freeze({ gem: 6, h2h: 68, ros: 26 }),
-    BKFC:   Object.freeze({ gem: 6, h2h: 64, ros: 30 }),
-    NHL:    Object.freeze({ gem: 6, h2h: 55, ros: 39 }),
-    EPL:    Object.freeze({ gem: 6, h2h: 56, ros: 38 }),
-    MLS:    Object.freeze({ gem: 6, h2h: 56, ros: 38 }),
-    UCL:    Object.freeze({ gem: 6, h2h: 56, ros: 38 }),
-    NCAAF:  Object.freeze({ gem: 4, h2h: 64, ros: 32 }),
-    NCAAB:  Object.freeze({ gem: 6, h2h: 64, ros: 30 }),
-    NCAAW:  Object.freeze({ gem: 4, h2h: 62, ros: 34 })
+    NBA:      Object.freeze({ gem: 8, h2h: 58, ros: 34 }),
+    NFL:      Object.freeze({ gem: 6, h2h: 62, ros: 32 }),
+    MLB:      Object.freeze({ gem: 6, h2h: 60, ros: 34 }),
+    WNBA:     Object.freeze({ gem: 6, h2h: 60, ros: 34 }),
+    UFC:      Object.freeze({ gem: 8, h2h: 62, ros: 30 }),
+    PFL:      Object.freeze({ gem: 8, h2h: 62, ros: 30 }),
+    BOXING:   Object.freeze({ gem: 6, h2h: 68, ros: 26 }),
+    BKFC:     Object.freeze({ gem: 6, h2h: 64, ros: 30 }),
+    NHL:      Object.freeze({ gem: 6, h2h: 55, ros: 39 }),
+    EPL:      Object.freeze({ gem: 6, h2h: 56, ros: 38 }),
+    MLS:      Object.freeze({ gem: 6, h2h: 56, ros: 38 }),
+    UCL:      Object.freeze({ gem: 6, h2h: 56, ros: 38 }),
+    NCAAF:    Object.freeze({ gem: 4, h2h: 64, ros: 32 }),
+    NCAAB:    Object.freeze({ gem: 6, h2h: 64, ros: 30 }),
+    NCAAW:    Object.freeze({ gem: 4, h2h: 62, ros: 34 }),
+    TENNIS:   Object.freeze({ gem: 4, h2h: 64, ros: 32 }),
+    ESPORTS:  Object.freeze({ gem: 4, h2h: 60, ros: 36 }),
+    LOL:      Object.freeze({ gem: 4, h2h: 62, ros: 34 }),
+    CS2:      Object.freeze({ gem: 4, h2h: 58, ros: 38 }),
+    VALORANT: Object.freeze({ gem: 4, h2h: 58, ros: 38 }),
+    DOTA2:    Object.freeze({ gem: 4, h2h: 60, ros: 36 }),
+    COD:      Object.freeze({ gem: 4, h2h: 58, ros: 38 })
   });
 
   const DEFAULT_RUNTIME_TUNABLES = Object.freeze({
@@ -66,7 +81,149 @@
     apex_threshold: 80
   });
 
+  // --- PER-SPORT OUTCOME-DRIVING FACTOR PROFILES (ROS / FUNDAMENTALS PILLAR) ---
+  const SPORT_FACTOR_PROFILES = Object.freeze({
+    DEFAULT: Object.freeze({
+      profile_key: 'DEFAULT',
+      weights: Object.freeze({ season_eff: 0.45, split: 0.25, l5: 0.20, margin: 0.10, matchup_edge: 0.0 }),
+      margin_scale: 12.0,
+      home_bonus: 3.0,
+      b2b_penalty: 6.5,
+      injury_out_penalty: 3.0,
+      injury_cap: 12.0,
+      neutral_venue: false,
+      matchup_edge_label: 'Matchup Context Edge'
+    }),
+    BASKETBALL_PRO: Object.freeze({
+      profile_key: 'BASKETBALL_PRO',
+      weights: Object.freeze({ season_eff: 0.28, split: 0.16, l5: 0.22, margin: 0.20, matchup_edge: 0.14 }),
+      margin_scale: 10.0,
+      home_bonus: 3.2,
+      b2b_penalty: 7.5,
+      injury_out_penalty: 3.8,
+      injury_cap: 14.0,
+      neutral_venue: false,
+      matchup_edge_label: 'Pace & Lineup Matchup'
+    }),
+    BASKETBALL_COLLEGE: Object.freeze({
+      profile_key: 'BASKETBALL_COLLEGE',
+      weights: Object.freeze({ season_eff: 0.32, split: 0.18, l5: 0.18, margin: 0.22, matchup_edge: 0.10 }),
+      margin_scale: 14.0,
+      home_bonus: 4.0,
+      b2b_penalty: 4.5,
+      injury_out_penalty: 3.0,
+      injury_cap: 11.0,
+      neutral_venue: false,
+      matchup_edge_label: 'Tempo & Rotation Depth'
+    }),
+    FOOTBALL: Object.freeze({
+      profile_key: 'FOOTBALL',
+      weights: Object.freeze({ season_eff: 0.26, split: 0.12, l5: 0.16, margin: 0.26, matchup_edge: 0.20 }),
+      margin_scale: 12.0,
+      home_bonus: 2.6,
+      b2b_penalty: 5.0,
+      injury_out_penalty: 4.2,
+      injury_cap: 16.0,
+      neutral_venue: false,
+      matchup_edge_label: 'QB, Trenches & Weather Edge'
+    }),
+    BASEBALL: Object.freeze({
+      profile_key: 'BASEBALL',
+      weights: Object.freeze({ season_eff: 0.22, split: 0.14, l5: 0.16, margin: 0.18, matchup_edge: 0.30 }),
+      margin_scale: 2.5,
+      home_bonus: 2.2,
+      b2b_penalty: 3.5,
+      injury_out_penalty: 2.5,
+      injury_cap: 10.0,
+      neutral_venue: false,
+      matchup_edge_label: 'Starting Pitcher & Bullpen Edge'
+    }),
+    HOCKEY: Object.freeze({
+      profile_key: 'HOCKEY',
+      weights: Object.freeze({ season_eff: 0.22, split: 0.14, l5: 0.18, margin: 0.20, matchup_edge: 0.26 }),
+      margin_scale: 1.8,
+      home_bonus: 2.5,
+      b2b_penalty: 7.0,
+      injury_out_penalty: 3.0,
+      injury_cap: 12.0,
+      neutral_venue: false,
+      matchup_edge_label: 'Goalie & Special Teams (PP/PK)'
+    }),
+    COMBAT: Object.freeze({
+      profile_key: 'COMBAT',
+      weights: Object.freeze({ season_eff: 0.24, split: 0.0, l5: 0.26, margin: 0.14, matchup_edge: 0.36 }),
+      margin_scale: 10.0,
+      home_bonus: 0.0,
+      b2b_penalty: 4.0,
+      injury_out_penalty: 3.0,
+      injury_cap: 10.0,
+      neutral_venue: true,
+      matchup_edge_label: 'Fight IQ, Reach/Age & Weight Cut'
+    }),
+    SOCCER: Object.freeze({
+      profile_key: 'SOCCER',
+      weights: Object.freeze({ season_eff: 0.26, split: 0.24, l5: 0.18, margin: 0.20, matchup_edge: 0.12 }),
+      margin_scale: 1.5,
+      home_bonus: 4.2,
+      b2b_penalty: 5.5,
+      injury_out_penalty: 2.8,
+      injury_cap: 11.0,
+      neutral_venue: false,
+      matchup_edge_label: 'xG & Fixture Congestion Edge'
+    }),
+    TENNIS: Object.freeze({
+      profile_key: 'TENNIS',
+      weights: Object.freeze({ season_eff: 0.24, split: 0.0, l5: 0.24, margin: 0.18, matchup_edge: 0.34 }),
+      margin_scale: 6.0,
+      home_bonus: 0.0,
+      b2b_penalty: 6.0,
+      injury_out_penalty: 3.5,
+      injury_cap: 10.0,
+      neutral_venue: true,
+      matchup_edge_label: 'Surface Form & H2H Edge'
+    }),
+    ESPORTS: Object.freeze({
+      profile_key: 'ESPORTS',
+      weights: Object.freeze({ season_eff: 0.20, split: 0.0, l5: 0.28, margin: 0.20, matchup_edge: 0.32 }),
+      margin_scale: 4.0,
+      home_bonus: 0.0,
+      b2b_penalty: 4.0,
+      injury_out_penalty: 3.5,
+      injury_cap: 12.0,
+      neutral_venue: true,
+      matchup_edge_label: 'Map Pool, Patch Form & H2H Edge'
+    })
+  });
+
+  const LEAGUE_TO_PROFILE = Object.freeze({
+    NBA: 'BASKETBALL_PRO',
+    WNBA: 'BASKETBALL_PRO',
+    NCAAB: 'BASKETBALL_COLLEGE',
+    NCAAW: 'BASKETBALL_COLLEGE',
+    NFL: 'FOOTBALL',
+    NCAAF: 'FOOTBALL',
+    MLB: 'BASEBALL',
+    NHL: 'HOCKEY',
+    UFC: 'COMBAT',
+    PFL: 'COMBAT',
+    BOXING: 'COMBAT',
+    BKFC: 'COMBAT',
+    EPL: 'SOCCER',
+    MLS: 'SOCCER',
+    UCL: 'SOCCER',
+    SOCCER: 'SOCCER',
+    TENNIS: 'TENNIS',
+    ESPORTS: 'ESPORTS',
+    LOL: 'ESPORTS',
+    CS2: 'ESPORTS',
+    VALORANT: 'ESPORTS',
+    DOTA2: 'ESPORTS',
+    COD: 'ESPORTS'
+  });
+
   const THREE_WAY_LEAGUES = new Set(['EPL', 'MLS', 'UCL', 'SOCCER']);
+  const ESPORTS_LEAGUES = new Set(['ESPORTS', 'LOL', 'CS2', 'VALORANT', 'DOTA2', 'COD']);
+  const MASTER_NUMBERS = new Set([11, 22, 33]);
 
   function toNum(val, fallback) {
     if (val === null || val === undefined || val === '' || typeof val === 'boolean') return fallback;
@@ -84,16 +241,29 @@
     return Math.round(toNum(val, 0) * p) / p;
   }
 
+  function getSportFactorProfile(league) {
+    const lg = String(league || '').toUpperCase().trim();
+    const profKey = LEAGUE_TO_PROFILE[lg] || 'DEFAULT';
+    const base = SPORT_FACTOR_PROFILES[profKey] || SPORT_FACTOR_PROFILES.DEFAULT;
+    return {
+      profile_key: base.profile_key,
+      weights: { ...base.weights },
+      margin_scale: base.margin_scale,
+      home_bonus: base.home_bonus,
+      b2b_penalty: base.b2b_penalty,
+      injury_out_penalty: base.injury_out_penalty,
+      injury_cap: base.injury_cap,
+      neutral_venue: base.neutral_venue,
+      matchup_edge_label: base.matchup_edge_label
+    };
+  }
+
   function stripGemProportionally(vec) {
-    const gem = Math.max(0, toNum(vec?.gem, 0));
     const h2h = Math.max(0, toNum(vec?.h2h, 64));
     const ros = Math.max(0, toNum(vec?.ros, 36));
     const baseSum = h2h + ros;
     if (baseSum <= 0) return { gem: 0, h2h: 64, ros: 36 };
     const newH2H = Math.round((h2h / baseSum) * 100);
-    if (gem <= 0) {
-      return { gem: 0, h2h: newH2H, ros: 100 - newH2H };
-    }
     return { gem: 0, h2h: newH2H, ros: 100 - newH2H };
   }
 
@@ -160,54 +330,341 @@
     };
   }
 
-  // --- CANONICAL FORM, REST, L5 MOMENTUM & INJURY COMPOSITE (ROS) ---
+  // --- CANONICAL 4-CIPHER GEMATRIA & DATE NUMEROLOGY ENGINE (ACTUAL RULES) ---
 
-  function computeRosScore(params, tunableOverrides) {
+  function cleanGematriaText(text) {
+    return String(text || '').toUpperCase().replace(/[^A-Z]/g, '');
+  }
+
+  function reduceToRoot(num, keepMasters = true) {
+    let val = Math.abs(Math.round(toNum(num, 0)));
+    while (val > 9) {
+      if (keepMasters && MASTER_NUMBERS.has(val)) break;
+      val = String(val)
+        .split('')
+        .reduce((acc, ch) => acc + Number(ch), 0);
+    }
+    return val;
+  }
+
+  function computeGematriaCiphers(text) {
+    const clean = cleanGematriaText(text);
+    let engOrd = 0;
+    let fullRed = 0;
+    let revOrd = 0;
+    let revRed = 0;
+
+    for (let i = 0; i < clean.length; i += 1) {
+      const o = clean.charCodeAt(i) - 64;
+      const r = 27 - o;
+      engOrd += o;
+      fullRed += ((o - 1) % 9) + 1;
+      revOrd += r;
+      revRed += ((r - 1) % 9) + 1;
+    }
+
+    return {
+      clean_text: clean,
+      letter_count: clean.length,
+      english_ordinal: engOrd,
+      full_reduction: fullRed,
+      reverse_ordinal: revOrd,
+      reverse_full_reduction: revRed,
+      roots: {
+        english_ordinal: reduceToRoot(engOrd, true),
+        full_reduction: reduceToRoot(fullRed, true),
+        reverse_ordinal: reduceToRoot(revOrd, true),
+        reverse_full_reduction: reduceToRoot(revRed, true)
+      }
+    };
+  }
+
+  function isLeapYear(year) {
+    return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  }
+
+  function computeDateNumerology(dateStr) {
+    const m = String(dateStr || '').match(/^\s*(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (!m) {
+      return {
+        valid: false,
+        date: String(dateStr || ''),
+        full_date_num: 0,
+        short_date_num: 0,
+        digit_sum: 0,
+        short_digit_sum: 0,
+        life_path: 0,
+        day_of_year: 0,
+        days_remaining: 0
+      };
+    }
+
+    const year = Number(m[1]);
+    const month = Number(m[2]);
+    const day = Number(m[3]);
+    const century = Math.floor(year / 100);
+    const shortYear = year % 100;
+
+    const fullDateNum = month + day + century + shortYear;
+    const shortDateNum = month + day + shortYear;
+    const digitSum = `${month}${day}${year}`
+      .split('')
+      .reduce((acc, ch) => acc + Number(ch), 0);
+    const shortYearPad = String(shortYear).padStart(2, '0');
+    const shortDigitSum = `${month}${day}${shortYearPad}`
+      .split('')
+      .reduce((acc, ch) => acc + Number(ch), 0);
+    const lifePath = reduceToRoot(digitSum, true);
+
+    const monthDays = [31, isLeapYear(year) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    const clampedMonth = Math.max(1, Math.min(12, month));
+    let dayOfYear = day;
+    for (let i = 0; i < clampedMonth - 1; i += 1) dayOfYear += monthDays[i];
+    const totalDays = isLeapYear(year) ? 366 : 365;
+    const daysRemaining = Math.max(0, totalDays - dayOfYear);
+
+    return {
+      valid: true,
+      date: `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+      full_date_num: fullDateNum,
+      short_date_num: shortDateNum,
+      digit_sum: digitSum,
+      short_digit_sum: shortDigitSum,
+      life_path: lifePath,
+      day_of_year: dayOfYear,
+      days_remaining: daysRemaining
+    };
+  }
+
+  function computeGematriaAlignment(name, dateStr, venueName = '') {
+    const ciphers = computeGematriaCiphers(name);
+    const dateNum = computeDateNumerology(dateStr);
+    const venueClean = String(venueName || '').trim();
+    const venueCiphers = venueClean ? computeGematriaCiphers(venueClean) : null;
+
+    if (!ciphers.clean_text || !dateNum.valid) {
+      return {
+        name: String(name || ''),
+        ciphers,
+        date_numerology: dateNum,
+        matches: [],
+        score: 0
+      };
+    }
+
+    const cipherPairs = [
+      ['English Ordinal', ciphers.english_ordinal],
+      ['Full Reduction', ciphers.full_reduction],
+      ['Reverse Ordinal', ciphers.reverse_ordinal],
+      ['Reverse Full Reduction', ciphers.reverse_full_reduction]
+    ];
+
+    const dateTargets = [
+      ['Full Date Numerology', dateNum.full_date_num, 26],
+      ['Short Date Numerology', dateNum.short_date_num, 24],
+      ['Date Digit Sum', dateNum.digit_sum, 20],
+      ['Short Date Digit Sum', dateNum.short_digit_sum, 18],
+      ['Day of Year', dateNum.day_of_year, 22],
+      ['Days Remaining', dateNum.days_remaining, 18]
+    ];
+
+    const matches = [];
+    let score = 0;
+
+    for (const [cLabel, cVal] of cipherPairs) {
+      for (const [dLabel, dVal, pts] of dateTargets) {
+        if (cVal > 0 && cVal === dVal) {
+          score += pts;
+          matches.push({
+            type: 'DATE_EXACT',
+            cipher: cLabel,
+            value: cVal,
+            target: dLabel,
+            points: pts
+          });
+        }
+      }
+    }
+
+    const lp = dateNum.life_path;
+    let rootHits = 0;
+    const rootPairs = [
+      ['english_ordinal', 'English Ordinal'],
+      ['full_reduction', 'Full Reduction'],
+      ['reverse_ordinal', 'Reverse Ordinal'],
+      ['reverse_full_reduction', 'Reverse Full Reduction']
+    ];
+    for (const [cKey, cLabel] of rootPairs) {
+      const rVal = ciphers.roots[cKey];
+      if (lp > 0 && rVal === lp && rootHits < 2) {
+        const pts = MASTER_NUMBERS.has(lp) ? 10 : 7;
+        score += pts;
+        rootHits += 1;
+        matches.push({
+          type: 'LIFE_PATH_ROOT',
+          cipher: cLabel,
+          value: rVal,
+          target: `Date Life Path (${lp})`,
+          points: pts
+        });
+      }
+    }
+
+    for (const [cLabel, cVal] of cipherPairs) {
+      if (MASTER_NUMBERS.has(cVal)) {
+        score += 12;
+        matches.push({
+          type: 'MASTER_NUMBER',
+          cipher: cLabel,
+          value: cVal,
+          target: `Master Number ${cVal}`,
+          points: 12
+        });
+      }
+    }
+
+    if (venueCiphers && venueCiphers.clean_text) {
+      const venueVals = new Set([
+        venueCiphers.english_ordinal,
+        venueCiphers.full_reduction,
+        venueCiphers.reverse_ordinal,
+        venueCiphers.reverse_full_reduction
+      ]);
+      let venueHits = 0;
+      for (const [cLabel, cVal] of cipherPairs) {
+        if (cVal > 0 && venueVals.has(cVal) && venueHits < 2) {
+          score += 14;
+          venueHits += 1;
+          matches.push({
+            type: 'VENUE_ECHO',
+            cipher: cLabel,
+            value: cVal,
+            target: `Venue (${venueClean})`,
+            points: 14
+          });
+        }
+      }
+    }
+
+    return {
+      name: String(name || ''),
+      ciphers,
+      date_numerology: dateNum,
+      matches,
+      score: roundTo(clamp(score, 0, 100), 1)
+    };
+  }
+
+  // --- PER-SPORT OUTCOME-DRIVING FUNDAMENTAL / ROS COMPOSITE ---
+
+  function computeSportRosBreakdown(params, tunableOverrides) {
     const p = params && typeof params === 'object' ? params : {};
-    const t = getRuntimeTunables(tunableOverrides);
+    const leagueRaw = p.league;
+    const hasLeague = Boolean(String(leagueRaw || '').trim());
+    const profile = getSportFactorProfile(hasLeague ? leagueRaw : null);
+
+    const explicitT = tunableOverrides && typeof tunableOverrides === 'object' ? tunableOverrides : {};
+    const t = getRuntimeTunables(explicitT);
+
+    const hasL5Override = 'l5_weight' in explicitT || 'l5Weight' in explicitT;
+    const hasB2bOverride = 'b2b_penalty' in explicitT || 'b2bPenalty' in explicitT;
+    const hasInjOverride = 'injury_out_penalty' in explicitT || 'injuryOutPenalty' in explicitT;
+    const hasCapOverride = 'injury_cap' in explicitT || 'injuryCap' in explicitT;
+
+    const b2bPen = (hasB2bOverride || !hasLeague) ? t.b2b_penalty : profile.b2b_penalty;
+    const injPen = (hasInjOverride || !hasLeague) ? t.injury_out_penalty : profile.injury_out_penalty;
+    const injCap = (hasCapOverride || !hasLeague) ? t.injury_cap : profile.injury_cap;
 
     const overallRaw = toNum(p.overallPct ?? p.overall_pct, null);
     const splitRaw = toNum(p.splitPct ?? p.split_pct, null);
     const l5Raw = toNum(p.l5Pct ?? p.l5_pct, null);
     const netMargin = toNum(p.netMargin ?? p.net_margin, null);
-    const marginScale = Math.max(0.5, toNum(p.marginScale ?? p.margin_scale, 12.0));
+    const matchupEdgeRaw = toNum(p.matchupEdge ?? p.matchup_edge, null);
+    const marginScale = Math.max(
+      0.5,
+      toNum(p.marginScale ?? p.margin_scale, profile.margin_scale) || profile.margin_scale
+    );
     const isNonD1 = Boolean(p.isNonD1 ?? p.is_non_d1);
-
-    // Non-D1 exhibition teams with 0-0 ESPN records get a realistic 0.18 prior instead of 0.50
-    const basePct =
-      overallRaw !== null
-        ? clamp(overallRaw, 0, 1)
-        : isNonD1
-          ? 0.18
-          : 0.50;
-
-    const seasonBlend = splitRaw !== null
-      ? basePct * 0.65 + clamp(splitRaw, 0, 1) * 0.35
-      : basePct;
-
-    const formPct = l5Raw !== null
-      ? seasonBlend * (1 - t.l5_weight) + clamp(l5Raw, 0, 1) * t.l5_weight
-      : seasonBlend;
-
-    let score = 22.0 + formPct * 58.0;
-
-    if (netMargin !== null) {
-      score += clamp((netMargin / marginScale) * 5.0, -5.0, 5.0);
-    }
-
     const isHome = Boolean(p.isHome ?? p.is_home);
-    const isCombat = Boolean(p.isCombat ?? p.is_combat);
+    const isCombat = Boolean(p.isCombat ?? p.is_combat) || profile.neutral_venue;
     const isB2b = Boolean(p.isB2b ?? p.is_b2b);
 
-    if (isHome && !isCombat) score += 3.0;
-    if (isB2b) score -= t.b2b_penalty;
+    const basePct = overallRaw !== null ? clamp(overallRaw, 0, 1) : (isNonD1 ? 0.18 : 0.50);
+
+    const wMap = { ...profile.weights };
+    if (hasL5Override && !hasLeague) {
+      wMap.l5 = t.l5_weight;
+    }
+
+    const activeFactors = [];
+    function addFactor(key, label, weight, norm01, displayVal) {
+      if (weight > 0 && norm01 !== null) {
+        activeFactors.push({
+          key,
+          label,
+          base_weight: roundTo(weight, 4),
+          norm_01: roundTo(clamp(norm01, 0, 1), 4),
+          display_value: displayVal
+        });
+      }
+    }
+
+    addFactor('season_eff', 'Season Efficiency / Record', wMap.season_eff, basePct, `${roundTo(basePct * 100, 1)}%`);
+    if (splitRaw !== null) {
+      const sVal = clamp(splitRaw, 0, 1);
+      addFactor('split', 'Home / Away Split', wMap.split, sVal, `${roundTo(sVal * 100, 1)}%`);
+    }
+    if (l5Raw !== null) {
+      const l5Val = clamp(l5Raw, 0, 1);
+      addFactor('l5', 'Recent Form (L5)', wMap.l5, l5Val, `${roundTo(l5Val * 100, 1)}%`);
+    }
+    if (netMargin !== null) {
+      const mNorm = clamp(0.5 + (netMargin / marginScale) * 0.5, 0, 1);
+      const sign = netMargin >= 0 ? '+' : '';
+      addFactor('margin', 'Scoring / Margin Differential', wMap.margin, mNorm, `${sign}${roundTo(netMargin, 1)}`);
+    }
+    if (matchupEdgeRaw !== null) {
+      const meNorm = clamp(matchupEdgeRaw / 100, 0, 1);
+      addFactor('matchup_edge', profile.matchup_edge_label, wMap.matchup_edge, meNorm, `${roundTo(meNorm * 100, 1)}`);
+    }
+
+    const weightSum = activeFactors.reduce((acc, f) => acc + f.base_weight, 0) || 1;
+    let composite01 = 0;
+    for (const f of activeFactors) {
+      const effW = f.base_weight / weightSum;
+      f.effective_weight_pct = roundTo(effW * 100, 1);
+      f.contribution_pts = roundTo(effW * f.norm_01 * 58, 2);
+      composite01 += effW * f.norm_01;
+    }
+
+    let score = 22.0 + composite01 * 58.0;
+
+    const homeAdj = (isHome && !isCombat) ? profile.home_bonus : 0.0;
+    const b2bAdj = isB2b ? -b2bPen : 0.0;
 
     const outCnt = Math.max(0, toNum(p.injuryOutCount ?? p.injury_out_count, 0));
     const doubtCnt = Math.max(0, toNum(p.injuryDoubtfulCount ?? p.injury_doubtful_count, 0));
-    const rawInj = outCnt * t.injury_out_penalty + doubtCnt * (t.injury_out_penalty * 0.4);
-    score -= Math.min(t.injury_cap, rawInj);
+    const rawInj = outCnt * injPen + doubtCnt * (injPen * 0.4);
+    const injAdj = -Math.min(injCap, rawInj);
 
-    return roundTo(clamp(score, 10.0, 95.0), 1);
+    score += homeAdj + b2bAdj + injAdj;
+    const finalScore = roundTo(clamp(score, 10.0, 95.0), 1);
+
+    return {
+      score: finalScore,
+      profile_key: profile.profile_key,
+      league: String(leagueRaw || 'DEFAULT').toUpperCase(),
+      factors: activeFactors,
+      adjustments: {
+        home_bonus: roundTo(homeAdj, 2),
+        b2b_penalty: roundTo(b2bAdj, 2),
+        injury_penalty: roundTo(injAdj, 2)
+      }
+    };
+  }
+
+  function computeRosScore(params, tunableOverrides) {
+    return computeSportRosBreakdown(params, tunableOverrides).score;
   }
 
   // --- ODDS, 2-WAY/3-WAY NO-VIG, FEE-ADJUSTED +EV & KELLY UTILITIES ---
@@ -294,7 +751,6 @@
     const homeTwoWay = roundTo(ih / twoWaySum, 4);
     const awayTwoWay = roundTo(ia / twoWaySum, 4);
 
-    // Explicit 3-way market with Draw odds
     if (Number.isFinite(d) && d !== 0) {
       const idraw = americanToImplied(d);
       const overround = ih + ia + idraw;
@@ -310,7 +766,6 @@
       };
     }
 
-    // Implicit 3-way soccer guard when Draw leg is missing (ih + ia << 1.0)
     if (isThreeWay || twoWaySum < 0.94) {
       const assumedOverround = Math.max(1.045, twoWaySum + 0.05);
       const inferredDrawImp = Math.max(0, assumedOverround - twoWaySum);
@@ -353,7 +808,7 @@
       const c = americanToImplied(o);
       return roundTo(Math.min(0.035, 0.07 * (1 - c)), 4);
     }
-    if (['betopenly', 'novig', 'polymarket', 'prophetx'].some((ex) => k.includes(ex))) {
+    if (['betopenly', 'novig', 'polymarket', 'prophetx', 'limitless'].some((ex) => k.includes(ex))) {
       return 0.01;
     }
     return 0;
@@ -490,7 +945,6 @@
     const marketDog =
       rawHomeH2H === rawAwayH2H ? null : (rawHomeH2H < rawAwayH2H ? 'home' : 'away');
 
-    // Underdog Agreement Gate: prevents unverified longshot flips in both 2-Pillar & 3-Pillar modes
     let dogGateTriggered = false;
     let dogGateReason = 'Market favorite aligned across weighted pillars.';
 
@@ -532,7 +986,6 @@
     const scoreMargin = roundTo(pickScore - oppScore, 2);
     const confidenceDiff = roundTo(Math.abs(homeScore - awayScore), 2);
 
-    // Unified canonical pre-game confidence (50-96%), identical in Python & JS
     const pregameConfidence = clamp(Math.round(50 + Math.max(0, scoreMargin) * 0.5), 50, 96);
     const liveShift = toNum(opts.liveShift ?? opts.live_shift, 0);
     const confidence = liveShift !== 0
@@ -550,6 +1003,7 @@
     return {
       engineVersion: ENGINE_VERSION,
       mode: gemActive ? 'alt_signals_3pillar' : 'core_2pillar',
+      sportProfile: getSportFactorProfile(opts.league).profile_key,
       pick,
       homeScore,
       awayScore,
@@ -602,12 +1056,23 @@
     ALT_DEFAULT_WEIGHTS,
     ALT_LEAGUE_WEIGHTS,
     DEFAULT_RUNTIME_TUNABLES,
+    SPORT_FACTOR_PROFILES,
+    LEAGUE_TO_PROFILE,
     THREE_WAY_LEAGUES,
+    ESPORTS_LEAGUES,
+    MASTER_NUMBERS,
     toNum,
     clamp,
     roundTo,
+    getSportFactorProfile,
     getLeagueWeights,
     getRuntimeTunables,
+    cleanGematriaText,
+    reduceToRoot,
+    computeGematriaCiphers,
+    computeDateNumerology,
+    computeGematriaAlignment,
+    computeSportRosBreakdown,
     computeRosScore,
     americanToDecimal,
     americanToImplied,

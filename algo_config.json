@@ -1,88 +1,35 @@
 {
-  "schema_version": "2.2.0",
-  "engine_version": "aligniq-v2.2",
-  "updated_at": "2026-12-05T16:45:00Z",
+  "schema_version": "2.3.0",
+  "engine_version": "aligniq-v2.3",
+  "updated_at": "2026-12-12T07:25:00Z",
   "weights": {
     "gem": 0,
     "h2h": 64,
     "ros": 36
   },
   "league_weights": {
-    "NBA": {
-      "gem": 0,
-      "h2h": 62,
-      "ros": 38
-    },
-    "NFL": {
-      "gem": 0,
-      "h2h": 66,
-      "ros": 34
-    },
-    "MLB": {
-      "gem": 0,
-      "h2h": 64,
-      "ros": 36
-    },
-    "WNBA": {
-      "gem": 0,
-      "h2h": 64,
-      "ros": 36
-    },
-    "UFC": {
-      "gem": 0,
-      "h2h": 68,
-      "ros": 32
-    },
-    "PFL": {
-      "gem": 0,
-      "h2h": 68,
-      "ros": 32
-    },
-    "BOXING": {
-      "gem": 0,
-      "h2h": 72,
-      "ros": 28
-    },
-    "BKFC": {
-      "gem": 0,
-      "h2h": 68,
-      "ros": 32
-    },
-    "NHL": {
-      "gem": 0,
-      "h2h": 58,
-      "ros": 42
-    },
-    "EPL": {
-      "gem": 0,
-      "h2h": 60,
-      "ros": 40
-    },
-    "MLS": {
-      "gem": 0,
-      "h2h": 60,
-      "ros": 40
-    },
-    "UCL": {
-      "gem": 0,
-      "h2h": 60,
-      "ros": 40
-    },
-    "NCAAF": {
-      "gem": 0,
-      "h2h": 68,
-      "ros": 32
-    },
-    "NCAAB": {
-      "gem": 0,
-      "h2h": 64,
-      "ros": 36
-    },
-    "NCAAW": {
-      "gem": 0,
-      "h2h": 62,
-      "ros": 38
-    }
+    "NBA": { "gem": 0, "h2h": 62, "ros": 38 },
+    "NFL": { "gem": 0, "h2h": 66, "ros": 34 },
+    "MLB": { "gem": 0, "h2h": 64, "ros": 36 },
+    "WNBA": { "gem": 0, "h2h": 64, "ros": 36 },
+    "UFC": { "gem": 0, "h2h": 68, "ros": 32 },
+    "PFL": { "gem": 0, "h2h": 68, "ros": 32 },
+    "BOXING": { "gem": 0, "h2h": 72, "ros": 28 },
+    "BKFC": { "gem": 0, "h2h": 68, "ros": 32 },
+    "NHL": { "gem": 0, "h2h": 58, "ros": 42 },
+    "EPL": { "gem": 0, "h2h": 60, "ros": 40 },
+    "MLS": { "gem": 0, "h2h": 60, "ros": 40 },
+    "UCL": { "gem": 0, "h2h": 60, "ros": 40 },
+    "NCAAF": { "gem": 0, "h2h": 68, "ros": 32 },
+    "NCAAB": { "gem": 0, "h2h": 64, "ros": 36 },
+    "NCAAW": { "gem": 0, "h2h": 62, "ros": 38 },
+    "TENNIS": { "gem": 0, "h2h": 66, "ros": 34 },
+    "ESPORTS": { "gem": 0, "h2h": 62, "ros": 38 },
+    "LOL": { "gem": 0, "h2h": 64, "ros": 36 },
+    "CS2": { "gem": 0, "h2h": 60, "ros": 40 },
+    "VALORANT": { "gem": 0, "h2h": 60, "ros": 40 },
+    "DOTA2": { "gem": 0, "h2h": 62, "ros": 38 },
+    "COD": { "gem": 0, "h2h": 60, "ros": 40 }
   },
   "alt_weights": {
     "gem": 6,
@@ -90,80 +37,128 @@
     "ros": 34
   },
   "alt_league_weights": {
-    "NBA": {
-      "gem": 8,
-      "h2h": 58,
-      "ros": 34
+    "NBA": { "gem": 8, "h2h": 58, "ros": 34 },
+    "NFL": { "gem": 6, "h2h": 62, "ros": 32 },
+    "MLB": { "gem": 6, "h2h": 60, "ros": 34 },
+    "WNBA": { "gem": 6, "h2h": 60, "ros": 34 },
+    "UFC": { "gem": 8, "h2h": 62, "ros": 30 },
+    "PFL": { "gem": 8, "h2h": 62, "ros": 30 },
+    "BOXING": { "gem": 6, "h2h": 68, "ros": 26 },
+    "BKFC": { "gem": 6, "h2h": 64, "ros": 30 },
+    "NHL": { "gem": 6, "h2h": 55, "ros": 39 },
+    "EPL": { "gem": 6, "h2h": 56, "ros": 38 },
+    "MLS": { "gem": 6, "h2h": 56, "ros": 38 },
+    "UCL": { "gem": 6, "h2h": 56, "ros": 38 },
+    "NCAAF": { "gem": 4, "h2h": 64, "ros": 32 },
+    "NCAAB": { "gem": 6, "h2h": 64, "ros": 30 },
+    "NCAAW": { "gem": 4, "h2h": 62, "ros": 34 },
+    "TENNIS": { "gem": 4, "h2h": 64, "ros": 32 },
+    "ESPORTS": { "gem": 4, "h2h": 60, "ros": 36 },
+    "LOL": { "gem": 4, "h2h": 62, "ros": 34 },
+    "CS2": { "gem": 4, "h2h": 58, "ros": 38 },
+    "VALORANT": { "gem": 4, "h2h": 58, "ros": 38 },
+    "DOTA2": { "gem": 4, "h2h": 60, "ros": 36 },
+    "COD": { "gem": 4, "h2h": 58, "ros": 38 }
+  },
+  "sport_factor_profiles": {
+    "BASKETBALL_PRO": {
+      "leagues": ["NBA", "WNBA"],
+      "weights": { "season_eff": 0.28, "split": 0.16, "l5": 0.22, "margin": 0.20, "matchup_edge": 0.14 },
+      "margin_scale": 10.0,
+      "home_bonus": 3.2,
+      "b2b_penalty": 7.5,
+      "injury_out_penalty": 3.8,
+      "injury_cap": 14.0,
+      "neutral_venue": false,
+      "matchup_edge_label": "Pace & Lineup Matchup"
     },
-    "NFL": {
-      "gem": 6,
-      "h2h": 62,
-      "ros": 32
+    "BASKETBALL_COLLEGE": {
+      "leagues": ["NCAAB", "NCAAW"],
+      "weights": { "season_eff": 0.32, "split": 0.18, "l5": 0.18, "margin": 0.22, "matchup_edge": 0.10 },
+      "margin_scale": 14.0,
+      "home_bonus": 4.0,
+      "b2b_penalty": 4.5,
+      "injury_out_penalty": 3.0,
+      "injury_cap": 11.0,
+      "neutral_venue": false,
+      "matchup_edge_label": "Tempo & Rotation Depth"
     },
-    "MLB": {
-      "gem": 6,
-      "h2h": 60,
-      "ros": 34
+    "FOOTBALL": {
+      "leagues": ["NFL", "NCAAF"],
+      "weights": { "season_eff": 0.26, "split": 0.12, "l5": 0.16, "margin": 0.26, "matchup_edge": 0.20 },
+      "margin_scale": 12.0,
+      "home_bonus": 2.6,
+      "b2b_penalty": 5.0,
+      "injury_out_penalty": 4.2,
+      "injury_cap": 16.0,
+      "neutral_venue": false,
+      "matchup_edge_label": "QB, Trenches & Weather Edge"
     },
-    "WNBA": {
-      "gem": 6,
-      "h2h": 60,
-      "ros": 34
+    "BASEBALL": {
+      "leagues": ["MLB"],
+      "weights": { "season_eff": 0.22, "split": 0.14, "l5": 0.16, "margin": 0.18, "matchup_edge": 0.30 },
+      "margin_scale": 2.5,
+      "home_bonus": 2.2,
+      "b2b_penalty": 3.5,
+      "injury_out_penalty": 2.5,
+      "injury_cap": 10.0,
+      "neutral_venue": false,
+      "matchup_edge_label": "Starting Pitcher & Bullpen Edge"
     },
-    "UFC": {
-      "gem": 8,
-      "h2h": 62,
-      "ros": 30
+    "HOCKEY": {
+      "leagues": ["NHL"],
+      "weights": { "season_eff": 0.22, "split": 0.14, "l5": 0.18, "margin": 0.20, "matchup_edge": 0.26 },
+      "margin_scale": 1.8,
+      "home_bonus": 2.5,
+      "b2b_penalty": 7.0,
+      "injury_out_penalty": 3.0,
+      "injury_cap": 12.0,
+      "neutral_venue": false,
+      "matchup_edge_label": "Goalie & Special Teams (PP/PK)"
     },
-    "PFL": {
-      "gem": 8,
-      "h2h": 62,
-      "ros": 30
+    "COMBAT": {
+      "leagues": ["UFC", "PFL", "BOXING", "BKFC"],
+      "weights": { "season_eff": 0.24, "split": 0.0, "l5": 0.26, "margin": 0.14, "matchup_edge": 0.36 },
+      "margin_scale": 10.0,
+      "home_bonus": 0.0,
+      "b2b_penalty": 4.0,
+      "injury_out_penalty": 3.0,
+      "injury_cap": 10.0,
+      "neutral_venue": true,
+      "matchup_edge_label": "Fight IQ, Reach/Age & Weight Cut"
     },
-    "BOXING": {
-      "gem": 6,
-      "h2h": 68,
-      "ros": 26
+    "SOCCER": {
+      "leagues": ["EPL", "MLS", "UCL", "SOCCER"],
+      "weights": { "season_eff": 0.26, "split": 0.24, "l5": 0.18, "margin": 0.20, "matchup_edge": 0.12 },
+      "margin_scale": 1.5,
+      "home_bonus": 4.2,
+      "b2b_penalty": 5.5,
+      "injury_out_penalty": 2.8,
+      "injury_cap": 11.0,
+      "neutral_venue": false,
+      "matchup_edge_label": "xG & Fixture Congestion Edge"
     },
-    "BKFC": {
-      "gem": 6,
-      "h2h": 64,
-      "ros": 30
+    "TENNIS": {
+      "leagues": ["TENNIS"],
+      "weights": { "season_eff": 0.24, "split": 0.0, "l5": 0.24, "margin": 0.18, "matchup_edge": 0.34 },
+      "margin_scale": 6.0,
+      "home_bonus": 0.0,
+      "b2b_penalty": 6.0,
+      "injury_out_penalty": 3.5,
+      "injury_cap": 10.0,
+      "neutral_venue": true,
+      "matchup_edge_label": "Surface Form & H2H Edge"
     },
-    "NHL": {
-      "gem": 6,
-      "h2h": 55,
-      "ros": 39
-    },
-    "EPL": {
-      "gem": 6,
-      "h2h": 56,
-      "ros": 38
-    },
-    "MLS": {
-      "gem": 6,
-      "h2h": 56,
-      "ros": 38
-    },
-    "UCL": {
-      "gem": 6,
-      "h2h": 56,
-      "ros": 38
-    },
-    "NCAAF": {
-      "gem": 4,
-      "h2h": 64,
-      "ros": 32
-    },
-    "NCAAB": {
-      "gem": 6,
-      "h2h": 64,
-      "ros": 30
-    },
-    "NCAAW": {
-      "gem": 4,
-      "h2h": 62,
-      "ros": 34
+    "ESPORTS": {
+      "leagues": ["ESPORTS", "LOL", "CS2", "VALORANT", "DOTA2", "COD"],
+      "weights": { "season_eff": 0.20, "split": 0.0, "l5": 0.28, "margin": 0.20, "matchup_edge": 0.32 },
+      "margin_scale": 4.0,
+      "home_bonus": 0.0,
+      "b2b_penalty": 4.0,
+      "injury_out_penalty": 3.5,
+      "injury_cap": 12.0,
+      "neutral_venue": true,
+      "matchup_edge_label": "Map Pool, Patch Form & H2H Edge"
     }
   },
   "runtime_tunables": {
@@ -191,24 +186,9 @@
       "proposal_id": "sug-algo-watch-NBA-2026-12",
       "decision": "APPROVED",
       "league": "NBA",
-      "previous_weights": {
-        "gem": 8,
-        "h2h": 60,
-        "ros": 32
-      },
-      "new_weights": {
-        "gem": 12,
-        "h2h": 58,
-        "ros": 30
-      },
-      "parameter_patch": {
-        "league": "NBA",
-        "weights": {
-          "gem": 12,
-          "h2h": 58,
-          "ros": 30
-        }
-      },
+      "previous_weights": { "gem": 8, "h2h": 60, "ros": 32 },
+      "new_weights": { "gem": 12, "h2h": 58, "ros": 30 },
+      "parameter_patch": { "league": "NBA", "weights": { "gem": 12, "h2h": 58, "ros": 30 } },
       "note": "Approved as proposed by CEO.",
       "approved_by": "levaun2024@gmail.com",
       "applied_at": "2026-12-04T13:19:45Z"
@@ -217,24 +197,9 @@
       "proposal_id": "sug-algo-watch-NCAAW-2026-12",
       "decision": "APPROVED",
       "league": "NCAAW",
-      "previous_weights": {
-        "gem": 8,
-        "h2h": 68,
-        "ros": 24
-      },
-      "new_weights": {
-        "gem": 4,
-        "h2h": 62,
-        "ros": 34
-      },
-      "parameter_patch": {
-        "league": "NCAAW",
-        "weights": {
-          "gem": 4,
-          "h2h": 62,
-          "ros": 34
-        }
-      },
+      "previous_weights": { "gem": 8, "h2h": 68, "ros": 24 },
+      "new_weights": { "gem": 4, "h2h": 62, "ros": 34 },
+      "parameter_patch": { "league": "NCAAW", "weights": { "gem": 4, "h2h": 62, "ros": 34 } },
       "note": "Approved as proposed by CEO.",
       "approved_by": "levaun2024@gmail.com",
       "applied_at": "2026-12-03T07:16:05Z"
@@ -246,12 +211,8 @@
       "previous_weights": null,
       "new_weights": null,
       "parameter_patch": {
-        "runtime_tunables": {
-          "apex_threshold": 85
-        },
-        "ui_overrides": {
-          "default_filter": "apex"
-        }
+        "runtime_tunables": { "apex_threshold": 85 },
+        "ui_overrides": { "default_filter": "apex" }
       },
       "note": "Approved as proposed by CEO.",
       "approved_by": "levaun2024@gmail.com",
@@ -264,9 +225,7 @@
       "previous_weights": null,
       "new_weights": null,
       "parameter_patch": {
-        "ui_overrides": {
-          "owner_auto_bypass_cache": false
-        }
+        "ui_overrides": { "owner_auto_bypass_cache": false }
       },
       "note": "Approved as proposed by CEO.",
       "approved_by": "levaun2024@gmail.com",
@@ -276,28 +235,12 @@
       "proposal_id": "sug-calib-NBA-2026-12",
       "decision": "APPROVED",
       "league": "NBA",
-      "previous_weights": {
-        "gem": 10,
-        "h2h": 60,
-        "ros": 30
-      },
-      "new_weights": {
-        "gem": 8,
-        "h2h": 60,
-        "ros": 32
-      },
+      "previous_weights": { "gem": 10, "h2h": 60, "ros": 30 },
+      "new_weights": { "gem": 8, "h2h": 60, "ros": 32 },
       "parameter_patch": {
         "league": "NBA",
-        "weights": {
-          "gem": 8,
-          "h2h": 60,
-          "ros": 32
-        },
-        "runtime_tunables": {
-          "injury_out_penalty": 3,
-          "injury_cap": 12,
-          "l5_weight": 0.25
-        }
+        "weights": { "gem": 8, "h2h": 60, "ros": 32 },
+        "runtime_tunables": { "injury_out_penalty": 3, "injury_cap": 12, "l5_weight": 0.25 }
       },
       "note": "Approved as proposed by CEO.",
       "approved_by": "levaun2024@gmail.com",
@@ -307,24 +250,9 @@
       "proposal_id": "sug-algo-watch-NCAAF-2026-12",
       "decision": "APPROVED",
       "league": "NCAAF",
-      "previous_weights": {
-        "gem": 8,
-        "h2h": 68,
-        "ros": 24
-      },
-      "new_weights": {
-        "gem": 4,
-        "h2h": 64,
-        "ros": 32
-      },
-      "parameter_patch": {
-        "league": "NCAAF",
-        "weights": {
-          "gem": 4,
-          "h2h": 64,
-          "ros": 32
-        }
-      },
+      "previous_weights": { "gem": 8, "h2h": 68, "ros": 24 },
+      "new_weights": { "gem": 4, "h2h": 64, "ros": 32 },
+      "parameter_patch": { "league": "NCAAF", "weights": { "gem": 4, "h2h": 64, "ros": 32 } },
       "note": "Approved as proposed by CEO.",
       "approved_by": "levaun2024@gmail.com",
       "applied_at": "2026-12-02T21:56:56Z"
