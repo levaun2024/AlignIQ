@@ -1,4 +1,4 @@
-/* styles.css — AlignIQ Commercial Fintech Design System (v18.0) */
+/* styles.css — AlignIQ Commercial Fintech Design System (v19.0) */
 :root {
   --bg: #06090f;
   --bg-elev: #0a101b;
@@ -426,7 +426,6 @@ button {
   flex-shrink: 0;
 }
 
-/* Strictly isolated middle date picker */
 .compact-date {
   position: relative;
   display: inline-flex;
@@ -903,6 +902,11 @@ button {
   font-weight: 800;
   letter-spacing: 0.3px;
 }
+.league-pill.esports {
+  background: var(--purple-soft);
+  border-color: var(--purple-border);
+  color: var(--purple);
+}
 
 .live-tag {
   color: var(--danger);
@@ -1369,6 +1373,102 @@ button {
   font-weight: 800;
 }
 
+/* === PARLAY TARGET EXCHANGE SELECTOR & TRANSFER SHEET === */
+.target-ex-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+
+.target-ex-card {
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.target-ex-card:hover {
+  border-color: var(--blue-border);
+}
+.target-ex-card.selected {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+.target-ex-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text);
+}
+.target-ex-sub {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.target-ex-payout {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.transfer-leg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.transfer-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  color: var(--blue);
+  font-size: 10.5px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* === H2H OPPONENT AVERAGES CARD (SCOUTING TAB) === */
+.h2h-opp-box {
+  background: var(--bg);
+  border: 1px solid var(--blue-border);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.h2h-meeting-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.h2h-meeting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
 /* === FIXED 5-TAB BOTTOM NAV === */
 .bottom-nav {
   position: fixed;
@@ -1559,7 +1659,6 @@ button {
   color: var(--text-muted);
 }
 
-/* Native iOS-Style Switch */
 .toggle-switch {
   appearance: none;
   -webkit-appearance: none;
@@ -2501,7 +2600,6 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
-/* Diverging Usage / Split Bars (Mobile-Safe: Zero Clipping at 375px) */
 .plv-split-list {
   display: flex;
   flex-direction: column;

@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="styles.css?v=18" />
+  <link rel="stylesheet" href="styles.css?v=19" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
 </head>
 <body>
@@ -125,7 +125,7 @@
               id="search-input"
               class="search-input"
               type="search"
-              placeholder="Search teams, fighters, players, or venues..."
+              placeholder="Search teams, fighters, esports, players, or venues..."
               oninput="onSearchInput()"
             />
             <button type="button" id="search-clear-btn" class="search-clear-btn" style="display:none;" onclick="clearSearchInput()" aria-label="Clear search">×</button>
@@ -190,7 +190,7 @@
 
         <div class="weight-bar-row">
           <div class="slider-label">
-            <span>Form, Rest, L5 &amp; Injuries</span>
+            <span>Sport-Tuned Form, Rest &amp; Matchup</span>
             <strong id="w-ros-val" class="tnum">36%</strong>
           </div>
           <div class="weight-bar-track">
@@ -209,7 +209,7 @@
         </div>
 
         <div id="weight-lock-note" class="weight-lock-note">
-          Auto-calibrated daily per league from out-of-sample backtests. Enable Alternative Signals Lab in the menu to switch to sport-tuned 3-pillar weights.
+          Auto-calibrated per league from out-of-sample backtests. Enable Alternative Signals Lab in the menu to switch to sport-tuned 3-pillar weights.
         </div>
       </section>
 
@@ -273,7 +273,7 @@
           <div class="feed-header">
             <div>
               <div class="feed-title">Tracker</div>
-              <div class="feed-sub">Parlay builder, logged bets &amp; monthly P/L</div>
+              <div class="feed-sub">Parlay builder, exchange transfer &amp; monthly P/L</div>
             </div>
             <button type="button" class="mini-btn saved" onclick="openLogBetModal()">+ Log Bet</button>
           </div>
@@ -459,6 +459,17 @@
       </div>
     </div>
 
+    <!-- === PARLAY EXCHANGE TRANSFER SHEET MODAL === -->
+    <div id="transfer-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeModalOnBg(event, 'transfer-modal')">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h2 id="transfer-title">Transfer Parlay Slip</h2>
+          <button type="button" class="close-btn" onclick="closeModal('transfer-modal')" aria-label="Close">×</button>
+        </div>
+        <div id="transfer-body"></div>
+      </div>
+    </div>
+
     <!-- === MY EXCHANGES & DFS PLATFORMS MODAL === -->
     <div id="mybooks-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeModalOnBg(event, 'mybooks-modal')">
       <div class="modal-sheet">
@@ -637,15 +648,15 @@
       document.getElementById('drawer-backdrop')?.classList.remove('open');
     }
   </script>
-  <script src="scoring_engine.js?v=22"></script>
-  <script src="player_metrics.js?v=13"></script>
-  <script src="app.js?v=20"></script>
+  <script src="scoring_engine.js?v=23"></script>
+  <script src="player_metrics.js?v=14"></script>
+  <script src="app.js?v=21"></script>
   <script src="audit_analytics.js?v=73"></script>
   <script type="module" src="security.js?v=21"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=25').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=26').catch(() => {});
       });
     }
   </script>

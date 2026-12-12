@@ -1,12 +1,12 @@
-// player_metrics.js — AlignIQ Scouting, PLV Grading, Fighters DB & Prop Hit-Rate Engine (v12.0)
-// Powers Team/Player/Fighter Scout Cards, 6-axis Chart.js radars, diverging split bars,
-// fighters.json enrichment, and Outlier-style L5/L10 player prop hit-rate bar charts.
-// 100% free ESPN & MLB Stats endpoints (zero Odds API credits).
+// player_metrics.js — AlignIQ Scouting, PLV Grading, H2H Opponent Averages, Fighters DB & Prop Hit-Rate Engine (v14.0)
+// Powers Team/Player/Fighter/Esports Scout Cards, H2H vs-Opponent Averages, 6-axis Chart.js radars,
+// diverging split bars, fighters.json enrichment, and Outlier-style L5/L10 player prop hit-rate bar charts.
+// 100% free ESPN endpoints & local artifacts (zero Odds API credits).
 
 (function (global) {
   'use strict';
 
-  const MODULE_VERSION = '12.0';
+  const MODULE_VERSION = '14.0';
 
   const ESPN_PATHS = {
     NBA:   'basketball/nba',
@@ -22,6 +22,8 @@
     UFC:   'mma/ufc',
     PFL:   'mma/pfl'
   };
+
+  const ESPORTS_LEAGUES = new Set(['ESPORTS', 'LOL', 'CS2', 'VALORANT', 'DOTA2', 'COD']);
 
   // League-calibrated team scoring baselines so NCAAW/NCAAB teams aren't graded on NBA scales
   const TEAM_BASELINES = {
@@ -89,6 +91,20 @@
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, ' ')
       .trim();
+  }
+
+  function oppMatches(candAbbr, candName, oppTeam) {
+    if (!oppTeam) return false;
+    const targetAbbr = String(oppTeam.abbr || '').toUpperCase().trim();
+    const cAbbr = String(candAbbr || '').toUpperCase().trim();
+    if (targetAbbr && cAbbr && targetAbbr === cAbbr) return true;
+
+    const targetName = normKey(oppTeam.name || oppTeam.short || '');
+    const cName = normKey(candName || '');
+    if (targetName && cName && (targetName === cName || targetName.includes(cName) || cName.includes(targetName))) {
+      return true;
+    }
+    return false;
   }
 
   function metricScore(val, min, max, invert = false) {
@@ -175,7 +191,6 @@
     const key = normKey(name);
     if (!key) return null;
     if (db.has(key)) return db.get(key);
-    // Last-name + first-initial fallback match
     const parts = key.split(' ');
     const last = parts[parts.length - 1];
     if (last && last.length >= 3) {
@@ -186,7 +201,7 @@
     return null;
   }
 
-  // --- ESPN TEAM STATS & ROSTER FETCHERS ---
+  // --- ESPN TEAM STATS, ROSTER & TEAM H2H VS-OPPONENT FETCHERS ---
 
   function extractStatMap(statsJson) {
     const map = {};
@@ -214,14 +229,6 @@
     for (const k of keys) {
       const hit = map[k.toLowerCase()];
       if (hit && hit.val !== null) return hit.val;
-    }
-    return fallback;
-  }
-
-  function pickStatDisp(map, keys, fallback = '—') {
-    for (const k of keys) {
-      const hit = map[k.toLowerCase()];
-      if (hit && hit.disp) return hit.disp;
     }
     return fallback;
   }
@@ -277,6 +284,120 @@
     };
   }
 
+  async function fetchTeamH2HVsOpponent(league, teamId, oppTeam) {
+    const path = ESPN_PATHS[String(league || '').toUpperCase()];
+    if (!path || !teamId || !oppTeam) {
+      return { sampleSize: 0, wins: 0, losses: 0, ties: 0, avgFor: null, avgAgainst: null, avgMargin: null, meetings: [] };
+    }
+
+    const schedUrl = `https://site.api.espn.com/apis/site/v2/sports/${path}/teams/${teamId}/schedule`;
+    const raw = await fetchJsonCached(schedUrl, 15 * 60 * 1000);
+    const events = Array.isArray(raw?.events) ? raw.events : [];
+
+    const meetings = [];
+    for (const ev of events) {
+      const comp = ev?.competitions?.[0];
+      if (!comp) continue;
+      const completed = Boolean(comp.status?.type?.completed) || String(comp.status?.type?.state || '').toLowerCase() === 'post';
+      if (!completed) continue;
+
+      const competitors = comp.competitors || [];
+      if (competitors.length < 2) continue;
+
+      const selfC = competitors.find((c) => String(c.team?.id || c.id || '') === String(teamId));
+      const oppC = competitors.find((c) => c !== selfC);
+      if (!selfC || !oppC) continue;
+
+      const oppIdMatch = oppTeam.id && String(oppC.team?.id || oppC.id || '') === String(oppTeam.id);
+      const oppNameMatch = oppMatches(oppC.team?.abbreviation, oppC.team?.displayName || oppC.team?.shortDisplayName, oppTeam);
+      if (!oppIdMatch && !oppNameMatch) continue;
+
+      const ptsFor = toNum(selfC.score?.value ?? selfC.score, null);
+      const ptsAgainst = toNum(oppC.score?.value ?? oppC.score, null);
+      if (ptsFor === null || ptsAgainst === null) continue;
+
+      const result = ptsFor > ptsAgainst ? 'W' : ptsFor < ptsAgainst ? 'L' : 'T';
+      meetings.push({
+        date: String(ev.date || comp.date || '').slice(0, 10),
+        result,
+        ptsFor,
+        ptsAgainst,
+        homeAway: String(selfC.homeAway || '').toLowerCase() === 'home' ? 'vs' : '@'
+      });
+    }
+
+    meetings.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    const n = meetings.length;
+    if (!n) {
+      return { sampleSize: 0, wins: 0, losses: 0, ties: 0, avgFor: null, avgAgainst: null, avgMargin: null, meetings: [] };
+    }
+
+    const wins = meetings.filter((m) => m.result === 'W').length;
+    const losses = meetings.filter((m) => m.result === 'L').length;
+    const ties = meetings.filter((m) => m.result === 'T').length;
+    const avgFor = Math.round((meetings.reduce((a, m) => a + m.ptsFor, 0) / n) * 10) / 10;
+    const avgAgainst = Math.round((meetings.reduce((a, m) => a + m.ptsAgainst, 0) / n) * 10) / 10;
+    const avgMargin = Math.round((avgFor - avgAgainst) * 10) / 10;
+
+    return {
+      sampleSize: n,
+      wins,
+      losses,
+      ties,
+      avgFor,
+      avgAgainst,
+      avgMargin,
+      meetings: meetings.slice(0, 5)
+    };
+  }
+
+  function renderTeamH2HBoxHTML(teamLabel, oppLabel, h2h, league) {
+    const lg = String(league || '').toUpperCase();
+    const unit = lg === 'MLB' ? 'RPG' : (lg === 'NHL' || lg === 'EPL' || lg === 'MLS') ? 'GPG' : 'PPG';
+
+    if (!h2h || h2h.sampleSize === 0) {
+      return `
+        <div class="h2h-opp-box">
+          <div class="dossier-card-title">
+            <span>${esc(teamLabel)} vs. ${esc(oppLabel)} Averages</span>
+            <span class="status-tag info">n = 0</span>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);">
+            No prior completed head-to-head meetings in this season's ESPN schedule window.
+          </div>
+        </div>`;
+    }
+
+    const recStr = `${h2h.wins}-${h2h.losses}${h2h.ties ? `-${h2h.ties}` : ''}`;
+    const marginStr = `${h2h.avgMargin > 0 ? '+' : ''}${h2h.avgMargin.toFixed(1)}`;
+    const marginClr = h2h.avgMargin > 0 ? 'var(--accent)' : h2h.avgMargin < 0 ? 'var(--rose)' : 'var(--text)';
+
+    return `
+      <div class="h2h-opp-box">
+        <div class="dossier-card-title">
+          <span>${esc(teamLabel)} vs. ${esc(oppLabel)} Averages</span>
+          <span class="status-tag ok tnum">n = ${h2h.sampleSize} (${recStr})</span>
+        </div>
+        <div class="plv-primary-strip">
+          <div class="plv-stat-cell"><span>H2H REC</span><strong class="tnum">${esc(recStr)}</strong></div>
+          <div class="plv-stat-cell"><span>AVG ${unit}</span><strong class="tnum">${h2h.avgFor.toFixed(1)}</strong></div>
+          <div class="plv-stat-cell"><span>ALLOWED</span><strong class="tnum">${h2h.avgAgainst.toFixed(1)}</strong></div>
+          <div class="plv-stat-cell"><span>AVG MARGIN</span><strong class="tnum" style="color:${marginClr};">${marginStr}</strong></div>
+        </div>
+        <div class="h2h-meeting-list">
+          ${h2h.meetings
+            .map(
+              (m) => `
+              <div class="h2h-meeting-row tnum">
+                <span>${esc(m.date)} · ${esc(m.homeAway)} ${esc(oppLabel)}</span>
+                <strong style="color:${m.result === 'W' ? 'var(--accent)' : m.result === 'L' ? 'var(--rose)' : 'var(--text)'};">${m.result} ${m.ptsFor}-${m.ptsAgainst}</strong>
+              </div>`
+            )
+            .join('')}
+        </div>
+      </div>`;
+  }
+
   function inferLeaderUnit(category, displayVal) {
     if (!displayVal || /[a-zA-Z%]/.test(displayVal)) return '';
     const c = String(category || '').toLowerCase();
@@ -290,7 +411,7 @@
     return '';
   }
 
-  // --- TEAM SCOUTING EVALUATION (FIXED BALL CARE, DEDUPED REBOUNDS & LEAGUE SCALING) ---
+  // --- TEAM SCOUTING EVALUATION ---
 
   function buildBasketballProfile(league, stats, oppStats) {
     const base = TEAM_BASELINES[league] || TEAM_BASELINES.NBA;
@@ -331,7 +452,6 @@
     const glassScore = teamAxes[3];
     const careScore = Math.round(teamAxes[4] * 0.5 + teamAxes[5] * 0.5);
 
-    // Strictly unique split rows (fixes duplicate Rebounds row)
     const splits = [
       { label: 'PPG',   left: ppg, right: oppPpg, fmt: (v) => v.toFixed(1), max: base.ppg[1] },
       { label: 'FG%',   left: fg,  right: oppFg,  fmt: (v) => v.toFixed(1) + '%', max: 60 },
@@ -477,7 +597,6 @@
       };
     }
 
-    // Soccer / MLB fallback profile
     const gpg = pickStat(stats, ['totalgoals', 'runspergame', 'avg'], null);
     const oppGpg = pickStat(oppStats, ['totalgoals', 'runspergame', 'avg'], null);
     return {
@@ -499,7 +618,7 @@
     };
   }
 
-  // --- PLAYER SCOUTING & OUTLIER-STYLE L5/L10 GAME-LOG ENGINE ---
+  // --- PLAYER SCOUTING, VS-OPPONENT AVERAGES & OUTLIER-STYLE L5/L10 GAME-LOG ENGINE ---
 
   async function fetchPlayerOverview(league, athleteId) {
     const path = ESPN_PATHS[String(league || '').toUpperCase()];
@@ -536,6 +655,7 @@
             eventId: evId,
             date: String(meta.gameDate || '').slice(0, 10),
             opp: meta?.opponent?.abbreviation || meta?.atVs || 'OPP',
+            oppName: meta?.opponent?.displayName || meta?.opponent?.shortDisplayName || '',
             result: meta?.gameResult || '',
             stats: statObj
           });
@@ -544,7 +664,7 @@
     }
 
     rows.sort((a, b) => String(b.date).localeCompare(String(a.date)));
-    return rows.slice(0, limit);
+    return limit > 0 ? rows.slice(0, limit) : rows;
   }
 
   function extractPropStatValue(gameRow, marketKey) {
@@ -567,7 +687,105 @@
     if (mk.includes('shots_on_goal')) return parseLeading(s.SOG ?? s.S);
     if (mk.includes('hits')) return parseLeading(s.H);
     if (mk.includes('strikeout')) return parseLeading(s.SO ?? s.K);
+    if (mk === 'goals') return parseLeading(s.G);
+    if (mk === 'td') return parseLeading(s.TD);
     return parseLeading(s.PTS ?? s.YDS ?? s.SOG ?? s.H);
+  }
+
+  function computePlayerVsOpponentAverages(allLogs, league, oppTeam) {
+    if (!Array.isArray(allLogs) || !allLogs.length || !oppTeam) {
+      return { sampleSize: 0, stats: [], games: [] };
+    }
+    const vsGames = allLogs.filter((row) => oppMatches(row.opp, row.oppName, oppTeam));
+    if (!vsGames.length) {
+      return { sampleSize: 0, stats: [], games: [] };
+    }
+
+    const lg = String(league || '').toUpperCase();
+    let metricDefs;
+    if (['NBA', 'WNBA', 'NCAAB', 'NCAAW'].includes(lg)) {
+      metricDefs = [
+        { label: 'PPG', key: 'pts' },
+        { label: 'RPG', key: 'reb' },
+        { label: 'APG', key: 'ast' },
+        { label: '3PM', key: '3pm' }
+      ];
+    } else if (lg === 'NHL') {
+      metricDefs = [
+        { label: 'G', key: 'goals' },
+        { label: 'A', key: 'ast' },
+        { label: 'PTS', key: 'pts' },
+        { label: 'SOG', key: 'shots_on_goal' }
+      ];
+    } else if (lg === 'MLB') {
+      metricDefs = [
+        { label: 'H', key: 'hits' },
+        { label: 'K', key: 'strikeout' }
+      ];
+    } else {
+      metricDefs = [
+        { label: 'YDS', key: 'pass_yds' },
+        { label: 'TD', key: 'td' }
+      ];
+    }
+
+    const stats = [];
+    for (const def of metricDefs) {
+      const vals = vsGames.map((g) => extractPropStatValue(g, def.key)).filter((v) => v !== null);
+      if (vals.length) {
+        const avg = Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10;
+        stats.push({ label: def.label, avg });
+      }
+    }
+
+    return {
+      sampleSize: vsGames.length,
+      stats,
+      games: vsGames.slice(0, 5)
+    };
+  }
+
+  function renderPlayerVsOppHTML(playerName, oppTeam, vsData, primaryMarket, primaryUnit) {
+    const oppLbl = oppTeam?.abbr || oppTeam?.short || oppTeam?.name || 'Opponent';
+    if (!vsData || vsData.sampleSize === 0) {
+      return `
+        <div class="h2h-opp-box">
+          <div class="dossier-card-title">
+            <span>${esc(playerName)} vs. ${esc(oppLbl)}</span>
+            <span class="status-tag info">n = 0</span>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);">
+            No prior games against ${esc(oppTeam?.name || oppLbl)} in this season's ESPN game log.
+          </div>
+        </div>`;
+    }
+
+    return `
+      <div class="h2h-opp-box">
+        <div class="dossier-card-title">
+          <span>${esc(playerName)} vs. ${esc(oppLbl)} Averages</span>
+          <span class="status-tag ok tnum">n = ${vsData.sampleSize}</span>
+        </div>
+        ${
+          vsData.stats.length
+            ? `<div class="plv-primary-strip">
+                 ${vsData.stats.map((s) => `<div class="plv-stat-cell"><span>${esc(s.label)}</span><strong class="tnum">${s.avg.toFixed(1)}</strong></div>`).join('')}
+               </div>`
+            : ''
+        }
+        <div class="h2h-meeting-list">
+          ${vsData.games
+            .map((row) => {
+              const pVal = extractPropStatValue(row, primaryMarket);
+              return `
+                <div class="h2h-meeting-row tnum">
+                  <span>${esc(row.date)} vs ${esc(row.opp)} ${row.result ? `(${esc(row.result)})` : ''}</span>
+                  <strong style="color:var(--accent);">${pVal !== null ? `${pVal} ${esc(primaryUnit)}` : 'Logged'}</strong>
+                </div>`;
+            })
+            .join('')}
+        </div>
+      </div>`;
   }
 
   function computePropHitRate(gameLogs, marketKey, line, side = 'over', windowSize = 10) {
@@ -595,7 +813,6 @@
       });
     }
 
-    // Reverse to chronological left-to-right for Outlier-style bar charts
     points.reverse();
     const ratePct = total > 0 ? Math.round((hits / total) * 100) : null;
     const avg = total > 0 ? Math.round((sum / total) * 10) / 10 : null;
@@ -635,9 +852,9 @@
     return `<div class="prop-bar-chart">${ruleHtml}${barsHtml}</div>`;
   }
 
-  // --- PLAYER PLV CARD RENDERER (CALIBRATED ZERO-ANCHORED GRADES) ---
+  // --- PLAYER PLV CARD RENDERER (WITH VS-OPPONENT AVERAGES) ---
 
-  async function renderPlayerCardInto(container, league, athlete) {
+  async function renderPlayerCardInto(container, league, athlete, oppTeam) {
     if (!container || !athlete) return;
     const lg = String(league || '').toUpperCase();
     const aId = athlete.id || '';
@@ -646,13 +863,14 @@
     const jersey = athlete.jersey ? `#${athlete.jersey}` : '';
     const headshot = safeUrl(athlete.headshot?.href || athlete.headshot);
 
-    container.innerHTML = `<div class="empty-card">Loading scouting profile for ${esc(name)}...</div>`;
+    container.innerHTML = `<div class="empty-card">Loading scouting profile &amp; vs-opponent splits for ${esc(name)}...</div>`;
 
-    const [overview, logs] = await Promise.all([
+    const [overview, fullLogs] = await Promise.all([
       fetchPlayerOverview(lg, aId),
-      fetchPlayerGameLog(lg, aId, 10)
+      fetchPlayerGameLog(lg, aId, 82)
     ]);
 
+    const logs = fullLogs.slice(0, 10);
     const statNames = (overview?.statistics?.names || []).map((n) => String(n || '').toLowerCase());
     const statRow = overview?.statistics?.splits?.[0]?.stats || [];
     const smap = {};
@@ -674,7 +892,6 @@
       const tp  = smap.threepointfieldgoalpct ?? smap['3p%'] ?? null;
       const min = smap.avgminutes ?? smap.minutes ?? smap.min ?? null;
 
-      // Volume multiplier prevents 3-minute bench players with 1-for-1 FG from getting A+
       const volMult = min !== null ? clamp(min / 24, 0.35, 1.0) : 1.0;
 
       const scScore = Math.round(metricScore(pts, pBase.pts[0], pBase.pts[1]) * volMult);
@@ -748,7 +965,9 @@
       .map((c) => `<div class="plv-stat-cell"><span>${esc(c.label)}</span><strong class="tnum">${esc(c.val)}</strong></div>`)
       .join('');
 
-    // Build L10 visual chart using the player's own season average as reference line
+    const vsOppData = computePlayerVsOpponentAverages(fullLogs, lg, oppTeam);
+    const vsOppHtml = renderPlayerVsOppHTML(name, oppTeam, vsOppData, primaryMarket, primaryUnit);
+
     const refAvg = logs.length
       ? computePropHitRate(logs, primaryMarket, null, 'over', 10).avg
       : null;
@@ -772,12 +991,15 @@
 
         <div class="plv-primary-strip">${stripHtml}</div>
 
+        <div class="plv-section-hdr">Head-to-Head vs. ${esc(oppTeam?.abbr || oppTeam?.short || 'Opponent')}</div>
+        ${vsOppHtml}
+
         <div class="plv-section-hdr">Last 10 Game Log (${esc(primaryUnit)} vs Avg)</div>
         ${renderPropBarChartHTML(hitChartData, primaryUnit)}
       </div>`;
   }
 
-  // --- FIGHTER SCOUT CARD (WIRED TO REAL FIGHTERS.JSON) ---
+  // --- FIGHTER SCOUT CARD (WIRED TO FIGHTERS.JSON + DIRECT H2H / MATCHUP DIFFERENTIALS) ---
 
   async function renderFighterCardInto(container, game, side) {
     const isHome = side === 'home';
@@ -800,6 +1022,10 @@
     const strikeAcc = toNum(fData?.str_acc ?? fData?.striking_accuracy, null);
     const tdDef = toNum(fData?.td_def ?? fData?.takedown_defense, null);
     const slpm = toNum(fData?.slpm ?? fData?.strikes_per_min, null);
+
+    const oSlpm = toNum(oData?.slpm ?? oData?.strikes_per_min, null);
+    const oStrAcc = toNum(oData?.str_acc ?? oData?.striking_accuracy, null);
+    const oTdDef = toNum(oData?.td_def ?? oData?.takedown_defense, null);
 
     const iqScore = fightIq !== null ? clamp(fightIq, 10, 99) : 66;
     const strScore = strikeAcc !== null ? metricScore(strikeAcc, 32, 62) : 60;
@@ -830,6 +1056,50 @@
     const oppStance = oData?.stance || '—';
     const weakNote = fData?.weaknesses || fData?.notes || fData?.scouting_note || '';
 
+    // Check for direct rematch history in fighters.json
+    const oppNorm = normKey(opp?.name || '');
+    const priorFights = []
+      .concat(Array.isArray(fData?.h2h) ? fData.h2h : [])
+      .concat(Array.isArray(fData?.recent_fights) ? fData.recent_fights : [])
+      .filter((ft) => oppNorm && normKey(ft?.opponent || ft?.name || '').includes(oppNorm));
+
+    const slpmDiff = slpm !== null && oSlpm !== null ? Math.round((slpm - oSlpm) * 100) / 100 : null;
+    const accDiff = strikeAcc !== null && oStrAcc !== null ? Math.round((strikeAcc - oStrAcc) * 10) / 10 : null;
+    const tddDiff = tdDef !== null && oTdDef !== null ? Math.round((tdDef - oTdDef) * 10) / 10 : null;
+
+    const h2hSectionHtml = priorFights.length
+      ? `
+        <div class="h2h-opp-box">
+          <div class="dossier-card-title">
+            <span>Direct Rematch History vs. ${esc(opp?.short || opp?.name)}</span>
+            <span class="status-tag ok tnum">n = ${priorFights.length}</span>
+          </div>
+          <div class="h2h-meeting-list">
+            ${priorFights
+              .map(
+                (ft) => `
+                <div class="h2h-meeting-row tnum">
+                  <span>${esc(ft.date || 'Prior Bout')} · ${esc(ft.method || '')}</span>
+                  <strong>${esc(ft.result || 'Logged')}</strong>
+                </div>`
+              )
+              .join('')}
+          </div>
+        </div>`
+      : `
+        <div class="h2h-opp-box">
+          <div class="dossier-card-title">
+            <span>Matchup Differentials vs. ${esc(opp?.short || opp?.name)}</span>
+            <span class="status-tag info">First Meeting</span>
+          </div>
+          <div class="plv-primary-strip">
+            <div class="plv-stat-cell"><span>SLpM EDGE</span><strong class="tnum">${slpmDiff !== null ? `${slpmDiff > 0 ? '+' : ''}${slpmDiff}` : '—'}</strong></div>
+            <div class="plv-stat-cell"><span>ACC EDGE</span><strong class="tnum">${accDiff !== null ? `${accDiff > 0 ? '+' : ''}${accDiff}%` : '—'}</strong></div>
+            <div class="plv-stat-cell"><span>TDD EDGE</span><strong class="tnum">${tddDiff !== null ? `${tddDiff > 0 ? '+' : ''}${tddDiff}%` : '—'}</strong></div>
+          </div>
+          <div style="font-size:10.5px;color:var(--text-muted);">No prior direct bout on file; displaying verified per-minute striking &amp; grappling edges against this opponent.</div>
+        </div>`;
+
     container.innerHTML = `
       <div class="plv-card">
         <div class="scout-header-card">
@@ -853,6 +1123,8 @@
           <div class="plv-stat-cell"><span>SLpM</span><strong class="tnum">${slpm !== null ? slpm.toFixed(2) : '—'}</strong></div>
         </div>
 
+        ${h2hSectionHtml}
+
         <div class="dossier-card">
           <div class="dossier-card-title">
             <span>Tale of the Tape vs ${esc(opp?.short || opp?.name || 'Opponent')}</span>
@@ -871,16 +1143,66 @@
       </div>`;
   }
 
+  // --- ESPORTS SCOUTING CARD (#1 + #3) ---
+
+  function renderEsportsCardInto(container, game, side) {
+    const isHome = side === 'home';
+    const team = isHome ? game.home : game.away;
+    const opp = isHome ? game.away : game.home;
+    const fairProb = game.noVig?.valid
+      ? `${((isHome ? game.noVig.homeTwoWayProb : game.noVig.awayTwoWayProb) * 100).toFixed(1)}%`
+      : '—';
+    const oppFairProb = game.noVig?.valid
+      ? `${((isHome ? game.noVig.awayTwoWayProb : game.noVig.homeTwoWayProb) * 100).toFixed(1)}%`
+      : '—';
+    const bestMl = isHome ? game.bestHome?.ml : game.bestAway?.ml;
+    const bestBook = isHome ? game.bestHome?.book : game.bestAway?.book;
+
+    container.innerHTML = `
+      <div class="plv-card">
+        <div class="scout-header-card">
+          <div class="scout-identity">
+            <div class="scout-avatar logo" style="display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--purple);">${esc((team?.abbr || 'ESP').slice(0, 3))}</div>
+            <div style="min-width:0;">
+              <div class="scout-name">${esc(team?.name || 'Team')}</div>
+              <div class="scout-meta">${esc([game.league, game.venue || 'Esports Series'].filter(Boolean).join(' · '))}</div>
+            </div>
+          </div>
+          <span class="status-tag mod">ESPORTS</span>
+        </div>
+
+        <div class="plv-primary-strip">
+          <div class="plv-stat-cell"><span>FAIR WIN%</span><strong class="tnum">${esc(fairProb)}</strong></div>
+          <div class="plv-stat-cell"><span>OPP FAIR%</span><strong class="tnum">${esc(oppFairProb)}</strong></div>
+          <div class="plv-stat-cell"><span>BEST LINE</span><strong class="tnum">${bestMl ? (bestMl > 0 ? `+${bestMl}` : bestMl) : '—'}</strong></div>
+          <div class="plv-stat-cell"><span>PLATFORM</span><strong>${esc(bestBook || 'Exchange')}</strong></div>
+        </div>
+
+        <div class="h2h-opp-box">
+          <div class="dossier-card-title">
+            <span>${esc(team?.name || 'Team')} vs. ${esc(opp?.name || 'Opponent')}</span>
+            <span class="status-tag info">Map Pool &amp; Patch</span>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);line-height:1.45;">
+            Scored using the dedicated <strong>ESPORTS</strong> factor profile (L5 Recent Form 28%, Map Pool/H2H 32%, Margin 20%, Season 20%, neutral-venue). Live market consensus across active <code>us_ex</code> and <code>us_dfs</code> books drives the fair implied win probability.
+          </div>
+        </div>
+      </div>`;
+  }
+
   // --- MAIN SCOUTING TAB CONTROLLER ---
 
-  let _ctx = { game: null, side: 'away', container: null };
+  let _ctx = { game: null, side: 'away', oppTeam: null, container: null };
 
   async function renderScoutingTab(container, game, initialSide = 'away') {
     if (!container || !game) return;
     destroyCharts('scout-');
-    _ctx = { game, side: initialSide, container };
+    const oppTeam = initialSide === 'home' ? game.away : game.home;
+    _ctx = { game, side: initialSide, oppTeam, container };
 
-    const isCombat = ['UFC', 'PFL', 'BOXING', 'BKFC'].includes(String(game.league || '').toUpperCase());
+    const lg = String(game.league || '').toUpperCase();
+    const isCombat = ['UFC', 'PFL', 'BOXING', 'BKFC'].includes(lg);
+    const isEsports = Boolean(game.isEsports || ESPORTS_LEAGUES.has(lg));
     const awayLbl = game.away?.short || game.away?.name || 'Away';
     const homeLbl = game.home?.short || game.home?.name || 'Home';
 
@@ -891,20 +1213,24 @@
           <button type="button" class="scout-side-btn ${initialSide === 'home' ? 'active' : ''}" onclick="window.AlignIQScouting.switchSide('home')">${esc(homeLbl)}</button>
         </div>
       </div>
-      <div id="scout-card-mount"><div class="empty-card">Loading matchup scouting telemetry...</div></div>`;
+      <div id="scout-card-mount"><div class="empty-card">Loading matchup scouting telemetry &amp; H2H opponent splits...</div></div>`;
 
     const mount = container.querySelector('#scout-card-mount');
+    if (isEsports) {
+      renderEsportsCardInto(mount, game, initialSide);
+      return;
+    }
     if (isCombat) {
       await renderFighterCardInto(mount, game, initialSide);
       return;
     }
 
     const sideTeam = initialSide === 'home' ? game.home : game.away;
-    const oppTeam = initialSide === 'home' ? game.away : game.home;
 
-    const [teamBundle, oppBundle] = await Promise.all([
+    const [teamBundle, oppBundle, teamH2H] = await Promise.all([
       fetchTeamBundle(game.league, sideTeam?.id),
-      fetchTeamBundle(game.league, oppTeam?.id)
+      fetchTeamBundle(game.league, oppTeam?.id),
+      fetchTeamH2HVsOpponent(game.league, sideTeam?.id, oppTeam)
     ]);
 
     const profile = buildGenericTeamProfile(game.league, teamBundle.stats, oppBundle.stats);
@@ -924,6 +1250,13 @@
     const stripHtml = profile.primaryStrip
       .map((c) => `<div class="plv-stat-cell"><span>${esc(c.label)}</span><strong class="tnum">${esc(c.val)}</strong></div>`)
       .join('');
+
+    const h2hHtml = renderTeamH2HBoxHTML(
+      sideTeam?.abbr || sideTeam?.short || 'Team',
+      oppTeam?.abbr || oppTeam?.short || 'Opponent',
+      teamH2H,
+      game.league
+    );
 
     const splitsHtml = profile.splits.length
       ? `
@@ -959,7 +1292,7 @@
 
     const leadersHtml = teamBundle.leaders.length
       ? `
-        <div class="plv-section-hdr">Team Leaders</div>
+        <div class="plv-section-hdr">Team Leaders (Tap for vs-${esc(oppTeam?.abbr || 'Opp')} Splits)</div>
         <div class="table-scroll">
           <table class="data-table">
             <thead><tr><th>Player</th><th>Category</th><th style="text-align:right;">Average</th></tr></thead>
@@ -986,7 +1319,7 @@
 
     const rosterHtml = teamBundle.roster.length
       ? `
-        <div class="plv-section-hdr">Active Roster (Tap for PLV &amp; L10 Logs)</div>
+        <div class="plv-section-hdr">Active Roster (Tap for vs-${esc(oppTeam?.abbr || 'Opp')} &amp; L10)</div>
         <div class="table-scroll">
           <table class="data-table">
             <thead><tr><th>Player</th><th>Pos</th><th style="text-align:right;">#</th></tr></thead>
@@ -1030,6 +1363,9 @@
 
         <div class="plv-primary-strip">${stripHtml}</div>
 
+        <div class="plv-section-hdr">Head-to-Head vs. ${esc(oppTeam?.abbr || oppTeam?.short || 'Opponent')}</div>
+        ${h2hHtml}
+
         <div class="plv-section-hdr">Head-to-Head Profile Radar</div>
         <div class="chart-panel">
           <div class="plv-radar-wrap"><canvas id="scout-radar-canvas"></canvas></div>
@@ -1040,7 +1376,6 @@
         ${rosterHtml}
       </div>`;
 
-    // Render 6-axis comparison radar with real opponent metrics
     const canvas = mount.querySelector('#scout-radar-canvas');
     if (canvas && typeof global.Chart === 'function') {
       const style = getComputedStyle(document.documentElement);
@@ -1100,6 +1435,8 @@
     VERSION: MODULE_VERSION,
     renderScoutingTab,
     fetchTeamBundle,
+    fetchTeamH2HVsOpponent,
+    computePlayerVsOpponentAverages,
     switchSide(side) {
       if (_ctx.container && _ctx.game) renderScoutingTab(_ctx.container, _ctx.game, side);
     },
@@ -1109,7 +1446,12 @@
     openPlayerById(id, name, pos, headshot) {
       const mount = _ctx.container?.querySelector('#scout-card-mount');
       if (!mount || !_ctx.game) return;
-      renderPlayerCardInto(mount, _ctx.game.league, { id, displayName: name, position: { abbreviation: pos }, headshot: { href: headshot } });
+      renderPlayerCardInto(
+        mount,
+        _ctx.game.league,
+        { id, displayName: name, position: { abbreviation: pos }, headshot: { href: headshot } },
+        _ctx.oppTeam
+      );
     },
     loadFightersDb,
     lookupFighter,

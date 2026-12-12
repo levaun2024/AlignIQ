@@ -1,11 +1,12 @@
-// app.js — AlignIQ DFS & Prediction-Exchange Market Intelligence Engine (v20.0)
+// app.js — AlignIQ DFS & Prediction-Exchange Market Intelligence Engine (v21.0)
 // Powers:
-//   - Strict us_ex (Exchanges) + us_dfs (DFS / Pick'em) market gating
+//   - Strict us_ex (Exchanges) + us_dfs (DFS / Pick'em) market gating (including dynamic Esports discovery)
 //   - 5 primary tabs: Slate · +EV · Props · Tracker · Audits
 //   - Dual-mode per-sport weights: Core 2-Pillar (default) vs. Alternative Signals Lab (3-Pillar)
-//   - Transparent Model Edge factor breakdown per sport with numbers & source links
+//   - Per-sport outcome-driving factor profiles rendered transparently in Model Edge
+//   - Audited 4-cipher Gematria & Date Numerology delegated 1-to-1 to scoring_engine.js
 //   - Outlier-style L5/L10 Player Prop hit-rate bar charts
-//   - Multi-Platform Parlay Optimizer + localStorage Personal Bet Tracker (Monthly P/L Calendar + JSON Backup)
+//   - Interactive Parlay Builder + Target Exchange Transfer Sheet + Personal Bet Tracker (Monthly P/L Calendar + JSON Backup)
 //   - Immutable FINAL card rendering from history.json & team-filtered Context tab
 
 (function (global) {
@@ -16,6 +17,7 @@
   const COMBAT_LEAGUES = new Set(['UFC', 'PFL', 'BOXING', 'BKFC']);
   const COLLEGE_LEAGUES = new Set(['NCAAB', 'NCAAW', 'NCAAF']);
   const THREE_WAY_LEAGUES = new Set(['EPL', 'MLS', 'UCL']);
+  const ESPORTS_LEAGUES = new Set(['ESPORTS', 'LOL', 'CS2', 'VALORANT', 'DOTA2', 'COD']);
 
   const STORAGE_KEYS = {
     SLIP: 'aligniq_parlay_slip_v1',
@@ -41,7 +43,13 @@
     { key: 'MLS', label: 'MLS', sport: 'soccer', espn: 'usa.1', oddsKey: 'soccer_usa_mls', path: 'soccer/match/_/gameId/{id}', box: 'soccer/matchstats/_/gameId/{id}', stand: 'https://www.espn.com/soccer/table/_/league/usa.1' },
     { key: 'UFC', label: 'UFC', sport: 'mma', espn: 'ufc', oddsKey: 'mma_mixed_martial_arts', isCombat: true, isMma: true, path: 'mma/fightcenter/_/id/{id}', box: 'mma/fightcenter/_/id/{id}', stand: 'https://www.espn.com/mma/rankings' },
     { key: 'PFL', label: 'PFL', sport: 'mma', espn: 'pfl', oddsKey: 'mma_mixed_martial_arts', isCombat: true, isMma: true, path: 'mma/fightcenter/_/id/{id}', box: 'mma/fightcenter/_/id/{id}', stand: 'https://www.espn.com/mma/rankings' },
-    { key: 'BOXING', label: 'Boxing', sport: 'boxing', espn: null, oddsKey: 'boxing_boxing', isCombat: true, isMma: false, path: 'boxing/', box: 'boxing/', stand: 'https://www.espn.com/boxing/' }
+    { key: 'BOXING', label: 'Boxing', sport: 'boxing', espn: null, oddsKey: 'boxing_boxing', isCombat: true, isMma: false, path: 'boxing/', box: 'boxing/', stand: 'https://www.espn.com/boxing/' },
+    { key: 'LOL', label: 'LoL', sport: 'esports', espn: null, oddsKey: null, isEsports: true, path: 'esports/', box: 'esports/', stand: 'https://lolesports.com/' },
+    { key: 'CS2', label: 'CS2', sport: 'esports', espn: null, oddsKey: null, isEsports: true, path: 'esports/', box: 'esports/', stand: 'https://www.hltv.org/' },
+    { key: 'VALORANT', label: 'Valorant', sport: 'esports', espn: null, oddsKey: null, isEsports: true, path: 'esports/', box: 'esports/', stand: 'https://www.vlr.gg/' },
+    { key: 'DOTA2', label: 'Dota 2', sport: 'esports', espn: null, oddsKey: null, isEsports: true, path: 'esports/', box: 'esports/', stand: 'https://liquipedia.net/dota2/' },
+    { key: 'COD', label: 'CoD', sport: 'esports', espn: null, oddsKey: null, isEsports: true, path: 'esports/', box: 'esports/', stand: 'https://callofdutyleague.com/' },
+    { key: 'ESPORTS', label: 'Esports', sport: 'esports', espn: null, oddsKey: null, isEsports: true, path: 'esports/', box: 'esports/', stand: 'https://www.espn.com/esports/' }
   ];
 
   // Canonical US Prediction Exchanges (us_ex) & DFS / Pick'em Platforms (us_dfs) ONLY
@@ -94,6 +102,7 @@
     archivedByEventId: new Map(),
     yesterdayTeamIds: new Set(),
     oddsByKey: {},
+    esportsCatalogCache: null,
     summaryCache: {},
     propsCache: {},
     propsCardHits: new Map(),
@@ -105,6 +114,7 @@
     activeToolsTab: 'calc',
     activeSettingsTab: 'theme',
     slip: loadJsonList(STORAGE_KEYS.SLIP),
+    targetExchangeKey: '',
     bets: loadJsonList(STORAGE_KEYS.BETS),
     calYear: new Date().getFullYear(),
     calMonth: new Date().getMonth(),
@@ -227,6 +237,7 @@
     const w = on
       ? (state.selectedLeague !== 'ALL' && state.altLeagueWeights[state.selectedLeague]) || state.altWeights
       : (state.selectedLeague !== 'ALL' && state.coreLeagueWeights[state.selectedLeague]) || state.coreWeights;
+    const prof = Scoring?.getSportFactorProfile ? Scoring.getSportFactorProfile(state.selectedLeague === 'ALL' ? null : state.selectedLeague) : null;
 
     const titleEl = document.getElementById('tuner-title');
     const subEl = document.getElementById('tuner-mode-sub');
@@ -241,9 +252,10 @@
     const scopeLabel = state.selectedLeague === 'ALL' ? 'Default' : state.selectedLeague;
     if (titleEl) titleEl.textContent = `${scopeLabel} Model Weights`;
     if (subEl) {
+      const profTag = prof && prof.profile_key !== 'DEFAULT' ? ` · ${prof.profile_key}` : '';
       subEl.textContent = on
-        ? 'Alternative Signals 3-Pillar (Sport-Tuned)'
-        : 'Core 2-Pillar · Auto-calibrated daily';
+        ? `Alternative Signals 3-Pillar${profTag}`
+        : `Core 2-Pillar${profTag}`;
     }
     if (gemRow) gemRow.style.display = on ? '' : 'none';
     if (h2hVal) h2hVal.textContent = `${w.h2h}%`;
@@ -392,7 +404,7 @@
       .map((w) => w[0])
       .join('')
       .toUpperCase()
-      .slice(0, 4) || 'FTR';
+      .slice(0, 4) || 'TM';
   }
 
   function detectClientPlatform() {
@@ -445,85 +457,38 @@
     };
   }
 
-  // --- 4-CIPHER GEMATRIA & NUMEROLOGY (FOR ALTERNATIVE SIGNALS LAB) ---
+  // --- AUDITED 4-CIPHER GEMATRIA & DATE NUMEROLOGY (DELEGATED 1-TO-1 TO SCORING_ENGINE.JS) ---
 
-  function reduceDigit(n) {
-    let val = Math.abs(Math.round(Number(n) || 0));
-    while (val > 9 && val !== 11 && val !== 22 && val !== 33) {
-      val = String(val).split('').reduce((acc, ch) => acc + Number(ch), 0);
+  function getDateNumerology(isoDate) {
+    if (Scoring?.computeDateNumerology) {
+      return Scoring.computeDateNumerology(isoDate || getTodayEtStr(0));
     }
-    return val;
-  }
-
-  function computeGematria(text) {
-    const clean = String(text || '').replace(/[^A-Za-z]/g, '').toUpperCase();
-    let ordinal = 0, reduction = 0, reverseOrdinal = 0, reverseReduction = 0;
-    for (let i = 0; i < clean.length; i++) {
-      const pos = clean.charCodeAt(i) - 64;
-      const rpos = 27 - pos;
-      ordinal += pos;
-      reduction += ((pos - 1) % 9) + 1;
-      reverseOrdinal += rpos;
-      reverseReduction += ((rpos - 1) % 9) + 1;
-    }
-    return { ordinal, reduction, reverseOrdinal, reverseReduction };
-  }
-
-  function computeDateNumerology(isoDate) {
-    const [y, m, d] = (isoDate || getTodayEtStr()).split('-').map(Number);
-    const dt = new Date(Date.UTC(y, m - 1, d));
-    const startOfYear = new Date(Date.UTC(y, 0, 1));
-    const dayOfYear = Math.floor((dt - startOfYear) / 86400000) + 1;
-    const isLeap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
-    const daysLeft = (isLeap ? 366 : 365) - dayOfYear;
-    const yShort = y % 100;
-    const digitSum = (num) => String(num).split('').reduce((a, c) => a + Number(c), 0);
-    const fullSum = m + d + Math.floor(y / 100) + yShort;
-    const shortSum = m + d + yShort;
-    const reducedSum = digitSum(m) + digitSum(d) + digitSum(y);
-    const lifePath = reduceDigit(reducedSum);
-    const targets = [...new Set([fullSum, shortSum, reducedSum, lifePath, dayOfYear, daysLeft, m + d])].sort((a, b) => a - b);
-    return { date: isoDate, fullSum, shortSum, reducedSum, lifePath, dayOfYear, daysLeft, targets };
+    return {
+      valid: false,
+      date: isoDate || getTodayEtStr(0),
+      full_date_num: 0,
+      short_date_num: 0,
+      digit_sum: 0,
+      short_digit_sum: 0,
+      life_path: 0,
+      day_of_year: 0,
+      days_remaining: 0
+    };
   }
 
   function scoreTeamSignals(teamName, isoDate, venue = '') {
-    const ciphers = computeGematria(teamName);
-    const dm = computeDateNumerology(isoDate);
-    const targetSet = new Set(dm.targets);
-    const matches = [];
-    const hitCiphers = new Set();
-    let score = 18;
-
-    Object.entries(ciphers).forEach(([cipher, val]) => {
-      const red = reduceDigit(val);
-      if (targetSet.has(val)) {
-        score += 24;
-        hitCiphers.add(cipher);
-        matches.push({ cipher, value: val, type: 'Exact Date Target' });
-      } else if (targetSet.has(red)) {
-        score += 11;
-        hitCiphers.add(cipher);
-        matches.push({ cipher, value: val, reduced: red, type: 'Reduced Target' });
-      }
-    });
-
-    if (venue) {
-      const vCiphers = computeGematria(venue);
-      Object.entries(ciphers).forEach(([cipher, val]) => {
-        if (val > 0 && val === vCiphers[cipher]) {
-          score += 10;
-          hitCiphers.add(cipher);
-          matches.push({ cipher, value: val, type: 'Venue Mirror' });
-        }
-      });
+    if (Scoring?.computeGematriaAlignment) {
+      const res = Scoring.computeGematriaAlignment(teamName, isoDate, venue);
+      const hitCiphers = new Set((res.matches || []).map((m) => m.cipher));
+      return { ...res, hitCiphers };
     }
-
     return {
-      score: Math.min(100, Math.round(score * 10) / 10),
-      ciphers,
-      matches,
-      hitCiphers,
-      targets: dm.targets
+      name: String(teamName || ''),
+      ciphers: { clean_text: '', english_ordinal: 0, full_reduction: 0, reverse_ordinal: 0, reverse_full_reduction: 0, roots: {} },
+      date_numerology: getDateNumerology(isoDate),
+      matches: [],
+      hitCiphers: new Set(),
+      score: 0
     };
   }
 
@@ -610,7 +575,7 @@
     document.getElementById('tuner-panel')?.classList.toggle('open');
   };
 
-  // --- ESPN & ODDS API INGESTION (STRICT us_ex + us_dfs REGIONS) ---
+  // --- ESPN, DYNAMIC ESPORTS & ODDS API INGESTION (STRICT us_ex + us_dfs REGIONS) ---
 
   async function fetchEspnScoreboard(leagueObj, isoDate) {
     if (!leagueObj.espn) return null;
@@ -623,6 +588,45 @@
       return await res.json();
     } catch {
       return null;
+    }
+  }
+
+  function mapEsportsSportToLeague(sportKey, sportTitle = '') {
+    const hay = `${sportKey || ''} ${sportTitle || ''}`.toLowerCase();
+    if (/league_of_legends|\blol\b/.test(hay)) return 'LOL';
+    if (/csgo|cs2|counter.?strike/.test(hay)) return 'CS2';
+    if (/valorant/.test(hay)) return 'VALORANT';
+    if (/dota/.test(hay)) return 'DOTA2';
+    if (/call_of_duty|\bcod\b/.test(hay)) return 'COD';
+    return 'ESPORTS';
+  }
+
+  async function discoverActiveEsportsKeys() {
+    if (Array.isArray(state.esportsCatalogCache)) return state.esportsCatalogCache;
+    try {
+      const res = await fetch('https://api.the-odds-api.com/v4/sports/');
+      if (!res.ok) {
+        state.esportsCatalogCache = [];
+        return [];
+      }
+      const list = await res.json();
+      const matched = (Array.isArray(list) ? list : [])
+        .filter((s) => {
+          if (!s || s.active === false || !s.key) return false;
+          const hay = `${s.key} ${s.group || ''} ${s.title || ''}`.toLowerCase();
+          return /esport|league_of_legends|counter.?strike|csgo|cs2|valorant|dota|call_of_duty/.test(hay);
+        })
+        .slice(0, 8)
+        .map((s) => ({
+          oddsKey: s.key,
+          title: s.title || s.key,
+          leagueKey: mapEsportsSportToLeague(s.key, s.title)
+        }));
+      state.esportsCatalogCache = matched;
+      return matched;
+    } catch {
+      state.esportsCatalogCache = [];
+      return [];
     }
   }
 
@@ -644,7 +648,7 @@
   }
 
   function hydrateSummaryContextIntoGame(g, summary) {
-    if (!g || !summary || g.isCombat) return;
+    if (!g || !summary || g.isCombat || g.isEsports) return;
     let changed = false;
 
     const matchSide = (tObj) => {
@@ -701,7 +705,7 @@
   }
 
   async function fetchGameSummary(g) {
-    if (!g || g.league === 'BOXING' || !g.espnLeague) return null;
+    if (!g || g.league === 'BOXING' || g.isEsports || !g.espnLeague) return null;
     if (state.summaryCache[g.id]) return state.summaryCache[g.id];
     const url = `https://site.api.espn.com/apis/site/v2/sports/${g.sport}/${g.espnLeague}/summary?event=${g.espnEventId}`;
     try {
@@ -920,7 +924,7 @@
     return findBestOffer((offers || []).filter((o) => o.type === 'DFS'), side);
   }
 
-  // --- DUAL-MODE SCORING ---
+  // --- DUAL-MODE PER-SPORT SCORING ---
 
   function computeGameScore(game) {
     if (!Scoring) return;
@@ -935,13 +939,16 @@
     const homeNonD1 = COLLEGE_LEAGUES.has(game.league) && game.home.overallPct === null && game.away.overallPct !== null && (!game.home.split || !game.home.logo);
     const awayNonD1 = COLLEGE_LEAGUES.has(game.league) && game.away.overallPct === null && game.home.overallPct !== null && (!game.away.split || !game.away.logo);
 
-    const homeRos = Scoring.computeRosScore(
+    const rosFn = Scoring.computeSportRosBreakdown || ((p, t) => ({ score: Scoring.computeRosScore(p, t), profile_key: 'DEFAULT', factors: [], adjustments: {} }));
+
+    const homeRosBd = rosFn(
       {
+        league: game.league,
         overallPct: game.home.overallPct,
         splitPct: game.home.splitPct,
         l5Pct: game.home.l5Pct,
         isHome: true,
-        isCombat: game.isCombat,
+        isCombat: game.isCombat || game.isEsports,
         isB2b: game.homeB2b,
         isNonD1: homeNonD1,
         injuryOutCount: game.home.injuryOut || 0,
@@ -950,13 +957,14 @@
       tunables
     );
 
-    const awayRos = Scoring.computeRosScore(
+    const awayRosBd = rosFn(
       {
+        league: game.league,
         overallPct: game.away.overallPct,
         splitPct: game.away.splitPct,
         l5Pct: game.away.l5Pct,
         isHome: false,
-        isCombat: game.isCombat,
+        isCombat: game.isCombat || game.isEsports,
         isB2b: game.awayB2b,
         isNonD1: awayNonD1,
         injuryOutCount: game.away.injuryOut || 0,
@@ -983,7 +991,7 @@
     } else {
       const hBase = game.home.overallPct ?? (homeNonD1 ? 0.18 : 0.5);
       const aBase = game.away.overallPct ?? (awayNonD1 ? 0.18 : 0.5);
-      const diff = (hBase - aBase) * 14 + (game.isCombat ? 0 : 1.2);
+      const diff = (hBase - aBase) * 14 + ((game.isCombat || game.isEsports) ? 0 : 1.2);
       homeH2H = Math.max(38, Math.min(66, 52 + diff));
       awayH2H = Math.max(38, Math.min(66, 52 - diff));
     }
@@ -996,8 +1004,8 @@
     }
 
     const scored = Scoring.scoreMatchup(
-      { gem: game.homeSignals.score, h2h: homeH2H, ros: homeRos, lineMove: game.homeLineMove || 0 },
-      { gem: game.awaySignals.score, h2h: awayH2H, ros: awayRos, lineMove: game.awayLineMove || 0 },
+      { gem: game.homeSignals.score, h2h: homeH2H, ros: homeRosBd.score, lineMove: game.homeLineMove || 0 },
+      { gem: game.awaySignals.score, h2h: awayH2H, ros: awayRosBd.score, lineMove: game.awayLineMove || 0 },
       {
         league: game.league,
         weights: activeWeights,
@@ -1035,6 +1043,8 @@
     const apexThreshold = tunables.apex_threshold || 80;
     const isApexValue = Boolean(playable && scored.pregameConfidence >= apexThreshold && evPct > 0);
 
+    game.homeRosBreakdown = homeRosBd;
+    game.awayRosBreakdown = awayRosBd;
     game.bestHome = bestHome;
     game.bestAway = bestAway;
     game.noVig = noVig;
@@ -1049,7 +1059,7 @@
     game.isApexValue = isApexValue;
   }
 
-  // --- SLATE SYNC (GATED TO ACTIVE us_ex & us_dfs MARKETS ON LIVE/UPCOMING SLATES) ---
+  // --- SLATE SYNC (GATED TO ACTIVE us_ex & us_dfs MARKETS INCLUDING ESPORTS) ---
 
   window.manualRefreshSlate = function () {
     showToast('Syncing live us_ex & us_dfs lines...');
@@ -1071,8 +1081,9 @@
     const activeLeagues = LEAGUES.filter((l) => l.key !== 'ALL');
     const espnLeagues = activeLeagues.filter((l) => Boolean(l.espn));
     const yesterdayIso = shiftIsoDate(state.selectedDate, -1);
+    const isTodayOrFuture = state.selectedDate >= getTodayEtStr(0);
 
-    const [todayBoards, yesterdayBoards] = await Promise.all([
+    const [todayBoards, yesterdayBoards, esportsCatalog] = await Promise.all([
       Promise.all(espnLeagues.map((lg) => fetchEspnScoreboard(lg, state.selectedDate))),
       Promise.all(
         espnLeagues.map((lg) =>
@@ -1080,7 +1091,8 @@
             ? fetchEspnScoreboard(lg, yesterdayIso)
             : Promise.resolve(null)
         )
-      )
+      ),
+      isTodayOrFuture ? discoverActiveEsportsKeys() : Promise.resolve([])
     ]);
 
     const yestIds = new Set();
@@ -1096,7 +1108,6 @@
     });
     state.yesterdayTeamIds = yestIds;
 
-    const isTodayOrFuture = state.selectedDate >= getTodayEtStr(0);
     const neededOddsKeys = new Set();
     if (isTodayOrFuture) {
       espnLeagues.forEach((lg, idx) => {
@@ -1106,6 +1117,9 @@
       });
       const boxingMeta = LEAGUES.find((l) => l.key === 'BOXING');
       if (boxingMeta?.oddsKey) neededOddsKeys.add(boxingMeta.oddsKey);
+      for (const esp of esportsCatalog || []) {
+        if (esp.oddsKey) neededOddsKeys.add(esp.oddsKey);
+      }
     }
 
     const forceBypass = Boolean(explicitForceBypass && global.ALIGNIQ_IS_OWNER);
@@ -1117,6 +1131,7 @@
 
     const assembled = [];
 
+    // 1. ESPN-backed sports gated to active us_ex/us_dfs markets on live/upcoming slates
     espnLeagues.forEach((lg, idx) => {
       const sb = todayBoards[idx];
       if (!sb || !Array.isArray(sb.events)) return;
@@ -1172,6 +1187,7 @@
             oddsKey: lg.oddsKey,
             isMma,
             isCombat,
+            isEsports: false,
             date: state.selectedDate,
             exactDateMatch: true,
             tipoffUtc: comp.date || '',
@@ -1209,6 +1225,7 @@
       });
     });
 
+    // 2. Boxing (Odds API us_ex + us_dfs)
     const boxingMeta = LEAGUES.find((l) => l.key === 'BOXING');
     if (isTodayOrFuture && boxingMeta) {
       const boxEvents = state.oddsByKey[boxingMeta.oddsKey] || [];
@@ -1235,6 +1252,7 @@
           oddsKey: boxingMeta.oddsKey,
           isMma: false,
           isCombat: true,
+          isEsports: false,
           date: boutDate,
           exactDateMatch,
           tipoffUtc: ev.commence_time || '',
@@ -1259,6 +1277,63 @@
         computeGameScore(gameObj);
         assembled.push(gameObj);
       });
+    }
+
+    // 3. Dynamic Esports on us_ex & us_dfs (#1)
+    if (isTodayOrFuture && Array.isArray(esportsCatalog) && esportsCatalog.length) {
+      const nowMs = Date.now();
+      for (const esp of esportsCatalog) {
+        const espEvents = state.oddsByKey[esp.oddsKey] || [];
+        const lgMeta = LEAGUES.find((l) => l.key === esp.leagueKey) || LEAGUES.find((l) => l.key === 'ESPORTS');
+
+        espEvents.slice(0, 30).forEach((ev) => {
+          if (!ev?.home_team || !ev?.away_team) return;
+          const matchDate = etDateFromIsoUtc(ev.commence_time) || state.selectedDate;
+          const exactDateMatch = matchDate === state.selectedDate;
+          const startMs = new Date(ev.commence_time || 0).getTime();
+          const isLive = Number.isFinite(startMs) && startMs <= nowMs && nowMs - startMs < 4 * 3600 * 1000;
+
+          const home = { id: `esp-h-${ev.id}`, name: cleanTeamTitle(ev.home_team), short: cleanTeamTitle(ev.home_team), abbr: initialsForName(ev.home_team), logo: '', record: esp.title, split: '', overallPct: null, splitPct: null, l5Pct: null, injuryOut: 0, injuryDoubtful: 0, score: '' };
+          const away = { id: `esp-a-${ev.id}`, name: cleanTeamTitle(ev.away_team), short: cleanTeamTitle(ev.away_team), abbr: initialsForName(ev.away_team), logo: '', record: esp.title, split: '', overallPct: null, splitPct: null, l5Pct: null, injuryOut: 0, injuryDoubtful: 0, score: '' };
+          const offers = buildBookOffers(ev, home, away, esp.leagueKey);
+          if (offers.length === 0) return;
+
+          const gameObj = {
+            id: `esports-${esp.leagueKey.toLowerCase()}-${ev.id}`,
+            espnEventId: ev.id,
+            league: esp.leagueKey,
+            leagueMeta: lgMeta,
+            sport: 'esports',
+            espnLeague: null,
+            oddsKey: esp.oddsKey,
+            isMma: false,
+            isCombat: false,
+            isEsports: true,
+            date: matchDate,
+            exactDateMatch,
+            tipoffUtc: ev.commence_time || '',
+            venue: esp.title || 'Esports Series',
+            broadcast: '',
+            statusState: isLive ? 'in' : 'pre',
+            statusDetail: isLive ? 'Live' : exactDateMatch ? (formatTipoff(ev.commence_time) || 'Scheduled') : formatDisplayDate(matchDate),
+            home, away,
+            homeB2b: false, awayB2b: false,
+            offers,
+            bestHome: null, bestAway: null,
+            noVig: { valid: false },
+            consensusSpread: offers.find((o) => o.spread)?.spread || '',
+            consensusTotal: offers.find((o) => o.total)?.total || '',
+            homeSignals: scoreTeamSignals(home.name, matchDate, esp.title || ''),
+            awaySignals: scoreTeamSignals(away.name, matchDate, esp.title || ''),
+            homeLineMove: 0, awayLineMove: 0,
+            lockedRecord: null,
+            gamecastUrl: lgMeta?.stand || 'https://www.espn.com/esports/',
+            boxscoreUrl: lgMeta?.stand || 'https://www.espn.com/esports/'
+          };
+          computeGameScore(gameObj);
+          assembled.push(gameObj);
+        });
+      }
     }
 
     state.games = assembled;
@@ -1435,7 +1510,7 @@
       if (state.filterMode === 'high') return (g.scored?.pregameConfidence || 0) >= 70;
       if (state.filterMode === 'live') return g.statusState === 'in';
       if (state.filterMode === 'upcoming') return g.statusState === 'pre';
-      if (state.filterMode === 'gem') return Math.max(g.homeSignals.score, g.awaySignals.score) >= 55;
+      if (state.filterMode === 'gem') return Math.max(g.homeSignals.score, g.awaySignals.score) >= 35;
       return true;
     });
 
@@ -1561,7 +1636,7 @@
       <article class="game-card" onclick="openGameDetail('${esc(g.id)}')">
         <div class="card-top">
           <div class="league-meta">
-            <span class="league-pill">${esc(g.league)}</span>
+            <span class="league-pill ${g.isEsports ? 'esports' : ''}">${esc(g.league)}</span>
             ${statusTag}
           </div>
           <div class="card-badges">${badges.join('')}</div>
@@ -1603,7 +1678,7 @@
           <div class="card-actions">
             <button type="button" class="mini-btn" onclick="openGameScouting('${esc(g.id)}', '${card.pickSide}')">${g.isCombat ? 'Fighter' : 'Scouting'}</button>
             <button type="button" class="mini-btn" onclick="openSourceBox('${esc(g.id)}')">Sources</button>
-            <button type="button" class="mini-btn ${inSlip ? 'saved' : ''}" onclick="toggleSlipLeg('${esc(g.id)}')">${inSlip ? 'Saved' : '+ Slip'}</button>
+            <button type="button" class="mini-btn ${inSlip ? 'saved' : ''}" onclick="toggleSlipLeg('${esc(g.id)}')">${inSlip ? 'In Slip' : '+ Slip'}</button>
           </div>
           <span class="tnum" style="font-size:10.5px;color:var(--text-muted);font-weight:700;">
             ${!card.isFinal && g.kellyUnits > 0 ? `1/4K ${esc(g.kellyUnits)}u` : `${esc(sc.confidenceTier)}`}
@@ -1668,12 +1743,13 @@
         const link = safeUrl(c.bestAny?.link);
         const dfsLink = safeUrl(c.dfsBest?.link);
         const exLink = safeUrl(c.exBest?.link);
+        const inSlip = state.slip.some((s) => s.id === g.id);
         return `
           <div class="ev-card ${c.arbPct ? 'arb' : ''}">
             <div class="ev-card-head">
               <div style="min-width:0;">
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                  <span class="league-pill">${esc(g.league)}</span>
+                  <span class="league-pill ${g.isEsports ? 'esports' : ''}">${esc(g.league)}</span>
                   <strong style="font-size:13px;">${esc(c.pickedTeam.name)}</strong>
                   <span class="tnum" style="font-size:11px;color:var(--text-muted);">${esc(g.away.abbr)} @ ${esc(g.home.abbr)}</span>
                 </div>
@@ -1705,7 +1781,7 @@
                 ${link ? `<a class="mini-btn saved" style="text-decoration:none;" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Open ↗</a>` : ''}
                 ${exLink && exLink !== link ? `<a class="mini-btn" style="text-decoration:none;" href="${esc(exLink)}" target="_blank" rel="noopener noreferrer">Exchange ↗</a>` : ''}
                 ${dfsLink && dfsLink !== link ? `<a class="mini-btn" style="text-decoration:none;" href="${esc(dfsLink)}" target="_blank" rel="noopener noreferrer">DFS ↗</a>` : ''}
-                <button type="button" class="mini-btn" onclick="openGameDetail('${esc(g.id)}', 'value')">EV Breakdown</button>
+                <button type="button" class="mini-btn ${inSlip ? 'saved' : ''}" onclick="toggleSlipLeg('${esc(g.id)}')">${inSlip ? 'In Slip' : '+ Slip'}</button>
               </div>
               <span class="tnum" style="font-size:10.5px;font-weight:800;color:var(--blue);">1/4K ${g.kellyUnits}u</span>
             </div>
@@ -1742,7 +1818,7 @@
     const badge = document.getElementById('props-count-badge');
     if (!el) return;
 
-    const slate = getSlateFilteredGames().filter((g) => !g.isCombat && PROP_MARKET_DEFS[g.sport]);
+    const slate = getSlateFilteredGames().filter((g) => !g.isCombat && !g.isEsports && PROP_MARKET_DEFS[g.sport]);
     if (!slate.length) {
       if (badge) badge.textContent = '0 Boards';
       el.innerHTML = '<div class="empty-card">No active us_ex / us_dfs team matchups with player prop logs on this date.</div>';
@@ -1793,6 +1869,9 @@
     el.innerHTML = cards
       .map((c) => {
         const { game: g, player: p, info, pillCls } = c;
+        const propId = `prop-${g.id}-${p.id}-${info.mDef.key}`;
+        const propPick = `${p.name} O ${info.l10?.line ?? '—'} ${info.mDef.unit}`;
+        const inSlip = state.slip.some((s) => s.id === propId);
         return `
           <div class="prop-card" onclick="openGameDetail('${esc(g.id)}', 'props')">
             <div class="prop-card-head">
@@ -1813,18 +1892,20 @@
 
             ${Scouting.renderPropBarChartHTML(info.l10, info.mDef.unit)}
 
-            <div class="card-footer">
+            <div class="card-footer" onclick="event.stopPropagation()">
+              <div class="card-actions">
+                <button type="button" class="mini-btn ${inSlip ? 'saved' : ''}" onclick="addPropToSlip('${esc(propId)}','${esc(g.id)}','${esc(g.league)}','${esc(`${g.away.abbr} @ ${g.home.abbr}`)}','${esc(propPick)}',-110,'DFS','')">${inSlip ? 'In Slip' : '+ Slip'}</button>
+              </div>
               <span class="tnum" style="font-size:10.5px;color:var(--text-muted);">
-                L5 Hit: <strong>${info.l5?.hits ?? 0}/${info.l5?.total ?? 0} (${info.l5?.ratePct ?? 0}%)</strong> · Ref Line ${info.l10?.line ?? '—'} ${esc(info.mDef.unit)}
+                L5: <strong>${info.l5?.hits ?? 0}/${info.l5?.total ?? 0}</strong> · Line ${info.l10?.line ?? '—'}
               </span>
-              <span class="decode-link">DFS Props →</span>
             </div>
           </div>`;
       })
       .join('');
   }
 
-  // --- TAB 4: PERSONAL BET TRACKER, MONTHLY P/L CALENDAR & PARLAY OPTIMIZER ---
+  // --- TAB 4: PERSONAL BET TRACKER, MONTHLY P/L CALENDAR & PARLAY TRANSFER BUILDER (#4) ---
 
   window.switchTrackerTab = function (subTab) {
     state.trackerTab = subTab;
@@ -2134,47 +2215,86 @@
     renderTrackerView();
   };
 
-  // --- MULTI-PLATFORM PARLAY OPTIMIZER ---
+  // --- PARLAY BUILDER & TARGET EXCHANGE TRANSFER ENGINE (#4) ---
 
-  function renderParlayOptimizerTab(el) {
-    if (!state.slip.length) {
-      el.innerHTML = '<div class="empty-card">Add 2+ picks from the Slate using <strong>+ Slip</strong> to compare combined payouts across your Exchanges &amp; DFS apps.</div>';
-      return;
-    }
-
-    const stake = Math.max(1, Number(document.getElementById('parlay-stake-in')?.value || 25));
-
-    const bookTotals = [];
+  function buildPlatformSlipMatrix(stake) {
+    const platforms = [];
     for (const [bKey, bMeta] of Object.entries(BOOK_REGISTRY)) {
       if (state.myBooks.length && !state.myBooks.includes(bKey)) continue;
       let mult = 1;
       let legsFound = 0;
-      let directLink = safeUrl(bMeta.web);
+      const legDetails = [];
 
       for (const leg of state.slip) {
-        const g = state.games.find((x) => x.id === leg.id);
+        const g = state.games.find((x) => x.id === (leg.gameId || leg.id));
         const offer = (g?.offers || []).find((o) => canonicalBookKey(o.key) === bKey);
-        const isHomeLeg = g && teamsMatch(leg.pick, g.home.name);
-        const ml = offer ? (isHomeLeg ? offer.homeMl : offer.awayMl) : null;
-        if (ml && Number.isFinite(Number(ml)) && Number(ml) !== 0) {
-          mult *= Scoring.americanToDecimal(ml);
-          legsFound += 1;
-          const lUrl = safeUrl(isHomeLeg ? offer.homeMlLink : offer.awayMlLink) || safeUrl(offer.bookLink);
-          if (lUrl) directLink = lUrl;
-        } else {
-          mult *= Scoring.americanToDecimal(leg.ml || -110);
+        let ml = null;
+        let legLink = safeUrl(leg.link) || safeUrl(bMeta.web);
+
+        if (offer && !leg.isProp) {
+          const isHomeLeg = g && teamsMatch(leg.pick.replace(/\s+ML$/i, ''), g.home.name);
+          ml = isHomeLeg ? offer.homeMl : offer.awayMl;
+          const exactUrl = safeUrl(isHomeLeg ? offer.homeMlLink : offer.awayMlLink) || safeUrl(offer.bookLink);
+          if (exactUrl) legLink = exactUrl;
+        } else if (offer && leg.isProp) {
+          const exactUrl = safeUrl(offer.bookLink);
+          if (exactUrl) legLink = exactUrl;
         }
+
+        const effectiveMl = ml !== null && Number.isFinite(Number(ml)) && Number(ml) !== 0 ? Number(ml) : Number(leg.ml || -110);
+        if (ml !== null && Number.isFinite(Number(ml)) && Number(ml) !== 0) {
+          legsFound += 1;
+        }
+        mult *= Scoring.americanToDecimal(effectiveMl);
+        legDetails.push({
+          ...leg,
+          targetMl: effectiveMl,
+          pricedOnPlatform: ml !== null && Number.isFinite(Number(ml)) && Number(ml) !== 0,
+          targetLink: legLink
+        });
       }
 
-      if (legsFound > 0) {
-        const amOdds = Scoring.decimalToAmerican(mult);
-        const payout = Math.round(stake * mult * 100) / 100;
-        bookTotals.push({ key: bKey, name: bMeta.name, legsFound, amOdds, payout, link: directLink });
-      }
+      const amOdds = Scoring.decimalToAmerican(mult);
+      const payout = Math.round(stake * mult * 100) / 100;
+      platforms.push({
+        key: bKey,
+        meta: bMeta,
+        name: bMeta.name,
+        type: bMeta.type,
+        legsFound,
+        amOdds,
+        mult: Math.round(mult * 100) / 100,
+        payout,
+        legDetails,
+        primaryLink: legDetails.find((l) => l.pricedOnPlatform && l.targetLink)?.targetLink || safeUrl(bMeta.web)
+      });
     }
 
-    bookTotals.sort((a, b) => b.payout - a.payout);
-    const bestBook = bookTotals[0];
+    platforms.sort((a, b) => b.legsFound - a.legsFound || b.payout - a.payout);
+    return platforms;
+  }
+
+  function renderParlayOptimizerTab(el) {
+    if (!state.slip.length) {
+      el.innerHTML = '<div class="empty-card">Add 1+ picks from <strong>Slate</strong>, <strong>+EV</strong>, or <strong>Props</strong> using <strong>+ Slip</strong> to build a parlay and transfer it to your target Exchange or DFS app.</div>';
+      return;
+    }
+
+    const stake = Math.max(1, Number(document.getElementById('parlay-stake-in')?.value || 25));
+    const platforms = buildPlatformSlipMatrix(stake);
+
+    if (!state.targetExchangeKey || !platforms.some((p) => p.key === state.targetExchangeKey)) {
+      state.targetExchangeKey = platforms[0]?.key || 'kalshi';
+    }
+    const selectedPlatform = platforms.find((p) => p.key === state.targetExchangeKey) || platforms[0];
+
+    // Check same-game correlation warning
+    const gameCounts = {};
+    state.slip.forEach((l) => {
+      const gid = l.gameId || l.id;
+      gameCounts[gid] = (gameCounts[gid] || 0) + 1;
+    });
+    const hasSameGame = Object.values(gameCounts).some((c) => c > 1);
 
     el.innerHTML = `
       <div class="dossier-card">
@@ -2183,53 +2303,199 @@
           <input id="parlay-stake-in" class="form-input" type="number" min="1" value="${stake}" style="width:92px;height:32px;" oninput="renderTrackerView()" />
         </div>
         ${
-          bestBook
-            ? `<div style="font-size:11.5px;color:var(--accent);font-weight:800;">
-                 Best Payout: ${esc(bestBook.name)} · ${fmtMl(bestBook.amOdds)} ($${bestBook.payout.toFixed(2)} return on $${stake})
+          selectedPlatform
+            ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                 <div style="font-size:12px;color:var(--accent);font-weight:800;">
+                   Target: ${esc(selectedPlatform.name)} · ${fmtMl(selectedPlatform.amOdds)} (${selectedPlatform.mult}x) → $${selectedPlatform.payout.toFixed(2)}
+                 </div>
+                 <span class="status-tag ok tnum">${selectedPlatform.legsFound}/${state.slip.length} Live Priced</span>
                </div>`
             : ''
         }
+        ${hasSameGame ? '<div style="font-size:10.5px;color:var(--amber);">Note: Multiple legs share the same matchup; exchanges may adjust correlated combo payouts.</div>' : ''}
       </div>
 
-      ${state.slip
-        .map(
-          (leg, idx) => `
-          <div class="injury-row">
-            <div>
-              <strong>${esc(leg.pick)}</strong> <span class="tnum" style="color:var(--accent);font-weight:800;">${fmtMl(leg.ml)}</span>
-              <div style="font-size:10.5px;color:var(--text-muted);">${esc(leg.league)} · ${esc(leg.matchup)} · ${esc(leg.book)}</div>
-            </div>
-            <button type="button" class="mini-btn" onclick="removeSlipLeg(${idx})">Remove</button>
-          </div>`
-        )
-        .join('')}
+      <div class="dossier-card">
+        <div class="dossier-card-title"><span>Slip Legs (${state.slip.length})</span></div>
+        ${state.slip
+          .map(
+            (leg, idx) => `
+            <div class="injury-row">
+              <div>
+                <strong>${esc(leg.pick)}</strong> <span class="tnum" style="color:var(--accent);font-weight:800;">${fmtMl(leg.ml)}</span>
+                <div style="font-size:10.5px;color:var(--text-muted);">${esc(leg.league)} · ${esc(leg.matchup)} · ${esc(leg.book)}</div>
+              </div>
+              <button type="button" class="mini-btn" onclick="removeSlipLeg(${idx})">Remove</button>
+            </div>`
+          )
+          .join('')}
+      </div>
 
-      ${
-        bookTotals.length
-          ? `<div class="dossier-card">
-               <div class="dossier-card-title"><span>Multi-Platform Payout Comparison</span></div>
-               ${bookTotals
-                 .slice(0, 5)
-                 .map(
-                   (bt, i) => `
-                   <div class="injury-row" style="${i === 0 ? 'border-color:var(--accent-border);' : ''}">
-                     <div>
-                       <strong>${esc(bt.name)}</strong> <span class="tnum" style="font-size:10.5px;color:var(--text-muted);">(${bt.legsFound}/${state.slip.length} legs priced)</span>
-                       <div class="tnum" style="font-size:11px;color:var(--accent);font-weight:800;">${fmtMl(bt.amOdds)} → $${bt.payout.toFixed(2)}</div>
-                     </div>
-                     ${bt.link ? `<a class="mini-btn saved" style="text-decoration:none;" href="${esc(bt.link)}" target="_blank" rel="noopener noreferrer">Open ↗</a>` : ''}
-                   </div>`
-                 )
-                 .join('')}
-             </div>`
-          : ''
-      }
+      <div class="dossier-card">
+        <div class="dossier-card-title">
+          <span>Tap Target Exchange / DFS App to Transfer</span>
+          <span style="font-size:10px;color:var(--text-muted);">us_ex &amp; us_dfs</span>
+        </div>
+        <div class="target-ex-grid">
+          ${platforms
+            .slice(0, 8)
+            .map((p) => {
+              const sel = p.key === state.targetExchangeKey ? 'selected' : '';
+              return `
+                <button type="button" class="target-ex-card ${sel}" onclick="selectTargetExchange('${esc(p.key)}', ${stake})">
+                  <div class="target-ex-top">
+                    <span>${esc(p.name)}</span>
+                    <span class="status-tag ${p.type === 'Exchange' ? 'info' : 'mod'}">${esc(p.type)}</span>
+                  </div>
+                  <div class="target-ex-sub tnum">${p.legsFound}/${state.slip.length} legs priced</div>
+                  <div class="target-ex-payout tnum">${fmtMl(p.amOdds)} → $${p.payout.toFixed(2)}</div>
+                </button>`;
+            })
+            .join('')}
+        </div>
+      </div>
 
-      <div style="display:flex;gap:8px;">
-        <button type="button" class="primary-btn" onclick="logSlipAsTrackedBet(${stake}, ${bestBook ? bestBook.amOdds : -110}, '${esc(bestBook?.name || 'Parlay')}')">Log Parlay to Tracker</button>
-        <button type="button" class="secondary-btn" style="width:auto;padding:0 14px;" onclick="clearSlip()">Clear</button>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" class="primary-btn" onclick="openParlayTransferModal('${esc(selectedPlatform?.key || 'kalshi')}', ${stake})">
+          Transfer ${state.slip.length}-Leg Slip to ${esc(selectedPlatform?.name || 'Exchange')} ↗
+        </button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="secondary-btn" onclick="logSlipAsTrackedBet(${stake}, ${selectedPlatform ? selectedPlatform.amOdds : -110}, '${esc(selectedPlatform?.name || 'Parlay')}')">Log Parlay to Tracker</button>
+          <button type="button" class="secondary-btn" style="width:auto;padding:0 14px;" onclick="clearSlip()">Clear</button>
+        </div>
       </div>`;
   }
+
+  window.selectTargetExchange = function (bookKey, stake = 25) {
+    state.targetExchangeKey = bookKey;
+    renderTrackerView();
+    window.openParlayTransferModal(bookKey, stake);
+  };
+
+  function formatSlipCopyText(platform, stake) {
+    const lines = [
+      `AlignIQ ${state.slip.length}-Leg Slip — Target: ${platform.name} (${platform.type})`,
+      `Stake: $${stake} | Combined: ${fmtMl(platform.amOdds)} (${platform.mult}x) | Est. Return: $${platform.payout.toFixed(2)}`,
+      ...platform.legDetails.map((l, i) => `${i + 1}. [${l.league}] ${l.pick} (${fmtMl(l.targetMl)}) — ${l.matchup}`)
+    ];
+    return lines.join('\n');
+  }
+
+  window.copyFormattedParlaySlip = async function (bookKey, stake = 25) {
+    const platforms = buildPlatformSlipMatrix(stake);
+    const p = platforms.find((x) => x.key === bookKey) || platforms[0];
+    if (!p) return;
+    const text = formatSlipCopyText(p, stake);
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(`Copied ${state.slip.length}-leg slip for ${p.name}`);
+    } catch {
+      showToast('Clipboard unavailable — open legs below');
+    }
+  };
+
+  window.launchParlayTransfer = async function (bookKey, stake = 25) {
+    const platforms = buildPlatformSlipMatrix(stake);
+    const p = platforms.find((x) => x.key === bookKey) || platforms[0];
+    if (!p) return;
+    try {
+      await navigator.clipboard.writeText(formatSlipCopyText(p, stake));
+    } catch {}
+    const url = safeUrl(p.primaryLink) || safeUrl(p.meta.web);
+    if (url) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+      showToast(`Slip copied · Opening ${p.name}`);
+    } else {
+      showToast(`Slip copied for ${p.name}`);
+    }
+  };
+
+  window.openParlayTransferModal = function (bookKey, stake = 25) {
+    const modal = document.getElementById('transfer-modal');
+    const title = document.getElementById('transfer-title');
+    const body = document.getElementById('transfer-body');
+    if (!modal || !body) return;
+
+    const platforms = buildPlatformSlipMatrix(stake);
+    const p = platforms.find((x) => x.key === bookKey) || platforms[0];
+    if (!p) return;
+
+    const storeAct = getStoreActionForBook(p.meta, p.primaryLink);
+    if (title) title.textContent = `Transfer to ${p.name}`;
+
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+        <div class="dossier-card" style="border-color:var(--accent-border);">
+          <div class="dossier-card-title">
+            <span>${esc(p.name)} (${esc(p.type)})</span>
+            <span class="edge-chip pos tnum">${fmtMl(p.amOdds)} · $${p.payout.toFixed(2)}</span>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);line-height:1.45;">
+            Tapping <strong>Copy &amp; Open</strong> copies your formatted ${state.slip.length}-leg slip and launches ${esc(p.name)}. Use the per-leg deep links below to add each contract/pick in sequence when multi-leg cart injection is restricted by the platform.
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;">
+            <button type="button" class="primary-btn" style="flex:1;" onclick="launchParlayTransfer('${esc(p.key)}', ${stake})">Copy Slip &amp; Open ${esc(p.name)} ↗</button>
+            <button type="button" class="secondary-btn" style="width:auto;padding:0 12px;" onclick="copyFormattedParlaySlip('${esc(p.key)}', ${stake})">Copy Only</button>
+          </div>
+        </div>
+
+        <div class="dossier-card">
+          <div class="dossier-card-title"><span>Per-Leg Deep-Link Queue (${p.legDetails.length})</span></div>
+          ${p.legDetails
+            .map(
+              (leg, idx) => `
+              <div class="transfer-leg-row">
+                <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                  <span class="transfer-step-num tnum">${idx + 1}</span>
+                  <div style="min-width:0;">
+                    <div style="font-weight:800;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(leg.pick)}</div>
+                    <div class="tnum" style="font-size:10.5px;color:var(--text-muted);">
+                      ${esc(leg.league)} · ${esc(leg.matchup)} · ${fmtMl(leg.targetMl)} ${leg.pricedOnPlatform ? '(Live)' : '(Est.)'}
+                    </div>
+                  </div>
+                </div>
+                ${
+                  safeUrl(leg.targetLink)
+                    ? `<a class="mini-btn saved" style="text-decoration:none;flex-shrink:0;" href="${esc(leg.targetLink)}" target="_blank" rel="noopener noreferrer">Open Leg ↗</a>`
+                    : `<span class="status-tag info">Manual</span>`
+                }
+              </div>`
+            )
+            .join('')}
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          ${storeAct ? `<a class="get-app-btn" style="margin-top:0;padding:5px 10px;font-size:11px;" href="${esc(storeAct.url)}" target="_blank" rel="noopener noreferrer">Get ${esc(p.name)} (${esc(storeAct.label)}) ↗</a>` : '<span></span>'}
+          <button type="button" class="mini-btn" onclick="closeModal('transfer-modal')">Done</button>
+        </div>
+      </div>`;
+
+    modal.classList.add('open');
+  };
+
+  window.addPropToSlip = function (propId, gameId, league, matchup, pick, ml, book, link) {
+    const idx = state.slip.findIndex((s) => s.id === propId);
+    if (idx !== -1) {
+      state.slip.splice(idx, 1);
+      showToast('Removed prop from slip');
+    } else {
+      state.slip.push({
+        id: propId,
+        gameId,
+        league,
+        matchup,
+        pick,
+        ml: Number(ml) || -110,
+        book: book || 'DFS',
+        link: link || '',
+        isProp: true
+      });
+      showToast('Added prop to parlay slip');
+    }
+    saveSlip();
+    if (state.primaryView === 'props') renderPropsFeed();
+    else if (state.primaryView === 'tracker') renderTrackerView();
+  };
 
   window.toggleSlipLeg = function (gameId) {
     const idx = state.slip.findIndex((s) => s.id === gameId);
@@ -2242,16 +2508,20 @@
       const card = resolveCardPickAndGrade(g);
       state.slip.push({
         id: g.id,
+        gameId: g.id,
         league: g.league,
-        matchup: `${g.away.abbr} ${g.isCombat ? 'vs' : '@'} ${g.home.abbr}`,
+        matchup: `${g.away.abbr} ${g.isCombat || g.isEsports ? 'vs' : '@'} ${g.home.abbr}`,
         pick: `${card.pickedTeam.name} ML`,
         ml: card.bestOfferMl ?? -110,
-        book: g.bestPickOffer?.book || 'Exchange'
+        book: g.bestPickOffer?.book || 'Exchange',
+        link: g.bestPickOffer?.link || '',
+        isProp: false
       });
       showToast('Saved to parlay slip');
     }
     saveSlip();
     if (state.primaryView === 'slate') renderFeed();
+    else if (state.primaryView === 'ev') renderEvFeed();
     else if (state.primaryView === 'tracker') renderTrackerView();
   };
 
@@ -2358,11 +2628,11 @@
 
     const titleEl = document.getElementById('detail-title');
     if (titleEl) {
-      titleEl.textContent = g.isCombat ? `${g.away.name} vs ${g.home.name}` : `${g.away.name} @ ${g.home.name}`;
+      titleEl.textContent = (g.isCombat || g.isEsports) ? `${g.away.name} vs ${g.home.name}` : `${g.away.name} @ ${g.home.name}`;
     }
 
     const rosBtn = document.getElementById('tab-ros-btn');
-    if (rosBtn) rosBtn.textContent = g.isCombat ? 'Weight Cut' : 'Health';
+    if (rosBtn) rosBtn.textContent = g.isCombat ? 'Weight Cut' : g.isEsports ? 'Readiness' : 'Health';
 
     const scoutBtn = document.getElementById('tab-scouting-btn');
     if (scoutBtn) scoutBtn.textContent = g.isCombat ? 'Fighters' : 'Scouting';
@@ -2598,8 +2868,8 @@
     const summary = await fetchGameSummary(g);
     const leadersHtml = renderEspnLeadersHtml(summary);
 
-    if (g.isCombat) {
-      body.innerHTML = `<div class="dossier-card"><div class="dossier-card-title">${esc(g.league)} Bout Props</div><div style="font-size:11.5px;color:var(--text-muted);">Fight prop markets appear here when posted by DFS or exchange platforms. Use Scouting for fighter profiles.</div></div>`;
+    if (g.isCombat || g.isEsports) {
+      body.innerHTML = `<div class="dossier-card"><div class="dossier-card-title">${esc(g.league)} Market Props</div><div style="font-size:11.5px;color:var(--text-muted);">Player/map props appear here when posted by supported DFS or exchange platforms. Use Scouting for matchup profiles.</div></div>`;
       return;
     }
 
@@ -2712,67 +2982,30 @@
       </div>`;
   }
 
-  // --- PHASE 3B: TRANSPARENT SPORT-SPECIFIC MODEL EDGE TAB ---
-
-  function getSportFactorRows(g) {
-    const lg = String(g.league || '').toUpperCase();
-    const aRec = g.away.record || '—';
-    const hRec = g.home.record || '—';
-    const aSplit = g.away.split || 'Road';
-    const hSplit = g.home.split || 'Home';
-    const aL5 = g.away.l5Pct != null ? `${Math.round(g.away.l5Pct * 100)}%` : '—';
-    const hL5 = g.home.l5Pct != null ? `${Math.round(g.home.l5Pct * 100)}%` : '—';
-    const aRest = g.awayB2b ? 'B2B (-6.5)' : 'Rested';
-    const hRest = g.homeB2b ? 'B2B (-6.5)' : 'Rested';
-    const aInj = `${g.away.injuryOut || 0} OUT / ${g.away.injuryDoubtful || 0} D`;
-    const hInj = `${g.home.injuryOut || 0} OUT / ${g.home.injuryDoubtful || 0} D`;
-
-    const baseRows = [
-      { factor: 'Season Record', away: aRec, home: hRec },
-      { factor: 'Venue / Split', away: aSplit, home: hSplit },
-      { factor: 'Last 5 Form', away: aL5, home: hL5 }
-    ];
-
-    if (g.isCombat) {
-      return [
-        { factor: 'Fight Record', away: aRec, home: hRec },
-        { factor: 'Bout Format', away: g.venue || 'Card', home: g.venue || 'Card' },
-        { factor: 'Weigh-In / Cut', away: 'Standard', home: 'Standard' }
-      ];
-    }
-    if (['NBA', 'WNBA', 'NCAAB', 'NCAAW'].includes(lg)) {
-      return [
-        ...baseRows,
-        { factor: 'Rest & B2B', away: aRest, home: hRest },
-        { factor: 'Roster Injuries', away: aInj, home: hInj }
-      ];
-    }
-    if (lg === 'NFL' || lg === 'NCAAF') {
-      return [
-        ...baseRows,
-        { factor: 'Injury Report', away: aInj, home: hInj },
-        { factor: 'Field & Venue', away: 'Visitor', home: g.venue || 'Home Field' }
-      ];
-    }
-    if (lg === 'NHL') {
-      return [
-        ...baseRows,
-        { factor: 'Back-to-Back', away: aRest, home: hRest },
-        { factor: 'Injury Report', away: aInj, home: hInj }
-      ];
-    }
-    return [
-      ...baseRows,
-      { factor: 'Match Format', away: THREE_WAY_LEAGUES.has(lg) ? '3-Way (W/D/L)' : '2-Way', home: g.venue || 'Venue' }
-    ];
-  }
+  // --- TRANSPARENT PER-SPORT FACTOR BREAKDOWN IN MODEL EDGE (#2) ---
 
   async function renderModelEdgeTab(body, g) {
     const sc = g.scored;
     const p = sc.pillars;
     const w = sc.weightsUsed;
     const pickedTeam = sc.pick === 'home' ? g.home : g.away;
-    const factorRows = getSportFactorRows(g);
+    const profile = Scoring?.getSportFactorProfile ? Scoring.getSportFactorProfile(g.league) : null;
+    const aBd = g.awayRosBreakdown || { factors: [], adjustments: {} };
+    const hBd = g.homeRosBreakdown || { factors: [], adjustments: {} };
+
+    const factorMap = new Map();
+    for (const f of aBd.factors || []) {
+      factorMap.set(f.key, { label: f.label, weightPct: f.effective_weight_pct, awayVal: f.display_value, homeVal: '—' });
+    }
+    for (const f of hBd.factors || []) {
+      const existing = factorMap.get(f.key);
+      if (existing) {
+        existing.homeVal = f.display_value;
+      } else {
+        factorMap.set(f.key, { label: f.label, weightPct: f.effective_weight_pct, awayVal: '—', homeVal: f.display_value });
+      }
+    }
+    const factorRows = Array.from(factorMap.values());
 
     const noVigAway = g.noVig?.valid
       ? `${((g.noVig.isThreeWay ? g.noVig.awayProb : g.noVig.awayTwoWayProb) * 100).toFixed(1)}%`
@@ -2789,25 +3022,45 @@
             <span class="edge-chip pos">${esc(sc.confidenceTier)}</span>
           </div>
           <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
-            Mode: <strong style="color:var(--text);">${esc(sc.mode === 'alt_signals_3pillar' ? 'Alt Signals (3-Pillar)' : 'Core (2-Pillar)')}</strong>
-            · Weights: <span class="tnum">H2H ${w.h2h}% / ROS ${w.ros}%${w.gem > 0 ? ` / Alt ${w.gem}%` : ''}</span>
+            Profile: <strong style="color:var(--blue);">${esc(sc.sportProfile || profile?.profile_key || 'DEFAULT')}</strong>
+            · Mode: <strong style="color:var(--text);">${esc(sc.mode === 'alt_signals_3pillar' ? 'Alt Signals (3-Pillar)' : 'Core (2-Pillar)')}</strong>
           </div>
           <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
-            Composite: <strong class="tnum">${esc(g.away.abbr)} ${esc(sc.awayScore)}</strong> vs <strong class="tnum">${esc(g.home.abbr)} ${esc(sc.homeScore)}</strong>
-            · No-Vig Fair: <strong class="tnum">${esc(g.away.abbr)} ${noVigAway}</strong> / <strong class="tnum">${esc(g.home.abbr)} ${noVigHome}</strong>
+            Weights: <span class="tnum">Market ${w.h2h}% / Sport Factors ${w.ros}%${w.gem > 0 ? ` / Alt ${w.gem}%` : ''}</span>
+            · Composite: <strong class="tnum">${esc(g.away.abbr)} ${esc(sc.awayScore)}</strong> vs <strong class="tnum">${esc(g.home.abbr)} ${esc(sc.homeScore)}</strong>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-muted);">
+            No-Vig Fair: <strong class="tnum">${esc(g.away.abbr)} ${noVigAway}</strong> / <strong class="tnum">${esc(g.home.abbr)} ${noVigHome}</strong>
           </div>
           <div style="font-size:11px;color:var(--text-dim);">Gate: ${esc(sc.dogGateReason)}</div>
         </div>
 
         <div class="dossier-card">
-          <div class="dossier-card-title"><span>${esc(g.league)} Sport-Specific Factor Inputs</span></div>
+          <div class="dossier-card-title">
+            <span>${esc(g.league)} Outcome-Driving Factor Weights</span>
+            <span class="status-tag info">${esc(profile?.matchup_edge_label || 'Sport Tuned')}</span>
+          </div>
           <div class="table-scroll">
             <table class="data-table">
-              <thead><tr><th>Factor</th><th>${esc(g.away.abbr)}</th><th>${esc(g.home.abbr)}</th></tr></thead>
+              <thead><tr><th>Factor</th><th style="text-align:right;">Weight</th><th style="text-align:right;">${esc(g.away.abbr)}</th><th style="text-align:right;">${esc(g.home.abbr)}</th></tr></thead>
               <tbody>
                 ${factorRows
-                  .map((r) => `<tr><td><strong>${esc(r.factor)}</strong></td><td class="tnum">${esc(r.away)}</td><td class="tnum">${esc(r.home)}</td></tr>`)
+                  .map(
+                    (r) => `
+                    <tr>
+                      <td><strong>${esc(r.label)}</strong></td>
+                      <td style="text-align:right;color:var(--blue);" class="tnum">${esc(r.weightPct)}%</td>
+                      <td style="text-align:right;" class="tnum">${esc(r.awayVal)}</td>
+                      <td style="text-align:right;" class="tnum">${esc(r.homeVal)}</td>
+                    </tr>`
+                  )
                   .join('')}
+                <tr>
+                  <td><strong>Venue / Rest / Injury Adj</strong></td>
+                  <td style="text-align:right;color:var(--text-dim);" class="tnum">Situational</td>
+                  <td style="text-align:right;" class="tnum">${fmtSigned(Math.round(((aBd.adjustments?.home_bonus || 0) + (aBd.adjustments?.b2b_penalty || 0) + (aBd.adjustments?.injury_penalty || 0)) * 10) / 10)}</td>
+                  <td style="text-align:right;" class="tnum">${fmtSigned(Math.round(((hBd.adjustments?.home_bonus || 0) + (hBd.adjustments?.b2b_penalty || 0) + (hBd.adjustments?.injury_penalty || 0)) * 10) / 10)}</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -2819,7 +3072,7 @@
         </div>
 
         <div class="resource-grid">
-          <a class="resource-link" href="${esc(safeUrl(g.gamecastUrl))}" target="_blank" rel="noopener noreferrer"><span>ESPN Gamecast</span><span>↗</span></a>
+          <a class="resource-link" href="${esc(safeUrl(g.gamecastUrl))}" target="_blank" rel="noopener noreferrer"><span>Match Center</span><span>↗</span></a>
           <a class="resource-link" href="${esc(safeUrl(g.leagueMeta?.stand))}" target="_blank" rel="noopener noreferrer"><span>${esc(g.league)} Standings</span><span>↗</span></a>
         </div>
       </div>`;
@@ -2828,7 +3081,7 @@
       const ctx = document.getElementById('detail-pillar-chart');
       if (ctx) {
         const ax = chartAxisColors();
-        const labels = [`Market (${w.h2h}%)`, `Form & Rest (${w.ros}%)`];
+        const labels = [`Market (${w.h2h}%)`, `Sport Factors (${w.ros}%)`];
         const aData = [p.awayWeighted.h2h, p.awayWeighted.ros];
         const hData = [p.homeWeighted.h2h, p.homeWeighted.ros];
         if (w.gem > 0) {
@@ -2859,14 +3112,18 @@
     }
   }
 
+  // --- AUDITED 4-CIPHER GEMATRIA SIGNALS TAB (#5) ---
+
   function renderSignalsTab(body, g) {
-    const dm = computeDateNumerology(g.date);
+    const dm = getDateNumerology(g.date);
     const renderTeamCard = (team, sig) => {
+      const c = sig.ciphers || {};
+      const r = c.roots || {};
       const cells = [
-        { key: 'ordinal', label: 'Ordinal', val: sig.ciphers.ordinal },
-        { key: 'reduction', label: 'Reduction', val: sig.ciphers.reduction },
-        { key: 'reverseOrdinal', label: 'Rev Ord', val: sig.ciphers.reverseOrdinal },
-        { key: 'reverseReduction', label: 'Rev Red', val: sig.ciphers.reverseReduction }
+        { label: 'Eng Ordinal', cipherName: 'English Ordinal', val: c.english_ordinal ?? 0, root: r.english_ordinal ?? 0 },
+        { label: 'Full Red.', cipherName: 'Full Reduction', val: c.full_reduction ?? 0, root: r.full_reduction ?? 0 },
+        { label: 'Rev Ordinal', cipherName: 'Reverse Ordinal', val: c.reverse_ordinal ?? 0, root: r.reverse_ordinal ?? 0 },
+        { label: 'Rev Red.', cipherName: 'Reverse Full Reduction', val: c.reverse_full_reduction ?? 0, root: r.reverse_full_reduction ?? 0 }
       ];
       return `
         <div class="dossier-card">
@@ -2874,11 +3131,25 @@
             <span>${esc(team.name)}</span>
             <span class="edge-chip tnum">${esc(sig.score)} / 100</span>
           </div>
+          <div style="font-size:10px;color:var(--text-dim);">Sanitized Letters: <code>${esc(c.clean_text || '')}</code> (${c.letter_count || 0})</div>
           <div class="cipher-grid">
-            ${cells.map((c) => `<div class="cipher-cell ${sig.hitCiphers.has(c.key) ? 'hit' : ''}"><strong class="tnum">${c.val}</strong><span>${c.label}</span></div>`).join('')}
+            ${cells
+              .map(
+                (cell) => `
+                <div class="cipher-cell ${sig.hitCiphers?.has(cell.cipherName) ? 'hit' : ''}">
+                  <strong class="tnum">${cell.val}</strong>
+                  <span>${cell.label}</span>
+                  <span class="tnum" style="display:block;font-size:9px;color:var(--blue);">Root ${cell.root}</span>
+                </div>`
+              )
+              .join('')}
           </div>
-          <div style="font-size:11px;color:var(--text-muted);">
-            ${sig.matches.length ? sig.matches.map((m) => `${esc(m.type)} (${esc(m.cipher)} = ${esc(m.value)})`).join(' · ') : 'No direct target matches.'}
+          <div style="font-size:11px;color:var(--text-muted);line-height:1.45;">
+            ${
+              (sig.matches || []).length
+                ? sig.matches.map((m) => `<strong>${esc(m.cipher)} (${m.value})</strong> → ${esc(m.target)} (+${m.points})`).join('<br />')
+                : 'No exact date, life-path, master-number, or venue cipher matches.'
+            }
           </div>
         </div>`;
     };
@@ -2886,9 +3157,17 @@
     body.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
         <div class="dossier-card">
-          <div class="dossier-card-title"><span>Date Targets · ${esc(dm.date)}</span><span class="tnum" style="font-size:10px;color:var(--blue);">Life Path ${dm.lifePath}</span></div>
-          <div style="display:flex;gap:5px;flex-wrap:wrap;">
-            ${dm.targets.map((t) => `<span class="mini-pill tnum">${t}</span>`).join('')}
+          <div class="dossier-card-title">
+            <span>Canonical Date Numerology · ${esc(dm.date)}</span>
+            <span class="status-tag info tnum">Life Path ${dm.life_path}</span>
+          </div>
+          <div class="metric-grid-3">
+            <div class="metric-tile"><div class="metric-tile-lbl">Full (M+D+C+YY)</div><div class="metric-tile-val tnum">${dm.full_date_num}</div></div>
+            <div class="metric-tile"><div class="metric-tile-lbl">Short (M+D+YY)</div><div class="metric-tile-val tnum">${dm.short_date_num}</div></div>
+            <div class="metric-tile"><div class="metric-tile-lbl">Digit Sum</div><div class="metric-tile-val tnum">${dm.digit_sum} / ${dm.short_digit_sum}</div></div>
+          </div>
+          <div style="font-size:10.5px;color:var(--text-muted);" class="tnum">
+            Day of Year: <strong>${dm.day_of_year}</strong> · Days Remaining: <strong>${dm.days_remaining}</strong> · Master Numbers Preserved: <strong>11, 22, 33</strong>
           </div>
         </div>
         ${renderTeamCard(g.away, g.awaySignals)}
@@ -2964,12 +3243,12 @@
   };
 
   async function renderHealthTab(body, g) {
-    if (g.isCombat) {
+    if (g.isCombat || g.isEsports) {
       body.innerHTML = `
         <div class="dossier-card" style="font-size:12px;">
-          <div class="dossier-card-title"><span>${esc(g.league)} Bout Readiness</span></div>
-          <div class="injury-row"><div><strong>${esc(g.away.name)}</strong><div style="font-size:10.5px;color:var(--text-muted);">Record: ${esc(g.away.record)}</div></div><span class="status-tag ok">Active</span></div>
-          <div class="injury-row"><div><strong>${esc(g.home.name)}</strong><div style="font-size:10.5px;color:var(--text-muted);">Record: ${esc(g.home.record)}</div></div><span class="status-tag ok">Active</span></div>
+          <div class="dossier-card-title"><span>${esc(g.league)} Matchup Readiness</span></div>
+          <div class="injury-row"><div><strong>${esc(g.away.name)}</strong><div style="font-size:10.5px;color:var(--text-muted);">${esc(g.away.record)}</div></div><span class="status-tag ok">Active</span></div>
+          <div class="injury-row"><div><strong>${esc(g.home.name)}</strong><div style="font-size:10.5px;color:var(--text-muted);">${esc(g.home.record)}</div></div><span class="status-tag ok">Active</span></div>
         </div>`;
       return;
     }
@@ -2979,7 +3258,7 @@
     const allInj = extractEspnInjuries(summary, g);
     const teamInj = state.healthTeamFilter === 'ALL' ? allInj : allInj.filter((i) => i.side === state.healthTeamFilter);
     const visInj = state.healthZoneFilter === 'ALL' ? teamInj : teamInj.filter((i) => i.zoneId === state.healthZoneFilter);
-    const t = state.runtimeTunables;
+    const prof = Scoring?.getSportFactorProfile ? Scoring.getSportFactorProfile(g.league) : state.runtimeTunables;
 
     body.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
@@ -2989,12 +3268,12 @@
             <div class="metric-tile">
               <div class="metric-tile-lbl">${esc(g.away.abbr)} (Away)</div>
               <div class="metric-tile-val tnum" style="font-size:13px;">${esc(g.away.record)}</div>
-              <div class="metric-tile-sub">${esc(g.away.split || 'Road')} · ${g.awayB2b ? `B2B (-${t.b2b_penalty})` : 'Rested'}</div>
+              <div class="metric-tile-sub">${esc(g.away.split || 'Road')} · ${g.awayB2b ? `B2B (-${prof.b2b_penalty})` : 'Rested'}</div>
             </div>
             <div class="metric-tile">
               <div class="metric-tile-lbl">${esc(g.home.abbr)} (Home)</div>
               <div class="metric-tile-val tnum" style="font-size:13px;">${esc(g.home.record)}</div>
-              <div class="metric-tile-sub">${esc(g.home.split || 'Home')} · ${g.homeB2b ? `B2B (-${t.b2b_penalty})` : 'Rested'}</div>
+              <div class="metric-tile-sub">${esc(g.home.split || 'Home')} · ${g.homeB2b ? `B2B (-${prof.b2b_penalty})` : 'Rested'}</div>
             </div>
           </div>
         </div>
@@ -3084,7 +3363,7 @@
         <div class="dossier-card">
           <div class="dossier-card-title"><span>Matchup Details</span></div>
           <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
-            <div><strong>Venue:</strong> ${esc(g.venue || 'TBD')}</div>
+            <div><strong>Venue / Series:</strong> ${esc(g.venue || 'TBD')}</div>
             ${g.broadcast ? `<div><strong>Broadcast:</strong> ${esc(g.broadcast)}</div>` : ''}
           </div>
         </div>
@@ -3108,7 +3387,7 @@
         </div>
 
         <div class="resource-grid">
-          <a class="resource-link" href="${esc(safeUrl(g.gamecastUrl))}" target="_blank" rel="noopener noreferrer"><span>Gamecast</span><span>↗</span></a>
+          <a class="resource-link" href="${esc(safeUrl(g.gamecastUrl))}" target="_blank" rel="noopener noreferrer"><span>Match Center</span><span>↗</span></a>
           <a class="resource-link" href="${esc(safeUrl(g.boxscoreUrl))}" target="_blank" rel="noopener noreferrer"><span>Boxscore</span><span>↗</span></a>
           <a class="resource-link" href="${esc(safeUrl(g.leagueMeta?.stand))}" target="_blank" rel="noopener noreferrer"><span>Standings</span><span>↗</span></a>
           <a class="resource-link" href="https://news.google.com/search?q=${qNews}" target="_blank" rel="noopener noreferrer"><span>Team News</span><span>↗</span></a>
@@ -3125,11 +3404,11 @@
     const list = document.getElementById('source-box-list');
     if (!g || !pop || !list) return;
     const qNews = encodeURIComponent(`${g.away.name} ${g.home.name} ${g.league}`);
-    if (title) title.textContent = `${g.away.abbr} ${g.isCombat ? 'vs' : '@'} ${g.home.abbr} · Sources`;
+    if (title) title.textContent = `${g.away.abbr} ${g.isCombat || g.isEsports ? 'vs' : '@'} ${g.home.abbr} · Sources`;
     list.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:7px;padding:12px;font-size:12px;">
-        <a href="${esc(safeUrl(g.gamecastUrl))}" target="_blank" rel="noopener noreferrer" class="drawer-item" style="text-decoration:none;">ESPN Gamecast ↗</a>
-        <a href="${esc(safeUrl(g.boxscoreUrl))}" target="_blank" rel="noopener noreferrer" class="drawer-item" style="text-decoration:none;">ESPN Boxscore ↗</a>
+        <a href="${esc(safeUrl(g.gamecastUrl))}" target="_blank" rel="noopener noreferrer" class="drawer-item" style="text-decoration:none;">Match Center ↗</a>
+        <a href="${esc(safeUrl(g.boxscoreUrl))}" target="_blank" rel="noopener noreferrer" class="drawer-item" style="text-decoration:none;">Boxscore / Stats ↗</a>
         <a href="${esc(safeUrl(g.leagueMeta?.stand))}" target="_blank" rel="noopener noreferrer" class="drawer-item" style="text-decoration:none;">${esc(g.league)} Standings ↗</a>
         <a href="https://news.google.com/search?q=${qNews}" target="_blank" rel="noopener noreferrer" class="drawer-item" style="text-decoration:none;">Team News Search ↗</a>
       </div>`;
@@ -3144,7 +3423,7 @@
     const g = state.games.find((item) => item.id === state.selectedGameId);
     if (!g) return;
     const card = resolveCardPickAndGrade(g);
-    const text = `AlignIQ (${g.league}): ${g.away.name} ${g.isCombat ? 'vs' : '@'} ${g.home.name} — Pick: ${card.pickedTeam.name} (${card.confidence}% CONF)`;
+    const text = `AlignIQ (${g.league}): ${g.away.name} ${g.isCombat || g.isEsports ? 'vs' : '@'} ${g.home.name} — Pick: ${card.pickedTeam.name} (${card.confidence}% CONF)`;
     if (navigator.share) {
       try { await navigator.share({ title: 'AlignIQ Projection', text, url: g.gamecastUrl }); return; } catch {}
     }
@@ -3182,7 +3461,7 @@
           ${state.slip.map((l, i) => `<div class="injury-row"><div><strong>${esc(l.pick)}</strong> <span class="tnum">${fmtMl(l.ml)}</span><div style="font-size:10.5px;color:var(--text-muted);">${esc(l.matchup)}</div></div><button type="button" class="mini-btn" onclick="removeSlipLeg(${i})">×</button></div>`).join('')}
           <div class="dossier-card" style="flex-direction:row;justify-content:space-between;align-items:center;">
             <span>Combined (${state.slip.length} legs): <strong class="tnum" style="color:var(--accent);">${fmtMl(Scoring.decimalToAmerican(dec))}</strong></span>
-            <button type="button" class="mini-btn" onclick="clearSlip()">Clear</button>
+            <button type="button" class="mini-btn saved" onclick="closeModal('tools-modal'); switchPrimaryView('tracker'); switchTrackerTab('slip');">Transfer Slip →</button>
           </div>
         </div>`;
       return;
@@ -3269,18 +3548,24 @@
     const modal = document.getElementById('dm-modal');
     const body = document.getElementById('dm-modal-body');
     if (!modal || !body) return;
-    const dm = computeDateNumerology(state.selectedDate);
+    const dm = getDateNumerology(state.selectedDate);
     const pillsEl = document.getElementById('dm-pills');
-    if (pillsEl) pillsEl.innerHTML = dm.targets.slice(0, 3).map((t) => `<span class="mini-pill tnum">${t}</span>`).join('');
+    if (pillsEl) {
+      pillsEl.innerHTML = [dm.full_date_num, dm.short_date_num, dm.life_path]
+        .map((t) => `<span class="mini-pill tnum">${t}</span>`)
+        .join('');
+    }
     body.innerHTML = `
       <div class="dossier-card" style="font-size:12px;">
-        <div class="dossier-card-title"><span>Numerology · ${esc(dm.date)}</span><span class="tnum" style="color:var(--blue);">Life Path ${dm.lifePath}</span></div>
+        <div class="dossier-card-title"><span>Canonical Date Numerology · ${esc(dm.date)}</span><span class="tnum" style="color:var(--blue);">Life Path ${dm.life_path}</span></div>
         <div class="metric-grid-3">
-          <div class="metric-tile"><div class="metric-tile-lbl">Full Sum</div><div class="metric-tile-val tnum">${dm.fullSum}</div></div>
-          <div class="metric-tile"><div class="metric-tile-lbl">Short Sum</div><div class="metric-tile-val tnum">${dm.shortSum}</div></div>
-          <div class="metric-tile"><div class="metric-tile-lbl">Reduced</div><div class="metric-tile-val tnum">${dm.reducedSum}</div></div>
+          <div class="metric-tile"><div class="metric-tile-lbl">Full (M+D+C+YY)</div><div class="metric-tile-val tnum">${dm.full_date_num}</div></div>
+          <div class="metric-tile"><div class="metric-tile-lbl">Short (M+D+YY)</div><div class="metric-tile-val tnum">${dm.short_date_num}</div></div>
+          <div class="metric-tile"><div class="metric-tile-lbl">Digit Sum</div><div class="metric-tile-val tnum">${dm.digit_sum}</div></div>
         </div>
-        <div class="tnum" style="font-size:11px;color:var(--text-muted);">Targets: ${dm.targets.join(', ')}</div>
+        <div class="tnum" style="font-size:11px;color:var(--text-muted);">
+          Short Digit Sum: <strong>${dm.short_digit_sum}</strong> · Day of Year: <strong>${dm.day_of_year}</strong> · Days Remaining: <strong>${dm.days_remaining}</strong>
+        </div>
       </div>`;
     modal.classList.add('open');
   };
@@ -3354,10 +3639,11 @@
   window.getHelpAnswer = function (q) {
     const t = String(q || '').toLowerCase();
     if (/ev|arb|exchange|kalshi|novig|dfs|prizepicks/.test(t)) return 'The +EV tab highlights fee-adjusted positive expected value and Exchange (us_ex) vs. DFS (us_dfs) dislocations on playable odds.';
-    if (/prop|hit|l5|l10/.test(t)) return 'The Props tab plots recent game logs against reference lines so you can spot L5/L10 hit streaks for DFS and exchange props.';
-    if (/track|bet|parlay|calendar|json/.test(t)) return 'The Tracker tab lets you compare multi-platform parlay payouts, log bets locally, view your monthly P/L calendar, and export or import JSON backups.';
-    if (/signal|gematria|weight/.test(t)) return 'Core 2-Pillar weights run by default. Toggle Alternative Signals Lab in the menu to switch to sport-tuned 3-pillar weights.';
-    return 'Use Slate for active us_ex/us_dfs matchups, +EV for market edges, Props for hit charts, Tracker for slips & P/L, and Audits for verified dossiers.';
+    if (/prop|hit|l5|l10/.test(t)) return 'The Props tab plots recent game logs against reference lines so you can spot L5/L10 hit streaks and add them directly to your Parlay Slip.';
+    if (/track|bet|parlay|transfer|calendar|json/.test(t)) return 'The Tracker tab lets you build multi-leg parlays, tap your target Exchange or DFS app to transfer legs over, log bets locally, view your monthly P/L calendar, and export/import JSON backups.';
+    if (/esport|lol|cs2|valorant|dota/.test(t)) return 'Active Esports markets posted on supported us_ex and us_dfs platforms surface automatically in the league bar with their own dedicated scoring profile.';
+    if (/signal|gematria|weight/.test(t)) return 'Core 2-Pillar sport-specific weights run by default. Toggle Alternative Signals Lab in the menu to switch to audited 4-cipher Gematria + Date Numerology 3-pillar weights.';
+    return 'Use Slate for active us_ex/us_dfs matchups (including Esports), +EV for market edges, Props for hit charts, Tracker for parlay transfers & P/L, and Audits for verified dossiers.';
   };
 
   function renderSettingsTab() {
@@ -3414,9 +3700,13 @@
   if (sortSel) sortSel.value = state.sortBy;
 
   const startApp = () => {
-    const dm = computeDateNumerology(state.selectedDate);
+    const dm = getDateNumerology(state.selectedDate);
     const pillsEl = document.getElementById('dm-pills');
-    if (pillsEl) pillsEl.innerHTML = dm.targets.slice(0, 3).map((t) => `<span class="mini-pill tnum">${t}</span>`).join('');
+    if (pillsEl) {
+      pillsEl.innerHTML = [dm.full_date_num, dm.short_date_num, dm.life_path]
+        .map((t) => `<span class="mini-pill tnum">${t}</span>`)
+        .join('');
+    }
     window.loadSlate(true, false);
   };
 
