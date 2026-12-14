@@ -8,7 +8,7 @@
 (function (global) {
   'use strict';
 
-  const MODULE_VERSION = '73.0';
+  const MODULE_VERSION = '74.0';
   const _charts = new Map();
   let _cache = {
     agentReport: null,
@@ -24,6 +24,8 @@
     selectedDate: '',
     selectedLeague: 'ALL',
     statusFilter: 'GRADED',
+    resultFilter: 'ALL',
+    tierFilter: 'ALL',
     calYear: new Date().getFullYear(),
     calMonth: new Date().getMonth(),
     expandedId: null
@@ -79,6 +81,31 @@
     return iv > 0 ? `+${iv}` : String(iv);
   }
 
+  function probToAmericanML(prob01) {
+    const p = toNum(prob01, null);
+    if (p === null || p <= 0.01 || p >= 0.99) return 'N/A';
+    if (p >= 0.5) {
+      return `-${Math.round((p / (1 - p)) * 100)}`;
+    }
+    return `+${Math.round(((1 - p) / p) * 100)}`;
+  }
+
+  function normalizeTier(tierRaw, confPct) {
+    const t = String(tierRaw || '').trim().toUpperCase();
+    if (['ELITE', 'HIGH', 'MODERATE', 'LEAN'].includes(t)) return t;
+    const c = toNum(confPct, 55);
+    if (c >= 75) return 'ELITE';
+    if (c >= 70) return 'HIGH';
+    if (c >= 60) return 'MODERATE';
+    return 'LEAN';
+  }
+
+  function tierBadgeHtml(tierRaw, confPct) {
+    const tier = normalizeTier(tierRaw, confPct);
+    const cls = tier === 'ELITE' ? 'elite' : tier === 'HIGH' ? 'high' : tier === 'MODERATE' ? 'moderate' : 'lean';
+    return `<span class="tier-pill ${cls}">${esc(tier)}</span>`;
+  }
+
   function notify(msg) {
     if (typeof global.showToast === 'function') global.showToast(msg);
   }
@@ -117,7 +144,12 @@
       const pid = String(p.proposal_id || '');
       const live = decisionsMap[pid];
       const dec = live ? String(live.decision || '').toUpperCase() : 'PENDING';
-      if (live && dec && dec !== 'PENDING') {
+      const isStalePriorApproval =
+        Boolean(p.reopened_unresolved) &&
+        live &&
+        p.prior_decided_at &&
+        String(live.decided_at || '') <= String(p.prior_decided_at);
+      if (live && dec && dec !== 'PENDING' && !isStalePriorApproval) {
         if (!archivedIds.has(pid)) {
           archived.unshift({
             ...p,
@@ -381,6 +413,129 @@
 
   // --- DOSSIER CARD & EXPANDED CHART RENDERER ---
 
+  function buildFactorPostMortemHTML(d) {
+    const vh = d.verdict_header || {};
+    const pa = d.charts?.pillar_attribution || {};
+    const labels = Array.isArray(pa.labels) ? pa.labels : [];
+    const awayW = Array.isArray(pa.away_weighted) ? pa.away_weighted : [];
+    const homeW = Array.isArray(pa.home_weighted) ? pa.home_weighted : [];
+    const awayLbl = pa.away_label || d.away_team?.short || 'Away';
+    const homeLbl = pa.home_label || d.home_team?.short || 'Home';
+    const pickedSide = String(vh.picked_side || '').toLowerCase();
+    const res = String(d.result || '').toUpperCase();
+    const isGraded = String(d.status || '').toUpperCase() === 'GRADED' && (res === 'WIN' || res === 'LOSS');
+
+    let winnerSide = String(d.final_score?.winner_side || '').toLowerCase();
+    if (!winnerSide && isGraded && (pickedSide === 'home' || pickedSide === 'away')) {
+      winnerSide = res === 'WIN' ? pickedSide : (pickedSide === 'home' ? 'away' : 'home');
+    }
+
+    const rows = [];
+    let totalMargin = 0;
+    let topDriver = null;
+    let misleadingDrivers = [];
+    let accurateDrivers = [];
+
+    for (let i = 0; i < labels.length; i++) {
+      const aVal = toNum(awayW[i], 0) || 0;
+      const hVal = toNum(homeW[i], 0) || 0;
+      const diff = hVal - aVal;
+      const absDiff = Math.abs(diff);
+      const leanSide = absDiff < 0.05 ? 'even' : diff > 0 ? 'home' : 'away';
+      const leanName = leanSide === 'home' ? homeLbl : leanSide === 'away' ? awayLbl : 'Even';
+      totalMargin += pickedSide === 'home' ? diff : pickedSide === 'away' ? -diff : absDiff;
+
+      if (!topDriver || absDiff > topDriver.absDiff) {
+        topDriver = { label: labels[i], leanName, leanSide, absDiff: Math.round(absDiff * 10) / 10 };
+      }
+
+      let verdictHtml = '<span class="status-tag info">Pre-Game</span>';
+      if (isGraded) {
+        if (leanSide === 'even') {
+          verdictHtml = '<span class="status-tag q">Neutral</span>';
+        } else if (leanSide === winnerSide) {
+          verdictHtml = '<span class="status-tag ok">✓ Called Winner</span>';
+          accurateDrivers.push(labels[i]);
+        } else {
+          verdictHtml = '<span class="status-tag out">✗ Misled Pick</span>';
+          misleadingDrivers.push(labels[i]);
+        }
+      }
+
+      rows.push({
+        label: labels[i],
+        aVal: aVal.toFixed(1),
+        hVal: hVal.toFixed(1),
+        leanName,
+        margin: absDiff < 0.05 ? '0.0' : `+${absDiff.toFixed(1)}`,
+        verdictHtml
+      });
+    }
+
+    const tier = normalizeTier(vh.confidence_tier, vh.confidence_pct);
+    const confNum = toNum(vh.confidence_pct, 55);
+    const pickedName = vh.picked_team_name || (pickedSide === 'home' ? homeLbl : awayLbl);
+
+    let councilNote = '';
+    if (isGraded && res === 'WIN') {
+      councilNote = `Confirmed ${tier} win (${confNum}%). ${accurateDrivers.length ? `${accurateDrivers.join(' & ')} aligned with the actual winner` : 'Composite weighting held'} — reinforces current ${d.league} pillar weights toward the 95% monthly win-rate target.`;
+    } else if (isGraded && res === 'LOSS') {
+      if (misleadingDrivers.length && accurateDrivers.length) {
+        councilNote = `Split-pillar miss: ${misleadingDrivers.join(', ')} overrode ${accurateDrivers.join(', ')} (which called the actual winner). Logged for the 12-Agent Council's monthly ${d.league} weight-shift audit toward the 95% win-rate target.`;
+      } else {
+        councilNote = `Full-consensus upset (${tier} ${confNum}%). ${topDriver ? `${topDriver.label} drove the largest margin (${topDriver.leanName} +${topDriver.absDiff} pts)` : 'Both pillars favored the pick'}. Logged in ${d.league} calibration loss attribution for monthly Council review.`;
+      }
+    } else {
+      councilNote = `Pre-game lock on ${pickedName} (${confNum}% ${tier}). ${topDriver ? `Primary driver: ${topDriver.label} (${topDriver.leanName} +${topDriver.absDiff} pts).` : ''}`;
+    }
+
+    return {
+      pillarMargin: Math.round(totalMargin * 10) / 10,
+      html: `
+        <div class="dense-takeaway">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+            <strong style="font-size:11.5px;color:var(--text);">What Decided This Game &amp; Council Weight Signal</strong>
+            ${tierBadgeHtml(tier, confNum)}
+          </div>
+          <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
+            <div><strong style="color:var(--text);">Prediction:</strong> ${esc(pickedName)} at <strong class="tnum">${esc(confNum)}% (${esc(tier)})</strong>${topDriver ? ` · Top Driver: <strong style="color:var(--blue);">${esc(topDriver.label)}</strong> (${esc(topDriver.leanName)} +${esc(topDriver.absDiff)} pts)` : ''}.</div>
+            <div style="margin-top:4px;"><strong style="color:var(--text);">Council Takeaway (95% Target):</strong> ${esc(councilNote)}</div>
+          </div>
+          ${
+            rows.length
+              ? `<div class="table-scroll" style="margin-top:7px;">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Weighting Factor</th>
+                        <th style="text-align:right;">${esc(awayLbl)}</th>
+                        <th style="text-align:right;">${esc(homeLbl)}</th>
+                        <th style="text-align:right;">Edge</th>
+                        <th style="text-align:right;">Attribution</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${rows
+                        .map(
+                          (r) => `
+                          <tr>
+                            <td><strong>${esc(r.label)}</strong></td>
+                            <td style="text-align:right;" class="tnum">${esc(r.aVal)}</td>
+                            <td style="text-align:right;" class="tnum">${esc(r.hVal)}</td>
+                            <td style="text-align:right;" class="tnum">${esc(r.leanName)} ${esc(r.margin)}</td>
+                            <td style="text-align:right;">${r.verdictHtml}</td>
+                          </tr>`
+                        )
+                        .join('')}
+                    </tbody>
+                  </table>
+                </div>`
+              : ''
+          }
+        </div>`
+    };
+  }
+
   function renderDossierRowHTML(d, isExpanded) {
     const vh = d.verdict_header || {};
     const res = String(d.result || '').toUpperCase();
@@ -388,12 +543,37 @@
     const tagCls = res === 'WIN' ? 'ok' : res === 'LOSS' ? 'out' : isGraded ? 'q' : 'info';
     const tagText = isGraded ? (res || 'FINAL') : 'LOCKED';
     const clv = toNum(vh.clv_pct, null);
+    const confNum = toNum(vh.confidence_pct, 55);
+    const tier = normalizeTier(vh.confidence_tier, confNum);
     const id = String(d.event_id || '');
+
+    // Compute robust Locked ML & CLV/Edge fallbacks so tiles never display blank "N/A" / "—"
+    const hasRealMl = toNum(vh.picked_ml, null) !== null && toNum(vh.picked_ml, 0) !== 0;
+    const lockedMlVal = hasRealMl ? (vh.picked_ml_display || fmtML(vh.picked_ml)) : probToAmericanML(confNum / 100);
+    const lockedMlSub = hasRealMl
+      ? `Fair ${vh.fair_pick_prob_pct != null ? `${vh.fair_pick_prob_pct}%` : `${confNum}%`}`
+      : `Model Fair · No Book ML`;
 
     let expandedHtml = '';
     if (isExpanded) {
       const crit = d.executive_critique || {};
       const box = d.boxscore || {};
+      const postMortem = buildFactorPostMortemHTML(d);
+      const modelEdgeVs50 = Math.round((confNum - 50) * 10) / 10;
+
+      let clvEdgeVal = '—';
+      let clvEdgeSub = 'Model Edge';
+      if (clv !== null) {
+        clvEdgeVal = fmtPct(clv, true, 2);
+        clvEdgeSub = 'Closing CLV';
+      } else if (toNum(vh.edge_pct, null) !== null) {
+        clvEdgeVal = fmtPct(vh.edge_pct, true, 1);
+        clvEdgeSub = 'Edge vs Market';
+      } else {
+        clvEdgeVal = fmtPct(modelEdgeVs50, true, 1);
+        clvEdgeSub = `vs 50% · Margin ${postMortem.pillarMargin >= 0 ? '+' : ''}${postMortem.pillarMargin}`;
+      }
+
       const statsRows = (box.team_stats || [])
         .map(
           (st) => `<tr><td>${esc(st.label)}</td><td class="tnum">${esc(st.away)}</td><td class="tnum">${esc(st.home)}</td></tr>`
@@ -412,20 +592,22 @@
           <div class="metric-grid-3">
             <div class="metric-tile">
               <div class="metric-tile-lbl">Model Conf</div>
-              <div class="metric-tile-val tnum">${esc(vh.confidence_pct ?? '—')}%</div>
-              <div class="metric-tile-sub">${esc(vh.confidence_tier || '')}</div>
+              <div class="metric-tile-val tnum">${esc(confNum)}%</div>
+              <div class="metric-tile-sub">${esc(tier)}</div>
             </div>
             <div class="metric-tile">
-              <div class="metric-tile-lbl">Locked ML</div>
-              <div class="metric-tile-val tnum">${esc(vh.picked_ml_display || 'N/A')}</div>
-              <div class="metric-tile-sub">Fair ${vh.fair_pick_prob_pct != null ? `${vh.fair_pick_prob_pct}%` : '—'}</div>
+              <div class="metric-tile-lbl">${hasRealMl ? 'Locked ML' : 'Model Fair ML'}</div>
+              <div class="metric-tile-val tnum">${esc(lockedMlVal)}</div>
+              <div class="metric-tile-sub">${esc(lockedMlSub)}</div>
             </div>
             <div class="metric-tile">
-              <div class="metric-tile-lbl">CLV / Edge</div>
-              <div class="metric-tile-val tnum">${clv !== null ? fmtPct(clv, true, 2) : fmtPct(vh.edge_pct, true, 1)}</div>
-              <div class="metric-tile-sub">${clv !== null ? 'Closing Value' : 'Model Edge'}</div>
+              <div class="metric-tile-lbl">${clv !== null ? 'Closing CLV' : 'Model Edge'}</div>
+              <div class="metric-tile-val tnum" style="color:${clv !== null ? (clv >= 0 ? 'var(--accent)' : 'var(--red)') : 'var(--blue)'};">${esc(clvEdgeVal)}</div>
+              <div class="metric-tile-sub">${esc(clvEdgeSub)}</div>
             </div>
           </div>
+
+          ${postMortem.html}
 
           <div class="chart-panel">
             <div class="chart-canvas-wrap" style="height:150px;"><canvas id="dossier-chart-${esc(id)}"></canvas></div>
@@ -459,16 +641,17 @@
               <span class="league-pill">${esc(d.league)}</span>
               <span style="font-size:10.5px;color:var(--text-muted);" class="tnum">${esc(d.date)}</span>
               <span class="status-tag ${tagCls}">${esc(tagText)}</span>
+              ${tierBadgeHtml(tier, confNum)}
             </div>
             <div style="font-size:13px;font-weight:800;margin-top:4px;">${esc(d.matchup)}</div>
-            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">
-              Pick: <strong style="color:var(--text);">${esc(vh.picked_team_name || '')}</strong>
-              · <span class="tnum">${esc(vh.confidence_pct ?? '—')}%</span>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              <span>Pick: <strong style="color:var(--text);">${esc(vh.picked_team_name || '')}</strong></span>
+              · <strong class="tnum" style="color:var(--text);">${esc(confNum)}%</strong>
               ${d.final_score?.display ? ` · Final <strong class="tnum">${esc(d.final_score.display)}</strong>` : ''}
-              ${clv !== null ? ` · CLV <strong class="tnum">${fmtPct(clv, true, 2)}</strong>` : ''}
+              ${clv !== null ? ` · CLV <strong class="tnum">${fmtPct(clv, true, 2)}</strong>` : ` · Fair <span class="tnum">${esc(lockedMlVal)}</span>`}
             </div>
           </div>
-          <span style="font-size:12px;color:var(--blue);font-weight:800;">${isExpanded ? 'Hide' : 'Audit'}</span>
+          <span style="font-size:12px;color:var(--blue);font-weight:800;flex-shrink:0;">${isExpanded ? 'Hide' : 'Audit'}</span>
         </div>
         ${expandedHtml}
       </div>`;
@@ -529,15 +712,24 @@
     const dailyMap = buildDailyAuditMap(allDossiers);
     const leagues = ['ALL', ...new Set(allDossiers.map((d) => d.league).filter(Boolean))].sort();
 
-    const filtered = allDossiers.filter((d) => {
+    const scopedBase = allDossiers.filter((d) => {
+      if (_auditState.selectedLeague !== 'ALL' && d.league !== _auditState.selectedLeague) return false;
+      if (_auditState.selectedDate && String(d.date || '').slice(0, 10) !== _auditState.selectedDate) return false;
+      return true;
+    });
+    const scopedWins = scopedBase.filter((d) => String(d.result || '').toUpperCase() === 'WIN').length;
+    const scopedLosses = scopedBase.filter((d) => String(d.result || '').toUpperCase() === 'LOSS').length;
+
+    const filtered = scopedBase.filter((d) => {
       if (_auditState.statusFilter !== 'ALL' && String(d.status || '').toUpperCase() !== _auditState.statusFilter) {
         return false;
       }
-      if (_auditState.selectedLeague !== 'ALL' && d.league !== _auditState.selectedLeague) {
+      if (_auditState.resultFilter !== 'ALL' && String(d.result || '').toUpperCase() !== _auditState.resultFilter) {
         return false;
       }
-      if (_auditState.selectedDate && String(d.date || '').slice(0, 10) !== _auditState.selectedDate) {
-        return false;
+      if (_auditState.tierFilter === 'ELITE_HIGH') {
+        const t = normalizeTier(d.verdict_header?.confidence_tier, d.verdict_header?.confidence_pct);
+        if (t !== 'ELITE' && t !== 'HIGH') return false;
       }
       return true;
     });
@@ -573,9 +765,12 @@
 
       <div class="dossier-scope-bar">
         <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
-          <button type="button" class="mini-btn ${_auditState.statusFilter === 'GRADED' ? 'saved' : ''}" onclick="window.AlignIQAudits.setStatus('GRADED')">Graded</button>
+          <button type="button" class="mini-btn ${_auditState.statusFilter === 'GRADED' && _auditState.resultFilter === 'ALL' ? 'saved' : ''}" onclick="window.AlignIQAudits.setStatus('GRADED')">Graded</button>
+          <button type="button" class="mini-btn ${_auditState.resultFilter === 'WIN' ? 'saved' : ''}" style="${_auditState.resultFilter === 'WIN' ? 'border-color:var(--accent-border);color:var(--accent);' : ''}" onclick="window.AlignIQAudits.setResultFilter('WIN')">Wins (${scopedWins})</button>
+          <button type="button" class="mini-btn ${_auditState.resultFilter === 'LOSS' ? 'saved' : ''}" style="${_auditState.resultFilter === 'LOSS' ? 'border-color:var(--red-border,rgba(239,68,68,.45));color:var(--red);' : ''}" onclick="window.AlignIQAudits.setResultFilter('LOSS')">Losses (${scopedLosses})</button>
+          <button type="button" class="mini-btn ${_auditState.tierFilter === 'ELITE_HIGH' ? 'saved' : ''}" onclick="window.AlignIQAudits.setTierFilter('${_auditState.tierFilter === 'ELITE_HIGH' ? 'ALL' : 'ELITE_HIGH'}')">Elite / High</button>
           <button type="button" class="mini-btn ${_auditState.statusFilter === 'LOCKED' ? 'saved' : ''}" onclick="window.AlignIQAudits.setStatus('LOCKED')">Locked</button>
-          <button type="button" class="mini-btn ${_auditState.statusFilter === 'ALL' ? 'saved' : ''}" onclick="window.AlignIQAudits.setStatus('ALL')">All</button>
+          <button type="button" class="mini-btn ${_auditState.statusFilter === 'ALL' && _auditState.resultFilter === 'ALL' ? 'saved' : ''}" onclick="window.AlignIQAudits.setStatus('ALL')">All</button>
           ${_auditState.selectedDate ? `<button type="button" class="mini-btn" onclick="window.AlignIQAudits.selectDate('')">Clear ${esc(_auditState.selectedDate)} ×</button>` : ''}
         </div>
         <select class="sort-select" aria-label="Filter league" onchange="window.AlignIQAudits.setLeague(this.value)">
@@ -915,8 +1110,18 @@
       );
     }
 
+    const activeDeductions = _cache.analysisReport?.platform_health?.deductions || [];
     if (!pending.length) {
-      return toolbar + '<div class="empty-card">CEO Gate is clear. No pending proposals require action.</div>';
+      const dedHtml = activeDeductions.length
+        ? `<div class="dossier-card" style="border-color:rgba(245,158,11,.35);margin-top:8px;">
+            <div class="dossier-card-title"><span>Active Council Health Deductions (${activeDeductions.length})</span><span class="status-tag q">Action Needed</span></div>
+            <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
+              ${activeDeductions.map((d) => `<div style="color:var(--amber);">• ${esc(d)}</div>`).join('')}
+              <div style="margin-top:6px;">Run the 12-Agent Council pipeline to re-queue unresolved engineering &amp; SRE items here.</div>
+            </div>
+          </div>`
+        : '';
+      return toolbar + '<div class="empty-card">CEO Gate is clear. No pending proposals require action.</div>' + dedHtml;
     }
 
     return (
@@ -961,13 +1166,29 @@
               </div>`;
           }
 
+          const catTag = String(p.category || p.lane || 'PROPOSAL').toUpperCase();
+          const fp = p.factor_postmortem || null;
+          const t95 = p.monthly_target_95 || null;
           return `
-            <div class="dossier-card">
+            <div class="dossier-card" ${p.reopened_unresolved ? 'style="border-color:rgba(245,158,11,.4);"' : ''}>
               <div class="dossier-card-title">
                 <span>${esc(p.title || pid)}</span>
-                <span class="status-tag info">${esc(p.league || 'GLOBAL')}</span>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                  ${p.reopened_unresolved ? '<span class="status-tag q">REOPENED · UNRESOLVED</span>' : ''}
+                  <span class="status-tag ${catTag === 'SRE' || catTag === 'ENGINEERING' ? 'out' : 'info'}">${esc(catTag)}</span>
+                  <span class="status-tag info">${esc(p.league || 'GLOBAL')}</span>
+                </div>
               </div>
-              <div style="font-size:11px;color:var(--text-muted);line-height:1.45;">${esc(p.rationale || p.detail || '')}</div>
+              <div style="font-size:10.5px;color:var(--blue);font-weight:700;">${esc(p.owner_agent || p.owner || 'AlignIQ Council')}</div>
+              <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">${esc(p.rationale || p.detail || '')}</div>
+              ${
+                fp || t95
+                  ? `<div style="font-size:10.5px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 8px;color:var(--text-muted);">
+                      ${t95 ? `<div><strong style="color:var(--accent);">95% Monthly Target:</strong> Current ${esc(t95.current_win_rate_pct)}% → Holdout Projected <strong>${esc(t95.holdout_projected_win_rate_pct)}%</strong> (Gap ${esc(t95.gap_to_target_pct)}%)</div>` : ''}
+                      ${fp ? `<div><strong>Loss Attribution:</strong> Market misled ${esc(fp.market_misled_on_losses_pct)}% · Form &amp; Rest misled ${esc(fp.form_misled_on_losses_pct)}% · Dominant miss: <strong>${esc(fp.dominant_loss_driver)}</strong></div>` : ''}
+                    </div>`
+                  : ''
+              }
               <div class="ceo-action-row">
                 <button type="button" class="ceo-btn-approve" ${isBusy ? 'disabled' : ''} onclick="window.AlignIQAudits.submitCeoDecision('${esc(pid)}','APPROVED')">${isBusy ? '...' : 'Approve'}</button>
                 <button type="button" class="ceo-btn-modify" ${isBusy ? 'disabled' : ''} onclick="window.AlignIQAudits.toggleModify('${esc(pid)}')">${isMod ? 'Close' : 'Modify'}</button>
@@ -1094,6 +1315,16 @@
     },
     setStatus(st) {
       _auditState.statusFilter = st;
+      if (st === 'LOCKED' || st === 'ALL') _auditState.resultFilter = 'ALL';
+      refreshActiveAuditContainers();
+    },
+    setResultFilter(rf) {
+      _auditState.resultFilter = _auditState.resultFilter === rf ? 'ALL' : rf;
+      if (_auditState.resultFilter !== 'ALL') _auditState.statusFilter = 'GRADED';
+      refreshActiveAuditContainers();
+    },
+    setTierFilter(tf) {
+      _auditState.tierFilter = tf || 'ALL';
       refreshActiveAuditContainers();
     },
     setLeague(lg) {

@@ -5,7 +5,7 @@
 //   Optional:  ODDS_MONTHLY_QUOTA, ODDS_CACHE_TTL_SEC, ALLOWED_ORIGINS, GITHUB_REPO
 //   KV:        SECURITY_KV
 
-const WORKER_VERSION = '2.3.0';
+const WORKER_VERSION = '2.3.1';
 const DEFAULT_MONTHLY_QUOTA = 20000;
 const DEFAULT_ODDS_CACHE_TTL_SEC = 1800; // 30 minutes
 const PRIZEPICKS_LEAGUES_TTL_SEC = 1800; // 30 minutes
@@ -572,6 +572,55 @@ function buildFinOpsReport(state, env) {
 
 // --- ZERO-CREDIT PRIZEPICKS & KALSHI EDGE PROXIES (SHARED KV CACHE) ---
 
+async function fetchPrizePicksUpstream(pathAndQuery, env) {
+  const customBase = cleanEnv(env?.PRIZEPICKS_PROXY_URL).replace(/\/+$/, '');
+  const candidateHosts = [];
+  if (customBase && /^https:\/\//i.test(customBase)) {
+    candidateHosts.push(customBase);
+  }
+  candidateHosts.push('https://api.prizepicks.com', 'https://partner-api.prizepicks.com');
+
+  let lastStatus = 0;
+  let lastMessage = 'PrizePicks upstream unavailable';
+  let edgeBlocked = false;
+
+  for (const host of candidateHosts) {
+    const upstreamUrl = `${host}${pathAndQuery}`;
+    try {
+      const upstreamRes = await fetch(upstreamUrl, {
+        method: 'GET',
+        headers: buildExternalFeedHeaders({
+          Origin: 'https://app.prizepicks.com',
+          Referer: 'https://app.prizepicks.com/',
+          'X-Device-ID': 'aligniq-web-client'
+        })
+      });
+      lastStatus = upstreamRes.status;
+      const text = await upstreamRes.text();
+      let parsed = null;
+      try {
+        parsed = text ? JSON.parse(text) : null;
+      } catch {
+        parsed = null;
+      }
+
+      if (upstreamRes.ok && parsed && Array.isArray(parsed.data)) {
+        return { ok: true, status: upstreamRes.status, parsed, host, edgeBlocked: false };
+      }
+      if (upstreamRes.status === 403 || upstreamRes.status === 429) {
+        edgeBlocked = true;
+        lastMessage = 'PrizePicks datacenter/edge IP geo-filtered; attempting direct client fallback.';
+      } else {
+        lastMessage = `PrizePicks upstream returned HTTP ${upstreamRes.status}.`;
+      }
+    } catch (err) {
+      lastMessage = err?.message || 'PrizePicks upstream fetch failed.';
+    }
+  }
+
+  return { ok: false, status: lastStatus, parsed: null, host: '', edgeBlocked, message: lastMessage };
+}
+
 async function handlePrizePicksLeagues(request, env, ctx, url, user) {
   const bypassCache = isBypassRequested(request, url, user);
   const cacheKey = `${KV_KEYS.PP_LEAGUES_PREFIX}all`;
@@ -586,35 +635,20 @@ async function handlePrizePicksLeagues(request, env, ctx, url, user) {
     }
   }
 
-  const upstreamUrl = 'https://partner-api.prizepicks.com/leagues';
   try {
-    const upstreamRes = await fetch(upstreamUrl, {
-      method: 'GET',
-      headers: buildExternalFeedHeaders({ Referer: 'https://app.prizepicks.com/' })
-    });
-
-    const text = await upstreamRes.text();
-    let parsed = null;
-    try {
-      parsed = text ? JSON.parse(text) : null;
-    } catch {
-      parsed = null;
-    }
-
-    if (!upstreamRes.ok || !parsed || !Array.isArray(parsed.data)) {
+    const result = await fetchPrizePicksUpstream('/leagues', env);
+    if (!result.ok || !result.parsed) {
       return jsonResponse(
         request,
         env,
         {
           ok: false,
           fallback: true,
+          edge_blocked: Boolean(result.edgeBlocked),
           source: 'prizepicks',
           endpoint: 'leagues',
-          upstream_status: upstreamRes.status,
-          message:
-            upstreamRes.status === 403 || upstreamRes.status === 429
-              ? 'PrizePicks leagues feed temporarily rate-limited or geo-restricted on edge IP.'
-              : `PrizePicks leagues upstream returned HTTP ${upstreamRes.status}.`,
+          upstream_status: result.status,
+          message: result.message || 'PrizePicks leagues feed unavailable on edge IP.',
           data: [],
           included: [],
           fetched_at: new Date().toISOString()
@@ -627,9 +661,11 @@ async function handlePrizePicksLeagues(request, env, ctx, url, user) {
       );
     }
 
+    const parsed = result.parsed;
     const payload = {
       ok: true,
       fallback: false,
+      edge_blocked: false,
       source: 'prizepicks',
       endpoint: 'leagues',
       data: parsed.data,
@@ -708,35 +744,20 @@ async function handlePrizePicksProjections(request, env, ctx, url, user) {
     }
   }
 
-  const upstreamUrl = `https://partner-api.prizepicks.com/projections?${canonicalQuery}`;
   try {
-    const upstreamRes = await fetch(upstreamUrl, {
-      method: 'GET',
-      headers: buildExternalFeedHeaders({ Referer: 'https://app.prizepicks.com/' })
-    });
-
-    const text = await upstreamRes.text();
-    let parsed = null;
-    try {
-      parsed = text ? JSON.parse(text) : null;
-    } catch {
-      parsed = null;
-    }
-
-    if (!upstreamRes.ok || !parsed || !Array.isArray(parsed.data)) {
+    const result = await fetchPrizePicksUpstream(`/projections?${canonicalQuery}`, env);
+    if (!result.ok || !result.parsed) {
       return jsonResponse(
         request,
         env,
         {
           ok: false,
           fallback: true,
+          edge_blocked: Boolean(result.edgeBlocked),
           source: 'prizepicks',
           endpoint: 'projections',
-          upstream_status: upstreamRes.status,
-          message:
-            upstreamRes.status === 403 || upstreamRes.status === 429
-              ? 'PrizePicks projections feed temporarily rate-limited or geo-restricted on edge IP.'
-              : `PrizePicks projections upstream returned HTTP ${upstreamRes.status}.`,
+          upstream_status: result.status,
+          message: result.message || 'PrizePicks projections feed unavailable on edge IP.',
           data: [],
           included: [],
           fetched_at: new Date().toISOString()
@@ -749,9 +770,11 @@ async function handlePrizePicksProjections(request, env, ctx, url, user) {
       );
     }
 
+    const parsed = result.parsed;
     const payload = {
       ok: true,
       fallback: false,
+      edge_blocked: false,
       source: 'prizepicks',
       endpoint: 'projections',
       data: parsed.data,

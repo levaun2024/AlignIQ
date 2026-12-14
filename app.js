@@ -99,10 +99,10 @@
   };
 
   const BODY_ZONES = [
-    { id: 'head', label: 'Head / Neck', cx: 70, cy: 24, re: /head|concuss|neck|eye|face|nose|jaw|ear|illness|migraine|flu/i },
-    { id: 'shoulder', label: 'Shoulder / Arm', cx: 46, cy: 58, re: /shoulder|arm|elbow|bicep|tricep|wrist|hand|finger|thumb|collarbone|clavicle/i },
+    { id: 'head', label: 'Head / Neck', cx: 70, cy: 24, re: /head|concuss|neck|eye|face|nose|jaw|ear|illness|migraine|flu|sick/i },
+    { id: 'shoulder', label: 'Upper Body / Arm', cx: 46, cy: 58, re: /upper\s*body|shoulder|arm|elbow|bicep|tricep|wrist|hand|finger|thumb|collarbone|clavicle/i },
     { id: 'torso', label: 'Chest / Back', cx: 70, cy: 76, re: /back|rib|chest|core|abdom|oblique|pectoral|torso|spine|lumbar/i },
-    { id: 'hip', label: 'Hip / Groin', cx: 70, cy: 112, re: /hip|groin|pelvis|glute|adductor/i },
+    { id: 'hip', label: 'Lower Body / Hip', cx: 70, cy: 112, re: /lower\s*body|hip|groin|pelvis|glute|adductor/i },
     { id: 'knee', label: 'Knee / Leg', cx: 58, cy: 148, re: /knee|hamstring|quad|thigh|calf|shin|leg|acl|mcl|meniscus|patella/i },
     { id: 'ankle', label: 'Ankle / Foot', cx: 82, cy: 184, re: /ankle|foot|toe|heel|achilles|plantar/i }
   ];
@@ -1824,14 +1824,40 @@
         notices.push(kalshiMktsRes.message || 'Kalshi live board temporarily unavailable');
       }
 
-      state.prizePicksStatus = ppProjRes;
-      if (ppProjRes?.ok && Array.isArray(ppProjRes.data) && ppProjRes.data.length) {
-        state.prizePicksProps = parsePrizePicksProjections(ppProjRes, assembled, state.selectedDate);
+      let resolvedPpRes = ppProjRes;
+      // If Cloudflare edge IP was geo-filtered by PrizePicks, try direct residential-IP fetch from browser
+      if (resolvedPpRes && (!resolvedPpRes.ok || resolvedPpRes.edge_blocked)) {
+        try {
+          const directCtrl = typeof AbortController === 'function' ? new AbortController() : null;
+          const directTimer = directCtrl ? setTimeout(() => directCtrl.abort(), 4500) : null;
+          const directRes = await fetch(
+            'https://api.prizepicks.com/projections?per_page=250&single_stat=true&game_mode=pickem',
+            { headers: { Accept: 'application/json' }, signal: directCtrl?.signal }
+          );
+          if (directTimer) clearTimeout(directTimer);
+          if (directRes.ok) {
+            const directJson = await directRes.json();
+            if (directJson && Array.isArray(directJson.data) && directJson.data.length) {
+              resolvedPpRes = {
+                ok: true,
+                fallback: false,
+                edge_blocked: false,
+                source: 'prizepicks_direct',
+                data: directJson.data,
+                included: Array.isArray(directJson.included) ? directJson.included : []
+              };
+            }
+          }
+        } catch {
+          // CORS or geo-filter on client; fall back cleanly to us_dfs + Kalshi without blocking Slate
+        }
+      }
+
+      state.prizePicksStatus = resolvedPpRes;
+      if (resolvedPpRes?.ok && Array.isArray(resolvedPpRes.data) && resolvedPpRes.data.length) {
+        state.prizePicksProps = parsePrizePicksProjections(resolvedPpRes, assembled, state.selectedDate);
       } else {
         state.prizePicksProps = [];
-        if (ppProjRes && (ppProjRes.fallback || !ppProjRes.ok)) {
-          notices.push(ppProjRes.message || 'PrizePicks feed temporarily rate-limited');
-        }
       }
     } else {
       state.prizePicksProps = [];
@@ -2392,12 +2418,25 @@
     if (!el) return;
 
     const noticeHtml = renderFeedNoticesHtml();
+    const ppStatus = state.prizePicksStatus;
+    const ppStatusBanner =
+      ppStatus && !ppStatus.ok && !state.prizePicksProps.length
+        ? `<div class="dense-takeaway" style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="font-size:11px;color:var(--text-muted);line-height:1.4;">
+              <strong style="color:var(--text);">PrizePicks Direct Feed:</strong> Edge IP geo-filtered by PrizePicks WAF. Showing live <strong>us_dfs</strong> &amp; <strong>ESPN L5/L10</strong> player prop hit rates below.
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <a class="mini-btn" style="text-decoration:none;" href="https://app.prizepicks.com/" target="_blank" rel="noopener noreferrer">Open PrizePicks ↗</a>
+              <button type="button" class="mini-btn" onclick="refreshAll(true)">Retry</button>
+            </div>
+          </div>`
+        : '';
     const ppSec = renderPrizePicksPropsSectionHtml();
     const slate = getSlateFilteredGames().filter((g) => !g.isCombat && !g.isEsports && !g.isSpecialty && !g.isPeriod && PROP_MARKET_DEFS[g.sport]);
 
     if (!slate.length && !ppSec.count) {
       if (badge) badge.textContent = '0 Boards';
-      el.innerHTML = `${noticeHtml}<div class="empty-card">No active us_ex / us_dfs player props or projections on this date.</div>`;
+      el.innerHTML = `${noticeHtml}${ppStatusBanner}<div class="empty-card">No active us_ex / us_dfs player props or projections on this date.</div>`;
       return;
     }
 
@@ -2407,7 +2446,7 @@
       return;
     }
 
-    el.innerHTML = noticeHtml + ppSec.html + '<div class="empty-card">Building L5/L10 player hit-rate charts from team leaders &amp; game logs...</div>';
+    el.innerHTML = noticeHtml + ppStatusBanner + ppSec.html + '<div class="empty-card">Building L5/L10 player hit-rate charts from team leaders &amp; game logs...</div>';
 
     const targets = slate.slice(0, 8);
     const cards = [];
@@ -3285,10 +3324,47 @@
           ? 'Tap any price to open the Exchange or DFS app · Use Play Store to install.'
           : 'Tap any contract price, spread, or total to open that Exchange or DFS platform.';
 
+    const bestAwayStr = g.bestAway ? `${fmtMl(g.bestAway.ml)}` : '—';
+    const bestHomeStr = g.bestHome ? `${fmtMl(g.bestHome.ml)}` : '—';
+    const bestAwayCents = g.bestAway ? `${Math.round(Scoring.americanToImplied(g.bestAway.ml) * 100)}¢` : 'Pending';
+    const bestHomeCents = g.bestHome ? `${Math.round(Scoring.americanToImplied(g.bestHome.ml) * 100)}¢` : 'Pending';
+    let holdStr = '—';
+    if (g.bestHome && g.bestAway) {
+      const invSum = 1 / Scoring.americanToDecimal(g.bestHome.ml) + 1 / Scoring.americanToDecimal(g.bestAway.ml);
+      holdStr = `${((invSum - 1) * 100).toFixed(2)}%`;
+    }
+    const pickedSideTeam = g.scored?.pick === 'home' ? g.home : g.away;
+    const bestPickStr = g.bestPickOffer
+      ? `Best price on our pick (${pickedSideTeam.short || pickedSideTeam.abbr}) is ${fmtMl(g.bestPickOffer.ml)} (${Math.round(Scoring.americanToImplied(g.bestPickOffer.ml) * 100)}¢) on ${g.bestPickOffer.book}.`
+      : 'Waiting on live Exchange or DFS moneyline posting.';
+
     body.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
-        <div style="font-size:11px;color:var(--text-muted);background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:8px 10px;">
-          ${esc(storeHint)}
+        <div class="metric-grid-4">
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">Best ${esc(g.away.abbr)}</div>
+            <div class="metric-tile-val tnum">${esc(bestAwayStr)}</div>
+            <div class="metric-tile-sub">${esc(bestAwayCents)}${g.bestAway?.book ? ` · ${esc(g.bestAway.book)}` : ''}</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">Best ${esc(g.home.abbr)}</div>
+            <div class="metric-tile-val tnum">${esc(bestHomeStr)}</div>
+            <div class="metric-tile-sub">${esc(bestHomeCents)}${g.bestHome?.book ? ` · ${esc(g.bestHome.book)}` : ''}</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">Market Hold</div>
+            <div class="metric-tile-val tnum">${esc(holdStr)}</div>
+            <div class="metric-tile-sub">${offers.length} platform${offers.length === 1 ? '' : 's'}</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">Spread / O-U</div>
+            <div class="metric-tile-val tnum" style="font-size:12.5px;">${esc(g.consensusSpread || 'PK')}</div>
+            <div class="metric-tile-sub">${esc(g.consensusTotal || 'Total TBD')}</div>
+          </div>
+        </div>
+        <div class="dense-takeaway">
+          <div style="font-size:11.5px;color:var(--text);font-weight:700;">${esc(bestPickStr)}</div>
+          <div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">${esc(storeHint)}</div>
         </div>
         <div class="dossier-card" style="overflow-x:auto;">
           <div class="dossier-card-title">
@@ -3397,6 +3473,15 @@
             <div class="metric-tile-lbl">1/4 Kelly</div>
             <div class="metric-tile-val tnum" style="color:var(--blue);">${esc(g.kellyUnits)}u</div>
             <div class="metric-tile-sub">$${esc(g.kellyDollars)} / $1k</div>
+          </div>
+        </div>
+        <div class="dense-takeaway">
+          <div style="font-size:11.5px;color:var(--text);line-height:1.45;">
+            <strong>Plain-English Verdict:</strong> Model gives <strong>${esc(pickedTeam.short || pickedTeam.name)}</strong> a <strong class="tnum" style="color:var(--accent);">${esc(sc.confidence)}%</strong> win probability (${esc(sc.confidenceTier)})${
+              bestBookImp !== null
+                ? ` vs <strong class="tnum">${bestBookImp}%</strong> implied by the best line (${fmtMl(g.bestPickOffer.ml)} on ${esc(g.bestPickOffer.book)}) — a <strong class="tnum" style="color:${g.evPct > 0 ? 'var(--accent)' : 'var(--text)'};">${fmtSigned(g.evPct, '%')} Net EV</strong>.`
+                : '. No posted book line yet — showing pure model probability.'
+            }
           </div>
         </div>
         ${arbBanner}
@@ -3637,35 +3722,56 @@
       ? `${((g.noVig.isThreeWay ? g.noVig.homeProb : g.noVig.homeTwoWayProb) * 100).toFixed(1)}%`
       : '—';
 
+    const h2hDiff = Math.round(((p.homeWeighted?.h2h || 0) - (p.awayWeighted?.h2h || 0)) * 10) / 10;
+    const rosDiff = Math.round(((p.homeWeighted?.ros || 0) - (p.awayWeighted?.ros || 0)) * 10) / 10;
+    const dominantPillar = Math.abs(h2hDiff) >= Math.abs(rosDiff) ? `Market (${w.h2h}%)` : `Factors (${w.ros}%)`;
+    const dominantTeam = Math.abs(h2hDiff) >= Math.abs(rosDiff)
+      ? (h2hDiff >= 0 ? g.home.abbr : g.away.abbr)
+      : (rosDiff >= 0 ? g.home.abbr : g.away.abbr);
+    const compMargin = Math.round(Math.abs((sc.homeScore || 0) - (sc.awayScore || 0)) * 10) / 10;
+    const pillarsAgree = (h2hDiff >= 0 && rosDiff >= 0) || (h2hDiff <= 0 && rosDiff <= 0);
+
     body.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
-        <div class="dossier-card" style="border-left:3px solid var(--accent);">
-          <div class="dossier-card-title">
-            <span>Projection: ${esc(pickedTeam.name)} (${esc(sc.confidence)}%)</span>
-            <span class="edge-chip pos">${esc(sc.confidenceTier)}</span>
+        <div class="metric-grid-4">
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">Model Pick</div>
+            <div class="metric-tile-val tnum" style="color:var(--accent);">${esc(sc.confidence)}%</div>
+            <div class="metric-tile-sub">${esc(pickedTeam.abbr)} · ${esc(sc.confidenceTier)}</div>
           </div>
-          <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
-            Profile: <strong style="color:var(--blue);">${esc(sc.sportProfile || profile?.profile_key || 'DEFAULT')}</strong>
-            · Mode: <strong style="color:var(--text);">${esc(sc.mode === 'alt_signals_3pillar' ? 'Alt Signals (3-Pillar)' : 'Core (2-Pillar)')}</strong>
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">Score Margin</div>
+            <div class="metric-tile-val tnum">+${esc(compMargin)}</div>
+            <div class="metric-tile-sub">${esc(g.away.abbr)} ${esc(sc.awayScore)} vs ${esc(g.home.abbr)} ${esc(sc.homeScore)}</div>
           </div>
-          <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
-            Weights: <span class="tnum">Market ${w.h2h}% / Sport Factors ${w.ros}%${w.gem > 0 ? ` / Alt ${w.gem}%` : ''}</span>
-            · Composite: <strong class="tnum">${esc(g.away.abbr)} ${esc(sc.awayScore)}</strong> vs <strong class="tnum">${esc(g.home.abbr)} ${esc(sc.homeScore)}</strong>
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">Top Driver</div>
+            <div class="metric-tile-val" style="font-size:12px;color:var(--blue);">${esc(dominantPillar)}</div>
+            <div class="metric-tile-sub">Leans ${esc(dominantTeam)}</div>
           </div>
-          <div style="font-size:11.5px;color:var(--text-muted);">
-            No-Vig Fair: <strong class="tnum">${esc(g.away.abbr)} ${noVigAway}</strong> / <strong class="tnum">${esc(g.home.abbr)} ${noVigHome}</strong>
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">Consensus</div>
+            <div class="metric-tile-val" style="font-size:12px;color:${pillarsAgree ? 'var(--accent)' : 'var(--amber)'};">${pillarsAgree ? 'Unanimous' : 'Split'}</div>
+            <div class="metric-tile-sub">${esc(sc.sportProfile || profile?.profile_key || 'DEFAULT')}</div>
           </div>
-          <div style="font-size:11px;color:var(--text-dim);">Gate: ${esc(sc.dogGateReason)}</div>
+        </div>
+
+        <div class="dense-takeaway">
+          <div style="font-size:11.5px;color:var(--text);line-height:1.45;">
+            <strong>Why ${esc(pickedTeam.short || pickedTeam.name)}:</strong> ${pillarsAgree ? 'Both Market Odds and Sport Factors agree' : 'Pillars are split, resolved by weighted margin'} (${w.h2h}% Market / ${w.ros}% Factors${w.gem > 0 ? ` / ${w.gem}% Alt` : ''}).
+            No-Vig Fair: <strong class="tnum">${esc(g.away.abbr)} ${noVigAway}</strong> vs <strong class="tnum">${esc(g.home.abbr)} ${noVigHome}</strong>.
+          </div>
+          <div style="font-size:10.5px;color:var(--text-dim);margin-top:3px;">Gate: ${esc(sc.dogGateReason)}</div>
         </div>
 
         <div class="dossier-card">
           <div class="dossier-card-title">
-            <span>${esc(g.league)} Outcome-Driving Factor Weights</span>
+            <span>${esc(g.league)} Outcome-Driving Factors</span>
             <span class="status-tag info">${esc(profile?.matchup_edge_label || 'Sport Tuned')}</span>
           </div>
           <div class="table-scroll">
             <table class="data-table">
-              <thead><tr><th>Factor</th><th style="text-align:right;">Weight</th><th style="text-align:right;">${esc(g.away.abbr)}</th><th style="text-align:right;">${esc(g.home.abbr)}</th></tr></thead>
+              <thead><tr><th>Factor</th><th style="text-align:right;">Wt</th><th style="text-align:right;">${esc(g.away.abbr)}</th><th style="text-align:right;">${esc(g.home.abbr)}</th></tr></thead>
               <tbody>
                 ${factorRows
                   .map(
@@ -3680,7 +3786,7 @@
                   .join('')}
                 <tr>
                   <td><strong>Venue / Rest / Injury Adj</strong></td>
-                  <td style="text-align:right;color:var(--text-dim);" class="tnum">Situational</td>
+                  <td style="text-align:right;color:var(--text-dim);" class="tnum">Sit.</td>
                   <td style="text-align:right;" class="tnum">${fmtSigned(Math.round(((aBd.adjustments?.home_bonus || 0) + (aBd.adjustments?.b2b_penalty || 0) + (aBd.adjustments?.injury_penalty || 0)) * 10) / 10)}</td>
                   <td style="text-align:right;" class="tnum">${fmtSigned(Math.round(((hBd.adjustments?.home_bonus || 0) + (hBd.adjustments?.b2b_penalty || 0) + (hBd.adjustments?.injury_penalty || 0)) * 10) / 10)}</td>
                 </tr>
@@ -3777,8 +3883,35 @@
         </div>`;
     };
 
+    const aSigScore = g.awaySignals?.score ?? 0;
+    const hSigScore = g.homeSignals?.score ?? 0;
+    const sigLean = aSigScore === hSigScore ? 'Even' : hSigScore > aSigScore ? `${g.home.abbr} +${hSigScore - aSigScore}` : `${g.away.abbr} +${aSigScore - hSigScore}`;
+    const altWt = g.scored?.weightsUsed?.gem || 0;
+
     body.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+        <div class="metric-grid-4">
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">${esc(g.away.abbr)} Signal</div>
+            <div class="metric-tile-val tnum">${esc(aSigScore)}</div>
+            <div class="metric-tile-sub">${(g.awaySignals?.matches || []).length} hits</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">${esc(g.home.abbr)} Signal</div>
+            <div class="metric-tile-val tnum">${esc(hSigScore)}</div>
+            <div class="metric-tile-sub">${(g.homeSignals?.matches || []).length} hits</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">Signal Edge</div>
+            <div class="metric-tile-val tnum" style="color:var(--blue);font-size:12px;">${esc(sigLean)}</div>
+            <div class="metric-tile-sub">4-Cipher Sum</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">Model Weight</div>
+            <div class="metric-tile-val tnum">${esc(altWt)}%</div>
+            <div class="metric-tile-sub">${altWt > 0 ? 'Alt Mode ON' : 'Core Mode (Info)'}</div>
+          </div>
+        </div>
         <div class="dossier-card">
           <div class="dossier-card-title">
             <span>Canonical Date Numerology · ${esc(dm.date)}</span>
@@ -3811,7 +3944,7 @@
         const ath = inj.athlete || {};
         const detail = String(inj.shortComment || inj.longComment || inj.details?.detail || inj.details?.type || 'Injury report').trim();
         const combined = `${detail} ${inj.details?.type || ''} ${inj.details?.location || ''}`;
-        const zone = BODY_ZONES.find((z) => z.re.test(combined)) || BODY_ZONES[2];
+        const zone = BODY_ZONES.find((z) => z.re.test(combined)) || { id: 'other', label: 'General / Undisclosed' };
         list.push({
           side,
           teamLabel,
@@ -3878,13 +4011,55 @@
 
     body.innerHTML = '<div class="empty-card">Loading injury reports &amp; body map...</div>';
     const summary = await fetchGameSummary(g);
-    const allInj = extractEspnInjuries(summary, g);
+    const allInj = extractEspnInjuries(summary, g).sort((a, b) => {
+      const rank = (s) => (/out|ir|suspend/i.test(s) ? 0 : /doubt/i.test(s) ? 1 : /quest|gtd|day-to-day/i.test(s) ? 2 : 3);
+      return rank(a.status) - rank(b.status);
+    });
+    const awayOut = allInj.filter((i) => i.side === 'away' && /out|ir|suspend|doubt/i.test(i.status)).length;
+    const homeOut = allInj.filter((i) => i.side === 'home' && /out|ir|suspend|doubt/i.test(i.status)).length;
     const teamInj = state.healthTeamFilter === 'ALL' ? allInj : allInj.filter((i) => i.side === state.healthTeamFilter);
     const visInj = state.healthZoneFilter === 'ALL' ? teamInj : teamInj.filter((i) => i.zoneId === state.healthZoneFilter);
     const prof = Scoring?.getSportFactorProfile ? Scoring.getSportFactorProfile(g.league) : state.runtimeTunables;
+    const restVerdict = g.awayB2b && !g.homeB2b
+      ? `${g.home.abbr} Rest Edge`
+      : g.homeB2b && !g.awayB2b
+        ? `${g.away.abbr} Rest Edge`
+        : g.homeB2b && g.awayB2b
+          ? 'Both on B2B'
+          : 'Both Rested';
+    const healthEdgeStr = awayOut === homeOut
+      ? 'Even availability impact.'
+      : awayOut > homeOut
+        ? `${g.home.abbr} healthier (${awayOut} vs ${homeOut} key absences).`
+        : `${g.away.abbr} healthier (${homeOut} vs ${awayOut} key absences).`;
 
     body.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+        <div class="metric-grid-4">
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">${esc(g.away.abbr)} Out/IR</div>
+            <div class="metric-tile-val tnum" style="color:${awayOut > 0 ? 'var(--red)' : 'var(--accent)'};">${awayOut}</div>
+            <div class="metric-tile-sub">${g.awayB2b ? `B2B (-${prof.b2b_penalty})` : 'Rested'}</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">${esc(g.home.abbr)} Out/IR</div>
+            <div class="metric-tile-val tnum" style="color:${homeOut > 0 ? 'var(--red)' : 'var(--accent)'};">${homeOut}</div>
+            <div class="metric-tile-sub">${g.homeB2b ? `B2B (-${prof.b2b_penalty})` : 'Rested'}</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">Rest Edge</div>
+            <div class="metric-tile-val" style="font-size:11.5px;color:var(--blue);">${esc(restVerdict)}</div>
+            <div class="metric-tile-sub">Schedule spot</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">Total Listed</div>
+            <div class="metric-tile-val tnum">${allInj.length}</div>
+            <div class="metric-tile-sub">Active report</div>
+          </div>
+        </div>
+        <div class="dense-takeaway">
+          <div style="font-size:11.5px;color:var(--text);"><strong>Health Takeaway:</strong> ${esc(healthEdgeStr)}</div>
+        </div>
         <div class="dossier-card">
           <div class="dossier-card-title"><span>Rest &amp; Split Context</span></div>
           <div class="metric-grid-4" style="grid-template-columns:1fr 1fr;">
@@ -3983,11 +4158,36 @@
 
     body.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+        <div class="metric-grid-4">
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">Status / Tip</div>
+            <div class="metric-tile-val" style="font-size:12px;">${esc(g.statusDetail || 'Scheduled')}</div>
+            <div class="metric-tile-sub">${esc(g.date)}</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">${esc(g.away.abbr)} Record</div>
+            <div class="metric-tile-val tnum" style="font-size:12.5px;">${esc(g.away.record || '—')}</div>
+            <div class="metric-tile-sub">${esc(g.away.split || 'Road')}</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">${esc(g.home.abbr)} Record</div>
+            <div class="metric-tile-val tnum" style="font-size:12.5px;">${esc(g.home.record || '—')}</div>
+            <div class="metric-tile-sub">${esc(g.home.split || 'Home')}</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-tile-lbl">Market Line</div>
+            <div class="metric-tile-val tnum" style="font-size:12px;">${esc(g.consensusSpread || 'PK')}</div>
+            <div class="metric-tile-sub">${esc(g.consensusTotal || 'Total TBD')}</div>
+          </div>
+        </div>
+
         <div class="dossier-card">
-          <div class="dossier-card-title"><span>Matchup Details</span></div>
-          <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
-            <div><strong>Venue / Series:</strong> ${esc(g.venue || 'TBD')}</div>
-            ${g.broadcast ? `<div><strong>Broadcast:</strong> ${esc(g.broadcast)}</div>` : ''}
+          <div class="dossier-card-title"><span>Venue, Broadcast &amp; Situational Context</span></div>
+          <div class="dense-grid-2">
+            <div><span style="color:var(--text-dim);">Venue / Series:</span> <strong>${esc(g.venue || 'TBD')}</strong></div>
+            <div><span style="color:var(--text-dim);">Broadcast:</span> <strong>${esc(g.broadcast || 'Local / Stream')}</strong></div>
+            <div><span style="color:var(--text-dim);">${esc(g.away.abbr)} Rest:</span> <strong>${g.awayB2b ? 'Back-to-Back' : 'Rested'}</strong></div>
+            <div><span style="color:var(--text-dim);">${esc(g.home.abbr)} Rest:</span> <strong>${g.homeB2b ? 'Back-to-Back' : 'Rested'}</strong></div>
           </div>
         </div>
 

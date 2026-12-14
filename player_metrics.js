@@ -1324,6 +1324,24 @@
       .map((c) => `<div class="plv-stat-cell"><span>${esc(c.label)}</span><strong class="tnum">${esc(c.val)}</strong></div>`)
       .join('');
 
+    const edgeWins = [];
+    const oppWins = [];
+    for (const r of profile.splits || []) {
+      if (r.left === null || r.right === null || r.left === r.right) continue;
+      const leftBetter = r.invert ? r.left < r.right : r.left > r.right;
+      if (leftBetter) edgeWins.push(r.label);
+      else oppWins.push(r.label);
+    }
+    const sideAbbr = sideTeam?.abbr || sideTeam?.short || 'Team';
+    const oppAbbr = oppTeam?.abbr || oppTeam?.short || 'Opp';
+    const scoutingTakeawayHtml = `
+      <div class="dense-takeaway" style="margin-bottom:8px;">
+        <div style="font-size:11.5px;color:var(--text);line-height:1.4;">
+          <strong>${esc(sideAbbr)} Scouting Edge:</strong>
+          ${edgeWins.length ? `Leads ${esc(oppAbbr)} in <strong style="color:var(--accent);">${esc(edgeWins.slice(0, 3).join(', '))}</strong>` : `Even or trailing ${esc(oppAbbr)} in primary team splits`}${oppWins.length ? ` · Trails in <span style="color:var(--blue);">${esc(oppWins.slice(0, 2).join(', '))}</span>.` : '.'}
+        </div>
+      </div>`;
+
     const h2hHtml = renderTeamH2HBoxHTML(
       sideTeam?.abbr || sideTeam?.short || 'Team',
       oppTeam?.abbr || oppTeam?.short || 'Opponent',
@@ -1432,6 +1450,7 @@
         </div>
 
         <div class="plv-section-hdr">Team Efficiency Grades</div>
+        ${scoutingTakeawayHtml}
         <div class="plv-grade-grid">${gradesHtml}</div>
 
         <div class="plv-primary-strip">${stripHtml}</div>
