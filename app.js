@@ -1,4 +1,4 @@
-// app.js — AlignIQ DFS & Prediction-Exchange Market Intelligence Engine (v21.0)
+// app.js — AlignIQ DFS & Prediction-Exchange Market Intelligence Engine (v22.0)
 // Powers:
 //   - Strict us_ex (Exchanges) + us_dfs (DFS / Pick'em) market gating (including dynamic Esports discovery)
 //   - 5 primary tabs: Slate · +EV · Props · Tracker · Audits
@@ -16,8 +16,10 @@
   const Scouting = global.AlignIQScouting;
   const COMBAT_LEAGUES = new Set(['UFC', 'PFL', 'BOXING', 'BKFC']);
   const COLLEGE_LEAGUES = new Set(['NCAAB', 'NCAAW', 'NCAAF']);
-  const THREE_WAY_LEAGUES = new Set(['EPL', 'MLS', 'UCL']);
-  const ESPORTS_LEAGUES = new Set(['ESPORTS', 'LOL', 'CS2', 'VALORANT', 'DOTA2', 'COD']);
+  const THREE_WAY_LEAGUES = new Set(['EPL', 'MLS', 'UCL', 'SERIE_A', 'LA_LIGA', 'BUNDESLIGA', 'LIGUE_1', 'LIGA_MX']);
+  const ESPORTS_LEAGUES = new Set(['ESPORTS', 'LOL', 'CS2', 'VALORANT', 'DOTA2', 'COD', 'RL']);
+  const SPECIALTY_LEAGUES = new Set(['TT', 'BAD', 'TENNIS', 'PGA', 'EUROGOLF', 'CRICKET']);
+  const PERIOD_LEAGUES = new Set(['NBA1Q', 'NFL1H', 'NFL1Q']);
 
   const STORAGE_KEYS = {
     SLIP: 'aligniq_parlay_slip_v1',
@@ -39,16 +41,32 @@
     { key: 'NCAAW', label: 'NCAAW', sport: 'basketball', espn: 'womens-college-basketball', oddsKey: 'basketball_wncaab', path: 'womens-college-basketball/game/_/gameId/{id}', box: 'womens-college-basketball/boxscore/_/gameId/{id}', groups: '50', stand: 'https://www.espn.com/womens-college-basketball/standings' },
     { key: 'MLB', label: 'MLB', sport: 'baseball', espn: 'mlb', oddsKey: 'baseball_mlb', path: 'mlb/game/_/gameId/{id}', box: 'mlb/boxscore/_/gameId/{id}', stand: 'https://www.espn.com/mlb/standings' },
     { key: 'WNBA', label: 'WNBA', sport: 'basketball', espn: 'wnba', oddsKey: 'basketball_wnba', path: 'wnba/game/_/gameId/{id}', box: 'wnba/boxscore/_/gameId/{id}', stand: 'https://www.espn.com/wnba/standings' },
+    { key: 'NBA1Q', label: 'NBA 1Q', sport: 'basketball', espn: null, oddsKey: null, isPeriod: true, path: 'nba/', box: 'nba/', stand: 'https://www.espn.com/nba/standings' },
+    { key: 'NFL1H', label: 'NFL 1H', sport: 'football', espn: null, oddsKey: null, isPeriod: true, path: 'nfl/', box: 'nfl/', stand: 'https://www.espn.com/nfl/standings' },
+    { key: 'NFL1Q', label: 'NFL 1Q', sport: 'football', espn: null, oddsKey: null, isPeriod: true, path: 'nfl/', box: 'nfl/', stand: 'https://www.espn.com/nfl/standings' },
     { key: 'EPL', label: 'EPL', sport: 'soccer', espn: 'eng.1', oddsKey: 'soccer_epl', path: 'soccer/match/_/gameId/{id}', box: 'soccer/matchstats/_/gameId/{id}', stand: 'https://www.espn.com/soccer/table/_/league/eng.1' },
     { key: 'MLS', label: 'MLS', sport: 'soccer', espn: 'usa.1', oddsKey: 'soccer_usa_mls', path: 'soccer/match/_/gameId/{id}', box: 'soccer/matchstats/_/gameId/{id}', stand: 'https://www.espn.com/soccer/table/_/league/usa.1' },
+    { key: 'UCL', label: 'UCL', sport: 'soccer', espn: 'uefa.champions', oddsKey: 'soccer_uefa_champs_league', path: 'soccer/match/_/gameId/{id}', box: 'soccer/matchstats/_/gameId/{id}', stand: 'https://www.espn.com/soccer/table/_/league/uefa.champions' },
+    { key: 'SERIE_A', label: 'Serie A', sport: 'soccer', espn: 'ita.1', oddsKey: 'soccer_italy_serie_a', path: 'soccer/match/_/gameId/{id}', box: 'soccer/matchstats/_/gameId/{id}', stand: 'https://www.espn.com/soccer/table/_/league/ita.1' },
+    { key: 'LA_LIGA', label: 'La Liga', sport: 'soccer', espn: 'esp.1', oddsKey: 'soccer_spain_la_liga', path: 'soccer/match/_/gameId/{id}', box: 'soccer/matchstats/_/gameId/{id}', stand: 'https://www.espn.com/soccer/table/_/league/esp.1' },
+    { key: 'BUNDESLIGA', label: 'Bundesliga', sport: 'soccer', espn: 'ger.1', oddsKey: 'soccer_germany_bundesliga', path: 'soccer/match/_/gameId/{id}', box: 'soccer/matchstats/_/gameId/{id}', stand: 'https://www.espn.com/soccer/table/_/league/ger.1' },
+    { key: 'LIGUE_1', label: 'Ligue 1', sport: 'soccer', espn: 'fra.1', oddsKey: 'soccer_france_ligue_one', path: 'soccer/match/_/gameId/{id}', box: 'soccer/matchstats/_/gameId/{id}', stand: 'https://www.espn.com/soccer/table/_/league/fra.1' },
+    { key: 'LIGA_MX', label: 'Liga MX', sport: 'soccer', espn: 'mex.1', oddsKey: 'soccer_mexico_ligamx', path: 'soccer/match/_/gameId/{id}', box: 'soccer/matchstats/_/gameId/{id}', stand: 'https://www.espn.com/soccer/table/_/league/mex.1' },
     { key: 'UFC', label: 'UFC', sport: 'mma', espn: 'ufc', oddsKey: 'mma_mixed_martial_arts', isCombat: true, isMma: true, path: 'mma/fightcenter/_/id/{id}', box: 'mma/fightcenter/_/id/{id}', stand: 'https://www.espn.com/mma/rankings' },
     { key: 'PFL', label: 'PFL', sport: 'mma', espn: 'pfl', oddsKey: 'mma_mixed_martial_arts', isCombat: true, isMma: true, path: 'mma/fightcenter/_/id/{id}', box: 'mma/fightcenter/_/id/{id}', stand: 'https://www.espn.com/mma/rankings' },
     { key: 'BOXING', label: 'Boxing', sport: 'boxing', espn: null, oddsKey: 'boxing_boxing', isCombat: true, isMma: false, path: 'boxing/', box: 'boxing/', stand: 'https://www.espn.com/boxing/' },
-    { key: 'LOL', label: 'LoL', sport: 'esports', espn: null, oddsKey: null, isEsports: true, path: 'esports/', box: 'esports/', stand: 'https://lolesports.com/' },
+    { key: 'TENNIS', label: 'Tennis', sport: 'tennis', espn: null, oddsKey: 'tennis_atp_us_open', isSpecialty: true, path: 'tennis/', box: 'tennis/', stand: 'https://www.espn.com/tennis/' },
+    { key: 'PGA', label: 'PGA', sport: 'golf', espn: null, oddsKey: 'golf_pga_championship', isSpecialty: true, path: 'golf/', box: 'golf/', stand: 'https://www.espn.com/golf/leaderboard' },
+    { key: 'EUROGOLF', label: 'EuroGolf', sport: 'golf', espn: null, oddsKey: 'golf_dp_world_tour', isSpecialty: true, path: 'golf/', box: 'golf/', stand: 'https://www.europeantour.com/' },
+    { key: 'CRICKET', label: 'Cricket', sport: 'cricket', espn: null, oddsKey: 'cricket_international_t20', isSpecialty: true, path: 'cricket/', box: 'cricket/', stand: 'https://www.espncricinfo.com/' },
     { key: 'CS2', label: 'CS2', sport: 'esports', espn: null, oddsKey: null, isEsports: true, path: 'esports/', box: 'esports/', stand: 'https://www.hltv.org/' },
-    { key: 'VALORANT', label: 'Valorant', sport: 'esports', espn: null, oddsKey: null, isEsports: true, path: 'esports/', box: 'esports/', stand: 'https://www.vlr.gg/' },
+    { key: 'VALORANT', label: 'VAL', sport: 'esports', espn: null, oddsKey: null, isEsports: true, path: 'esports/', box: 'esports/', stand: 'https://www.vlr.gg/' },
     { key: 'DOTA2', label: 'Dota 2', sport: 'esports', espn: null, oddsKey: null, isEsports: true, path: 'esports/', box: 'esports/', stand: 'https://liquipedia.net/dota2/' },
+    { key: 'RL', label: 'RL', sport: 'esports', espn: null, oddsKey: null, isEsports: true, path: 'esports/', box: 'esports/', stand: 'https://liquipedia.net/rocketleague/' },
     { key: 'COD', label: 'CoD', sport: 'esports', espn: null, oddsKey: null, isEsports: true, path: 'esports/', box: 'esports/', stand: 'https://callofdutyleague.com/' },
+    { key: 'LOL', label: 'LoL', sport: 'esports', espn: null, oddsKey: null, isEsports: true, path: 'esports/', box: 'esports/', stand: 'https://lolesports.com/' },
+    { key: 'TT', label: 'TT', sport: 'table_tennis', espn: null, oddsKey: null, isSpecialty: true, path: 'table-tennis/', box: 'table-tennis/', stand: 'https://www.worldtabletennis.com/' },
+    { key: 'BAD', label: 'BAD', sport: 'badminton', espn: null, oddsKey: null, isSpecialty: true, path: 'badminton/', box: 'badminton/', stand: 'https://bwfbadminton.com/' },
     { key: 'ESPORTS', label: 'Esports', sport: 'esports', espn: null, oddsKey: null, isEsports: true, path: 'esports/', box: 'esports/', stand: 'https://www.espn.com/esports/' }
   ];
 
@@ -106,6 +124,10 @@
     summaryCache: {},
     propsCache: {},
     propsCardHits: new Map(),
+    prizePicksProps: [],
+    prizePicksStatus: null,
+    kalshiStatus: null,
+    feedNotices: [],
     selectedGameId: null,
     activeDetailTab: 'odds',
     scoutInitialSide: 'away',
@@ -597,6 +619,7 @@
     if (/csgo|cs2|counter.?strike/.test(hay)) return 'CS2';
     if (/valorant/.test(hay)) return 'VALORANT';
     if (/dota/.test(hay)) return 'DOTA2';
+    if (/rocket.?league|\brl\b/.test(hay)) return 'RL';
     if (/call_of_duty|\bcod\b/.test(hay)) return 'COD';
     return 'ESPORTS';
   }
@@ -645,6 +668,452 @@
     } catch {
       return [];
     }
+  }
+
+  // --- DIRECT PRIZEPICKS & KALSHI LIVE BOARD PARSERS (0 ODDS API CREDITS) ---
+
+  function probToAmericanOdds(prob01) {
+    const p = Math.max(0.02, Math.min(0.98, Number(prob01) || 0.5));
+    if (p >= 0.5) return Math.round((-p / (1 - p)) * 100);
+    return Math.round(((1 - p) / p) * 100);
+  }
+
+  function mapExternalLeagueName(rawName, ticker = '') {
+    const raw = String(rawName || '').trim().toUpperCase();
+    const t = String(ticker || '').trim().toUpperCase();
+    const hay = `${raw} ${t}`;
+
+    if (/KXNBA1Q|\bNBA1Q\b|NBA\s*1Q/.test(hay)) return 'NBA1Q';
+    if (/KXNFL1H|\bNFL1H\b|NFL\s*1H/.test(hay)) return 'NFL1H';
+    if (/KXNFL1Q|\bNFL1Q\b|NFL\s*1Q/.test(hay)) return 'NFL1Q';
+    if (/KXCS2|KXCSGO|\bCS2\b|\bCSGO\b|COUNTER.?STRIKE/.test(hay)) return 'CS2';
+    if (/KXVAL|\bVAL\b|VALORANT/.test(hay)) return 'VALORANT';
+    if (/KXDOTA|\bDOTA2?\b/.test(hay)) return 'DOTA2';
+    if (/KXRL|ROCKET.?LEAGUE|\bRL\b/.test(hay)) return 'RL';
+    if (/KXCOD|\bCOD\b|CALL.?OF.?DUTY/.test(hay)) return 'COD';
+    if (/KXLOL|\bLOL\b|LEAGUE.?OF.?LEGENDS/.test(hay)) return 'LOL';
+    if (/KXTT|KXTABLETENNIS|\bTT\b|TABLE\s*TENNIS|PING\s*PONG/.test(hay)) return 'TT';
+    if (/KXBADMINTON|\bBAD\b|BADMINTON/.test(hay)) return 'BAD';
+    if (/KXSERIEA|SERIE\s*A/.test(hay)) return 'SERIE_A';
+    if (/KXLALIGA|LA\s*LIGA/.test(hay)) return 'LA_LIGA';
+    if (/KXBUNDESLIGA|BUNDESLIGA/.test(hay)) return 'BUNDESLIGA';
+    if (/KXLIGUE1|LIGUE\s*1/.test(hay)) return 'LIGUE_1';
+    if (/KXLIGAMX|LIGA\s*MX/.test(hay)) return 'LIGA_MX';
+    if (/KXUCL|\bUCL\b|CHAMPIONS\s*LEAGUE/.test(hay)) return 'UCL';
+    if (/KXEPL|\bEPL\b|PREMIER\s*LEAGUE/.test(hay)) return 'EPL';
+    if (/KXMLS|\bMLS\b/.test(hay)) return 'MLS';
+    if (/KXATP|KXWTA|TENNIS|\bATP\b|\bWTA\b/.test(hay)) return 'TENNIS';
+    if (/KXDPWORLD|EURO\s*GOLF|EUROGOLF|DP\s*WORLD/.test(hay)) return 'EUROGOLF';
+    if (/KXPGA|\bPGA\b|GOLF/.test(hay)) return 'PGA';
+    if (/KXCRICKET|CRICKET|\bIPL\b|\bT20\b/.test(hay)) return 'CRICKET';
+    if (/KXNBA|\bNBA\b/.test(hay)) return 'NBA';
+    if (/KXWNBA|\bWNBA\b/.test(hay)) return 'WNBA';
+    if (/KXNFL|\bNFL\b/.test(hay)) return 'NFL';
+    if (/KXNHL|\bNHL\b/.test(hay)) return 'NHL';
+    if (/KXMLB|\bMLB\b/.test(hay)) return 'MLB';
+    if (/KXNCAAF|\bNCAAF\b|\bCFB\b/.test(hay)) return 'NCAAF';
+    if (/KXNCAAB|\bNCAAB\b|\bCBB\b/.test(hay)) return 'NCAAB';
+    if (/KXNCAAW|\bNCAAW\b|\bWCBB\b/.test(hay)) return 'NCAAW';
+    if (/KXUFC|\bUFC\b|\bMMA\b/.test(hay)) return 'UFC';
+    if (/KXBOXING|BOXING/.test(hay)) return 'BOXING';
+    if (/ESPORT/.test(hay)) return 'ESPORTS';
+    return null;
+  }
+
+  function extractKalshiYesProb(mkt) {
+    if (!mkt || typeof mkt !== 'object') return null;
+    const parseDollar = (v) => {
+      if (v === null || v === undefined || v === '') return null;
+      const n = Number(v);
+      return Number.isFinite(n) && n > 0 && n < 1 ? n : null;
+    };
+    const parseCents = (v) => {
+      if (v === null || v === undefined || v === '') return null;
+      const n = Number(v);
+      return Number.isFinite(n) && n > 0 && n < 100 ? n / 100 : null;
+    };
+
+    const ask = parseDollar(mkt.yes_ask_dollars) ?? parseCents(mkt.yes_ask);
+    const bid = parseDollar(mkt.yes_bid_dollars) ?? parseCents(mkt.yes_bid);
+    const last = parseDollar(mkt.last_price_dollars) ?? parseCents(mkt.last_price);
+
+    if (ask !== null && bid !== null) return (ask + bid) / 2;
+    return ask ?? last ?? bid ?? null;
+  }
+
+  function cleanKalshiSideLabel(mkt) {
+    const sub = String(mkt?.yes_sub_title || '').trim();
+    if (sub) return sub.replace(/^Reg Time:\s*/i, '').trim();
+    const title = String(mkt?.title || '').trim();
+    const mWin = title.match(/^Will\s+(.+?)\s+win/i) || title.match(/^(.+?)\s+wins/i);
+    if (mWin && mWin[1]) return mWin[1].trim();
+    return title.slice(0, 32);
+  }
+
+  function ingestKalshiMarketsIntoSlate(kalshiRes, assembled, selectedDate) {
+    if (!kalshiRes || !Array.isArray(kalshiRes.markets) || !kalshiRes.markets.length) return 0;
+
+    const byEvent = new Map();
+    for (const m of kalshiRes.markets) {
+      const evTicker = String(m?.event_ticker || m?.ticker || '').trim();
+      if (!evTicker) continue;
+      if (!byEvent.has(evTicker)) byEvent.set(evTicker, []);
+      byEvent.get(evTicker).push(m);
+    }
+
+    const kalshiMeta = BOOK_REGISTRY.kalshi;
+    const nowMs = Date.now();
+    let addedOrMerged = 0;
+
+    for (const [evTicker, mkts] of byEvent.entries()) {
+      const series = String(mkts[0]?.series_ticker || evTicker.split('-')[0] || '').toUpperCase();
+      const lgKey = mapExternalLeagueName(series, evTicker);
+      if (!lgKey) continue;
+      const lgMeta = LEAGUES.find((l) => l.key === lgKey);
+      if (!lgMeta) continue;
+
+      const sides = [];
+      let tieProb = null;
+      for (const m of mkts) {
+        const prob = extractKalshiYesProb(m);
+        if (prob === null) continue;
+        const lbl = cleanKalshiSideLabel(m);
+        if (!lbl) continue;
+        if (/^tie$|^draw$|neither team|tie is the result/i.test(lbl) || /tie is the result|neither team/i.test(String(m.title || ''))) {
+          tieProb = prob;
+        } else if (!sides.some((s) => s.label.toLowerCase() === lbl.toLowerCase())) {
+          sides.push({ label: lbl, prob, ticker: m.ticker || evTicker });
+        }
+      }
+
+      if (sides.length < 2) continue;
+      // Sort deterministically; if >2 (e.g. tournament outrights like PGA), take top 2 favorites for head-to-head card
+      if (sides.length > 2) {
+        sides.sort((a, b) => b.prob - a.prob);
+      }
+      const awaySide = sides[0];
+      const homeSide = sides[1];
+
+      const awayMl = probToAmericanOdds(awaySide.prob);
+      const homeMl = probToAmericanOdds(homeSide.prob);
+      const drawMl = tieProb !== null ? probToAmericanOdds(tieProb) : null;
+      const deepLink = `https://kalshi.com/markets/${series.toLowerCase()}/${evTicker.toLowerCase()}`;
+
+      const kalshiOffer = {
+        key: 'kalshi',
+        name: kalshiMeta.name,
+        type: kalshiMeta.type,
+        bookMeta: kalshiMeta,
+        bookLink: deepLink,
+        homeMl,
+        awayMl,
+        drawMl,
+        homeMlLink: deepLink,
+        awayMlLink: deepLink,
+        spread: '',
+        spreadLink: deepLink,
+        total: '',
+        totalLink: deepLink,
+        isThreeWay: THREE_WAY_LEAGUES.has(lgKey)
+      };
+
+      // Check if an existing game on this league already matches these two teams
+      const existing = assembled.find(
+        (g) =>
+          g.league === lgKey &&
+          ((teamsMatch(g.home.name, homeSide.label) && teamsMatch(g.away.name, awaySide.label)) ||
+            (teamsMatch(g.home.name, awaySide.label) && teamsMatch(g.away.name, homeSide.label)))
+      );
+
+      if (existing) {
+        if (!existing.offers.some((o) => canonicalBookKey(o.key) === 'kalshi')) {
+          const flipped = teamsMatch(existing.home.name, awaySide.label) && teamsMatch(existing.away.name, homeSide.label);
+          existing.offers.push(
+            flipped
+              ? { ...kalshiOffer, homeMl: awayMl, awayMl: homeMl }
+              : kalshiOffer
+          );
+          computeGameScore(existing);
+          addedOrMerged += 1;
+        }
+        continue;
+      }
+
+      const closeIso = mkts[0]?.expected_expiration_time || mkts[0]?.close_time || '';
+      const matchDate = etDateFromIsoUtc(closeIso) || selectedDate;
+      const startMs = new Date(closeIso || 0).getTime();
+      const isLive = Number.isFinite(startMs) && startMs <= nowMs + 30 * 60 * 1000 && nowMs - startMs < 4 * 3600 * 1000;
+
+      const home = {
+        id: `kal-h-${evTicker}`,
+        name: cleanTeamTitle(homeSide.label),
+        short: cleanTeamTitle(homeSide.label),
+        abbr: initialsForName(homeSide.label),
+        logo: '',
+        record: 'Kalshi',
+        split: '',
+        overallPct: null,
+        splitPct: null,
+        l5Pct: null,
+        injuryOut: 0,
+        injuryDoubtful: 0,
+        score: ''
+      };
+      const away = {
+        id: `kal-a-${evTicker}`,
+        name: cleanTeamTitle(awaySide.label),
+        short: cleanTeamTitle(awaySide.label),
+        abbr: initialsForName(awaySide.label),
+        logo: '',
+        record: 'Kalshi',
+        split: '',
+        overallPct: null,
+        splitPct: null,
+        l5Pct: null,
+        injuryOut: 0,
+        injuryDoubtful: 0,
+        score: ''
+      };
+
+      const gameObj = {
+        id: `kalshi-${lgKey.toLowerCase()}-${evTicker}`,
+        espnEventId: evTicker,
+        league: lgKey,
+        leagueMeta: lgMeta,
+        sport: lgMeta.sport,
+        espnLeague: null,
+        oddsKey: lgMeta.oddsKey || null,
+        isMma: false,
+        isCombat: Boolean(lgMeta.isCombat),
+        isEsports: Boolean(lgMeta.isEsports || ESPORTS_LEAGUES.has(lgKey)),
+        isSpecialty: Boolean(lgMeta.isSpecialty || SPECIALTY_LEAGUES.has(lgKey)),
+        isPeriod: Boolean(lgMeta.isPeriod || PERIOD_LEAGUES.has(lgKey)),
+        date: matchDate,
+        exactDateMatch: true,
+        tipoffUtc: closeIso,
+        venue: `Kalshi · ${series}`,
+        broadcast: '',
+        statusState: isLive ? 'in' : 'pre',
+        statusDetail: isLive ? 'Live' : (formatTipoff(closeIso) || 'Open Market'),
+        home,
+        away,
+        homeB2b: false,
+        awayB2b: false,
+        offers: [kalshiOffer],
+        bestHome: null,
+        bestAway: null,
+        noVig: { valid: false },
+        consensusSpread: '',
+        consensusTotal: '',
+        homeSignals: scoreTeamSignals(home.name, matchDate, series),
+        awaySignals: scoreTeamSignals(away.name, matchDate, series),
+        homeLineMove: 0,
+        awayLineMove: 0,
+        lockedRecord: null,
+        gamecastUrl: deepLink,
+        boxscoreUrl: lgMeta.stand || deepLink
+      };
+      computeGameScore(gameObj);
+      assembled.push(gameObj);
+      addedOrMerged += 1;
+    }
+
+    return addedOrMerged;
+  }
+
+  function parsePrizePicksProjections(ppRes, assembled, selectedDate) {
+    if (!ppRes || !Array.isArray(ppRes.data) || !ppRes.data.length) return [];
+
+    const included = Array.isArray(ppRes.included) ? ppRes.included : [];
+    const playersById = new Map();
+    const leaguesById = new Map();
+    const gamesById = new Map();
+
+    for (const item of included) {
+      if (!item || !item.id) continue;
+      if (item.type === 'new_player') playersById.set(String(item.id), item.attributes || {});
+      else if (item.type === 'league') leaguesById.set(String(item.id), item.attributes || {});
+      else if (item.type === 'game') gamesById.set(String(item.id), item.attributes || {});
+    }
+
+    const normalized = [];
+    const dfsBoardsByKey = new Map();
+
+    for (const proj of ppRes.data) {
+      const attrs = proj?.attributes || {};
+      const rels = proj?.relationships || {};
+      const pId = String(rels?.new_player?.data?.id || '');
+      const lId = String(rels?.league?.data?.id || '');
+      const gId = String(rels?.game?.data?.id || '');
+
+      const player = playersById.get(pId) || {};
+      const leagueObj = leaguesById.get(lId) || {};
+      const gameObj = gamesById.get(gId) || {};
+
+      const rawLgName = leagueObj.name || attrs.league || '';
+      const lgKey = mapExternalLeagueName(rawLgName);
+      if (!lgKey) continue;
+
+      const playerName = String(player.display_name || player.name || attrs.description || 'Player').trim();
+      const team = String(player.team || player.team_name || '').trim();
+      const position = String(player.position || '').trim();
+      const statType = String(attrs.stat_display_name || attrs.stat_type || 'Stat').trim();
+      const lineScore = attrs.line_score;
+      if (lineScore === null || lineScore === undefined) continue;
+
+      const rawOddsType = String(attrs.odds_type || 'standard').toLowerCase();
+      const oddsType = rawOddsType === 'demon' ? 'demon' : rawOddsType === 'goblin' ? 'goblin' : 'standard';
+      const isPromo = Boolean(attrs.is_promo || attrs.flash_sale_line_score !== null && attrs.flash_sale_line_score !== undefined);
+      const oppDesc = String(attrs.description || gameObj.metadata?.game_info?.teams?.away?.abbreviation || '').trim();
+      const matchup = team && oppDesc && oppDesc !== team ? `${team} vs ${oppDesc}` : (team || oppDesc || rawLgName);
+
+      const entry = {
+        id: `pp-${proj.id}`,
+        league: lgKey,
+        rawLeague: rawLgName,
+        playerName,
+        team,
+        position,
+        statType,
+        lineScore,
+        oddsType,
+        isPromo,
+        startTime: attrs.start_time || '',
+        matchup,
+        deepLink: BOOK_REGISTRY.prizepicks.web
+      };
+      normalized.push(entry);
+
+      // Group Esports, Specialty & Period projections into DFS board cards if no game exists yet
+      if (ESPORTS_LEAGUES.has(lgKey) || SPECIALTY_LEAGUES.has(lgKey) || PERIOD_LEAGUES.has(lgKey)) {
+        const bKey = `${lgKey}:${matchup.toUpperCase()}`;
+        if (!dfsBoardsByKey.has(bKey)) {
+          dfsBoardsByKey.set(bKey, { lgKey, matchup, startTime: attrs.start_time || '', props: [] });
+        }
+        dfsBoardsByKey.get(bKey).props.push(entry);
+      }
+    }
+
+    const ppMeta = BOOK_REGISTRY.prizepicks;
+    for (const [bKey, grp] of dfsBoardsByKey.entries()) {
+      const lgMeta = LEAGUES.find((l) => l.key === grp.lgKey);
+      if (!lgMeta) continue;
+      const parts = grp.matchup.split(/\s+(?:vs\.?|@)\s+/i).filter(Boolean);
+      const awayName = parts[0] || grp.props[0]?.team || grp.props[0]?.playerName || grp.lgKey;
+      const homeName = parts[1] || grp.props[1]?.team || `${grp.lgKey} Board`;
+
+      const exists = assembled.some(
+        (g) =>
+          g.league === grp.lgKey &&
+          ((teamsMatch(g.home.name, homeName) && teamsMatch(g.away.name, awayName)) ||
+            (teamsMatch(g.home.name, awayName) && teamsMatch(g.away.name, homeName)))
+      );
+      if (exists) continue;
+
+      const matchDate = etDateFromIsoUtc(grp.startTime) || selectedDate;
+      const home = {
+        id: `pp-h-${bKey}`,
+        name: cleanTeamTitle(homeName),
+        short: cleanTeamTitle(homeName),
+        abbr: initialsForName(homeName),
+        logo: '',
+        record: `${grp.props.length} Props`,
+        split: '',
+        overallPct: null,
+        splitPct: null,
+        l5Pct: null,
+        injuryOut: 0,
+        injuryDoubtful: 0,
+        score: ''
+      };
+      const away = {
+        id: `pp-a-${bKey}`,
+        name: cleanTeamTitle(awayName),
+        short: cleanTeamTitle(awayName),
+        abbr: initialsForName(awayName),
+        logo: '',
+        record: 'PrizePicks',
+        split: '',
+        overallPct: null,
+        splitPct: null,
+        l5Pct: null,
+        injuryOut: 0,
+        injuryDoubtful: 0,
+        score: ''
+      };
+
+      const ppOffer = {
+        key: 'prizepicks',
+        name: ppMeta.name,
+        type: ppMeta.type,
+        bookMeta: ppMeta,
+        bookLink: ppMeta.web,
+        homeMl: -119,
+        awayMl: -119,
+        drawMl: null,
+        homeMlLink: ppMeta.web,
+        awayMlLink: ppMeta.web,
+        spread: `${grp.props.length} DFS Props`,
+        spreadLink: ppMeta.web,
+        total: '',
+        totalLink: ppMeta.web
+      };
+
+      const gameObj = {
+        id: `prizepicks-${grp.lgKey.toLowerCase()}-${bKey.replace(/[^a-z0-9]/gi, '').slice(0, 20)}`,
+        espnEventId: bKey,
+        league: grp.lgKey,
+        leagueMeta: lgMeta,
+        sport: lgMeta.sport,
+        espnLeague: null,
+        oddsKey: null,
+        isMma: false,
+        isCombat: false,
+        isEsports: Boolean(lgMeta.isEsports || ESPORTS_LEAGUES.has(grp.lgKey)),
+        isSpecialty: Boolean(lgMeta.isSpecialty || SPECIALTY_LEAGUES.has(grp.lgKey)),
+        isPeriod: Boolean(lgMeta.isPeriod || PERIOD_LEAGUES.has(grp.lgKey)),
+        date: matchDate,
+        exactDateMatch: true,
+        tipoffUtc: grp.startTime,
+        venue: `PrizePicks · ${grp.props.length} Active Props`,
+        broadcast: '',
+        statusState: 'pre',
+        statusDetail: formatTipoff(grp.startTime) || 'DFS Board',
+        home,
+        away,
+        homeB2b: false,
+        awayB2b: false,
+        offers: [ppOffer],
+        bestHome: null,
+        bestAway: null,
+        noVig: { valid: false },
+        consensusSpread: `${grp.props.length} DFS Props`,
+        consensusTotal: '',
+        homeSignals: scoreTeamSignals(home.name, matchDate, grp.lgKey),
+        awaySignals: scoreTeamSignals(away.name, matchDate, grp.lgKey),
+        homeLineMove: 0,
+        awayLineMove: 0,
+        lockedRecord: null,
+        gamecastUrl: ppMeta.web,
+        boxscoreUrl: lgMeta.stand || ppMeta.web
+      };
+      computeGameScore(gameObj);
+      assembled.push(gameObj);
+    }
+
+    return normalized;
+  }
+
+  function renderFeedNoticesHtml() {
+    if (!Array.isArray(state.feedNotices) || !state.feedNotices.length) return '';
+    return `<div class="feed-notice-bar">${state.feedNotices.map((n) => `<span>⚠ ${esc(n)}</span>`).join(' · ')}</div>`;
+  }
+
+  function renderPrizePicksTagHtml(p) {
+    if (p.oddsType === 'demon') return '<span class="pp-tag pp-tag-demon">DEMON</span>';
+    if (p.oddsType === 'goblin') return '<span class="pp-tag pp-tag-goblin">GOBLIN</span>';
+    if (p.isPromo) return '<span class="pp-tag pp-tag-goblin">PROMO</span>';
+    return '<span class="pp-tag pp-tag-std">STD</span>';
   }
 
   function hydrateSummaryContextIntoGame(g, summary) {
@@ -1124,7 +1593,16 @@
 
     const forceBypass = Boolean(explicitForceBypass && global.ALIGNIQ_IS_OWNER);
     const keysToFetch = Array.from(neededOddsKeys);
-    const oddsResults = await Promise.all(keysToFetch.map((ok) => fetchOddsByKey(ok, forceBypass)));
+    const gw = global.AlignIQGateway;
+    const [oddsResults, ppProjRes, kalshiMktsRes] = await Promise.all([
+      Promise.all(keysToFetch.map((ok) => fetchOddsByKey(ok, forceBypass))),
+      isTodayOrFuture && gw?.getPrizePicksProjections
+        ? gw.getPrizePicksProjections({ per_page: 250 }, { forceRefresh: forceBypass }).catch(() => ({ ok: false, fallback: true, message: 'PrizePicks proxy unavailable.' }))
+        : Promise.resolve(null),
+      isTodayOrFuture && gw?.getKalshiMarkets
+        ? gw.getKalshiMarkets({ status: 'open', board: 'sports' }, { forceRefresh: forceBypass }).catch(() => ({ ok: false, fallback: true, message: 'Kalshi proxy unavailable.' }))
+        : Promise.resolve(null)
+    ]);
     keysToFetch.forEach((ok, idx) => {
       state.oddsByKey[ok] = oddsResults[idx] || [];
     });
@@ -1336,10 +1814,41 @@
       }
     }
 
+    // 4. Direct 0-credit Kalshi v2 & PrizePicks live boards (Esports, TT, BAD, Global Sports, Period Boards)
+    const notices = [];
+    if (isTodayOrFuture) {
+      state.kalshiStatus = kalshiMktsRes;
+      if (kalshiMktsRes?.ok && Array.isArray(kalshiMktsRes.markets) && kalshiMktsRes.markets.length) {
+        ingestKalshiMarketsIntoSlate(kalshiMktsRes, assembled, state.selectedDate);
+      } else if (kalshiMktsRes && (kalshiMktsRes.fallback || !kalshiMktsRes.ok)) {
+        notices.push(kalshiMktsRes.message || 'Kalshi live board temporarily unavailable');
+      }
+
+      state.prizePicksStatus = ppProjRes;
+      if (ppProjRes?.ok && Array.isArray(ppProjRes.data) && ppProjRes.data.length) {
+        state.prizePicksProps = parsePrizePicksProjections(ppProjRes, assembled, state.selectedDate);
+      } else {
+        state.prizePicksProps = [];
+        if (ppProjRes && (ppProjRes.fallback || !ppProjRes.ok)) {
+          notices.push(ppProjRes.message || 'PrizePicks feed temporarily rate-limited');
+        }
+      }
+    } else {
+      state.prizePicksProps = [];
+    }
+
+    state.feedNotices = notices;
+    if (!silent && notices.length) {
+      showToast(notices[0]);
+    }
+
     state.games = assembled;
     state.loading = false;
 
-    if (state.selectedLeague !== 'ALL' && !assembled.some((g) => g.league === state.selectedLeague)) {
+    const hasSelectedLeague =
+      assembled.some((g) => g.league === state.selectedLeague) ||
+      state.prizePicksProps.some((p) => p.league === state.selectedLeague);
+    if (state.selectedLeague !== 'ALL' && !hasSelectedLeague) {
       state.selectedLeague = 'ALL';
       syncWeightsPanelUI();
     }
@@ -1393,11 +1902,17 @@
     state.games.forEach((g) => {
       counts[g.league] = (counts[g.league] || 0) + 1;
     });
+    const propCounts = {};
+    (state.prizePicksProps || []).forEach((p) => {
+      propCounts[p.league] = (propCounts[p.league] || 0) + 1;
+    });
 
-    const visibleLeagues = LEAGUES.filter((lg) => lg.key === 'ALL' || (counts[lg.key] || 0) > 0);
+    const visibleLeagues = LEAGUES.filter(
+      (lg) => lg.key === 'ALL' || (counts[lg.key] || 0) > 0 || (propCounts[lg.key] || 0) > 0
+    );
 
     bar.innerHTML = visibleLeagues.map((lg) => {
-      const cnt = counts[lg.key] || 0;
+      const cnt = state.primaryView === 'props' ? (propCounts[lg.key] || counts[lg.key] || 0) : (counts[lg.key] || propCounts[lg.key] || 0);
       const active = state.selectedLeague === lg.key ? 'active' : '';
       return `<button type="button" class="sport-pill ${active}" onclick="selectLeague('${lg.key}')">${esc(lg.label)} <span class="tnum" style="opacity:0.72;">${cnt}</span></button>`;
     }).join('');
@@ -1525,12 +2040,13 @@
       return bScore - aScore;
     });
 
+    const noticeHtml = renderFeedNoticesHtml();
     if (!filtered.length) {
-      feed.innerHTML = `<div class="empty-card">No active Exchange (us_ex) or DFS (us_dfs) markets match this filter on ${esc(formatDisplayDate(state.selectedDate))}.</div>`;
+      feed.innerHTML = `${noticeHtml}<div class="empty-card">No active Exchange (us_ex) or DFS (us_dfs) markets match this filter on ${esc(formatDisplayDate(state.selectedDate))}.</div>`;
       return;
     }
 
-    feed.innerHTML = filtered.map(renderGameCardHtml).join('');
+    feed.innerHTML = noticeHtml + filtered.map(renderGameCardHtml).join('');
   };
 
   function resolveCardPickAndGrade(g) {
@@ -1813,19 +2329,85 @@
     ]
   };
 
+  function renderPrizePicksPropsSectionHtml() {
+    const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+    const list = (state.prizePicksProps || []).filter((p) => {
+      if (state.selectedLeague !== 'ALL' && p.league !== state.selectedLeague) return false;
+      if (q) {
+        const hay = `${p.playerName} ${p.team} ${p.league} ${p.statType} ${p.matchup}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    if (!list.length) return { count: 0, html: '' };
+
+    const cardsHtml = list
+      .slice(0, 40)
+      .map((p) => {
+        const propPick = `${p.playerName} O ${p.lineScore} ${p.statType}${p.oddsType !== 'standard' ? ` (${p.oddsType.toUpperCase()})` : ''}`;
+        const inSlip = state.slip.some((s) => s.id === p.id);
+        const estMl = p.oddsType === 'demon' ? 145 : p.oddsType === 'goblin' ? -165 : -119;
+        return `
+          <div class="prop-card">
+            <div class="prop-card-head">
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span class="league-pill">${esc(p.league)}</span>
+                  <strong style="font-size:13px;">${esc(p.playerName)}</strong>
+                  ${renderPrizePicksTagHtml(p)}
+                </div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">
+                  ${esc(p.matchup)} · <strong>${esc(p.statType)}</strong> · PrizePicks Live
+                </div>
+              </div>
+              <span class="prop-hit-pill mid tnum">${esc(p.lineScore)}</span>
+            </div>
+            <div class="card-footer">
+              <div class="card-actions">
+                <button type="button" class="mini-btn ${inSlip ? 'saved' : ''}" onclick="addPropToSlip('${esc(p.id)}','${esc(p.id)}','${esc(p.league)}','${esc(p.matchup)}','${esc(propPick)}',${estMl},'PrizePicks','${esc(p.deepLink)}')">${inSlip ? 'In Slip' : '+ Slip'}</button>
+                <a class="mini-btn" style="text-decoration:none;" href="${esc(p.deepLink)}" target="_blank" rel="noopener noreferrer">PrizePicks ↗</a>
+              </div>
+              <span class="tnum" style="font-size:10.5px;color:var(--text-muted);">${esc(p.startTime ? (formatTipoff(p.startTime) || 'Live Board') : 'Live Board')}</span>
+            </div>
+          </div>`;
+      })
+      .join('');
+
+    return {
+      count: list.length,
+      html: `
+        <div class="dossier-card" style="margin-bottom:10px;">
+          <div class="dossier-card-title">
+            <span>PrizePicks Live Projections (${list.length})</span>
+            <span class="status-tag info">0 Credits · Direct Proxy</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">${cardsHtml}</div>
+        </div>`
+    };
+  }
+
   async function renderPropsFeed() {
     const el = document.getElementById('props-feed');
     const badge = document.getElementById('props-count-badge');
     if (!el) return;
 
-    const slate = getSlateFilteredGames().filter((g) => !g.isCombat && !g.isEsports && PROP_MARKET_DEFS[g.sport]);
-    if (!slate.length) {
+    const noticeHtml = renderFeedNoticesHtml();
+    const ppSec = renderPrizePicksPropsSectionHtml();
+    const slate = getSlateFilteredGames().filter((g) => !g.isCombat && !g.isEsports && !g.isSpecialty && !g.isPeriod && PROP_MARKET_DEFS[g.sport]);
+
+    if (!slate.length && !ppSec.count) {
       if (badge) badge.textContent = '0 Boards';
-      el.innerHTML = '<div class="empty-card">No active us_ex / us_dfs team matchups with player prop logs on this date.</div>';
+      el.innerHTML = `${noticeHtml}<div class="empty-card">No active us_ex / us_dfs player props or projections on this date.</div>`;
       return;
     }
 
-    el.innerHTML = '<div class="empty-card">Building L5/L10 player hit-rate charts from team leaders &amp; game logs...</div>';
+    if (!slate.length && ppSec.count) {
+      if (badge) badge.textContent = `${ppSec.count} Live Props`;
+      el.innerHTML = noticeHtml + ppSec.html;
+      return;
+    }
+
+    el.innerHTML = noticeHtml + ppSec.html + '<div class="empty-card">Building L5/L10 player hit-rate charts from team leaders &amp; game logs...</div>';
 
     const targets = slate.slice(0, 8);
     const cards = [];
@@ -1860,13 +2442,14 @@
       }
     }
 
-    if (badge) badge.textContent = `${cards.length} Hit Charts`;
-    if (!cards.length) {
-      el.innerHTML = '<div class="empty-card">No player game-log hit charts available for this filter yet.</div>';
+    const totalPropsCnt = ppSec.count + cards.length;
+    if (badge) badge.textContent = ppSec.count ? `${ppSec.count} Live · ${cards.length} Charts` : `${cards.length} Hit Charts`;
+    if (!cards.length && !ppSec.count) {
+      el.innerHTML = `${noticeHtml}<div class="empty-card">No player game-log hit charts available for this filter yet.</div>`;
       return;
     }
 
-    el.innerHTML = cards
+    el.innerHTML = noticeHtml + ppSec.html + cards
       .map((c) => {
         const { game: g, player: p, info, pillCls } = c;
         const propId = `prop-${g.id}-${p.id}-${info.mDef.key}`;
@@ -2868,8 +3451,48 @@
     const summary = await fetchGameSummary(g);
     const leadersHtml = renderEspnLeadersHtml(summary);
 
-    if (g.isCombat || g.isEsports) {
-      body.innerHTML = `<div class="dossier-card"><div class="dossier-card-title">${esc(g.league)} Market Props</div><div style="font-size:11.5px;color:var(--text-muted);">Player/map props appear here when posted by supported DFS or exchange platforms. Use Scouting for matchup profiles.</div></div>`;
+    const matchingPp = (state.prizePicksProps || []).filter((p) => {
+      if (p.league !== g.league) return false;
+      const hay = `${p.team} ${p.matchup} ${p.playerName}`.toLowerCase();
+      return (
+        teamsMatch(p.team, g.home.name) ||
+        teamsMatch(p.team, g.away.name) ||
+        hay.includes(g.home.abbr.toLowerCase()) ||
+        hay.includes(g.away.abbr.toLowerCase()) ||
+        g.isEsports ||
+        g.isSpecialty ||
+        g.isPeriod
+      );
+    }).slice(0, 16);
+
+    const ppGameHtml = matchingPp.length
+      ? `<div class="dossier-card" style="margin-bottom:10px;">
+          <div class="dossier-card-title"><span>PrizePicks Live Props (${matchingPp.length})</span><span class="status-tag info">DFS</span></div>
+          <table class="data-table">
+            <thead><tr><th>Player</th><th>Stat</th><th style="text-align:right;">Line</th><th style="text-align:right;">Slip</th></tr></thead>
+            <tbody>
+              ${matchingPp
+                .map((p) => {
+                  const propPick = `${p.playerName} O ${p.lineScore} ${p.statType}${p.oddsType !== 'standard' ? ` (${p.oddsType.toUpperCase()})` : ''}`;
+                  const inSlip = state.slip.some((s) => s.id === p.id);
+                  const estMl = p.oddsType === 'demon' ? 145 : p.oddsType === 'goblin' ? -165 : -119;
+                  return `<tr>
+                    <td><strong>${esc(p.playerName)}</strong> ${renderPrizePicksTagHtml(p)}</td>
+                    <td>${esc(p.statType)}</td>
+                    <td style="text-align:right;" class="tnum"><strong>${esc(p.lineScore)}</strong></td>
+                    <td style="text-align:right;"><button type="button" class="mini-btn ${inSlip ? 'saved' : ''}" onclick="addPropToSlip('${esc(p.id)}','${esc(g.id)}','${esc(g.league)}','${esc(`${g.away.abbr} vs ${g.home.abbr}`)}','${esc(propPick)}',${estMl},'PrizePicks','${esc(p.deepLink)}')">${inSlip ? 'In Slip' : '+ Slip'}</button></td>
+                  </tr>`;
+                })
+                .join('')}
+            </tbody>
+          </table>
+        </div>`
+      : '';
+
+    if (g.isCombat || g.isEsports || g.isSpecialty || g.isPeriod) {
+      body.innerHTML =
+        ppGameHtml ||
+        `<div class="dossier-card"><div class="dossier-card-title">${esc(g.league)} Market Props</div><div style="font-size:11.5px;color:var(--text-muted);">Player/map props appear here when posted by supported DFS or exchange platforms. Use Scouting for matchup profiles.</div></div>`;
       return;
     }
 
@@ -2946,7 +3569,7 @@
     }
 
     state.propsCache[g.id] = propsHtml;
-    body.innerHTML = propsHtml + leadersHtml;
+    body.innerHTML = ppGameHtml + propsHtml + leadersHtml;
   }
 
   function renderEspnLeadersHtml(summary) {

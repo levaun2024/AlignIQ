@@ -1,4 +1,4 @@
-// player_metrics.js — AlignIQ Scouting, PLV Grading, H2H Opponent Averages, Fighters DB & Prop Hit-Rate Engine (v14.0)
+// player_metrics.js — AlignIQ Scouting, PLV Grading, H2H Opponent Averages, Fighters DB & Prop Hit-Rate Engine (v14.1)
 // Powers Team/Player/Fighter/Esports Scout Cards, H2H vs-Opponent Averages, 6-axis Chart.js radars,
 // diverging split bars, fighters.json enrichment, and Outlier-style L5/L10 player prop hit-rate bar charts.
 // 100% free ESPN endpoints & local artifacts (zero Odds API credits).
@@ -6,7 +6,7 @@
 (function (global) {
   'use strict';
 
-  const MODULE_VERSION = '14.0';
+  const MODULE_VERSION = '14.1';
 
   const ESPN_PATHS = {
     NBA:   'basketball/nba',
@@ -17,13 +17,20 @@
     NCAAF: 'football/college-football',
     NHL:   'hockey/nhl',
     MLB:   'baseball/mlb',
-    EPL:   'soccer/eng.1',
-    MLS:   'soccer/usa.1',
-    UFC:   'mma/ufc',
-    PFL:   'mma/pfl'
+    EPL:        'soccer/eng.1',
+    MLS:        'soccer/usa.1',
+    UCL:        'soccer/uefa.champions',
+    SERIE_A:    'soccer/ita.1',
+    LA_LIGA:    'soccer/esp.1',
+    BUNDESLIGA: 'soccer/ger.1',
+    LIGUE_1:    'soccer/fra.1',
+    LIGA_MX:    'soccer/mex.1',
+    UFC:        'mma/ufc',
+    PFL:        'mma/pfl'
   };
 
-  const ESPORTS_LEAGUES = new Set(['ESPORTS', 'LOL', 'CS2', 'VALORANT', 'DOTA2', 'COD']);
+  const ESPORTS_LEAGUES = new Set(['ESPORTS', 'LOL', 'CS2', 'VALORANT', 'DOTA2', 'COD', 'RL']);
+  const SPECIALTY_MARKET_LEAGUES = new Set(['TT', 'BAD', 'TENNIS', 'PGA', 'EUROGOLF', 'CRICKET', 'NBA1Q', 'NFL1H', 'NFL1Q']);
 
   // League-calibrated team scoring baselines so NCAAW/NCAAB teams aren't graded on NBA scales
   const TEAM_BASELINES = {
@@ -35,8 +42,14 @@
     NCAAF: { ppg: [18, 40],   ypg: [310, 490], pass: [180, 320], rush: [100, 220], tov: [0.8, 2.2] },
     NHL:   { gpg: [2.3, 3.8], sog: [25, 35], pp: [15, 28], pk: [74, 86], sv: [0.885, 0.922] },
     MLB:   { rpg: [3.6, 5.4], avg: [0.225, 0.270], ops: [0.660, 0.785], era: [3.20, 4.95], whip: [1.10, 1.42] },
-    EPL:   { gpg: [0.9, 2.3], sog: [3.2, 6.8], poss: [42, 63], pass: [74, 89] },
-    MLS:   { gpg: [1.0, 2.2], sog: [3.4, 6.6], poss: [43, 60], pass: [73, 86] }
+    EPL:        { gpg: [0.9, 2.3], sog: [3.2, 6.8], poss: [42, 63], pass: [74, 89] },
+    MLS:        { gpg: [1.0, 2.2], sog: [3.4, 6.6], poss: [43, 60], pass: [73, 86] },
+    UCL:        { gpg: [1.0, 2.5], sog: [3.4, 7.0], poss: [42, 64], pass: [76, 90] },
+    SERIE_A:    { gpg: [0.9, 2.2], sog: [3.1, 6.5], poss: [42, 62], pass: [75, 89] },
+    LA_LIGA:    { gpg: [0.9, 2.2], sog: [3.1, 6.5], poss: [42, 63], pass: [75, 89] },
+    BUNDESLIGA: { gpg: [1.1, 2.5], sog: [3.5, 7.0], poss: [42, 62], pass: [74, 88] },
+    LIGUE_1:    { gpg: [0.9, 2.3], sog: [3.1, 6.6], poss: [42, 62], pass: [75, 89] },
+    LIGA_MX:    { gpg: [1.0, 2.3], sog: [3.2, 6.6], poss: [43, 61], pass: [73, 86] }
   };
 
   // Zero-anchored player stat ceilings so low-usage bench lines grade accurately (D/F instead of B-)
@@ -1190,6 +1203,55 @@
       </div>`;
   }
 
+  function renderMarketConsensusCardInto(container, game, side) {
+    const isHome = side === 'home';
+    const team = isHome ? game.home : game.away;
+    const opp = isHome ? game.away : game.home;
+    const prof = global.AlignIQScoring?.getSportFactorProfile
+      ? global.AlignIQScoring.getSportFactorProfile(game.league)
+      : { profile_key: 'DEFAULT', neutral_venue: true, matchup_edge_label: 'Market Consensus & Form' };
+    const fairProb = game.noVig?.valid
+      ? `${((isHome ? game.noVig.homeTwoWayProb : game.noVig.awayTwoWayProb) * 100).toFixed(1)}%`
+      : '—';
+    const oppFairProb = game.noVig?.valid
+      ? `${((isHome ? game.noVig.awayTwoWayProb : game.noVig.homeTwoWayProb) * 100).toFixed(1)}%`
+      : '—';
+    const bestMl = isHome ? game.bestHome?.ml : game.bestAway?.ml;
+    const bestBook = isHome ? game.bestHome?.book : game.bestAway?.book;
+    const venueTag = prof.neutral_venue ? 'NEUTRAL VENUE' : 'LIVE BOARD';
+
+    container.innerHTML = `
+      <div class="plv-card">
+        <div class="scout-header-card">
+          <div class="scout-identity">
+            <div class="scout-avatar logo" style="display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--blue);">${esc((team?.abbr || game.league || 'MKT').slice(0, 3))}</div>
+            <div style="min-width:0;">
+              <div class="scout-name">${esc(team?.name || 'Selection')}</div>
+              <div class="scout-meta">${esc([game.league, game.venue || 'Live Exchange / DFS Board'].filter(Boolean).join(' · '))}</div>
+            </div>
+          </div>
+          <span class="status-tag info">${esc(venueTag)}</span>
+        </div>
+
+        <div class="plv-primary-strip">
+          <div class="plv-stat-cell"><span>FAIR WIN%</span><strong class="tnum">${esc(fairProb)}</strong></div>
+          <div class="plv-stat-cell"><span>OPP FAIR%</span><strong class="tnum">${esc(oppFairProb)}</strong></div>
+          <div class="plv-stat-cell"><span>BEST LINE</span><strong class="tnum">${bestMl ? (bestMl > 0 ? `+${bestMl}` : bestMl) : '—'}</strong></div>
+          <div class="plv-stat-cell"><span>PLATFORM</span><strong>${esc(bestBook || 'Kalshi / DFS')}</strong></div>
+        </div>
+
+        <div class="h2h-opp-box">
+          <div class="dossier-card-title">
+            <span>${esc(team?.name || 'Side')} vs. ${esc(opp?.name || 'Opponent')}</span>
+            <span class="status-tag mod">${esc(prof.profile_key)}</span>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);line-height:1.45;">
+            Scored via the <strong>${esc(prof.profile_key)}</strong> factor profile (${esc(prof.matchup_edge_label)}). Live pricing is synced at <strong>0 extra Odds API credits</strong> from active Kalshi and PrizePicks boards.
+          </div>
+        </div>
+      </div>`;
+  }
+
   // --- MAIN SCOUTING TAB CONTROLLER ---
 
   let _ctx = { game: null, side: 'away', oppTeam: null, container: null };
@@ -1226,6 +1288,17 @@
     }
 
     const sideTeam = initialSide === 'home' ? game.home : game.away;
+    const isMarketOnly = Boolean(
+      SPECIALTY_MARKET_LEAGUES.has(lg) ||
+      !ESPN_PATHS[lg] ||
+      !sideTeam?.id ||
+      String(sideTeam.id).startsWith('kal-') ||
+      String(sideTeam.id).startsWith('pp-')
+    );
+    if (isMarketOnly) {
+      renderMarketConsensusCardInto(mount, game, initialSide);
+      return;
+    }
 
     const [teamBundle, oppBundle, teamH2H] = await Promise.all([
       fetchTeamBundle(game.league, sideTeam?.id),

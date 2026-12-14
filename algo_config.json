@@ -117,6 +117,76 @@
       "gem": 0,
       "h2h": 60,
       "ros": 40
+    },
+    "NBA1Q": {
+      "gem": 0,
+      "h2h": 60,
+      "ros": 40
+    },
+    "NFL1H": {
+      "gem": 0,
+      "h2h": 64,
+      "ros": 36
+    },
+    "NFL1Q": {
+      "gem": 0,
+      "h2h": 62,
+      "ros": 38
+    },
+    "SERIE_A": {
+      "gem": 0,
+      "h2h": 60,
+      "ros": 40
+    },
+    "LA_LIGA": {
+      "gem": 0,
+      "h2h": 60,
+      "ros": 40
+    },
+    "BUNDESLIGA": {
+      "gem": 0,
+      "h2h": 60,
+      "ros": 40
+    },
+    "LIGUE_1": {
+      "gem": 0,
+      "h2h": 60,
+      "ros": 40
+    },
+    "LIGA_MX": {
+      "gem": 0,
+      "h2h": 60,
+      "ros": 40
+    },
+    "RL": {
+      "gem": 0,
+      "h2h": 60,
+      "ros": 40
+    },
+    "TT": {
+      "gem": 0,
+      "h2h": 64,
+      "ros": 36
+    },
+    "BAD": {
+      "gem": 0,
+      "h2h": 64,
+      "ros": 36
+    },
+    "PGA": {
+      "gem": 0,
+      "h2h": 62,
+      "ros": 38
+    },
+    "EUROGOLF": {
+      "gem": 0,
+      "h2h": 62,
+      "ros": 38
+    },
+    "CRICKET": {
+      "gem": 0,
+      "h2h": 62,
+      "ros": 38
     }
   },
   "alt_weights": {
@@ -234,13 +304,84 @@
       "gem": 4,
       "h2h": 58,
       "ros": 38
+    },
+    "NBA1Q": {
+      "gem": 6,
+      "h2h": 58,
+      "ros": 36
+    },
+    "NFL1H": {
+      "gem": 6,
+      "h2h": 60,
+      "ros": 34
+    },
+    "NFL1Q": {
+      "gem": 6,
+      "h2h": 58,
+      "ros": 36
+    },
+    "SERIE_A": {
+      "gem": 6,
+      "h2h": 56,
+      "ros": 38
+    },
+    "LA_LIGA": {
+      "gem": 6,
+      "h2h": 56,
+      "ros": 38
+    },
+    "BUNDESLIGA": {
+      "gem": 6,
+      "h2h": 56,
+      "ros": 38
+    },
+    "LIGUE_1": {
+      "gem": 6,
+      "h2h": 56,
+      "ros": 38
+    },
+    "LIGA_MX": {
+      "gem": 6,
+      "h2h": 56,
+      "ros": 38
+    },
+    "RL": {
+      "gem": 4,
+      "h2h": 58,
+      "ros": 38
+    },
+    "TT": {
+      "gem": 4,
+      "h2h": 62,
+      "ros": 34
+    },
+    "BAD": {
+      "gem": 4,
+      "h2h": 62,
+      "ros": 34
+    },
+    "PGA": {
+      "gem": 4,
+      "h2h": 60,
+      "ros": 36
+    },
+    "EUROGOLF": {
+      "gem": 4,
+      "h2h": 60,
+      "ros": 36
+    },
+    "CRICKET": {
+      "gem": 4,
+      "h2h": 60,
+      "ros": 36
     }
   },
   "sport_factor_profiles": {
     "BASKETBALL_PRO": {
       "leagues": [
         "NBA",
-        "WNBA"
+        "WNBA",
+        "NBA1Q"
       ],
       "weights": {
         "season_eff": 0.28,
@@ -280,7 +421,9 @@
     "FOOTBALL": {
       "leagues": [
         "NFL",
-        "NCAAF"
+        "NCAAF",
+        "NFL1H",
+        "NFL1Q"
       ],
       "weights": {
         "season_eff": 0.26,
@@ -362,7 +505,12 @@
         "EPL",
         "MLS",
         "UCL",
-        "SOCCER"
+        "SOCCER",
+        "SERIE_A",
+        "LA_LIGA",
+        "BUNDESLIGA",
+        "LIGUE_1",
+        "LIGA_MX"
       ],
       "weights": {
         "season_eff": 0.26,
@@ -381,7 +529,9 @@
     },
     "TENNIS": {
       "leagues": [
-        "TENNIS"
+        "TENNIS",
+        "TT",
+        "BAD"
       ],
       "weights": {
         "season_eff": 0.24,
@@ -405,7 +555,8 @@
         "CS2",
         "VALORANT",
         "DOTA2",
-        "COD"
+        "COD",
+        "RL"
       ],
       "weights": {
         "season_eff": 0.2,
@@ -421,6 +572,45 @@
       "injury_cap": 12.0,
       "neutral_venue": true,
       "matchup_edge_label": "Map Pool, Patch Form & H2H Edge"
+    },
+    "GOLF": {
+      "leagues": [
+        "PGA",
+        "EUROGOLF"
+      ],
+      "weights": {
+        "season_eff": 0.24,
+        "split": 0.0,
+        "l5": 0.26,
+        "margin": 0.16,
+        "matchup_edge": 0.34
+      },
+      "margin_scale": 6.0,
+      "home_bonus": 0.0,
+      "b2b_penalty": 3.5,
+      "injury_out_penalty": 3.0,
+      "injury_cap": 10.0,
+      "neutral_venue": true,
+      "matchup_edge_label": "Course Fit, Strokes Gained & Form"
+    },
+    "CRICKET": {
+      "leagues": [
+        "CRICKET"
+      ],
+      "weights": {
+        "season_eff": 0.26,
+        "split": 0.14,
+        "l5": 0.22,
+        "margin": 0.16,
+        "matchup_edge": 0.22
+      },
+      "margin_scale": 10.0,
+      "home_bonus": 2.4,
+      "b2b_penalty": 4.0,
+      "injury_out_penalty": 3.0,
+      "injury_cap": 10.0,
+      "neutral_venue": false,
+      "matchup_edge_label": "Pitch, Toss & Batting/Bowling Depth"
     }
   },
   "runtime_tunables": {

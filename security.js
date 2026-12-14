@@ -1,4 +1,4 @@
-// security.js — AlignIQ Firebase Auth, Cloudflare Edge Proxy & Owner Security Gate (v2.0)
+// security.js — AlignIQ Firebase Auth, Cloudflare Edge Proxy & Owner Security Gate (v2.1)
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js';
 import {
   getAuth,
@@ -414,6 +414,69 @@ async function adminCall(path, method = 'GET', body = null) {
 window.ownerWorkerCall = (path, method = 'POST', body = null) =>
   adminCall(path, method, body);
 
+async function gatewayGet(path, params = {}, opts = {}) {
+  const token = await getValidIdToken(false);
+  if (!token) {
+    return { ok: false, fallback: true, status: 401, error: 'Sign-in required.' };
+  }
+
+  const qs = new URLSearchParams();
+  if (params && typeof params === 'object') {
+    for (const [k, v] of Object.entries(params)) {
+      if (v === undefined || v === null || v === '') continue;
+      qs.set(k, String(v));
+    }
+  }
+  const fullUrl = `${WORKER_URL}${path}${qs.toString() ? `?${qs.toString()}` : ''}`;
+
+  const buildHeaders = (bearer) => {
+    const h = {
+      Authorization: `Bearer ${bearer}`,
+      'X-Device-Id': getDeviceId(),
+      Accept: 'application/json'
+    };
+    if (opts && opts.forceRefresh && window.ALIGNIQ_IS_OWNER) {
+      h['X-Force-Refresh'] = '1';
+    }
+    return h;
+  };
+
+  try {
+    let res = await originalFetch(fullUrl, { method: 'GET', headers: buildHeaders(token) });
+    if (res.status === 401 && auth.currentUser) {
+      const freshToken = await getValidIdToken(true);
+      if (freshToken) {
+        res = await originalFetch(fullUrl, { method: 'GET', headers: buildHeaders(freshToken) });
+      }
+    }
+    const cacheStatus = res.headers.get('X-AlignIQ-Cache') || '';
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return {
+        ok: false,
+        fallback: true,
+        status: res.status,
+        cacheStatus,
+        error: data.error || data.message || `Request failed (${res.status})`,
+        ...data
+      };
+    }
+    return {
+      ok: data.ok !== undefined ? Boolean(data.ok) : true,
+      status: res.status,
+      cacheStatus,
+      ...data
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      fallback: true,
+      status: 0,
+      error: err?.message || 'Network request failed.'
+    };
+  }
+}
+
 window.AlignIQGateway = Object.freeze({
   workerUrl: WORKER_URL,
   call: adminCall,
@@ -423,7 +486,12 @@ window.AlignIQGateway = Object.freeze({
   getApprovals: () => adminCall('/admin/approvals', 'GET'),
   submitApproval: (payload) => adminCall('/admin/approvals', 'POST', payload),
   dispatchWorkflow: (inputs = {}, workflow = 'daily_agents.yml') =>
-    adminCall('/admin/dispatch', 'POST', { workflow, ref: 'main', inputs })
+    adminCall('/admin/dispatch', 'POST', { workflow, ref: 'main', inputs }),
+  getPrizePicksLeagues: (opts = {}) => gatewayGet('/prizepicks/leagues', {}, opts),
+  getPrizePicksProjections: (params = {}, opts = {}) =>
+    gatewayGet('/prizepicks/projections', params, opts),
+  getKalshiMarkets: (params = {}, opts = {}) =>
+    gatewayGet('/kalshi/markets', params, opts)
 });
 
 // === 8. OWNER-ONLY SECURITY & GATEWAY ADMIN MODAL ===

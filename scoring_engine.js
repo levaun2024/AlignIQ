@@ -38,7 +38,21 @@
     CS2:      Object.freeze({ gem: 0, h2h: 60, ros: 40 }),
     VALORANT: Object.freeze({ gem: 0, h2h: 60, ros: 40 }),
     DOTA2:    Object.freeze({ gem: 0, h2h: 62, ros: 38 }),
-    COD:      Object.freeze({ gem: 0, h2h: 60, ros: 40 })
+    COD:        Object.freeze({ gem: 0, h2h: 60, ros: 40 }),
+    RL:         Object.freeze({ gem: 0, h2h: 60, ros: 40 }),
+    TT:         Object.freeze({ gem: 0, h2h: 64, ros: 36 }),
+    BAD:        Object.freeze({ gem: 0, h2h: 64, ros: 36 }),
+    SERIE_A:    Object.freeze({ gem: 0, h2h: 60, ros: 40 }),
+    LA_LIGA:    Object.freeze({ gem: 0, h2h: 60, ros: 40 }),
+    BUNDESLIGA: Object.freeze({ gem: 0, h2h: 60, ros: 40 }),
+    LIGUE_1:    Object.freeze({ gem: 0, h2h: 60, ros: 40 }),
+    LIGA_MX:    Object.freeze({ gem: 0, h2h: 60, ros: 40 }),
+    PGA:        Object.freeze({ gem: 0, h2h: 62, ros: 38 }),
+    EUROGOLF:   Object.freeze({ gem: 0, h2h: 62, ros: 38 }),
+    CRICKET:    Object.freeze({ gem: 0, h2h: 62, ros: 38 }),
+    NBA1Q:      Object.freeze({ gem: 0, h2h: 60, ros: 40 }),
+    NFL1H:      Object.freeze({ gem: 0, h2h: 64, ros: 36 }),
+    NFL1Q:      Object.freeze({ gem: 0, h2h: 62, ros: 38 })
   });
 
   // --- ALTERNATIVE SIGNALS 3-PILLAR WEIGHTS (WHEN GEMATRIA LAB IS TOGGLED ON) ---
@@ -70,7 +84,21 @@
     CS2:      Object.freeze({ gem: 4, h2h: 58, ros: 38 }),
     VALORANT: Object.freeze({ gem: 4, h2h: 58, ros: 38 }),
     DOTA2:    Object.freeze({ gem: 4, h2h: 60, ros: 36 }),
-    COD:      Object.freeze({ gem: 4, h2h: 58, ros: 38 })
+    COD:        Object.freeze({ gem: 4, h2h: 58, ros: 38 }),
+    RL:         Object.freeze({ gem: 4, h2h: 58, ros: 38 }),
+    TT:         Object.freeze({ gem: 4, h2h: 62, ros: 34 }),
+    BAD:        Object.freeze({ gem: 4, h2h: 62, ros: 34 }),
+    SERIE_A:    Object.freeze({ gem: 6, h2h: 56, ros: 38 }),
+    LA_LIGA:    Object.freeze({ gem: 6, h2h: 56, ros: 38 }),
+    BUNDESLIGA: Object.freeze({ gem: 6, h2h: 56, ros: 38 }),
+    LIGUE_1:    Object.freeze({ gem: 6, h2h: 56, ros: 38 }),
+    LIGA_MX:    Object.freeze({ gem: 6, h2h: 56, ros: 38 }),
+    PGA:        Object.freeze({ gem: 4, h2h: 60, ros: 36 }),
+    EUROGOLF:   Object.freeze({ gem: 4, h2h: 60, ros: 36 }),
+    CRICKET:    Object.freeze({ gem: 4, h2h: 60, ros: 36 }),
+    NBA1Q:      Object.freeze({ gem: 6, h2h: 58, ros: 36 }),
+    NFL1H:      Object.freeze({ gem: 6, h2h: 60, ros: 34 }),
+    NFL1Q:      Object.freeze({ gem: 6, h2h: 58, ros: 36 })
   });
 
   const DEFAULT_RUNTIME_TUNABLES = Object.freeze({
@@ -192,6 +220,28 @@
       injury_cap: 12.0,
       neutral_venue: true,
       matchup_edge_label: 'Map Pool, Patch Form & H2H Edge'
+    }),
+    GOLF: Object.freeze({
+      profile_key: 'GOLF',
+      weights: Object.freeze({ season_eff: 0.24, split: 0.0, l5: 0.26, margin: 0.16, matchup_edge: 0.34 }),
+      margin_scale: 6.0,
+      home_bonus: 0.0,
+      b2b_penalty: 3.5,
+      injury_out_penalty: 3.0,
+      injury_cap: 10.0,
+      neutral_venue: true,
+      matchup_edge_label: 'Course Fit, Strokes Gained & Form'
+    }),
+    CRICKET: Object.freeze({
+      profile_key: 'CRICKET',
+      weights: Object.freeze({ season_eff: 0.26, split: 0.14, l5: 0.22, margin: 0.16, matchup_edge: 0.22 }),
+      margin_scale: 10.0,
+      home_bonus: 2.4,
+      b2b_penalty: 4.0,
+      injury_out_penalty: 3.0,
+      injury_cap: 10.0,
+      neutral_venue: false,
+      matchup_edge_label: 'Pitch, Toss & Batting/Bowling Depth'
     })
   });
 
@@ -218,11 +268,25 @@
     CS2: 'ESPORTS',
     VALORANT: 'ESPORTS',
     DOTA2: 'ESPORTS',
-    COD: 'ESPORTS'
+    COD: 'ESPORTS',
+    RL: 'ESPORTS',
+    TT: 'TENNIS',
+    BAD: 'TENNIS',
+    SERIE_A: 'SOCCER',
+    LA_LIGA: 'SOCCER',
+    BUNDESLIGA: 'SOCCER',
+    LIGUE_1: 'SOCCER',
+    LIGA_MX: 'SOCCER',
+    PGA: 'GOLF',
+    EUROGOLF: 'GOLF',
+    CRICKET: 'CRICKET',
+    NBA1Q: 'BASKETBALL_PRO',
+    NFL1H: 'FOOTBALL',
+    NFL1Q: 'FOOTBALL'
   });
 
-  const THREE_WAY_LEAGUES = new Set(['EPL', 'MLS', 'UCL', 'SOCCER']);
-  const ESPORTS_LEAGUES = new Set(['ESPORTS', 'LOL', 'CS2', 'VALORANT', 'DOTA2', 'COD']);
+  const THREE_WAY_LEAGUES = new Set(['EPL', 'MLS', 'UCL', 'SOCCER', 'SERIE_A', 'LA_LIGA', 'BUNDESLIGA', 'LIGUE_1', 'LIGA_MX']);
+  const ESPORTS_LEAGUES = new Set(['ESPORTS', 'LOL', 'CS2', 'VALORANT', 'DOTA2', 'COD', 'RL']);
   const MASTER_NUMBERS = new Set([11, 22, 33]);
 
   function toNum(val, fallback) {
