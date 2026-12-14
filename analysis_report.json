@@ -2,8 +2,8 @@
   "schema_version": "2.4.0",
   "council_version": "2.2.0",
   "engine_version": "aligniq-v2.3",
-  "run_id": "run-20261214-012217-gh72",
-  "generated_at": "2026-12-14T01:22:30Z",
+  "run_id": "run-20261214-012842-gh73",
+  "generated_at": "2026-12-14T01:28:59Z",
   "report_date": "2026-12-13",
   "executive_summary": {
     "signed_off_by": {
@@ -28,17 +28,17 @@
       "live_60d_roi_pct": 31.86,
       "live_60d_kelly_roi_pct": 22.47,
       "live_60d_avg_clv_pct": 0.27,
-      "backtest_sample_size": 557,
-      "backtest_win_rate_pct": 78.1,
-      "backtest_brier_score": 0.1829,
-      "backtest_roi_pct": 49.09,
-      "backtest_kelly_roi_pct": 64.37,
+      "backtest_sample_size": 558,
+      "backtest_win_rate_pct": 76.16,
+      "backtest_brier_score": 0.1874,
+      "backtest_roi_pct": 45.41,
+      "backtest_kelly_roi_pct": 63.23,
       "pending_ceo_approvals": 0
     },
     "highlights": [
       "Live pre-game archive: 1182-497-15 (70.4% win rate, Brier 0.2037, Flat ROI +31.86%, 1/4 Kelly ROI +22.47%, Avg CLV +0.27%).",
-      "500+ Game Historical Backtest (Core 2-Pillar): 557 matches tested (435-122-3, 78.1% win rate, Brier 0.1829, Flat ROI +49.09%, 1/4 Kelly ROI +64.37%) at 0 Odds API credits.",
-      "Apex 80%+ Conviction Cohort (Backtest): 24-0 (100.0% win rate, +90.91% ROI).",
+      "500+ Game Historical Backtest (Core 2-Pillar): 558 matches tested (425-133-2, 76.16% win rate, Brier 0.1874, Flat ROI +45.41%, 1/4 Kelly ROI +63.23%) at 0 Odds API credits.",
+      "Apex 80%+ Conviction Cohort (Backtest): 19-0 (100.0% win rate, +90.91% ROI).",
       "Large-scale walk-forward audit scanned 9 league(s) across Core 2-Pillar & Alt-Signals 3-Pillar (min 60 games / +0.0030 Brier); current weights held strong."
     ]
   },
@@ -83,8 +83,8 @@
         "audit_trail.json"
       ],
       "status": "PASS",
-      "last_run_summary": "Orchestrated DAG run run-20261214-012217-gh72 across all 12 council roles.",
-      "work_done": "Executed deterministic 12-agent pipeline run `run-20261214-012217-gh72`, validated typed handoffs, and synced durable council state."
+      "last_run_summary": "Orchestrated DAG run run-20261214-012842-gh73 across all 12 council roles.",
+      "work_done": "Executed deterministic 12-agent pipeline run `run-20261214-012842-gh73`, validated typed handoffs, and synced durable council state."
     },
     {
       "id": "vp_analytics",
@@ -301,14 +301,14 @@
         "history.json (raw_ingest)"
       ],
       "status": "PASS",
-      "last_run_summary": "Locked 0 today / 0 tomorrow; graded 3.",
-      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 0 tomorrow; graded 3."
+      "last_run_summary": "Locked 0 today / 0 tomorrow; graded 0.",
+      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 0 tomorrow; graded 0."
     }
   ],
   "ceo_gate": {
     "pending_count": 0,
     "archived_count": 9,
-    "total_count": 2,
+    "total_count": 1,
     "pending_proposals": [],
     "archived_decisions": [
       {
@@ -493,44 +493,20 @@
       },
       {
         "proposal_id": "sug-calib-NBA-2026-12",
+        "title": "Tighten NBA Injury & L5 Form Sensitivity (56.1% WR / 41 games)",
         "category": "RUNTIME_TUNABLE",
         "lane": "Algorithm Shift",
-        "execution_type": "AGENT_AUTO",
         "owner_agent": "Dr. Priya Nair (LEAD QUANT)",
-        "owner": "Dr. Priya Nair (LEAD QUANT)",
         "league": "NBA",
-        "weight_mode": "core_2pillar",
-        "title": "Tighten NBA Injury & L5 Form Sensitivity (55.17% WR / 29 games)",
-        "current_weights": {
-          "gem": 0,
-          "h2h": 62,
-          "ros": 38
-        },
-        "proposed_weights": {
-          "gem": 0,
-          "h2h": 60,
-          "ros": 40
-        },
-        "parameter_patch": {
-          "league": "NBA",
-          "weight_mode": "core_2pillar",
-          "weights": {
-            "gem": 0,
-            "h2h": 60,
-            "ros": 40
-          },
-          "runtime_tunables": {
-            "injury_out_penalty": 3.5,
-            "injury_cap": 14.0,
-            "l5_weight": 0.3
-          }
-        },
-        "detail": "NBA trails overall pace (Brier 0.2471, ROI +5.33%). Shifts NBA Core weights to 60/40, raises OUT injury deduction to 3.5 pts (cap 14.0), and sets L5 momentum weight to 30%.",
-        "rationale": "Targets NBA parity variance by weighting confirmed scratches and L5 momentum higher.",
         "ceo_decision": "APPROVED",
         "ceo_note": "Approved as proposed by CEO.",
         "decided_at": "2026-12-02T18:48:14.488Z",
         "decided_by": "levaun2024@gmail.com",
+        "proposed_weights": {
+          "gem": 8,
+          "h2h": 60,
+          "ros": 32
+        },
         "applied_patch": {
           "league": "NBA",
           "weights": {
@@ -544,7 +520,25 @@
             "l5_weight": 0.25
           }
         },
-        "qa_transcript": []
+        "original_proposal": {
+          "title": "Tighten NBA Injury & L5 Form Sensitivity (56.1% WR / 41 games)",
+          "rationale": "NBA trails overall pace (Brier 0.2468, ROI +7.10%). Raises NBA Form/Rest weight to 32%, increases OUT injury deduction to 3.0 pts (cap 12.0), and sets L5 momentum weight to 25%.",
+          "parameter_patch": {
+            "league": "NBA",
+            "weights": {
+              "gem": 8,
+              "h2h": 60,
+              "ros": 32
+            },
+            "runtime_tunables": {
+              "injury_out_penalty": 3,
+              "injury_cap": 12,
+              "l5_weight": 0.25
+            }
+          }
+        },
+        "qa_transcript": [],
+        "rationale": "NBA trails overall pace (Brier 0.2468, ROI +7.10%). Raises NBA Form/Rest weight to 32%, increases OUT injury deduction to 3.0 pts (cap 12.0), and sets L5 momentum weight to 25%."
       },
       {
         "proposal_id": "sug-algo-watch-NCAAF-2026-12",
@@ -603,63 +597,7 @@
         "rationale": ""
       }
     ],
-    "agent_auto": [
-      {
-        "proposal_id": "sug-calib-NBA-2026-12",
-        "category": "RUNTIME_TUNABLE",
-        "lane": "Algorithm Shift",
-        "execution_type": "AGENT_AUTO",
-        "owner_agent": "Dr. Priya Nair (LEAD QUANT)",
-        "owner": "Dr. Priya Nair (LEAD QUANT)",
-        "league": "NBA",
-        "weight_mode": "core_2pillar",
-        "title": "Tighten NBA Injury & L5 Form Sensitivity (55.17% WR / 29 games)",
-        "current_weights": {
-          "gem": 0,
-          "h2h": 62,
-          "ros": 38
-        },
-        "proposed_weights": {
-          "gem": 0,
-          "h2h": 60,
-          "ros": 40
-        },
-        "parameter_patch": {
-          "league": "NBA",
-          "weight_mode": "core_2pillar",
-          "weights": {
-            "gem": 0,
-            "h2h": 60,
-            "ros": 40
-          },
-          "runtime_tunables": {
-            "injury_out_penalty": 3.5,
-            "injury_cap": 14.0,
-            "l5_weight": 0.3
-          }
-        },
-        "detail": "NBA trails overall pace (Brier 0.2471, ROI +5.33%). Shifts NBA Core weights to 60/40, raises OUT injury deduction to 3.5 pts (cap 14.0), and sets L5 momentum weight to 30%.",
-        "rationale": "Targets NBA parity variance by weighting confirmed scratches and L5 momentum higher.",
-        "ceo_decision": "APPROVED",
-        "ceo_note": "Approved as proposed by CEO.",
-        "decided_at": "2026-12-02T18:48:14.488Z",
-        "decided_by": "levaun2024@gmail.com",
-        "applied_patch": {
-          "league": "NBA",
-          "weights": {
-            "gem": 8,
-            "h2h": 60,
-            "ros": 32
-          },
-          "runtime_tunables": {
-            "injury_out_penalty": 3,
-            "injury_cap": 12,
-            "l5_weight": 0.25
-          }
-        },
-        "qa_transcript": []
-      }
-    ],
+    "agent_auto": [],
     "owner_code": [
       {
         "proposal_id": "eng-remove-retired-assets",
@@ -680,61 +618,6 @@
       }
     ],
     "all_proposals": [
-      {
-        "proposal_id": "sug-calib-NBA-2026-12",
-        "category": "RUNTIME_TUNABLE",
-        "lane": "Algorithm Shift",
-        "execution_type": "AGENT_AUTO",
-        "owner_agent": "Dr. Priya Nair (LEAD QUANT)",
-        "owner": "Dr. Priya Nair (LEAD QUANT)",
-        "league": "NBA",
-        "weight_mode": "core_2pillar",
-        "title": "Tighten NBA Injury & L5 Form Sensitivity (55.17% WR / 29 games)",
-        "current_weights": {
-          "gem": 0,
-          "h2h": 62,
-          "ros": 38
-        },
-        "proposed_weights": {
-          "gem": 0,
-          "h2h": 60,
-          "ros": 40
-        },
-        "parameter_patch": {
-          "league": "NBA",
-          "weight_mode": "core_2pillar",
-          "weights": {
-            "gem": 0,
-            "h2h": 60,
-            "ros": 40
-          },
-          "runtime_tunables": {
-            "injury_out_penalty": 3.5,
-            "injury_cap": 14.0,
-            "l5_weight": 0.3
-          }
-        },
-        "detail": "NBA trails overall pace (Brier 0.2471, ROI +5.33%). Shifts NBA Core weights to 60/40, raises OUT injury deduction to 3.5 pts (cap 14.0), and sets L5 momentum weight to 30%.",
-        "rationale": "Targets NBA parity variance by weighting confirmed scratches and L5 momentum higher.",
-        "ceo_decision": "APPROVED",
-        "ceo_note": "Approved as proposed by CEO.",
-        "decided_at": "2026-12-02T18:48:14.488Z",
-        "decided_by": "levaun2024@gmail.com",
-        "applied_patch": {
-          "league": "NBA",
-          "weights": {
-            "gem": 8,
-            "h2h": 60,
-            "ros": 32
-          },
-          "runtime_tunables": {
-            "injury_out_penalty": 3,
-            "injury_cap": 12,
-            "l5_weight": 0.25
-          }
-        },
-        "qa_transcript": []
-      },
       {
         "proposal_id": "eng-remove-retired-assets",
         "category": "ENGINEERING",
@@ -762,15 +645,15 @@
         "badge": "DATA WORKER"
       },
       "status": "PASS",
-      "executed_at": "2026-12-14T01:22:28Z",
+      "executed_at": "2026-12-14T01:28:49Z",
       "metrics": {
         "purged_legacy_rows": 0,
         "pruned_expired_rows": 0,
         "hydrated_identities": 0,
         "locked_today": 0,
         "locked_tomorrow": 0,
-        "graded_this_run": 3,
-        "boxscores_fetched": 40,
+        "graded_this_run": 0,
+        "boxscores_fetched": 14,
         "total_archive_games": 1797,
         "total_graded_games": 1694,
         "total_locked_upcoming": 102,
@@ -789,7 +672,7 @@
         "badge": "DATA SUPERVISOR"
       },
       "status": "PASS",
-      "checked_at": "2026-12-14T01:22:28Z",
+      "checked_at": "2026-12-14T01:28:49Z",
       "validated_games": 1797,
       "quarantined_this_run": 0,
       "duplicates_removed": 0,
@@ -810,7 +693,7 @@
         "badge": "LEAD QUANT"
       },
       "status": "PASS",
-      "executed_at": "2026-12-14T01:22:29Z",
+      "executed_at": "2026-12-14T01:28:58Z",
       "engine_version": "aligniq-v2.3",
       "live_60d": {
         "dataset": "live_60d_pregame_locked",
@@ -1246,7 +1129,7 @@
         ]
       },
       "backtest_500plus": {
-        "generated_at": "2026-12-12T12:46:40Z",
+        "generated_at": "2026-12-14T01:28:56Z",
         "methodology": {
           "source": "ESPN Historical Scoreboards & Consensus Lines (Post-Game Record Leakage Stripped · Core 2-Pillar · Per-Sport Factor Profiles · Non-D1 Prior · 3-Way Soccer)",
           "odds_api_credits_used": 0,
@@ -1261,8 +1144,8 @@
             "MLS"
           ],
           "date_range": {
-            "start": "2026-12-05",
-            "end": "2026-12-11"
+            "start": "2026-12-06",
+            "end": "2026-12-12"
           },
           "days_scanned": 7,
           "http_requests": 55,
@@ -1277,18 +1160,18 @@
         },
         "summary": {
           "dataset": "historical_backtest_500plus",
-          "sample_size": 557,
-          "record": "435-122-3",
-          "wins": 435,
-          "losses": 122,
-          "pushes": 3,
-          "win_rate_pct": 78.1,
-          "brier_score": 0.1829,
-          "log_loss": 0.551,
+          "sample_size": 558,
+          "record": "425-133-2",
+          "wins": 425,
+          "losses": 133,
+          "pushes": 2,
+          "win_rate_pct": 76.16,
+          "brier_score": 0.1874,
+          "log_loss": 0.561,
           "flat_1u": {
-            "staked_units": 557.0,
-            "profit_units": 273.46,
-            "roi_pct": 49.09
+            "staked_units": 558.0,
+            "profit_units": 253.37,
+            "roi_pct": 45.41
           },
           "priced_ml_only": {
             "games": 0,
@@ -1298,10 +1181,10 @@
             "roi_pct": 0.0
           },
           "quarter_kelly": {
-            "bets_sized": 474,
-            "staked_units": 1783.94,
-            "profit_units": 1148.38,
-            "roi_pct": 64.37
+            "bets_sized": 472,
+            "staked_units": 1728.53,
+            "profit_units": 1092.93,
+            "roi_pct": 63.23
           },
           "clv_summary": {
             "tracked_games": 0,
@@ -1329,66 +1212,66 @@
             {
               "tier": "LEAN",
               "range": "50-59%",
-              "games": 262,
-              "wins": 175,
-              "losses": 87,
-              "win_rate_pct": 66.8,
-              "avg_predicted_conf_pct": 54.5,
-              "calibration_error_pct": 12.3,
-              "profit_units": 72.09,
-              "roi_pct": 27.52
+              "games": 281,
+              "wins": 179,
+              "losses": 102,
+              "win_rate_pct": 63.7,
+              "avg_predicted_conf_pct": 54.6,
+              "calibration_error_pct": 9.1,
+              "profit_units": 60.73,
+              "roi_pct": 21.61
             },
             {
               "tier": "MODERATE",
               "range": "60-69%",
-              "games": 196,
-              "wins": 163,
-              "losses": 33,
-              "win_rate_pct": 83.2,
+              "games": 187,
+              "wins": 158,
+              "losses": 29,
+              "win_rate_pct": 84.5,
               "avg_predicted_conf_pct": 64.1,
-              "calibration_error_pct": 19.1,
-              "profit_units": 115.18,
-              "roi_pct": 58.77
+              "calibration_error_pct": 20.4,
+              "profit_units": 114.64,
+              "roi_pct": 61.3
             },
             {
               "tier": "HIGH",
               "range": "70-74%",
-              "games": 48,
-              "wins": 46,
+              "games": 52,
+              "wins": 50,
               "losses": 2,
-              "win_rate_pct": 95.8,
+              "win_rate_pct": 96.2,
               "avg_predicted_conf_pct": 71.5,
-              "calibration_error_pct": 24.3,
-              "profit_units": 39.82,
-              "roi_pct": 82.96
+              "calibration_error_pct": 24.7,
+              "profit_units": 43.46,
+              "roi_pct": 83.57
             },
             {
               "tier": "ELITE",
               "range": "75%+",
-              "games": 51,
-              "wins": 51,
+              "games": 38,
+              "wins": 38,
               "losses": 0,
               "win_rate_pct": 100.0,
-              "avg_predicted_conf_pct": 79.9,
-              "calibration_error_pct": 20.1,
-              "profit_units": 46.36,
+              "avg_predicted_conf_pct": 80.2,
+              "calibration_error_pct": 19.8,
+              "profit_units": 34.55,
               "roi_pct": 90.91
             }
           ],
           "apex_cohort": {
-            "games": 24,
-            "wins": 24,
+            "games": 19,
+            "wins": 19,
             "losses": 0,
             "win_rate_pct": 100.0,
-            "profit_units": 21.82,
+            "profit_units": 17.27,
             "roi_pct": 90.91,
             "threshold": 80,
             "unanimous_3pillar": {
-              "games": 24,
-              "wins": 24,
+              "games": 19,
+              "wins": 19,
               "losses": 0,
               "win_rate_pct": 100.0,
-              "profit_units": 21.82,
+              "profit_units": 17.27,
               "roi_pct": 90.91
             }
           },
@@ -1403,72 +1286,72 @@
             },
             "h2h": {
               "label": "Market Odds & Consensus Line",
-              "directional_games": 531,
-              "even_games": 26,
-              "wins": 417,
-              "losses": 114,
-              "accuracy_pct": 78.53
+              "directional_games": 527,
+              "even_games": 31,
+              "wins": 405,
+              "losses": 122,
+              "accuracy_pct": 76.85
             },
             "ros": {
               "label": "Sport-Tuned Form, Rest, Injuries & Matchup",
-              "directional_games": 519,
+              "directional_games": 520,
               "even_games": 38,
-              "wins": 430,
-              "losses": 89,
-              "accuracy_pct": 82.85
+              "wins": 433,
+              "losses": 87,
+              "accuracy_pct": 83.27
             }
           },
           "pillar_consensus": {
             "all_three_agree": {
-              "games": 471,
-              "wins": 395,
+              "games": 462,
+              "wins": 386,
               "losses": 76,
-              "win_rate_pct": 83.86,
+              "win_rate_pct": 83.55,
               "profit_units": 0.0,
               "roi_pct": 0.0
             },
             "split_pillars": {
-              "games": 86,
-              "wins": 40,
-              "losses": 46,
-              "win_rate_pct": 46.51,
+              "games": 96,
+              "wins": 39,
+              "losses": 57,
+              "win_rate_pct": 40.62,
               "profit_units": 0.0,
               "roi_pct": 0.0
             }
           },
           "ev_cohorts": {
             "positive_edge": {
-              "games": 474,
-              "wins": 388,
-              "losses": 86,
-              "win_rate_pct": 81.86,
-              "profit_units": 266.73,
-              "roi_pct": 56.27
+              "games": 472,
+              "wins": 380,
+              "losses": 92,
+              "win_rate_pct": 80.51,
+              "profit_units": 253.46,
+              "roi_pct": 53.7
             },
             "non_positive_edge": {
-              "games": 83,
-              "wins": 47,
-              "losses": 36,
-              "win_rate_pct": 56.63,
-              "profit_units": 6.73,
-              "roi_pct": 8.11
+              "games": 86,
+              "wins": 45,
+              "losses": 41,
+              "win_rate_pct": 52.33,
+              "profit_units": -0.09,
+              "roi_pct": -0.11
             }
           },
           "market_role_split": {
             "favorites": {
-              "games": 555,
-              "wins": 433,
-              "losses": 122,
-              "win_rate_pct": 78.02,
-              "profit_units": 271.64,
-              "roi_pct": 48.94
+              "games": 557,
+              "wins": 424,
+              "losses": 133,
+              "win_rate_pct": 76.12,
+              "profit_units": 252.46,
+              "roi_pct": 45.32
             },
             "underdogs": {
-              "games": 2,
-              "wins": 2,
+              "games": 1,
+              "wins": 1,
               "losses": 0,
               "win_rate_pct": 100.0,
-              "profit_units": 1.82,
+              "profit_units": 0.91,
               "roi_pct": 90.91
             }
           },
@@ -1481,93 +1364,84 @@
           "by_league": [
             {
               "league": "NCAAB",
-              "games": 248,
-              "wins": 194,
-              "losses": 54,
-              "win_rate_pct": 78.23,
-              "profit_units": 122.37,
-              "roi_pct": 49.34,
-              "brier_score": 0.1796
+              "games": 286,
+              "wins": 217,
+              "losses": 69,
+              "win_rate_pct": 75.87,
+              "profit_units": 128.27,
+              "roi_pct": 44.85,
+              "brier_score": 0.1831
             },
             {
               "league": "NCAAW",
-              "games": 212,
-              "wins": 177,
-              "losses": 35,
-              "win_rate_pct": 83.49,
-              "profit_units": 125.91,
-              "roi_pct": 59.39,
-              "brier_score": 0.1663
+              "games": 180,
+              "wins": 150,
+              "losses": 30,
+              "win_rate_pct": 83.33,
+              "profit_units": 106.36,
+              "roi_pct": 59.09,
+              "brier_score": 0.1695
             },
             {
               "league": "NHL",
-              "games": 50,
-              "wins": 36,
-              "losses": 14,
-              "win_rate_pct": 72.0,
-              "profit_units": 18.73,
-              "roi_pct": 37.46,
-              "brier_score": 0.2198
+              "games": 51,
+              "wins": 33,
+              "losses": 18,
+              "win_rate_pct": 64.71,
+              "profit_units": 12.0,
+              "roi_pct": 23.53,
+              "brier_score": 0.2333
             },
             {
               "league": "NBA",
-              "games": 29,
-              "wins": 16,
-              "losses": 13,
-              "win_rate_pct": 55.17,
-              "profit_units": 1.55,
-              "roi_pct": 5.33,
-              "brier_score": 0.2471
+              "games": 35,
+              "wins": 21,
+              "losses": 14,
+              "win_rate_pct": 60.0,
+              "profit_units": 5.09,
+              "roi_pct": 14.55,
+              "brier_score": 0.2409
             },
             {
               "league": "NFL",
-              "games": 14,
-              "wins": 10,
-              "losses": 4,
-              "win_rate_pct": 71.43,
-              "profit_units": 5.09,
-              "roi_pct": 36.36,
-              "brier_score": 0.2065
-            },
-            {
-              "league": "MLS",
-              "games": 3,
+              "games": 2,
               "wins": 2,
-              "losses": 1,
-              "win_rate_pct": 66.67,
-              "profit_units": 0.82,
-              "roi_pct": 27.27,
-              "brier_score": 0.2282
+              "losses": 0,
+              "win_rate_pct": 100.0,
+              "profit_units": 1.82,
+              "roi_pct": 90.91,
+              "brier_score": 0.1986
             },
             {
               "league": "EPL",
-              "games": 1,
+              "games": 2,
               "wins": 0,
-              "losses": 1,
+              "losses": 2,
               "win_rate_pct": 0.0,
-              "profit_units": -1.0,
+              "profit_units": -2.0,
               "roi_pct": -100.0,
-              "brier_score": 0.3364
+              "brier_score": 0.255
+            },
+            {
+              "league": "MLS",
+              "games": 2,
+              "wins": 2,
+              "losses": 0,
+              "win_rate_pct": 100.0,
+              "profit_units": 1.82,
+              "roi_pct": 90.91,
+              "brier_score": 0.2117
             }
           ],
           "daily_trend": [
             {
-              "date": "2026-12-05",
-              "games": 55,
-              "wins": 42,
-              "losses": 13,
-              "daily_profit_units": 25.18,
-              "cumulative_profit_units": 25.18,
-              "cumulative_win_rate_pct": 76.36
-            },
-            {
               "date": "2026-12-06",
-              "games": 152,
-              "wins": 113,
-              "losses": 39,
-              "daily_profit_units": 63.73,
-              "cumulative_profit_units": 88.91,
-              "cumulative_win_rate_pct": 74.88
+              "games": 31,
+              "wins": 21,
+              "losses": 10,
+              "daily_profit_units": 9.09,
+              "cumulative_profit_units": 9.09,
+              "cumulative_win_rate_pct": 67.74
             },
             {
               "date": "2026-12-07",
@@ -1575,8 +1449,8 @@
               "wins": 38,
               "losses": 9,
               "daily_profit_units": 25.55,
-              "cumulative_profit_units": 114.46,
-              "cumulative_win_rate_pct": 75.98
+              "cumulative_profit_units": 34.64,
+              "cumulative_win_rate_pct": 75.64
             },
             {
               "date": "2026-12-08",
@@ -1584,8 +1458,8 @@
               "wins": 76,
               "losses": 17,
               "daily_profit_units": 52.09,
-              "cumulative_profit_units": 166.55,
-              "cumulative_win_rate_pct": 77.52
+              "cumulative_profit_units": 86.73,
+              "cumulative_win_rate_pct": 78.95
             },
             {
               "date": "2026-12-09",
@@ -1593,8 +1467,8 @@
               "wins": 86,
               "losses": 16,
               "daily_profit_units": 62.18,
-              "cumulative_profit_units": 228.73,
-              "cumulative_win_rate_pct": 79.06
+              "cumulative_profit_units": 148.91,
+              "cumulative_win_rate_pct": 80.95
             },
             {
               "date": "2026-12-10",
@@ -1602,8 +1476,8 @@
               "wins": 50,
               "losses": 22,
               "daily_profit_units": 23.45,
-              "cumulative_profit_units": 252.19,
-              "cumulative_win_rate_pct": 77.74
+              "cumulative_profit_units": 172.37,
+              "cumulative_win_rate_pct": 78.55
             },
             {
               "date": "2026-12-11",
@@ -1611,8 +1485,17 @@
               "wins": 30,
               "losses": 6,
               "daily_profit_units": 21.27,
-              "cumulative_profit_units": 273.46,
-              "cumulative_win_rate_pct": 78.1
+              "cumulative_profit_units": 193.64,
+              "cumulative_win_rate_pct": 79.0
+            },
+            {
+              "date": "2026-12-12",
+              "games": 177,
+              "wins": 124,
+              "losses": 53,
+              "daily_profit_units": 59.73,
+              "cumulative_profit_units": 253.37,
+              "cumulative_win_rate_pct": 76.16
             }
           ]
         }
@@ -2243,8 +2126,8 @@
         {
           "league": "NCAAW",
           "weight_mode": "core_2pillar",
-          "sample_games": 678,
-          "holdout_games": 238,
+          "sample_games": 677,
+          "holdout_games": 237,
           "current_weights": {
             "gem": 0,
             "h2h": 62,
@@ -2255,8 +2138,8 @@
             "h2h": 72,
             "ros": 28
           },
-          "baseline_brier": 0.17556,
-          "candidate_brier": 0.17328,
+          "baseline_brier": 0.17502,
+          "candidate_brier": 0.17274,
           "brier_improvement": 0.00228,
           "roi_lift_pct": 0.0,
           "win_rate_lift_pct": 0.0,
@@ -2465,8 +2348,8 @@
         {
           "league": "NCAAW",
           "weight_mode": "alt_signals_3pillar",
-          "sample_games": 678,
-          "holdout_games": 238,
+          "sample_games": 677,
+          "holdout_games": 237,
           "current_weights": {
             "gem": 4,
             "h2h": 62,
@@ -2477,15 +2360,15 @@
             "h2h": 72,
             "ros": 26
           },
-          "baseline_brier": 0.17749,
-          "candidate_brier": 0.17454,
-          "brier_improvement": 0.00295,
+          "baseline_brier": 0.17696,
+          "candidate_brier": 0.174,
+          "brier_improvement": 0.00296,
           "roi_lift_pct": 0.0,
           "win_rate_lift_pct": 0.0,
           "tier_monotonic": true,
           "triggered_proposal": false,
           "status": "HOLDING_CURRENT",
-          "note": "Current 4/62/34 held (Alt-Signals 3-Pillar); closest 2/72/26 yielded holdout Brier +0.0029 & ROI +0.00%."
+          "note": "Current 4/62/34 held (Alt-Signals 3-Pillar); closest 2/72/26 yielded holdout Brier +0.0030 & ROI +0.00%."
         },
         {
           "league": "NCAAB",
@@ -2685,8 +2568,8 @@
       ],
       "highlights": [
         "Live pre-game archive: 1182-497-15 (70.4% win rate, Brier 0.2037, Flat ROI +31.86%, 1/4 Kelly ROI +22.47%, Avg CLV +0.27%).",
-        "500+ Game Historical Backtest (Core 2-Pillar): 557 matches tested (435-122-3, 78.1% win rate, Brier 0.1829, Flat ROI +49.09%, 1/4 Kelly ROI +64.37%) at 0 Odds API credits.",
-        "Apex 80%+ Conviction Cohort (Backtest): 24-0 (100.0% win rate, +90.91% ROI).",
+        "500+ Game Historical Backtest (Core 2-Pillar): 558 matches tested (425-133-2, 76.16% win rate, Brier 0.1874, Flat ROI +45.41%, 1/4 Kelly ROI +63.23%) at 0 Odds API credits.",
+        "Apex 80%+ Conviction Cohort (Backtest): 19-0 (100.0% win rate, +90.91% ROI).",
         "Large-scale walk-forward audit scanned 9 league(s) across Core 2-Pillar & Alt-Signals 3-Pillar (min 60 games / +0.0030 Brier); current weights held strong."
       ],
       "handoff_to": [
@@ -2701,7 +2584,7 @@
         "badge": "FINOPS LEAD"
       },
       "status": "PASS",
-      "executed_at": "2026-12-14T01:22:29Z",
+      "executed_at": "2026-12-14T01:28:58Z",
       "plan": {
         "provider": "The Odds API",
         "tier": "Paid 20K Monthly",
@@ -2737,7 +2620,7 @@
         "badge": "DEVOPS / SRE"
       },
       "status": "WARN",
-      "executed_at": "2026-12-14T01:22:29Z",
+      "executed_at": "2026-12-14T01:28:58Z",
       "espn_uptime": {
         "probes": 30,
         "healthy": 30,
@@ -2747,7 +2630,7 @@
       "edge_gateway": {
         "ok": true,
         "url": "https://alighiq-gate.levaun2024.workers.dev/health",
-        "latency_ms": 135,
+        "latency_ms": 85,
         "worker_version": "2.4.0",
         "cache_ttl_sec": 1800,
         "error": null
@@ -2768,7 +2651,7 @@
         },
         "backtest_report.json": {
           "exists": true,
-          "bytes": 562037,
+          "bytes": 563696,
           "valid_json": true,
           "compact": true,
           "measured": "current_run"
@@ -2788,13 +2671,13 @@
         },
         "agent_report.json": {
           "exists": true,
-          "bytes": 1837529,
+          "bytes": 1893160,
           "valid_json": true,
           "measured": "disk"
         },
         "analysis_report.json": {
           "exists": true,
-          "bytes": 595660,
+          "bytes": 596028,
           "valid_json": true,
           "measured": "disk"
         },
@@ -2826,7 +2709,7 @@
         "badge": "STAFF ENGINEER"
       },
       "status": "WARN",
-      "executed_at": "2026-12-14T01:22:29Z",
+      "executed_at": "2026-12-14T01:28:58Z",
       "checks": {
         "python_scoring_self_test": true,
         "js_py_version_parity": true,
@@ -2861,7 +2744,7 @@
         "badge": "PRODUCT & UX"
       },
       "status": "PASS",
-      "executed_at": "2026-12-14T01:22:29Z",
+      "executed_at": "2026-12-14T01:28:58Z",
       "ux_score": 100,
       "data_ux_checks": {
         "total_archive_games": 1797,
@@ -2885,7 +2768,7 @@
         "badge": "SECURITY & GOV"
       },
       "status": "PASS",
-      "executed_at": "2026-12-14T01:22:30Z",
+      "executed_at": "2026-12-14T01:28:58Z",
       "checks": {
         "zero_secret_leaks": true,
         "locked_pick_immutability": true,
@@ -2905,7 +2788,7 @@
       },
       "status": "PASS",
       "publish_approved": true,
-      "executed_at": "2026-12-14T01:22:30Z",
+      "executed_at": "2026-12-14T01:28:59Z",
       "critic_refiner_passes": 1,
       "metrics": {
         "input_games": 1797,

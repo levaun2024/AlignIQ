@@ -1,8 +1,8 @@
 {
   "schema_version": "2.4.0",
   "date": "2026-12-13",
-  "run_id": "run-20261214-012217-gh72",
-  "generated_at": "2026-12-14T01:22:30Z",
+  "run_id": "run-20261214-012842-gh73",
+  "generated_at": "2026-12-14T01:28:59Z",
   "signed_off_by": {
     "id": "vp_analytics",
     "name": "Elena Rostova",
@@ -1335,8 +1335,8 @@
     {
       "league": "NCAAW",
       "weight_mode": "core_2pillar",
-      "sample_games": 678,
-      "holdout_games": 238,
+      "sample_games": 677,
+      "holdout_games": 237,
       "current_weights": {
         "gem": 0,
         "h2h": 62,
@@ -1347,8 +1347,8 @@
         "h2h": 72,
         "ros": 28
       },
-      "baseline_brier": 0.17556,
-      "candidate_brier": 0.17328,
+      "baseline_brier": 0.17502,
+      "candidate_brier": 0.17274,
       "brier_improvement": 0.00228,
       "roi_lift_pct": 0.0,
       "win_rate_lift_pct": 0.0,
@@ -1533,8 +1533,8 @@
     {
       "league": "NCAAW",
       "weight_mode": "alt_signals_3pillar",
-      "sample_games": 678,
-      "holdout_games": 238,
+      "sample_games": 677,
+      "holdout_games": 237,
       "current_weights": {
         "gem": 4,
         "h2h": 62,
@@ -1545,15 +1545,15 @@
         "h2h": 72,
         "ros": 26
       },
-      "baseline_brier": 0.17749,
-      "candidate_brier": 0.17454,
-      "brier_improvement": 0.00295,
+      "baseline_brier": 0.17696,
+      "candidate_brier": 0.174,
+      "brier_improvement": 0.00296,
       "roi_lift_pct": 0.0,
       "win_rate_lift_pct": 0.0,
       "tier_monotonic": true,
       "triggered_proposal": false,
       "status": "HOLDING_CURRENT",
-      "note": "Current 4/62/34 held (Alt-Signals 3-Pillar); closest 2/72/26 yielded holdout Brier +0.0029 & ROI +0.00%."
+      "note": "Current 4/62/34 held (Alt-Signals 3-Pillar); closest 2/72/26 yielded holdout Brier +0.0030 & ROI +0.00%."
     },
     {
       "league": "NCAAB",
@@ -1740,44 +1740,6 @@
       "detail": "Current 62/38 held (Core 2-Pillar); closest 72/28 yielded holdout Brier +0.0023 & ROI +0.00%."
     },
     {
-      "proposal_id": "sug-calib-NBA-2026-12",
-      "category": "RUNTIME_TUNABLE",
-      "lane": "Algorithm Shift",
-      "execution_type": "AGENT_AUTO",
-      "owner_agent": "Dr. Priya Nair (LEAD QUANT)",
-      "owner": "Dr. Priya Nair (LEAD QUANT)",
-      "league": "NBA",
-      "weight_mode": "core_2pillar",
-      "title": "Tighten NBA Injury & L5 Form Sensitivity (55.17% WR / 29 games)",
-      "current_weights": {
-        "gem": 0,
-        "h2h": 62,
-        "ros": 38
-      },
-      "proposed_weights": {
-        "gem": 0,
-        "h2h": 60,
-        "ros": 40
-      },
-      "parameter_patch": {
-        "league": "NBA",
-        "weight_mode": "core_2pillar",
-        "weights": {
-          "gem": 0,
-          "h2h": 60,
-          "ros": 40
-        },
-        "runtime_tunables": {
-          "injury_out_penalty": 3.5,
-          "injury_cap": 14.0,
-          "l5_weight": 0.3
-        }
-      },
-      "detail": "NBA trails overall pace (Brier 0.2471, ROI +5.33%). Shifts NBA Core weights to 60/40, raises OUT injury deduction to 3.5 pts (cap 14.0), and sets L5 momentum weight to 30%.",
-      "rationale": "Targets NBA parity variance by weighting confirmed scratches and L5 momentum higher.",
-      "ceo_decision": "APPROVED"
-    },
-    {
       "proposal_id": "eng-remove-retired-assets",
       "category": "ENGINEERING",
       "execution_type": "OWNER_CODE",
@@ -1816,8 +1778,8 @@
       "name": "Marcus Vance",
       "badge": "CHIEF OF STAFF",
       "status": "PASS",
-      "summary": "Orchestrated DAG run run-20261214-012217-gh72 across all 12 council roles.",
-      "work_done": "Executed deterministic 12-agent pipeline run `run-20261214-012217-gh72`, validated typed handoffs, and synced durable council state."
+      "summary": "Orchestrated DAG run run-20261214-012842-gh73 across all 12 council roles.",
+      "work_done": "Executed deterministic 12-agent pipeline run `run-20261214-012842-gh73`, validated typed handoffs, and synced durable council state."
     },
     {
       "id": "vp_analytics",
@@ -1896,8 +1858,8 @@
       "name": "Sam Reyes",
       "badge": "DATA WORKER",
       "status": "PASS",
-      "summary": "Locked 0 today / 0 tomorrow; graded 3.",
-      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 0 tomorrow; graded 3."
+      "summary": "Locked 0 today / 0 tomorrow; graded 0.",
+      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 0 tomorrow; graded 0."
     }
   ],
   "live_60d": {
@@ -1912,84 +1874,84 @@
     "quarter_kelly_profit_units": 17.9
   },
   "backtest_500plus": {
-    "sample_size": 557,
-    "record": "435-122-3",
-    "win_rate_pct": 78.1,
-    "brier_score": 0.1829,
-    "flat_roi_pct": 49.09,
-    "flat_profit_units": 273.46,
-    "quarter_kelly_roi_pct": 64.37,
-    "quarter_kelly_profit_units": 1148.38,
+    "sample_size": 558,
+    "record": "425-133-2",
+    "win_rate_pct": 76.16,
+    "brier_score": 0.1874,
+    "flat_roi_pct": 45.41,
+    "flat_profit_units": 253.37,
+    "quarter_kelly_roi_pct": 63.23,
+    "quarter_kelly_profit_units": 1092.93,
     "by_league": [
       {
         "league": "NCAAB",
-        "games": 248,
-        "wins": 194,
-        "losses": 54,
-        "win_rate_pct": 78.23,
-        "profit_units": 122.37,
-        "roi_pct": 49.34,
-        "brier_score": 0.1796
+        "games": 286,
+        "wins": 217,
+        "losses": 69,
+        "win_rate_pct": 75.87,
+        "profit_units": 128.27,
+        "roi_pct": 44.85,
+        "brier_score": 0.1831
       },
       {
         "league": "NCAAW",
-        "games": 212,
-        "wins": 177,
-        "losses": 35,
-        "win_rate_pct": 83.49,
-        "profit_units": 125.91,
-        "roi_pct": 59.39,
-        "brier_score": 0.1663
+        "games": 180,
+        "wins": 150,
+        "losses": 30,
+        "win_rate_pct": 83.33,
+        "profit_units": 106.36,
+        "roi_pct": 59.09,
+        "brier_score": 0.1695
       },
       {
         "league": "NHL",
-        "games": 50,
-        "wins": 36,
-        "losses": 14,
-        "win_rate_pct": 72.0,
-        "profit_units": 18.73,
-        "roi_pct": 37.46,
-        "brier_score": 0.2198
+        "games": 51,
+        "wins": 33,
+        "losses": 18,
+        "win_rate_pct": 64.71,
+        "profit_units": 12.0,
+        "roi_pct": 23.53,
+        "brier_score": 0.2333
       },
       {
         "league": "NBA",
-        "games": 29,
-        "wins": 16,
-        "losses": 13,
-        "win_rate_pct": 55.17,
-        "profit_units": 1.55,
-        "roi_pct": 5.33,
-        "brier_score": 0.2471
+        "games": 35,
+        "wins": 21,
+        "losses": 14,
+        "win_rate_pct": 60.0,
+        "profit_units": 5.09,
+        "roi_pct": 14.55,
+        "brier_score": 0.2409
       },
       {
         "league": "NFL",
-        "games": 14,
-        "wins": 10,
-        "losses": 4,
-        "win_rate_pct": 71.43,
-        "profit_units": 5.09,
-        "roi_pct": 36.36,
-        "brier_score": 0.2065
-      },
-      {
-        "league": "MLS",
-        "games": 3,
+        "games": 2,
         "wins": 2,
-        "losses": 1,
-        "win_rate_pct": 66.67,
-        "profit_units": 0.82,
-        "roi_pct": 27.27,
-        "brier_score": 0.2282
+        "losses": 0,
+        "win_rate_pct": 100.0,
+        "profit_units": 1.82,
+        "roi_pct": 90.91,
+        "brier_score": 0.1986
       },
       {
         "league": "EPL",
-        "games": 1,
+        "games": 2,
         "wins": 0,
-        "losses": 1,
+        "losses": 2,
         "win_rate_pct": 0.0,
-        "profit_units": -1.0,
+        "profit_units": -2.0,
         "roi_pct": -100.0,
-        "brier_score": 0.3364
+        "brier_score": 0.255
+      },
+      {
+        "league": "MLS",
+        "games": 2,
+        "wins": 2,
+        "losses": 0,
+        "win_rate_pct": 100.0,
+        "profit_units": 1.82,
+        "roi_pct": 90.91,
+        "brier_score": 0.2117
       }
     ],
     "underdog_gate_audit": {
@@ -2009,19 +1971,19 @@
       },
       "h2h": {
         "label": "Market Odds & Consensus Line",
-        "directional_games": 531,
-        "even_games": 26,
-        "wins": 417,
-        "losses": 114,
-        "accuracy_pct": 78.53
+        "directional_games": 527,
+        "even_games": 31,
+        "wins": 405,
+        "losses": 122,
+        "accuracy_pct": 76.85
       },
       "ros": {
         "label": "Sport-Tuned Form, Rest, Injuries & Matchup",
-        "directional_games": 519,
+        "directional_games": 520,
         "even_games": 38,
-        "wins": 430,
-        "losses": 89,
-        "accuracy_pct": 82.85
+        "wins": 433,
+        "losses": 87,
+        "accuracy_pct": 83.27
       }
     }
   },
@@ -2033,8 +1995,8 @@
   "pending_ceo_approvals": 0,
   "highlights": [
     "Live pre-game archive: 1182-497-15 (70.4% win rate, Brier 0.2037, Flat ROI +31.86%, 1/4 Kelly ROI +22.47%, Avg CLV +0.27%).",
-    "500+ Game Historical Backtest (Core 2-Pillar): 557 matches tested (435-122-3, 78.1% win rate, Brier 0.1829, Flat ROI +49.09%, 1/4 Kelly ROI +64.37%) at 0 Odds API credits.",
-    "Apex 80%+ Conviction Cohort (Backtest): 24-0 (100.0% win rate, +90.91% ROI).",
+    "500+ Game Historical Backtest (Core 2-Pillar): 558 matches tested (425-133-2, 76.16% win rate, Brier 0.1874, Flat ROI +45.41%, 1/4 Kelly ROI +63.23%) at 0 Odds API credits.",
+    "Apex 80%+ Conviction Cohort (Backtest): 19-0 (100.0% win rate, +90.91% ROI).",
     "Large-scale walk-forward audit scanned 9 league(s) across Core 2-Pillar & Alt-Signals 3-Pillar (min 60 games / +0.0030 Brier); current weights held strong."
   ],
   "council_statuses": [
@@ -2050,7 +2012,7 @@
       "name": "Marcus Vance",
       "badge": "CHIEF OF STAFF",
       "status": "PASS",
-      "summary": "Orchestrated DAG run run-20261214-012217-gh72 across all 12 council roles."
+      "summary": "Orchestrated DAG run run-20261214-012842-gh73 across all 12 council roles."
     },
     {
       "id": "vp_analytics",
@@ -2120,7 +2082,7 @@
       "name": "Sam Reyes",
       "badge": "DATA WORKER",
       "status": "PASS",
-      "summary": "Locked 0 today / 0 tomorrow; graded 3."
+      "summary": "Locked 0 today / 0 tomorrow; graded 0."
     }
   ],
   "graded_today": [
