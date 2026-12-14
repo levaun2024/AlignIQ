@@ -750,9 +750,9 @@
           <div class="metric-tile-sub">Brier ${live.brier_score ?? '—'}</div>
         </div>
         <div class="metric-tile">
-          <div class="metric-tile-lbl">Priced ML ROI</div>
-          <div class="metric-tile-val tnum">${fmtPct(live.priced_ml_only?.roi_pct, true, 2)}</div>
-          <div class="metric-tile-sub">${esc(live.priced_ml_only?.record || '0-0')}</div>
+          <div class="metric-tile-lbl">Verified Priced ROI</div>
+          <div class="metric-tile-val tnum" style="color:${(live.priced_ml_only?.roi_pct ?? 0) >= 0 ? 'var(--accent)' : 'var(--red)'};">${fmtPct(live.priced_ml_only?.roi_pct, true, 2)}</div>
+          <div class="metric-tile-sub">${esc(live.priced_ml_only?.record || '0-0')} (${esc(live.priced_ml_only?.coverage_pct ?? 0)}% priced)</div>
         </div>
         <div class="metric-tile">
           <div class="metric-tile-lbl">Avg CLV</div>
@@ -1207,6 +1207,11 @@
     const leagues = s.by_league || [];
 
     return `
+      <div class="dense-takeaway" style="margin-bottom:8px;">
+        <div style="font-size:11px;color:var(--text-muted);line-height:1.4;">
+          <strong style="color:var(--text);">Isolated Historical Backtest (Not Live Picks):</strong> Leakage-free out-of-sample simulation across past ESPN slates. Historical backtests do not guarantee future performance—use the <strong>Audits</strong> tab for verified live pre-game locks.
+        </div>
+      </div>
       <div class="metric-grid-4">
         <div class="metric-tile">
           <div class="metric-tile-lbl">Sample</div>

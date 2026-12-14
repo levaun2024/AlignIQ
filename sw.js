@@ -2,7 +2,7 @@
 // Scoped strictly to same-origin static shell files.
 // Cross-origin APIs (Cloudflare Worker, ESPN, MLB Stats API, Firebase, CDNs) and live JSON reports bypass SW completely.
 
-const CACHE_NAME = 'aligniq-shell-v9';
+const CACHE_NAME = 'aligniq-shell-v10';
 
 const STATIC_EXT_RE = /\.(?:html|css|js|png|jpe?g|svg|ico|webp|woff2?)$/i;
 
@@ -12,6 +12,7 @@ const CORE_SHELL_PATHS = [
   './styles.css',
   './scoring_engine.js',
   './player_metrics.js',
+  './investor_features.js',
   './app.js',
   './security.js',
   './audit_analytics.js',

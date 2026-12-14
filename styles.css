@@ -3193,3 +3193,59 @@ button {
     grid-template-columns: 1fr;
   }
 }
+
+/* === v24.0 INVESTOR UI POLISH, OLED THEME, EDGE-FADE & COMPLIANCE === */
+:root[data-theme="oled"] {
+  --bg: #000000;
+  --surface: #07090f;
+  --surface-2: #0d121d;
+  --border: rgba(148, 163, 184, 0.16);
+}
+.tabs-row {
+  position: relative;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 16px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 16px), transparent 100%);
+  padding-left: 10px;
+  padding-right: 16px;
+}
+.skeleton-card {
+  height: 92px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(30,41,59,0.5) 25%, rgba(51,65,85,0.65) 50%, rgba(30,41,59,0.5) 75%);
+  background-size: 200% 100%;
+  animation: aligniqShimmer 1.35s infinite linear;
+}
+@keyframes aligniqShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.compliance-footer {
+  margin-top: 18px;
+  padding: 12px 10px 24px;
+  border-top: 1px solid var(--border);
+  font-size: 10.5px;
+  color: var(--text-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: center;
+  line-height: 1.45;
+}
+.compliance-links {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  align-items: center;
+}
+.link-plain {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--blue);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+:root[data-exp-mode="simple"] .quant-only {
+  display: none !important;
+}

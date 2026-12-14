@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="styles.css?v=21.0" />
+  <link rel="stylesheet" href="styles.css?v=22.0" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
 </head>
 <body>
@@ -236,6 +236,14 @@
           </div>
 
           <div id="games-feed"></div>
+          <footer class="compliance-footer">
+            <span>AlignIQ is a sports analytics &amp; market-research platform (21+ / 18+ DFS). Gambling problem? Call <strong>1-800-GAMBLER</strong>.</span>
+            <span class="compliance-links">
+              <button type="button" class="link-plain" onclick="window.AlignIQPro.openLegalModal('terms')">Terms</button> ·
+              <button type="button" class="link-plain" onclick="window.AlignIQPro.openLegalModal('privacy')">Privacy &amp; Affiliates</button> ·
+              <button type="button" class="link-plain" onclick="window.AlignIQPro.openGlossary('EV')">Glossary</button>
+            </span>
+          </footer>
         </section>
       </section>
 
@@ -421,7 +429,31 @@
       </div>
 
       <div class="drawer-section">
-        <div class="drawer-label">ACCOUNT &amp; PREFERENCES</div>
+        <div class="drawer-label">EXECUTIVE &amp; PRO SUITE</div>
+        <button type="button" class="drawer-item" onclick="closeNavDrawer(); openMorningDigest();">
+          <span style="font-size:15px;">☀</span>
+          <span>Morning Executive Digest</span>
+        </button>
+        <button type="button" class="drawer-item" onclick="closeNavDrawer(); window.AlignIQPro.openOnboardingModal();">
+          <span style="font-size:15px;">⚙</span>
+          <span>Personalize Mode, Odds &amp; Bankroll</span>
+        </button>
+        <button type="button" class="drawer-item" onclick="closeNavDrawer(); window.AlignIQPro.openGlossary('EV');">
+          <span style="font-size:15px;">?</span>
+          <span>Quant Glossary (CLV, Brier, EV, Kelly)</span>
+        </button>
+        <button type="button" class="drawer-item" onclick="closeNavDrawer(); window.AlignIQPro.openProModal();">
+          <span style="font-size:15px;">★</span>
+          <span>AlignIQ Pro Plans (Founding Access)</span>
+        </button>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-label">ACCOUNT &amp; COMPLIANCE</div>
+        <button type="button" class="drawer-item" onclick="closeNavDrawer(); window.AlignIQPro.openLegalModal('terms');">
+          <span style="font-size:15px;">§</span>
+          <span>Terms, Privacy &amp; 21+ Disclaimer</span>
+        </button>
         <button type="button" class="drawer-item" onclick="closeNavDrawer(); openSettingsModal('theme');">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
           <span>Appearance &amp; Help Guide</span>
@@ -650,13 +682,14 @@
   </script>
   <script src="scoring_engine.js?v=24"></script>
   <script src="player_metrics.js?v=16.0"></script>
-  <script src="app.js?v=23.0"></script>
+  <script src="investor_features.js?v=24.0"></script>
+  <script src="app.js?v=24.0"></script>
   <script src="audit_analytics.js?v=74.0"></script>
   <script type="module" src="security.js?v=22"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=27').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=28').catch(() => {});
       });
     }
   </script>

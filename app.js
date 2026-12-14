@@ -338,6 +338,9 @@
   }
 
   function fmtMl(ml) {
+    if (window.AlignIQPro && typeof window.AlignIQPro.formatOdds === 'function') {
+      return window.AlignIQPro.formatOdds(ml);
+    }
     const n = Number(ml);
     if (!Number.isFinite(n) || n === 0) return '—';
     const iv = Math.round(n);
@@ -1933,9 +1936,16 @@
       propCounts[p.league] = (propCounts[p.league] || 0) + 1;
     });
 
+    const favSet = new Set(window.AlignIQPro?.getPrefs?.().favoriteSports || []);
     const visibleLeagues = LEAGUES.filter(
       (lg) => lg.key === 'ALL' || (counts[lg.key] || 0) > 0 || (propCounts[lg.key] || 0) > 0
-    );
+    ).sort((a, b) => {
+      if (a.key === 'ALL') return -1;
+      if (b.key === 'ALL') return 1;
+      const aFav = favSet.has(a.key) ? 1 : 0;
+      const bFav = favSet.has(b.key) ? 1 : 0;
+      return bFav - aFav;
+    });
 
     bar.innerHTML = visibleLeagues.map((lg) => {
       const cnt = state.primaryView === 'props' ? (propCounts[lg.key] || counts[lg.key] || 0) : (counts[lg.key] || propCounts[lg.key] || 0);
@@ -2718,6 +2728,15 @@
       return;
     }
 
+    // Auto-grade open bets against verified history.json final scores
+    if (window.AlignIQPro?.autoGradeBets && state.archivedByEventId?.size) {
+      const gradedNow = window.AlignIQPro.autoGradeBets(state.bets, state.archivedByEventId);
+      if (gradedNow > 0) {
+        saveBets();
+        showToast(`Auto-graded ${gradedNow} settled bet${gradedNow === 1 ? '' : 's'}!`);
+      }
+    }
+
     const settled = state.bets.filter((b) => b.status === 'WIN' || b.status === 'LOSS' || b.status === 'PUSH');
     const wins = settled.filter((b) => b.status === 'WIN').length;
     const losses = settled.filter((b) => b.status === 'LOSS').length;
@@ -2774,6 +2793,17 @@
         </div>
       </div>
 
+      ${
+        settled.length >= 2
+          ? `<div class="chart-panel" style="margin-bottom:8px;">
+               <div class="dossier-card-title" style="margin-bottom:6px;">
+                 <span>Personal Bankroll Curve</span>
+                 <span class="tnum" style="font-size:10.5px;color:var(--text-muted);">Start $${Number(window.AlignIQPro?.getPrefs?.().bankroll || 1000).toLocaleString()}</span>
+               </div>
+               <div class="chart-canvas-wrap" style="height:140px;"><canvas id="tracker-bankroll-chart"></canvas></div>
+             </div>`
+          : ''
+      }
       <div class="cal-card">
         <div class="cal-header">
           <button type="button" class="brief-nav-btn" onclick="window.shiftTrackerCal(-1)">‹</button>
@@ -2813,7 +2843,8 @@
                         b.status === 'OPEN'
                           ? `<button type="button" class="mini-btn saved" onclick="setBetOutcome('${esc(b.id)}','WIN')">Win</button>
                              <button type="button" class="mini-btn" onclick="setBetOutcome('${esc(b.id)}','LOSS')">Loss</button>
-                             <button type="button" class="mini-btn" onclick="setBetOutcome('${esc(b.id)}','PUSH')">Push</button>`
+                             <button type="button" class="mini-btn" onclick="setBetOutcome('${esc(b.id)}','PUSH')">Push</button>
+                             <button type="button" class="mini-btn" style="color:var(--blue);border-color:rgba(56,189,248,0.4);" onclick="window.openBetHedge('${esc(b.id)}')">Hedge</button>`
                           : ''
                       }
                       <button type="button" class="mini-btn" onclick="deleteLoggedBet('${esc(b.id)}')">Remove</button>
@@ -2823,7 +2854,18 @@
               .join('')
           : '<div class="empty-card">No tracked bets yet. Tap <strong>+ Log Bet</strong> above or log directly from any matchup.</div>'
       }`;
+
+    if (settled.length >= 2 && window.AlignIQPro?.mountBankrollChart) {
+      window.AlignIQPro.mountBankrollChart('tracker-bankroll-chart', state.bets);
+    }
   }
+
+  window.openBetHedge = function (betId) {
+    const bet = state.bets.find((b) => String(b.id) === String(betId));
+    if (bet && window.AlignIQPro?.openHedgeCalculatorModal) {
+      window.AlignIQPro.openHedgeCalculatorModal(bet);
+    }
+  };
 
   window.toggleTrackerCalDay = function (iso) {
     state.calSelectedDate = state.calSelectedDate === iso ? '' : iso;
@@ -2917,8 +2959,12 @@
       gameCounts[gid] = (gameCounts[gid] || 0) + 1;
     });
     const hasSameGame = Object.values(gameCounts).some((c) => c > 1);
+    const corrAnalysis = window.AlignIQPro?.analyzeSlipCorrelations
+      ? window.AlignIQPro.analyzeSlipCorrelations(state.slip)
+      : { html: '' };
 
     el.innerHTML = `
+      ${corrAnalysis.html ? `<div style="margin-bottom:8px;">${corrAnalysis.html}</div>` : ''}
       <div class="dossier-card">
         <div class="dossier-card-title">
           <span>Parlay Stake ($)</span>
@@ -4246,6 +4292,10 @@
     const g = state.games.find((item) => item.id === state.selectedGameId);
     if (!g) return;
     const card = resolveCardPickAndGrade(g);
+    if (window.AlignIQPro?.shareMatchupCard) {
+      const ok = await window.AlignIQPro.shareMatchupCard(g, card);
+      if (ok) return;
+    }
     const text = `AlignIQ (${g.league}): ${g.away.name} ${g.isCombat || g.isEsports ? 'vs' : '@'} ${g.home.name} — Pick: ${card.pickedTeam.name} (${card.confidence}% CONF)`;
     if (navigator.share) {
       try { await navigator.share({ title: 'AlignIQ Projection', text, url: g.gamecastUrl }); return; } catch {}
