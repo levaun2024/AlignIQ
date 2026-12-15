@@ -2,10 +2,10 @@
 // Bindings required in Cloudflare (alighiq-gate):
 //   Secrets:   ODDS_API_KEY, FIREBASE_API_KEY, GITHUB_TOKEN
 //   Variables: OWNER_EMAIL
-//   Optional:  ODDS_MONTHLY_QUOTA, ODDS_CACHE_TTL_SEC, ALLOWED_ORIGINS, GITHUB_REPO
+//   Optional:  PANDASCORE_API_KEY, ODDS_MONTHLY_QUOTA, ODDS_CACHE_TTL_SEC, ALLOWED_ORIGINS, GITHUB_REPO
 //   KV:        SECURITY_KV
 
-const WORKER_VERSION = '2.4.0';
+const WORKER_VERSION = '2.5.0';
 const DEFAULT_MONTHLY_QUOTA = 20000;
 const DEFAULT_ODDS_CACHE_TTL_SEC = 1800; // 30 minutes
 const PRIZEPICKS_LEAGUES_TTL_SEC = 1800; // 30 minutes
@@ -89,7 +89,9 @@ const KV_KEYS = Object.freeze({
   ODDS_PREFIX: 'odds_cache:v3:',
   PP_LEAGUES_PREFIX: 'pp_leagues:v1:',
   PP_PROJ_PREFIX: 'pp_proj:v1:',
-  KALSHI_PREFIX: 'kalshi_mkts:v1:'
+  KALSHI_PREFIX: 'kalshi_mkts:v1:',
+  PANDASCORE_PREFIX: 'pandascore:v1:',
+  OPENDOTA_PREFIX: 'opendota:v1:'
 });
 
 const EMPTY_BANS = Object.freeze({
@@ -1002,6 +1004,271 @@ function sanitizeCsvParam(rawVal, allowSet, maxItems, fallback) {
   return unique.length ? unique.join(',') : fallback;
 }
 
+// --- ESPORTS TELEMETRY PROXIES (PANDASCORE FREE TIER + OPENDOTA 0-KEY, 0 ODDS CREDITS) ---
+
+const PANDASCORE_TTL_SEC = 420; // 7 minutes
+const OPENDOTA_TTL_SEC = 600;   // 10 minutes
+
+const PANDASCORE_GAME_MAP = Object.freeze({
+  CS2: 'csgo',
+  CSGO: 'csgo',
+  VAL: 'valorant',
+  VALORANT: 'valorant',
+  LOL: 'lol',
+  DOTA2: 'dota2',
+  RL: 'rl',
+  COD: 'codmw',
+  CODMW: 'codmw'
+});
+
+function normalizePandaScoreMatch(m) {
+  const opps = Array.isArray(m?.opponents) ? m.opponents : [];
+  const teams = opps.map((o) => {
+    const t = o?.opponent || {};
+    return {
+      id: t.id || null,
+      name: t.name || t.acronym || 'Team',
+      acronym: t.acronym || '',
+      logo: t.image_url || '',
+      location: t.location || ''
+    };
+  });
+  const games = Array.isArray(m?.games) ? m.games : [];
+  const maps = games.map((gm, idx) => ({
+    position: gm.position || idx + 1,
+    status: gm.status || 'not_started',
+    map_name: gm.map?.name || gm.detailed_stats?.map?.name || '',
+    winner_id: gm.winner?.id || null,
+    length_sec: gm.length || null,
+    begin_at: gm.begin_at || null
+  }));
+  const results = Array.isArray(m?.results) ? m.results : [];
+  return {
+    id: m?.id || null,
+    name: m?.name || '',
+    slug: m?.slug || '',
+    status: m?.status || 'not_started',
+    number_of_games: m?.number_of_games || maps.length || 3,
+    begin_at: m?.begin_at || m?.scheduled_at || null,
+    league: m?.league?.name || '',
+    serie: m?.serie?.full_name || m?.serie?.name || '',
+    tournament: m?.tournament?.name || '',
+    teams,
+    scores: results.map((r) => ({ team_id: r.team_id, score: r.score })),
+    maps,
+    live_url: m?.official_stream_url || (Array.isArray(m?.streams_list) && m.streams_list[0]?.raw_url) || ''
+  };
+}
+
+async function handlePandaScoreProxy(request, env, ctx, url, user) {
+  const token = cleanEnv(env?.PANDASCORE_API_KEY);
+  const rawGame = cleanEnv(url.searchParams.get('game') || 'CS2').toUpperCase();
+  const gameSlug = PANDASCORE_GAME_MAP[rawGame] || 'csgo';
+  const rawScope = cleanEnv(url.searchParams.get('scope') || 'running').toLowerCase();
+  const scope = ['running', 'upcoming', 'past'].includes(rawScope) ? rawScope : 'running';
+  const teamQuery = cleanEnv(url.searchParams.get('team')).toLowerCase();
+  const perPage = Math.max(1, Math.min(30, toIntOrNull(url.searchParams.get('per_page')) || 15));
+  const bypassCache = user.isOwner && request.headers.get('X-Force-Refresh') === '1';
+
+  if (!token) {
+    return jsonResponse(
+      request,
+      env,
+      {
+        ok: true,
+        configured: false,
+        source: 'pandascore',
+        game: rawGame,
+        scope,
+        matches: [],
+        note: 'Add free PANDASCORE_API_KEY secret in Cloudflare Worker (alighiq-gate) to stream live Esports maps & match stats.',
+        fetched_at: new Date().toISOString()
+      },
+      200,
+      { 'X-AlignIQ-Cache': 'UNCONFIGURED', 'X-AlignIQ-Cache-TTL': '0' }
+    );
+  }
+
+  const cacheSig = JSON.stringify({ gameSlug, scope, teamQuery, perPage });
+  const cacheHash = await sha256Hex(cacheSig);
+  const cacheKey = `${KV_KEYS.PANDASCORE_PREFIX}${cacheHash}`;
+
+  if (!bypassCache) {
+    const cached = await env.SECURITY_KV.get(cacheKey, 'json').catch(() => null);
+    if (cached && typeof cached === 'object' && Array.isArray(cached.matches)) {
+      return jsonResponse(request, env, cached, 200, {
+        'X-AlignIQ-Cache': 'HIT',
+        'X-AlignIQ-Cache-TTL': String(PANDASCORE_TTL_SEC)
+      });
+    }
+  }
+
+  try {
+    const endpoint = `https://api.pandascore.co/${encodeURIComponent(gameSlug)}/matches/${encodeURIComponent(scope)}?per_page=${perPage}`;
+    const res = await fetch(endpoint, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/json',
+        'User-Agent': 'AlignIQ-Edge-Gateway/2.5'
+      }
+    });
+
+    if (!res.ok) {
+      return jsonResponse(
+        request,
+        env,
+        {
+          ok: false,
+          configured: true,
+          fallback: true,
+          source: 'pandascore',
+          game: rawGame,
+          scope,
+          upstream_status: res.status,
+          matches: [],
+          fetched_at: new Date().toISOString()
+        },
+        200,
+        { 'X-AlignIQ-Cache': 'FALLBACK', 'X-AlignIQ-Cache-TTL': '0' }
+      );
+    }
+
+    const raw = await res.json().catch(() => []);
+    let matches = (Array.isArray(raw) ? raw : []).map(normalizePandaScoreMatch);
+    if (teamQuery) {
+      matches = matches.filter((m) =>
+        m.teams.some((t) => (t.name || '').toLowerCase().includes(teamQuery) || (t.acronym || '').toLowerCase().includes(teamQuery)) ||
+        (m.name || '').toLowerCase().includes(teamQuery)
+      );
+    }
+
+    const payload = {
+      ok: true,
+      configured: true,
+      fallback: false,
+      source: 'pandascore',
+      game: rawGame,
+      scope,
+      count: matches.length,
+      matches,
+      fetched_at: new Date().toISOString()
+    };
+
+    ctx.waitUntil(
+      env.SECURITY_KV.put(cacheKey, JSON.stringify(payload), { expirationTtl: PANDASCORE_TTL_SEC }).catch(() => {})
+    );
+
+    return jsonResponse(request, env, payload, 200, {
+      'X-AlignIQ-Cache': 'MISS',
+      'X-AlignIQ-Cache-TTL': String(PANDASCORE_TTL_SEC)
+    });
+  } catch (err) {
+    return jsonResponse(
+      request,
+      env,
+      {
+        ok: false,
+        configured: true,
+        fallback: true,
+        source: 'pandascore',
+        game: rawGame,
+        scope,
+        error: err?.message || 'PandaScore upstream error.',
+        matches: [],
+        fetched_at: new Date().toISOString()
+      },
+      200,
+      { 'X-AlignIQ-Cache': 'FALLBACK', 'X-AlignIQ-Cache-TTL': '0' }
+    );
+  }
+}
+
+async function handleOpenDotaProxy(request, env, ctx, url, user) {
+  const rawScope = cleanEnv(url.searchParams.get('scope') || 'proMatches').toLowerCase();
+  const scope = rawScope === 'live' ? 'live' : 'proMatches';
+  const teamQuery = cleanEnv(url.searchParams.get('team')).toLowerCase();
+  const bypassCache = user.isOwner && request.headers.get('X-Force-Refresh') === '1';
+
+  const cacheHash = await sha256Hex(JSON.stringify({ scope, teamQuery }));
+  const cacheKey = `${KV_KEYS.OPENDOTA_PREFIX}${cacheHash}`;
+
+  if (!bypassCache) {
+    const cached = await env.SECURITY_KV.get(cacheKey, 'json').catch(() => null);
+    if (cached && typeof cached === 'object' && Array.isArray(cached.matches)) {
+      return jsonResponse(request, env, cached, 200, {
+        'X-AlignIQ-Cache': 'HIT',
+        'X-AlignIQ-Cache-TTL': String(OPENDOTA_TTL_SEC)
+      });
+    }
+  }
+
+  try {
+    const endpoint = scope === 'live'
+      ? 'https://api.opendota.com/api/live'
+      : 'https://api.opendota.com/api/proMatches';
+    const res = await fetch(endpoint, {
+      method: 'GET',
+      headers: { Accept: 'application/json', 'User-Agent': 'AlignIQ-Edge-Gateway/2.5' }
+    });
+    if (!res.ok) {
+      return jsonResponse(
+        request,
+        env,
+        { ok: false, fallback: true, source: 'opendota', scope, matches: [], upstream_status: res.status, fetched_at: new Date().toISOString() },
+        200,
+        { 'X-AlignIQ-Cache': 'FALLBACK', 'X-AlignIQ-Cache-TTL': '0' }
+      );
+    }
+    const raw = await res.json().catch(() => []);
+    let list = Array.isArray(raw) ? raw.slice(0, 40) : [];
+    if (teamQuery) {
+      list = list.filter((m) =>
+        String(m.radiant_name || m.team_name_radiant || '').toLowerCase().includes(teamQuery) ||
+        String(m.dire_name || m.team_name_dire || '').toLowerCase().includes(teamQuery)
+      );
+    }
+    const matches = list.slice(0, 20).map((m) => ({
+      match_id: m.match_id || null,
+      league_name: m.league_name || 'Dota 2 Pro',
+      radiant_name: m.radiant_name || m.team_name_radiant || 'Radiant',
+      dire_name: m.dire_name || m.team_name_dire || 'Dire',
+      radiant_score: m.radiant_score ?? 0,
+      dire_score: m.dire_score ?? 0,
+      radiant_win: m.radiant_win ?? null,
+      duration_sec: m.duration ?? m.game_time ?? 0,
+      start_time: m.start_time || null
+    }));
+
+    const payload = {
+      ok: true,
+      fallback: false,
+      source: 'opendota',
+      scope,
+      count: matches.length,
+      matches,
+      fetched_at: new Date().toISOString()
+    };
+
+    ctx.waitUntil(
+      env.SECURITY_KV.put(cacheKey, JSON.stringify(payload), { expirationTtl: OPENDOTA_TTL_SEC }).catch(() => {})
+    );
+
+    return jsonResponse(request, env, payload, 200, {
+      'X-AlignIQ-Cache': 'MISS',
+      'X-AlignIQ-Cache-TTL': String(OPENDOTA_TTL_SEC)
+    });
+  } catch (err) {
+    return jsonResponse(
+      request,
+      env,
+      { ok: false, fallback: true, source: 'opendota', scope, error: err?.message || 'OpenDota upstream error.', matches: [], fetched_at: new Date().toISOString() },
+      200,
+      { 'X-AlignIQ-Cache': 'FALLBACK', 'X-AlignIQ-Cache-TTL': '0' }
+    );
+  }
+}
+
 async function handleOddsProxy(request, env, ctx, url, user) {
   const oddsKey = cleanEnv(env.ODDS_API_KEY);
   if (!oddsKey) {
@@ -1333,7 +1600,9 @@ async function handleClearOddsCache(request, env) {
     'odds_cache:v2:',
     KV_KEYS.PP_LEAGUES_PREFIX,
     KV_KEYS.PP_PROJ_PREFIX,
-    KV_KEYS.KALSHI_PREFIX
+    KV_KEYS.KALSHI_PREFIX,
+    KV_KEYS.PANDASCORE_PREFIX,
+    KV_KEYS.OPENDOTA_PREFIX
   ]) {
     cursor = undefined;
     do {
@@ -1367,7 +1636,7 @@ export default {
         service: 'alighiq-gate',
         version: WORKER_VERSION,
         cache_ttl_sec: getOddsCacheTtlSec(env),
-        routes: ['/odds/*', '/prizepicks/leagues', '/prizepicks/projections', '/kalshi/markets'],
+        routes: ['/odds/*', '/prizepicks/leagues', '/prizepicks/projections', '/kalshi/markets', '/esports/pandascore', '/esports/opendota'],
         timestamp: new Date().toISOString()
       });
     }
@@ -1401,6 +1670,7 @@ export default {
       return jsonResponse(request, env, {
         allowed: true,
         isOwner: user.isOwner,
+        tier: user.isOwner ? 'pro' : 'free',
         email: user.email
       });
     }
@@ -1427,6 +1697,16 @@ export default {
     // GET /kalshi/markets — 0-credit Kalshi public v2 markets proxy (7-min KV cache + clean fallback)
     if (path === '/kalshi/markets' && request.method === 'GET') {
       return handleKalshiMarkets(request, env, ctx, url, user);
+    }
+
+    // GET /esports/pandascore — 0-credit PandaScore free-tier Esports proxy (7-min KV cache + clean fallback)
+    if (path === '/esports/pandascore' && request.method === 'GET') {
+      return handlePandaScoreProxy(request, env, ctx, url, user);
+    }
+
+    // GET /esports/opendota — 0-credit OpenDota public Dota2 proxy (10-min KV cache + clean fallback)
+    if (path === '/esports/opendota' && request.method === 'GET') {
+      return handleOpenDotaProxy(request, env, ctx, url, user);
     }
 
     // --- OWNER-ONLY COMMAND ROUTES ---

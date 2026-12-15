@@ -2,7 +2,7 @@
 // Scoped strictly to same-origin static shell files.
 // Cross-origin APIs (Cloudflare Worker, ESPN, MLB Stats API, Firebase, CDNs) and live JSON reports bypass SW completely.
 
-const CACHE_NAME = 'aligniq-shell-v10';
+const CACHE_NAME = 'aligniq-shell-v12';
 
 const STATIC_EXT_RE = /\.(?:html|css|js|png|jpe?g|svg|ico|webp|woff2?)$/i;
 
@@ -11,13 +11,12 @@ const CORE_SHELL_PATHS = [
   './index.html',
   './styles.css',
   './scoring_engine.js',
+  './analytics_studio.js',
   './player_metrics.js',
   './investor_features.js',
   './app.js',
   './security.js',
-  './audit_analytics.js',
-  './manifest.json',
-  './icon.png'
+  './audit_analytics.js'
 ];
 
 function isCacheableAppShell(request) {
@@ -26,9 +25,12 @@ function isCacheableAppShell(request) {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return false;
 
-  // Never intercept live JSON reports, archives, fighters, daily briefs, approvals, or council state
+  // Never intercept manifest.json, app icons, or live JSON reports (prevents Android WebAPK icon-update false positives)
   if (url.pathname.endsWith('.json')) {
-    return url.pathname.endsWith('/manifest.json');
+    return false;
+  }
+  if (/\/icon(?:-[0-9]+)?\.png$/i.test(url.pathname)) {
+    return false;
   }
 
   // Allow document navigations (root / or index.html) and static shell assets

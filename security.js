@@ -36,6 +36,7 @@ try {
 
 window.ALIGNIQ_WORKER_URL = WORKER_URL;
 window.ALIGNIQ_IS_OWNER = false;
+window.ALIGNIQ_USER_TIER = 'free';
 window.ALIGNIQ_PROXY_READY = true;
 window.ALIGNIQ_FINOPS_LIVE = null;
 
@@ -302,6 +303,7 @@ window.signOut = async () => {
   lastAuthedUid = '';
   localStorage.removeItem('aligniq_user');
   localStorage.removeItem('aligniq_is_owner');
+  window.ALIGNIQ_USER_TIER = 'free';
   const lock = document.getElementById('aligniq-lockout');
   if (lock) lock.remove();
   setOwnerVisibility(false);
@@ -359,6 +361,7 @@ onAuthStateChanged(auth, async (user) => {
     }
 
     const isOwner = Boolean(data.isOwner);
+    window.ALIGNIQ_USER_TIER = isOwner ? 'pro' : (String(data.tier || '').toLowerCase() === 'pro' ? 'pro' : 'free');
     localStorage.setItem('aligniq_is_owner', isOwner ? '1' : '0');
     setOwnerVisibility(isOwner);
 
@@ -491,7 +494,11 @@ window.AlignIQGateway = Object.freeze({
   getPrizePicksProjections: (params = {}, opts = {}) =>
     gatewayGet('/prizepicks/projections', params, opts),
   getKalshiMarkets: (params = {}, opts = {}) =>
-    gatewayGet('/kalshi/markets', params, opts)
+    gatewayGet('/kalshi/markets', params, opts),
+  getPandaScoreData: (params = {}, opts = {}) =>
+    gatewayGet('/esports/pandascore', params, opts),
+  getOpenDotaData: (params = {}, opts = {}) =>
+    gatewayGet('/esports/opendota', params, opts)
 });
 
 // === 8. OWNER-ONLY SECURITY & GATEWAY ADMIN MODAL ===

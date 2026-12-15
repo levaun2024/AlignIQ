@@ -1009,7 +1009,13 @@
 
         <div class="plv-section-hdr">Last 10 Game Log (${esc(primaryUnit)} vs Avg)</div>
         ${renderPropBarChartHTML(hitChartData, primaryUnit)}
+        <div id="studio-player-mount"></div>
       </div>`;
+
+    const studioEl = container.querySelector('#studio-player-mount');
+    if (studioEl && global.AlignIQStudio?.renderPlayerStudio) {
+      global.AlignIQStudio.renderPlayerStudio(studioEl, { league: lg, athlete, smap, oppTeam, logs });
+    }
   }
 
   // --- FIGHTER SCOUT CARD (WIRED TO FIGHTERS.JSON + DIRECT H2H / MATCHUP DIFFERENTIALS) ---
@@ -1153,7 +1159,13 @@
           </table>
           ${weakNote ? `<div style="font-size:11.5px;color:var(--text-muted);line-height:1.4;">${esc(weakNote)}</div>` : ''}
         </div>
+        <div id="studio-fighter-mount"></div>
       </div>`;
+
+    const studioEl = container.querySelector('#studio-fighter-mount');
+    if (studioEl && global.AlignIQStudio?.renderFighterStudio) {
+      global.AlignIQStudio.renderFighterStudio(studioEl, { game, fighter, opp, fData, oData });
+    }
   }
 
   // --- ESPORTS SCOUTING CARD (#1 + #3) ---
@@ -1200,7 +1212,13 @@
             Scored using the dedicated <strong>ESPORTS</strong> factor profile (L5 Recent Form 28%, Map Pool/H2H 32%, Margin 20%, Season 20%, neutral-venue). Live market consensus across active <code>us_ex</code> and <code>us_dfs</code> books drives the fair implied win probability.
           </div>
         </div>
+        <div id="studio-esports-mount"></div>
       </div>`;
+
+    const studioEl = container.querySelector('#studio-esports-mount');
+    if (studioEl && global.AlignIQStudio?.renderEsportsStudio) {
+      global.AlignIQStudio.renderEsportsStudio(studioEl, { game, team, opp });
+    }
   }
 
   function renderMarketConsensusCardInto(container, game, side) {
@@ -1249,7 +1267,13 @@
             Scored via the <strong>${esc(prof.profile_key)}</strong> factor profile (${esc(prof.matchup_edge_label)}). Live pricing is synced at <strong>0 extra Odds API credits</strong> from active Kalshi and PrizePicks boards.
           </div>
         </div>
+        <div id="studio-market-mount"></div>
       </div>`;
+
+    const studioEl = container.querySelector('#studio-market-mount');
+    if (studioEl && global.AlignIQStudio?.renderTeamStudio) {
+      global.AlignIQStudio.renderTeamStudio(studioEl, { game, sideTeam: team, oppTeam: opp, sideStats: {}, oppStats: {}, teamH2H: null });
+    }
   }
 
   // --- MAIN SCOUTING TAB CONTROLLER ---
@@ -1259,6 +1283,7 @@
   async function renderScoutingTab(container, game, initialSide = 'away') {
     if (!container || !game) return;
     destroyCharts('scout-');
+    if (global.AlignIQStudio?.destroyCharts) global.AlignIQStudio.destroyCharts();
     const oppTeam = initialSide === 'home' ? game.away : game.home;
     _ctx = { game, side: initialSide, oppTeam, container };
 
@@ -1464,6 +1489,7 @@
         </div>
 
         ${splitsHtml ? `<div class="plv-section-hdr">Matchup Stat Splits</div>${splitsHtml}` : ''}
+        <div id="studio-team-mount"></div>
         ${leadersHtml}
         ${rosterHtml}
       </div>`;
@@ -1520,6 +1546,18 @@
         }
       });
       _charts.set('scout-radar', chart);
+    }
+
+    const studioEl = mount.querySelector('#studio-team-mount');
+    if (studioEl && global.AlignIQStudio?.renderTeamStudio) {
+      global.AlignIQStudio.renderTeamStudio(studioEl, {
+        game,
+        sideTeam,
+        oppTeam,
+        sideStats: teamBundle.stats,
+        oppStats: oppBundle.stats,
+        teamH2H
+      });
     }
   }
 

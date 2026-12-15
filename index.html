@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="styles.css?v=22.0" />
+  <link rel="stylesheet" href="styles.css?v=23.0" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
 </head>
 <body>
@@ -444,7 +444,7 @@
         </button>
         <button type="button" class="drawer-item" onclick="closeNavDrawer(); window.AlignIQPro.openProModal();">
           <span style="font-size:15px;">★</span>
-          <span>AlignIQ Pro Plans (Founding Access)</span>
+          <span>Plans &amp; Upgrade to Pro</span>
         </button>
       </div>
 
@@ -681,15 +681,16 @@
     }
   </script>
   <script src="scoring_engine.js?v=24"></script>
-  <script src="player_metrics.js?v=16.0"></script>
-  <script src="investor_features.js?v=24.0"></script>
-  <script src="app.js?v=24.0"></script>
+  <script src="analytics_studio.js?v=26.0"></script>
+  <script src="player_metrics.js?v=17.0"></script>
+  <script src="investor_features.js?v=25.0"></script>
+  <script src="app.js?v=25.0"></script>
   <script src="audit_analytics.js?v=74.0"></script>
-  <script type="module" src="security.js?v=22"></script>
+  <script type="module" src="security.js?v=24"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=28').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=30').catch(() => {});
       });
     }
   </script>
