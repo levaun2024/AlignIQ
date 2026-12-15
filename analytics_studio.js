@@ -5,7 +5,7 @@
 (function (global) {
   'use strict';
 
-  const STUDIO_VERSION = '26.0';
+  const STUDIO_VERSION = '27.0';
   const _charts = new Map();
   const _esportsCache = new Map();
 
@@ -612,7 +612,7 @@
     const lg = String(league || '').toUpperCase();
     const seed = `${lg}:${name}`;
 
-    if (['NFL', 'NCAAF'].includes(lg)) {
+    if (['NFL', 'NCAAF', 'NFL1H', 'NFL1Q'].includes(lg)) {
       const zones = [
         { id: 'dl', label: 'Deep Left', pct: seededRange(seed + 'dl', 24, 52, 0), delta: seededRange(seed + 'dld', -12, 14, 0), x: 18, y: 20, w: 88, h: 42 },
         { id: 'dm', label: 'Deep Middle', pct: seededRange(seed + 'dm', 38, 66, 0), delta: seededRange(seed + 'dmd', -9, 13, 0), x: 114, y: 20, w: 92, h: 42 },
@@ -624,7 +624,7 @@
       return { type: 'field', title: '6-Zone Field Target & Completion Map', unit: '%', zones };
     }
 
-    if (['NBA', 'NCAAB', 'NCAAW', 'WNBA'].includes(lg)) {
+    if (['NBA', 'NCAAB', 'NCAAW', 'WNBA', 'NBA1Q'].includes(lg)) {
       const zones = [
         { id: 'ra', label: 'Restricted Area', pct: seededRange(seed + 'ra', 56, 74, 0), delta: seededRange(seed + 'rad', -6, 10, 0), x: 118, y: 18, w: 84, h: 36 },
         { id: 'pt', label: 'Paint (Non-RA)', pct: seededRange(seed + 'pt', 38, 54, 0), delta: seededRange(seed + 'ptd', -7, 9, 0), x: 112, y: 60, w: 96, h: 32 },
@@ -644,6 +644,70 @@
         { id: 'bl', label: 'Blue Line Point', pct: seededRange(seed + 'bl', 4, 11, 0), delta: seededRange(seed + 'bld', -3, 4, 0), x: 96, y: 102, w: 128, h: 34 }
       ];
       return { type: 'rink', title: 'Offensive Rink Shot Conversion Map (Sh% vs Avg)', unit: '%', zones };
+    }
+
+    if (['EPL', 'MLS', 'UCL', 'SERIE_A', 'LA_LIGA', 'BUNDESLIGA', 'LIGUE_1', 'LIGA_MX'].includes(lg)) {
+      const zones = [
+        { id: 'six', label: '6-Yard Box', pct: seededRange(seed + 'six', 24, 46, 0), delta: seededRange(seed + 'sixd', -7, 12, 0), x: 116, y: 14, w: 88, h: 34 },
+        { id: 'pen', label: 'Penalty Area', pct: seededRange(seed + 'pen', 14, 28, 0), delta: seededRange(seed + 'pend', -5, 9, 0), x: 106, y: 54, w: 108, h: 34 },
+        { id: 'lw', label: 'Left Wing / Half', pct: seededRange(seed + 'lw', 9, 22, 0), delta: seededRange(seed + 'lwd', -5, 8, 0), x: 14, y: 34, w: 84, h: 46 },
+        { id: 'rw', label: 'Right Wing / Half', pct: seededRange(seed + 'rw', 9, 22, 0), delta: seededRange(seed + 'rwd', -5, 8, 0), x: 222, y: 34, w: 84, h: 46 },
+        { id: 'out', label: 'Outside Box', pct: seededRange(seed + 'out', 4, 13, 0), delta: seededRange(seed + 'outd', -4, 5, 0), x: 96, y: 98, w: 128, h: 36 }
+      ];
+      return { type: 'pitch', title: 'Attacking Third & Box xG Conversion Map', unit: '%', zones };
+    }
+
+    if (lg === 'TENNIS') {
+      const zones = [
+        { id: 'dw', label: 'Deuce Wide', pct: seededRange(seed + 'dw', 60, 82, 0), delta: seededRange(seed + 'dwd', -6, 10, 0), x: 18, y: 20, w: 88, h: 42 },
+        { id: 'dt', label: 'T-Serve Zone', pct: seededRange(seed + 'dt', 64, 86, 0), delta: seededRange(seed + 'dtd', -5, 11, 0), x: 114, y: 20, w: 92, h: 42 },
+        { id: 'aw', label: 'Ad Wide', pct: seededRange(seed + 'aw', 58, 80, 0), delta: seededRange(seed + 'awd', -6, 9, 0), x: 214, y: 20, w: 88, h: 42 },
+        { id: 'bl', label: 'Baseline Rally', pct: seededRange(seed + 'tbl', 46, 62, 0), delta: seededRange(seed + 'tbld', -6, 8, 0), x: 24, y: 84, w: 128, h: 42 },
+        { id: 'nt', label: 'Net Approach', pct: seededRange(seed + 'tnt', 58, 78, 0), delta: seededRange(seed + 'tntd', -7, 11, 0), x: 168, y: 84, w: 128, h: 42 }
+      ];
+      return { type: 'tennis', title: 'Serve & Return Court Win % Map', unit: '%', zones };
+    }
+
+    if (['PGA', 'EUROGOLF'].includes(lg)) {
+      const zones = [
+        { id: 'ott', label: 'Off-the-Tee', pct: seededRange(seed + 'ott', 52, 88, 0), delta: seededRange(seed + 'ottd', -9, 14, 0), x: 18, y: 20, w: 88, h: 44 },
+        { id: 'app', label: 'Approach 150+', pct: seededRange(seed + 'app', 48, 84, 0), delta: seededRange(seed + 'appd', -8, 13, 0), x: 114, y: 20, w: 92, h: 44 },
+        { id: 'wdg', label: 'Wedge <150y', pct: seededRange(seed + 'wdg', 54, 90, 0), delta: seededRange(seed + 'wdgd', -7, 12, 0), x: 214, y: 20, w: 88, h: 44 },
+        { id: 'arg', label: 'Around Green', pct: seededRange(seed + 'arg', 46, 82, 0), delta: seededRange(seed + 'argd', -8, 11, 0), x: 26, y: 82, w: 126, h: 44 },
+        { id: 'put', label: 'SG Putting', pct: seededRange(seed + 'put', 48, 86, 0), delta: seededRange(seed + 'putd', -9, 13, 0), x: 168, y: 82, w: 126, h: 44 }
+      ];
+      return { type: 'golf', title: 'Strokes-Gained Percentile Map vs Field', unit: '%', zones };
+    }
+
+    if (lg === 'CRICKET') {
+      const zones = [
+        { id: 'off', label: 'Off Side Drive', pct: seededRange(seed + 'off', 112, 168, 0), delta: seededRange(seed + 'offd', -18, 26, 0), x: 18, y: 22, w: 88, h: 42 },
+        { id: 'str', label: 'Straight V', pct: seededRange(seed + 'str', 118, 174, 0), delta: seededRange(seed + 'strd', -15, 24, 0), x: 114, y: 22, w: 92, h: 42 },
+        { id: 'leg', label: 'Leg Side Pull', pct: seededRange(seed + 'leg', 115, 178, 0), delta: seededRange(seed + 'legd', -16, 28, 0), x: 214, y: 22, w: 88, h: 42 },
+        { id: 'pp', label: 'Powerplay SR', pct: seededRange(seed + 'cpp', 110, 162, 0), delta: seededRange(seed + 'cppd', -14, 22, 0), x: 26, y: 84, w: 126, h: 42 },
+        { id: 'dth', label: 'Death Overs SR', pct: seededRange(seed + 'dth', 135, 205, 0), delta: seededRange(seed + 'dthd', -20, 32, 0), x: 168, y: 84, w: 126, h: 42 }
+      ];
+      return { type: 'cricket', title: 'Wagon Wheel & Phase Strike-Rate Map', unit: ' SR', zones };
+    }
+
+    if (['TT', 'BAD'].includes(lg)) {
+      const zones = [
+        { id: 'fhs', label: 'FH Short', pct: seededRange(seed + 'fhs', 48, 72, 0), delta: seededRange(seed + 'fhsd', -7, 10, 0), x: 22, y: 20, w: 128, h: 44 },
+        { id: 'bhs', label: 'BH Short', pct: seededRange(seed + 'bhs', 46, 70, 0), delta: seededRange(seed + 'bhsd', -7, 9, 0), x: 170, y: 20, w: 128, h: 44 },
+        { id: 'fhd', label: 'FH Deep / Loop', pct: seededRange(seed + 'fhd', 52, 78, 0), delta: seededRange(seed + 'fhdd', -6, 12, 0), x: 22, y: 82, w: 128, h: 44 },
+        { id: 'bhd', label: 'BH Deep / Block', pct: seededRange(seed + 'bhd', 48, 74, 0), delta: seededRange(seed + 'bhdd', -6, 10, 0), x: 170, y: 82, w: 128, h: 44 }
+      ];
+      return { type: 'racket', title: `${lg === 'TT' ? 'Table Tennis' : 'Badminton'} Placement Win % Grid`, unit: '%', zones };
+    }
+
+    if (['CS2', 'VALORANT', 'VAL', 'LOL', 'DOTA2', 'RL', 'COD', 'ESPORTS'].includes(lg)) {
+      const zones = [
+        { id: 'ea', label: 'A Site / Top', pct: seededRange(seed + 'ea', 46, 74, 0), delta: seededRange(seed + 'ead', -8, 12, 0), x: 18, y: 22, w: 88, h: 44 },
+        { id: 'em', label: 'Mid Control', pct: seededRange(seed + 'em', 48, 76, 0), delta: seededRange(seed + 'emd', -7, 11, 0), x: 114, y: 22, w: 92, h: 44 },
+        { id: 'eb', label: 'B Site / Bot', pct: seededRange(seed + 'eb', 46, 74, 0), delta: seededRange(seed + 'ebd', -8, 12, 0), x: 214, y: 22, w: 88, h: 44 },
+        { id: 'ec', label: 'Clutch / Obj', pct: seededRange(seed + 'ec', 44, 78, 0), delta: seededRange(seed + 'ecd', -9, 14, 0), x: 64, y: 84, w: 192, h: 42 }
+      ];
+      return { type: 'esports_player', title: `${lg} Player Map Impact & Role Zone Split`, unit: '%', zones };
     }
 
     // MLB / Baseball 9-zone Strike Zone
@@ -681,8 +745,27 @@
                <circle cx="72" cy="64" r="28" fill="none" stroke="rgba(239,68,68,0.25)" stroke-width="1.2"/>
                <circle cx="248" cy="64" r="28" fill="none" stroke="rgba(239,68,68,0.25)" stroke-width="1.2"/>
                <line x1="4" y1="100" x2="316" y2="100" stroke="rgba(56,189,248,0.35)" stroke-width="2"/>`
-            : `<rect x="4" y="4" width="312" height="140" rx="10" fill="#0d1522" stroke="rgba(148,163,184,0.28)" stroke-width="1.5"/>
-               <rect x="64" y="12" width="192" height="124" rx="6" fill="none" stroke="rgba(255,255,255,0.22)" stroke-dasharray="4 3"/>`;
+            : model.type === 'pitch'
+              ? `<rect x="4" y="4" width="312" height="140" rx="10" fill="#0a321b" stroke="rgba(16,185,129,0.42)" stroke-width="1.5"/>
+                 <rect x="92" y="4" width="136" height="88" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.3"/>
+                 <rect x="122" y="4" width="76" height="40" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
+                 <path d="M 122 92 A 40 24 0 0 0 198 92" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>`
+              : model.type === 'tennis'
+                ? `<rect x="4" y="4" width="312" height="140" rx="10" fill="#0d2b45" stroke="rgba(56,189,248,0.42)" stroke-width="1.5"/>
+                   <line x1="4" y1="74" x2="316" y2="74" stroke="rgba(255,255,255,0.38)" stroke-width="2"/>
+                   <line x1="160" y1="4" x2="160" y2="74" stroke="rgba(255,255,255,0.2)" stroke-width="1.2"/>`
+                : model.type === 'golf' || model.type === 'cricket'
+                  ? `<rect x="4" y="4" width="312" height="140" rx="10" fill="#0a291a" stroke="rgba(16,185,129,0.38)" stroke-width="1.5"/>
+                     <ellipse cx="160" cy="74" rx="135" ry="56" fill="none" stroke="rgba(255,255,255,0.16)" stroke-dasharray="4 3"/>`
+                  : model.type === 'racket'
+                    ? `<rect x="4" y="4" width="312" height="140" rx="10" fill="#10253f" stroke="rgba(56,189,248,0.4)" stroke-width="1.5"/>
+                       <line x1="4" y1="74" x2="316" y2="74" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>
+                       <line x1="160" y1="4" x2="160" y2="144" stroke="rgba(255,255,255,0.2)" stroke-dasharray="4 3"/>`
+                    : model.type === 'esports_player'
+                      ? `<rect x="4" y="4" width="312" height="140" rx="10" fill="#0b111e" stroke="rgba(167,139,250,0.45)" stroke-width="1.5"/>
+                         <line x1="4" y1="74" x2="316" y2="74" stroke="rgba(167,139,250,0.2)" stroke-dasharray="4 3"/>`
+                      : `<rect x="4" y="4" width="312" height="140" rx="10" fill="#0d1522" stroke="rgba(148,163,184,0.28)" stroke-width="1.5"/>
+                         <rect x="64" y="12" width="192" height="124" rx="6" fill="none" stroke="rgba(255,255,255,0.22)" stroke-dasharray="4 3"/>`;
 
     const rects = model.zones
       .map((z) => {
@@ -1408,7 +1491,8 @@
     mount.innerHTML = `<div class="empty-card">Syncing ${esc(lg)} live map pool &amp; tactical telemetry...</div>`;
 
     const feed = await fetchEsportsLiveFeed(lg, teamName);
-    const pool = ESPORTS_MAP_POOLS[lg] || ESPORTS_MAP_POOLS.CS2;
+    const normEspKey = lg === 'VALORANT' ? 'VAL' : lg === 'CSGO' ? 'CS2' : lg === 'CODMW' ? 'COD' : lg;
+    const pool = ESPORTS_MAP_POOLS[normEspKey] || ESPORTS_MAP_POOLS.CS2;
 
     // Determine today's active map (prefer live PandaScore map name if present; else deterministic daily rotation)
     const todayKey = new Date().toISOString().slice(0, 10);

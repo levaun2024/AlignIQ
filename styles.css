@@ -105,6 +105,7 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 button,
@@ -129,6 +130,7 @@ button {
   max-width: 540px;
   margin: 0 auto;
   min-height: 100vh;
+  min-height: 100dvh;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -137,6 +139,7 @@ button {
 /* === AUTH SCREEN === */
 #auth-screen {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -337,6 +340,7 @@ button {
   display: none;
   flex-direction: column;
   min-height: 100vh;
+  min-height: 100dvh;
   padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
 }
 
@@ -1538,6 +1542,7 @@ button {
   inset: 0;
   z-index: 80;
   background: rgba(2, 6, 14, 0.72);
+  -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
   opacity: 0;
   pointer-events: none;
@@ -1723,6 +1728,7 @@ button {
   inset: 0;
   z-index: 100;
   background: rgba(3, 7, 16, 0.78);
+  -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
   display: none;
   align-items: flex-end;
@@ -1862,6 +1868,7 @@ button {
   inset: 0;
   z-index: 115;
   background: rgba(3, 7, 16, 0.74);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   display: none;
   align-items: center;
@@ -3898,6 +3905,7 @@ button {
   max-width: 340px;
   width: 100%;
   text-align: center;
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
 
@@ -3948,4 +3956,220 @@ button {
   font-size: 12px;
   font-weight: 900;
   cursor: pointer;
+}
+
+
+/* ============================================================================
+   ALIGNIQ v27 — iOS/ANDROID PWA HARDENING, EYE CANDY, FILTERS & HELP CENTER
+   ============================================================================ */
+
+html, body {
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.modal-sheet,
+.nav-drawer,
+.source-scroll {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Prevent iOS Safari auto-zoom when focusing inputs/selects */
+@media (pointer: coarse), (max-width: 768px) {
+  .form-input,
+  .search-input,
+  .sort-select,
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="number"],
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* Tactile Press Micro-Interactions */
+.game-card:active,
+.mini-btn:active,
+.sport-pill:active,
+.sport-cat-pill:active,
+.studio-mappool-row:active,
+.studio-upgrade-btn:active {
+  transform: scale(0.975);
+  transition: transform 0.1s ease;
+}
+
+/* Shimmer Skeleton Loader */
+@keyframes aligniqShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-card {
+  border-radius: 14px;
+  padding: 14px;
+  background: linear-gradient(90deg, var(--surface-2) 25%, rgba(148,163,184,0.12) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%;
+  animation: aligniqShimmer 1.3s infinite linear;
+  min-height: 92px;
+}
+
+/* Sport Category Grouping Bar */
+.sport-cat-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 12px 2px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sport-cat-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.sport-cat-pill {
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sport-cat-pill.active {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.sport-cat-pill.reset {
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.12);
+}
+
+/* Watchlist Star Button */
+.watch-star-btn {
+  min-width: 30px;
+  padding: 0 7px !important;
+  font-size: 13px !important;
+  line-height: 1;
+}
+
+.watch-star-btn.active {
+  color: #fbbf24 !important;
+  border-color: rgba(251, 191, 36, 0.5) !important;
+  background: rgba(251, 191, 36, 0.14) !important;
+}
+
+/* Interactive Prop Alt-Line Slider */
+.line-slider-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+}
+
+.line-slider-lbl {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.line-step-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 900;
+  font-size: 14px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.line-slider-bar input[type="range"] {
+  flex: 1;
+  accent-color: var(--accent);
+  min-width: 60px;
+}
+
+/* Interactive Help Center */
+.help-center-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.help-install-banner {
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 11px;
+  padding: 9px 11px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.help-quick-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.help-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.help-topic-chip {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.help-acc {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 9px 11px;
+}
+
+.help-acc summary {
+  font-weight: 800;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+}
+
+.help-acc summary::-webkit-details-marker {
+  display: none;
+}
+
+.help-acc p {
+  margin: 7px 0 0;
+  color: var(--text-muted);
+  line-height: 1.48;
+  font-size: 11.5px;
 }

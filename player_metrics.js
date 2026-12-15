@@ -6,7 +6,7 @@
 (function (global) {
   'use strict';
 
-  const MODULE_VERSION = '14.1';
+  const MODULE_VERSION = '18.0';
 
   const ESPN_PATHS = {
     NBA:   'basketball/nba',
@@ -26,11 +26,14 @@
     LIGUE_1:    'soccer/fra.1',
     LIGA_MX:    'soccer/mex.1',
     UFC:        'mma/ufc',
-    PFL:        'mma/pfl'
+    PFL:        'mma/pfl',
+    NBA1Q:      'basketball/nba',
+    NFL1H:      'football/nfl',
+    NFL1Q:      'football/nfl'
   };
 
   const ESPORTS_LEAGUES = new Set(['ESPORTS', 'LOL', 'CS2', 'VALORANT', 'DOTA2', 'COD', 'RL']);
-  const SPECIALTY_MARKET_LEAGUES = new Set(['TT', 'BAD', 'TENNIS', 'PGA', 'EUROGOLF', 'CRICKET', 'NBA1Q', 'NFL1H', 'NFL1Q']);
+  const SPECIALTY_MARKET_LEAGUES = new Set(['TT', 'BAD', 'TENNIS', 'PGA', 'EUROGOLF', 'CRICKET']);
 
   // League-calibrated team scoring baselines so NCAAW/NCAAB teams aren't graded on NBA scales
   const TEAM_BASELINES = {
@@ -1007,10 +1010,26 @@
         <div class="plv-section-hdr">Head-to-Head vs. ${esc(oppTeam?.abbr || oppTeam?.short || 'Opponent')}</div>
         ${vsOppHtml}
 
-        <div class="plv-section-hdr">Last 10 Game Log (${esc(primaryUnit)} vs Avg)</div>
-        ${renderPropBarChartHTML(hitChartData, primaryUnit)}
+        <div class="plv-section-hdr">Last 10 Game Log (${esc(primaryUnit)} — Interactive Line Adjuster)</div>
+        ${
+          refAvg !== null
+            ? `<div class="line-slider-bar">
+                <span class="line-slider-lbl">Alt Line</span>
+                <button type="button" class="line-step-btn" onclick="window.AlignIQScouting.adjustPropLine(-0.5)">−</button>
+                <input id="scout-prop-slider" type="range" min="${Math.max(0.5, Math.round((refAvg * 0.4) * 2) / 2)}" max="${Math.max(2, Math.round((refAvg * 1.8) * 2) / 2)}" step="0.5" value="${(Math.round(refAvg * 2) / 2).toFixed(1)}" oninput="window.AlignIQScouting.setPropLine(this.value)" />
+                <button type="button" class="line-step-btn" onclick="window.AlignIQScouting.adjustPropLine(0.5)">+</button>
+                <strong id="scout-prop-line-val" class="tnum">${(Math.round(refAvg * 2) / 2).toFixed(1)} ${esc(primaryUnit)}</strong>
+              </div>`
+            : ''
+        }
+        <div id="scout-l10-chart-wrap">${renderPropBarChartHTML(hitChartData, primaryUnit)}</div>
         <div id="studio-player-mount"></div>
       </div>`;
+
+    _ctx.activePlayerLogs = logs;
+    _ctx.activePlayerMarket = primaryMarket;
+    _ctx.activePlayerUnit = primaryUnit;
+    _ctx.activePropLine = refAvg !== null ? Math.round(refAvg * 2) / 2 : null;
 
     const studioEl = container.querySelector('#studio-player-mount');
     if (studioEl && global.AlignIQStudio?.renderPlayerStudio) {
@@ -1588,6 +1607,24 @@
     fetchPlayerGameLog,
     computePropHitRate,
     renderPropBarChartHTML,
+    setPropLine(val) {
+      const num = Math.max(0.5, Math.round(Number(val) * 2) / 2);
+      if (!Number.isFinite(num) || !_ctx.activePlayerLogs) return;
+      _ctx.activePropLine = num;
+      const valEl = document.getElementById('scout-prop-line-val');
+      const slEl = document.getElementById('scout-prop-slider');
+      if (valEl) valEl.textContent = `${num.toFixed(1)} ${_ctx.activePlayerUnit || ''}`;
+      if (slEl) slEl.value = num.toFixed(1);
+      const wrap = document.getElementById('scout-l10-chart-wrap');
+      if (wrap) {
+        const hitData = computePropHitRate(_ctx.activePlayerLogs, _ctx.activePlayerMarket, num, 'over', 10);
+        wrap.innerHTML = renderPropBarChartHTML(hitData, _ctx.activePlayerUnit || '');
+      }
+    },
+    adjustPropLine(delta) {
+      const cur = Number(_ctx.activePropLine ?? 1);
+      this.setPropLine(cur + Number(delta || 0));
+    },
     destroyCharts
   };
 

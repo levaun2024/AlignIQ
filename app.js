@@ -940,6 +940,7 @@
     }
 
     const normalized = [];
+    const seenPpKeys = new Set();
     const dfsBoardsByKey = new Map();
 
     for (const proj of ppRes.data) {
@@ -985,6 +986,9 @@
         matchup,
         deepLink: BOOK_REGISTRY.prizepicks.web
       };
+      const dedupKey = `${lgKey}|${playerName.toLowerCase()}|${statType.toLowerCase()}|${lineScore}|${oddsType}`;
+      if (seenPpKeys.has(dedupKey)) continue;
+      seenPpKeys.add(dedupKey);
       normalized.push(entry);
 
       // Group Esports, Specialty & Period projections into DFS board cards if no game exists yet
@@ -1909,6 +1913,7 @@
     const controlsBar = document.getElementById('slate-controls-bar');
     if (controlsBar) controlsBar.style.display = viewName === 'slate' ? '' : 'none';
 
+    renderSportsBar();
     renderCurrentPrimaryView();
   };
 
@@ -1923,23 +1928,122 @@
     } else renderFeed();
   }
 
+  const SPORT_CATEGORIES = [
+    { key: 'ALL', label: 'All Sports', leagues: null },
+    { key: 'US_PRO', label: 'US Pro', leagues: new Set(['NBA', 'NFL', 'NHL', 'MLB', 'WNBA', 'NBA1Q', 'NFL1H', 'NFL1Q']) },
+    { key: 'COLLEGE', label: 'College', leagues: new Set(['NCAAF', 'NCAAB', 'NCAAW']) },
+    { key: 'SOCCER', label: 'Soccer', leagues: new Set(['EPL', 'MLS', 'UCL', 'SERIE_A', 'LA_LIGA', 'BUNDESLIGA', 'LIGUE_1', 'LIGA_MX']) },
+    { key: 'COMBAT', label: 'Combat', leagues: new Set(['UFC', 'PFL', 'BOXING', 'BKFC']) },
+    { key: 'ESPORTS', label: 'Esports', leagues: new Set(['CS2', 'VALORANT', 'DOTA2', 'RL', 'COD', 'LOL', 'ESPORTS']) },
+    { key: 'RACKET_GOLF', label: 'Racket & Golf', leagues: new Set(['TENNIS', 'PGA', 'EUROGOLF', 'CRICKET', 'TT', 'BAD']) },
+    { key: 'WATCHLIST', label: '★ Saved', leagues: null }
+  ];
+
+  function getWatchlistSet() {
+    try {
+      const arr = JSON.parse(localStorage.getItem('aligniq_watchlist') || '[]');
+      return new Set(Array.isArray(arr) ? arr.map(String) : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  function saveWatchlistSet(set) {
+    try {
+      localStorage.setItem('aligniq_watchlist', JSON.stringify([...set].slice(0, 100)));
+    } catch {}
+  }
+
+  window.toggleWatchlist = function (gameId) {
+    const id = String(gameId || '');
+    if (!id) return;
+    const set = getWatchlistSet();
+    if (set.has(id)) set.delete(id);
+    else set.add(id);
+    saveWatchlistSet(set);
+    renderSportsBar();
+    renderCurrentPrimaryView();
+  };
+
+  window.selectSportCategory = function (catKey) {
+    state.selectedCategory = catKey || 'ALL';
+    state.selectedLeague = 'ALL';
+    renderSportsBar();
+    renderCurrentPrimaryView();
+  };
+
+  window.resetAllSlateFilters = function () {
+    state.selectedCategory = 'ALL';
+    state.selectedLeague = 'ALL';
+    state.filterMode = 'all';
+    const inp = document.getElementById('search-input');
+    if (inp) inp.value = '';
+    const clr = document.getElementById('search-clear-btn');
+    if (clr) clr.style.display = 'none';
+    document.querySelectorAll('.mode-pill').forEach((p) => p.classList.toggle('active', p.id === 'mode-all'));
+    renderSportsBar();
+    renderCurrentPrimaryView();
+  };
+
+  function renderSportCategoryBar(playableGames) {
+    const catBar = document.getElementById('sport-cat-bar');
+    if (!catBar) return;
+    const activeCat = state.selectedCategory || 'ALL';
+    const wlSet = getWatchlistSet();
+    const savedCount = playableGames.filter((g) => wlSet.has(String(g.id))).length;
+    const hasActiveFilter =
+      activeCat !== 'ALL' ||
+      state.selectedLeague !== 'ALL' ||
+      state.filterMode !== 'all' ||
+      Boolean((document.getElementById('search-input')?.value || '').trim());
+
+    const pills = SPORT_CATEGORIES.map((cat) => {
+      let badge = '';
+      if (cat.key === 'WATCHLIST') badge = ` <span class="tnum" style="opacity:0.8;">${savedCount}</span>`;
+      const isAct = activeCat === cat.key ? 'active' : '';
+      return `<button type="button" class="sport-cat-pill ${isAct}" onclick="selectSportCategory('${cat.key}')">${esc(cat.label)}${badge}</button>`;
+    }).join('');
+
+    const resetBtn = hasActiveFilter
+      ? `<button type="button" class="sport-cat-pill reset" onclick="resetAllSlateFilters()">✕ Reset</button>`
+      : '';
+    catBar.innerHTML = pills + resetBtn;
+  }
+
   function renderSportsBar() {
     const bar = document.getElementById('sports-bar');
     if (!bar) return;
 
-    const counts = { ALL: state.games.filter((g) => g.exactDateMatch).length };
-    state.games.forEach((g) => {
+    const isPropsView = state.primaryView === 'props';
+    // Match exact Slate/MyBooks filtering so league pills never show ghost counts with 0 visible games
+    const playableGames = state.games.filter((g) => {
+      if (state.myBooks.length && g.statusState !== 'post' && getFilteredOffers(g).length === 0) {
+        return false;
+      }
+      return true;
+    });
+
+    const counts = { ALL: playableGames.filter((g) => g.exactDateMatch).length };
+    playableGames.forEach((g) => {
       counts[g.league] = (counts[g.league] || 0) + 1;
     });
-    const propCounts = {};
+
+    const propCounts = { ALL: (state.prizePicksProps || []).length };
     (state.prizePicksProps || []).forEach((p) => {
       propCounts[p.league] = (propCounts[p.league] || 0) + 1;
     });
 
+    const activeMap = isPropsView ? propCounts : counts;
     const favSet = new Set(window.AlignIQPro?.getPrefs?.().favoriteSports || []);
-    const visibleLeagues = LEAGUES.filter(
-      (lg) => lg.key === 'ALL' || (counts[lg.key] || 0) > 0 || (propCounts[lg.key] || 0) > 0
-    ).sort((a, b) => {
+
+    renderSportCategoryBar(playableGames);
+    const activeCatObj = SPORT_CATEGORIES.find((c) => c.key === (state.selectedCategory || 'ALL'));
+    const visibleLeagues = LEAGUES.filter((lg) => {
+      if (lg.key === 'ALL') return true;
+      if ((activeMap[lg.key] || 0) <= 0) return false;
+      if (activeCatObj && activeCatObj.leagues && !activeCatObj.leagues.has(lg.key)) return false;
+      return true;
+    }).sort((a, b) => {
       if (a.key === 'ALL') return -1;
       if (b.key === 'ALL') return 1;
       const aFav = favSet.has(a.key) ? 1 : 0;
@@ -1947,8 +2051,13 @@
       return bFav - aFav;
     });
 
+    // If user switched tabs and the selected league has 0 items in this view, auto-reset to ALL
+    if (state.selectedLeague !== 'ALL' && !visibleLeagues.some((lg) => lg.key === state.selectedLeague)) {
+      state.selectedLeague = 'ALL';
+    }
+
     bar.innerHTML = visibleLeagues.map((lg) => {
-      const cnt = state.primaryView === 'props' ? (propCounts[lg.key] || counts[lg.key] || 0) : (counts[lg.key] || propCounts[lg.key] || 0);
+      const cnt = activeMap[lg.key] || 0;
       const active = state.selectedLeague === lg.key ? 'active' : '';
       return `<button type="button" class="sport-pill ${active}" onclick="selectLeague('${lg.key}')">${esc(lg.label)} <span class="tnum" style="opacity:0.72;">${cnt}</span></button>`;
     }).join('');
@@ -2031,9 +2140,18 @@
 
   function getSlateFilteredGames() {
     const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+    const activeCat = state.selectedCategory || 'ALL';
+    const activeCatObj = SPORT_CATEGORIES.find((c) => c.key === activeCat);
+    const wlSet = activeCat === 'WATCHLIST' ? getWatchlistSet() : null;
     return state.games.filter((g) => {
+      if (activeCat === 'WATCHLIST' && wlSet && !wlSet.has(String(g.id))) {
+        return false;
+      }
+      if (activeCatObj && activeCatObj.leagues && !activeCatObj.leagues.has(g.league)) {
+        return false;
+      }
       if (state.selectedLeague === 'ALL') {
-        if (!g.exactDateMatch) return false;
+        if (activeCat !== 'WATCHLIST' && !g.exactDateMatch) return false;
       } else if (g.league !== state.selectedLeague) {
         return false;
       }
@@ -2231,6 +2349,7 @@
             <button type="button" class="mini-btn" onclick="openGameScouting('${esc(g.id)}', '${card.pickSide}')">${g.isCombat ? 'Fighter' : 'Scouting'}</button>
             <button type="button" class="mini-btn" onclick="openSourceBox('${esc(g.id)}')">Sources</button>
             <button type="button" class="mini-btn ${inSlip ? 'saved' : ''}" onclick="toggleSlipLeg('${esc(g.id)}')">${inSlip ? 'In Slip' : '+ Slip'}</button>
+            <button type="button" class="mini-btn watch-star-btn ${getWatchlistSet().has(String(g.id)) ? 'active' : ''}" onclick="toggleWatchlist('${esc(g.id)}')" aria-label="Save to Watchlist" title="Save to Watchlist">${getWatchlistSet().has(String(g.id)) ? '★' : '☆'}</button>
           </div>
           <span class="tnum" style="font-size:10.5px;color:var(--text-muted);font-weight:700;">
             ${!card.isFinal && g.kellyUnits > 0 ? `1/4K ${esc(g.kellyUnits)}u` : `${esc(sc.confidenceTier)}`}
@@ -4492,7 +4611,7 @@
     if (accent === 'cb') document.documentElement.setAttribute('data-accent', 'cb');
     else document.documentElement.removeAttribute('data-accent');
     const meta = document.getElementById('meta-theme-color');
-    if (meta) meta.setAttribute('content', theme === 'light' ? '#f1f5f9' : '#06090f');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f1f5f9' : theme === 'oled' ? '#000000' : '#06090f');
   }
 
   window.setAppTheme = function (theme) {
@@ -4528,34 +4647,84 @@
       body.innerHTML = `
         <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
           <div style="display:flex;gap:8px;">
-            <button type="button" class="icon-btn ${curTheme === 'dark' ? 'accent' : ''}" onclick="setAppTheme('dark')" style="flex:1;height:38px;">Dark</button>
-            <button type="button" class="icon-btn ${curTheme === 'light' ? 'accent' : ''}" onclick="setAppTheme('light')" style="flex:1;height:38px;">Light</button>
+            <button type="button" class="icon-btn ${curTheme === 'dark' ? 'accent' : ''}" onclick="setAppTheme('dark')" style="flex:1;height:40px;">Dark</button>
+            <button type="button" class="icon-btn ${curTheme === 'oled' ? 'accent' : ''}" onclick="setAppTheme('oled')" style="flex:1;height:40px;">OLED Black</button>
+            <button type="button" class="icon-btn ${curTheme === 'light' ? 'accent' : ''}" onclick="setAppTheme('light')" style="flex:1;height:40px;">Light</button>
           </div>
           <div style="display:flex;gap:8px;">
-            <button type="button" class="icon-btn ${curAccent === 'default' ? 'accent' : ''}" onclick="setAccentMode('default')" style="flex:1;height:38px;">Standard Accent</button>
-            <button type="button" class="icon-btn ${curAccent === 'cb' ? 'accent' : ''}" onclick="setAccentMode('cb')" style="flex:1;height:38px;">Colorblind Safe</button>
+            <button type="button" class="icon-btn ${curAccent === 'default' ? 'accent' : ''}" onclick="setAccentMode('default')" style="flex:1;height:40px;">Standard Accent</button>
+            <button type="button" class="icon-btn ${curAccent === 'cb' ? 'accent' : ''}" onclick="setAccentMode('cb')" style="flex:1;height:40px;">Colorblind Safe</button>
           </div>
         </div>`;
       return;
     }
+
+    const ua = navigator.userAgent || '';
+    const isIos = /iPhone|iPad|iPod/i.test(ua);
+    const isAndroid = /Android/i.test(ua);
+    const installTip = isIos
+      ? '<strong>iPhone / iPad Install:</strong> Tap the Safari <strong>Share</strong> icon (bottom bar) → <strong>Add to Home Screen</strong> for full-screen native mode.'
+      : isAndroid
+        ? '<strong>Android Install:</strong> Tap Chrome menu (<strong>⋮</strong>) → <strong>Install App</strong> or <strong>Add to Home Screen</strong> for instant native launch.'
+        : '<strong>Install as App:</strong> Click the install icon in your browser address bar or open AlignIQ on your phone and add to Home Screen.';
+
+    const topics = [
+      { label: 'How +EV Works', q: 'ev' },
+      { label: 'Props & Line Slider', q: 'prop' },
+      { label: 'Esports Daily Maps', q: 'esport' },
+      { label: 'Parlay Transfers', q: 'parlay' },
+      { label: 'Signals & Weights', q: 'signal' }
+    ];
+
     body.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;">
+      <div class="help-center-wrap">
+        <div class="help-install-banner">${installTip}</div>
+
+        <div class="help-quick-actions">
+          <button type="button" class="icon-btn accent" style="flex:1;height:36px;font-size:11.5px;" onclick="closeModal('settings-modal');window.AlignIQPro?.openOnboarding?.()">30-Sec App Tour</button>
+          <button type="button" class="icon-btn" style="flex:1;height:36px;font-size:11.5px;" onclick="closeModal('settings-modal');window.AlignIQPro?.openGlossary?.()">Quant Glossary</button>
+        </div>
+
+        <div class="help-chip-row">
+          ${topics.map((t) => `<button type="button" class="help-topic-chip" onclick="document.getElementById('help-q-input').value='${t.label}';askHelpBox('${t.q}')">${esc(t.label)}</button>`).join('')}
+        </div>
+
         <div style="display:flex;gap:6px;">
-          <input id="help-q-input" class="form-input" placeholder="Ask how a feature works..." />
+          <input id="help-q-input" class="form-input" placeholder="Search any feature, metric, or tab..." onkeydown="if(event.key==='Enter') askHelpBox()" />
           <button type="button" class="primary-btn" style="width:auto;padding:0 14px;" onclick="askHelpBox()">Ask</button>
         </div>
-        <div id="help-a-box" class="dossier-card" style="line-height:1.45;color:var(--text-muted);">${esc(window.getHelpAnswer(''))}</div>
+        <div id="help-a-box" class="dossier-card" style="line-height:1.45;color:var(--text);font-size:12px;">${esc(window.getHelpAnswer(''))}</div>
+
+        <details class="help-acc" open>
+          <summary>Reading Matchup Cards (CONF %, +EV%, 1/4 Kelly)</summary>
+          <p><strong>CONF %</strong> is AlignIQ's calibrated win probability (ELITE 75%+, HIGH 70–74%, MODERATE 60–69%, LEAN 50–59%). <strong>+EV%</strong> measures edge against the current Exchange or DFS price. <strong>1/4 Kelly</strong> converts that edge into disciplined unit sizing capped at 5%.</p>
+        </details>
+        <details class="help-acc">
+          <summary>Deep Interactive Analytics Studio (Teams, Players, Fighters &amp; Esports)</summary>
+          <p>Open any matchup → <strong>Scouting</strong> to inspect Offense vs. Defense diverging battle bars, tempo heatmaps, interactive sport-specific Player Zone maps (Field, Court, Rink, Pitch, Strike Zone, Tennis, Golf, Cricket, Racket), Fighter Strike Maps, and Esports Daily Tactical Maps.</p>
+        </details>
+        <details class="help-acc">
+          <summary>Props, Live Line Adjuster &amp; ★ Saved Watchlist</summary>
+          <p>Tap any player to adjust the prop line in real time with the <strong>Alt Line Slider</strong> and watch L10 hit rates recalculate instantly. Tap <strong>☆</strong> on any matchup card to pin games to your <strong>★ Saved</strong> category bar.</p>
+        </details>
+        <details class="help-acc">
+          <summary>Verified Audits &amp; Read-Only Council Governance</summary>
+          <p>Every pre-game pick is locked before tipoff and archived in the <strong>Audits</strong> tab with Closing Line Value (CLV), Factor Attribution post-mortems, and walk-forward backtests managed by the 12-Agent Council.</p>
+        </details>
       </div>`;
   }
 
-  window.askHelpBox = function () {
-    const q = document.getElementById('help-q-input')?.value || '';
+  window.askHelpBox = function (overrideQ) {
+    const q = overrideQ !== undefined ? overrideQ : (document.getElementById('help-q-input')?.value || '');
     const box = document.getElementById('help-a-box');
     if (box) box.textContent = window.getHelpAnswer(q);
   };
 
   window.closeModal = function (id) {
-    if (id === 'detail-modal') destroyDetailCharts();
+    if (id === 'detail-modal') {
+      destroyDetailCharts();
+      if (window.AlignIQStudio?.destroyCharts) window.AlignIQStudio.destroyCharts();
+    }
     document.getElementById(id)?.classList.remove('open');
   };
 
