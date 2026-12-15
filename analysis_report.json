@@ -2,8 +2,8 @@
   "schema_version": "2.4.0",
   "council_version": "2.2.0",
   "engine_version": "aligniq-v2.3",
-  "run_id": "run-20261215-062845-gh77",
-  "generated_at": "2026-12-15T06:29:03Z",
+  "run_id": "run-20261215-131145-gh78",
+  "generated_at": "2026-12-15T13:11:54Z",
   "report_date": "2026-12-15",
   "executive_summary": {
     "signed_off_by": {
@@ -83,8 +83,8 @@
         "audit_trail.json"
       ],
       "status": "PASS",
-      "last_run_summary": "Orchestrated DAG run run-20261215-062845-gh77 across all 12 council roles.",
-      "work_done": "Executed deterministic 12-agent pipeline run `run-20261215-062845-gh77`, validated typed handoffs, and synced durable council state."
+      "last_run_summary": "Orchestrated DAG run run-20261215-131145-gh78 across all 12 council roles.",
+      "work_done": "Executed deterministic 12-agent pipeline run `run-20261215-131145-gh78`, validated typed handoffs, and synced durable council state."
     },
     {
       "id": "vp_analytics",
@@ -301,8 +301,8 @@
         "history.json (raw_ingest)"
       ],
       "status": "PASS",
-      "last_run_summary": "Locked 0 today / 118 tomorrow; graded 46.",
-      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 118 tomorrow; graded 46."
+      "last_run_summary": "Locked 0 today / 0 tomorrow; graded 0.",
+      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 0 tomorrow; graded 0."
     }
   ],
   "ceo_gate": {
@@ -645,15 +645,15 @@
         "badge": "DATA WORKER"
       },
       "status": "PASS",
-      "executed_at": "2026-12-15T06:29:01Z",
+      "executed_at": "2026-12-15T13:11:51Z",
       "metrics": {
         "purged_legacy_rows": 0,
         "pruned_expired_rows": 0,
         "hydrated_identities": 0,
         "locked_today": 0,
-        "locked_tomorrow": 118,
-        "graded_this_run": 46,
-        "boxscores_fetched": 62,
+        "locked_tomorrow": 0,
+        "graded_this_run": 0,
+        "boxscores_fetched": 16,
         "total_archive_games": 2005,
         "total_graded_games": 1756,
         "total_locked_upcoming": 248,
@@ -672,7 +672,7 @@
         "badge": "DATA SUPERVISOR"
       },
       "status": "PASS",
-      "checked_at": "2026-12-15T06:29:01Z",
+      "checked_at": "2026-12-15T13:11:51Z",
       "validated_games": 2005,
       "quarantined_this_run": 0,
       "duplicates_removed": 0,
@@ -693,7 +693,7 @@
         "badge": "LEAD QUANT"
       },
       "status": "PASS",
-      "executed_at": "2026-12-15T06:29:02Z",
+      "executed_at": "2026-12-15T13:11:53Z",
       "engine_version": "aligniq-v2.3",
       "live_60d": {
         "dataset": "live_60d_pregame_locked",
@@ -2593,7 +2593,7 @@
         "badge": "FINOPS LEAD"
       },
       "status": "PASS",
-      "executed_at": "2026-12-15T06:29:03Z",
+      "executed_at": "2026-12-15T13:11:53Z",
       "plan": {
         "provider": "The Odds API",
         "tier": "Paid 20K Monthly",
@@ -2629,17 +2629,17 @@
         "badge": "DEVOPS / SRE"
       },
       "status": "WARN",
-      "executed_at": "2026-12-15T06:29:03Z",
+      "executed_at": "2026-12-15T13:11:53Z",
       "espn_uptime": {
-        "probes": 33,
-        "healthy": 33,
+        "probes": 31,
+        "healthy": 31,
         "success_rate_pct": 100.0,
         "failed_endpoints": []
       },
       "edge_gateway": {
         "ok": true,
         "url": "https://alighiq-gate.levaun2024.workers.dev/health",
-        "latency_ms": 206,
+        "latency_ms": 139,
         "worker_version": "2.4.0",
         "cache_ttl_sec": 1800,
         "error": null
@@ -2680,19 +2680,19 @@
         },
         "agent_report.json": {
           "exists": true,
-          "bytes": 1899114,
+          "bytes": 1911610,
           "valid_json": true,
           "measured": "disk"
         },
         "analysis_report.json": {
           "exists": true,
-          "bytes": 592099,
+          "bytes": 593016,
           "valid_json": true,
           "measured": "disk"
         },
         "council_state.json": {
           "exists": true,
-          "bytes": 5359,
+          "bytes": 5361,
           "valid_json": true,
           "measured": "disk"
         },
@@ -2718,7 +2718,7 @@
         "badge": "STAFF ENGINEER"
       },
       "status": "WARN",
-      "executed_at": "2026-12-15T06:29:03Z",
+      "executed_at": "2026-12-15T13:11:53Z",
       "checks": {
         "python_scoring_self_test": true,
         "js_py_version_parity": true,
@@ -2753,7 +2753,7 @@
         "badge": "PRODUCT & UX"
       },
       "status": "PASS",
-      "executed_at": "2026-12-15T06:29:03Z",
+      "executed_at": "2026-12-15T13:11:53Z",
       "ux_score": 100,
       "data_ux_checks": {
         "total_archive_games": 2005,
@@ -2777,7 +2777,7 @@
         "badge": "SECURITY & GOV"
       },
       "status": "PASS",
-      "executed_at": "2026-12-15T06:29:03Z",
+      "executed_at": "2026-12-15T13:11:53Z",
       "checks": {
         "zero_secret_leaks": true,
         "locked_pick_immutability": true,
@@ -2797,7 +2797,7 @@
       },
       "status": "PASS",
       "publish_approved": true,
-      "executed_at": "2026-12-15T06:29:03Z",
+      "executed_at": "2026-12-15T13:11:54Z",
       "critic_refiner_passes": 1,
       "metrics": {
         "input_games": 2005,
