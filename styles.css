@@ -4280,3 +4280,108 @@ html, body {
   font-weight: 800;
   color: var(--text-muted);
 }
+
+
+/* ============================================================================
+   ALIGNIQ v28 — ULTRA-BLURRED ANTI-AI HIGH-FOMO PREVIEW
+   ============================================================================ */
+
+.studio-lock-stage.fomo-stage {
+  min-height: 290px;
+  padding: 18px 14px;
+  background: radial-gradient(circle at 20% 20%, rgba(16,185,129,0.12), transparent 55%),
+              radial-gradient(circle at 80% 80%, rgba(56,189,248,0.12), transparent 55%),
+              var(--surface-2);
+}
+
+.studio-fomo-underlay {
+  position: absolute;
+  inset: 0;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  filter: blur(15px) saturate(1.45);
+  -webkit-filter: blur(15px) saturate(1.45);
+  opacity: 0.62;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform: scale(1.06);
+}
+
+.fomo-row-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.fomo-div-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  height: 12px;
+}
+
+.fomo-div-bar .l {
+  justify-self: end;
+  background: linear-gradient(90deg, #059669, #10b981);
+  border-radius: 999px;
+}
+
+.fomo-div-bar .r {
+  justify-self: start;
+  background: linear-gradient(90deg, #38bdf8, #0284c7);
+  border-radius: 999px;
+}
+
+.fomo-mid-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.fomo-rings {
+  display: flex;
+  justify-content: space-around;
+  gap: 6px;
+}
+
+.fomo-rings .ring {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 5px solid #10b981;
+}
+
+.fomo-rings .ring.b { border-color: #38bdf8; }
+.fomo-rings .ring.a { border-color: #f59e0b; }
+.fomo-rings .ring.p { border-color: #a78bfa; }
+
+.fomo-heat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.fomo-heat-grid i {
+  display: block;
+  height: 22px;
+  border-radius: 6px;
+}
+
+.fomo-heat-grid i.hi { background: #10b981; }
+.fomo-heat-grid i.lo { background: #ef4444; }
+.fomo-heat-grid i.mid { background: #f59e0b; }
+
+.studio-fake-bars span.g { background: linear-gradient(180deg, #34d399, #059669); }
+.studio-fake-bars span.r { background: linear-gradient(180deg, #f87171, #dc2626); }
+
+.studio-lock-sub {
+  font-size: 11px;
+  color: #94a3b8;
+  line-height: 1.4;
+  margin-bottom: 9px;
+}

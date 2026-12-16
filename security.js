@@ -362,6 +362,8 @@ onAuthStateChanged(auth, async (user) => {
 
     const isOwner = Boolean(data.isOwner);
     window.ALIGNIQ_USER_TIER = isOwner ? 'pro' : (String(data.tier || '').toLowerCase() === 'pro' ? 'pro' : 'free');
+    window.ALIGNIQ_SUBSCRIPTION = data.subscription || null;
+    window.ALIGNIQ_STRIPE_READY = Boolean(data.stripeConfigured);
     localStorage.setItem('aligniq_is_owner', isOwner ? '1' : '0');
     setOwnerVisibility(isOwner);
 
@@ -498,7 +500,17 @@ window.AlignIQGateway = Object.freeze({
   getPandaScoreData: (params = {}, opts = {}) =>
     gatewayGet('/esports/pandascore', params, opts),
   getOpenDotaData: (params = {}, opts = {}) =>
-    gatewayGet('/esports/opendota', params, opts)
+    gatewayGet('/esports/opendota', params, opts),
+  createCheckoutSession: (plan = 'monthly') =>
+    adminCall('/billing/checkout', 'POST', { plan }),
+  openBillingPortal: () =>
+    adminCall('/billing/portal', 'POST', {}),
+  getBillingStatus: () =>
+    adminCall('/billing/status', 'GET'),
+  getSubscriptions: () =>
+    adminCall('/admin/subscriptions', 'GET'),
+  manageSubscription: (email, action, days = 30) =>
+    adminCall('/admin/subscriptions/manage', 'POST', { email, action, days })
 });
 
 // === 8. OWNER-ONLY SECURITY & GATEWAY ADMIN MODAL ===
@@ -547,6 +559,32 @@ function bindAdminDelegatedEvents(body) {
       return;
     }
 
+    if (actionType === 'sub-grant-input') {
+      const emEl = document.getElementById('adm-sub-email');
+      const daysEl = document.getElementById('adm-sub-days');
+      if (emEl && emEl.value.trim()) {
+        btn.disabled = true;
+        await adminCall('/admin/subscriptions/manage', 'POST', {
+          email: emEl.value.trim(),
+          action: 'grant',
+          days: Number(daysEl?.value || 30)
+        });
+        await renderAdminPanel();
+      }
+      return;
+    }
+
+    if (actionType === 'sub-manage') {
+      btn.disabled = true;
+      await adminCall('/admin/subscriptions/manage', 'POST', {
+        email: btn.dataset.email,
+        action: btn.dataset.op,
+        days: Number(btn.dataset.days || 30)
+      });
+      await renderAdminPanel();
+      return;
+    }
+
     if (actionType === 'clear-cache') {
       btn.disabled = true;
       btn.textContent = 'Clearing...';
@@ -568,10 +606,13 @@ async function renderAdminPanel() {
   if (!body) return;
   bindAdminDelegatedEvents(body);
 
-  const [secData, finData] = await Promise.all([
+  const [secData, finData, subData] = await Promise.all([
     adminCall('/admin/state', 'GET'),
-    adminCall('/admin/finops', 'GET')
+    adminCall('/admin/finops', 'GET'),
+    adminCall('/admin/subscriptions', 'GET')
   ]);
+  const subs = Array.isArray(subData?.subscriptions) ? subData.subscriptions : [];
+  const stripeReady = Boolean(subData?.stripeConfigured);
 
   if (!secData.ok || secData.error) {
     body.innerHTML = `<p style="color:#ef4444;font-size:12px;">${escapeHtml(
@@ -624,6 +665,37 @@ async function renderAdminPanel() {
         </div>
         <div style="color:var(--text-muted);font-size:11px;margin-top:6px;">${escapeHtml(finSummary)}</div>
         <div id="adm-cache-note" style="color:var(--blue);font-size:11px;margin-top:4px;"></div>
+      </div>
+
+      <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <strong style="color:var(--accent);">Pro Subscriptions (${subs.filter((x) => x.active).length} Active)</strong>
+          <span style="font-size:10px;font-weight:800;color:${stripeReady ? 'var(--accent)' : 'var(--amber)'};">${stripeReady ? 'STRIPE LIVE' : 'MANUAL / STRIPE SETUP'}</span>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <input id="adm-sub-email" class="form-input" placeholder="Subscriber email..." style="flex:1;" />
+          <select id="adm-sub-days" class="form-input" style="width:86px;">
+            <option value="30">30 Days</option>
+            <option value="90">90 Days</option>
+            <option value="365">1 Year</option>
+          </select>
+          <button type="button" class="icon-btn accent" data-admin-action="sub-grant-input">Grant</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:200px;overflow-y:auto;">
+          ${subs.length ? subs.map((sb) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--border);border-radius:9px;padding:7px 9px;background:var(--bg);">
+              <div style="min-width:0;">
+                <div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(sb.email)}</div>
+                <div style="font-size:10px;color:${sb.active ? 'var(--accent)' : 'var(--text-dim)'};">
+                  ${escapeHtml(sb.status.toUpperCase())} · ${escapeHtml(sb.source)} · ${sb.currentPeriodEnd ? `Exp ${escapeHtml(sb.currentPeriodEnd.slice(0, 10))}` : 'No expiry'}
+                </div>
+              </div>
+              <div style="display:flex;gap:4px;flex-shrink:0;">
+                <button type="button" class="icon-btn" style="height:24px;font-size:10px;" data-admin-action="sub-manage" data-email="${escapeHtml(sb.email)}" data-op="grant" data-days="30">+30d</button>
+                ${sb.active ? `<button type="button" class="icon-btn" style="height:24px;font-size:10px;border-color:#ef4444;color:#fca5a5;" data-admin-action="sub-manage" data-email="${escapeHtml(sb.email)}" data-op="revoke">Revoke</button>` : ''}
+              </div>
+            </div>`).join('') : '<span style="color:var(--text-dim);font-size:11px;">No subscribers yet. Grant access above or connect Stripe secrets in Cloudflare.</span>'}
+        </div>
       </div>
 
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px;">

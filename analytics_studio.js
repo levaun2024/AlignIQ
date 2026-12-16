@@ -5,7 +5,7 @@
 (function (global) {
   'use strict';
 
-  const STUDIO_VERSION = '27.0';
+  const STUDIO_VERSION = '28.0';
   const _charts = new Map();
   const _esportsCache = new Map();
 
@@ -96,6 +96,9 @@
       )
       .join('');
 
+    // Anti-AI Ultra-Blurred FOMO Canvas: renders rich, authentic visual geometry (diverging bars,
+    // glowing heatmaps, radial gauges, tactical zone grid & W/L bar chart) using ONLY non-sensitive
+    // synthetic placeholder geometry behind heavy 15px frosted blur so zero real Pro data exists in DOM.
     return `
       <div class="studio-wrap studio-pro-locked">
         <div class="studio-head">
@@ -103,22 +106,39 @@
             <div class="studio-eyebrow">ALIGNIQ PRO ANALYTICS STUDIO</div>
             <h4 class="studio-title">${esc(pillarTitle)}</h4>
           </div>
-          <span class="studio-pro-badge">PRO</span>
+          <span class="studio-pro-badge">PRO ONLY</span>
         </div>
 
         <div class="studio-teaser-strip">${teaserHtml}</div>
 
-        <div class="studio-lock-stage">
-          <div class="studio-lock-blur" aria-hidden="true">
-            <div class="studio-fake-bars">
-              <span style="height:42%"></span><span style="height:78%"></span><span style="height:55%"></span>
-              <span style="height:90%"></span><span style="height:64%"></span><span style="height:82%"></span>
-              <span style="height:48%"></span><span style="height:86%"></span><span style="height:72%"></span>
+        <div class="studio-lock-stage fomo-stage">
+          <div class="studio-fomo-underlay" aria-hidden="true">
+            <!-- Blurred Diverging Battle Bars -->
+            <div class="fomo-row-group">
+              <div class="fomo-div-bar"><span class="l" style="width:74%"></span><span class="r" style="width:12%"></span></div>
+              <div class="fomo-div-bar"><span class="l" style="width:18%"></span><span class="r" style="width:68%"></span></div>
+              <div class="fomo-div-bar"><span class="l" style="width:82%"></span><span class="r" style="width:10%"></span></div>
+              <div class="fomo-div-bar"><span class="l" style="width:58%"></span><span class="r" style="width:22%"></span></div>
             </div>
-            <div class="studio-fake-grid">
-              <div></div><div></div><div></div><div></div>
+            <!-- Blurred Radial Gauges + Tactical Zone Grid -->
+            <div class="fomo-mid-row">
+              <div class="fomo-rings">
+                <span class="ring g"></span><span class="ring b"></span><span class="ring a"></span><span class="ring p"></span>
+              </div>
+              <div class="fomo-heat-grid">
+                <i class="hi"></i><i class="hi"></i><i class="lo"></i><i class="hi"></i>
+                <i class="lo"></i><i class="hi"></i><i class="hi"></i><i class="mid"></i>
+              </div>
+            </div>
+            <!-- Blurred Match-by-Match W/L Chart -->
+            <div class="studio-fake-bars">
+              <span class="g" style="height:48%"></span><span class="g" style="height:84%"></span><span class="r" style="height:36%"></span>
+              <span class="g" style="height:92%"></span><span class="g" style="height:68%"></span><span class="r" style="height:42%"></span>
+              <span class="g" style="height:88%"></span><span class="g" style="height:76%"></span><span class="g" style="height:95%"></span>
+              <span class="r" style="height:38%"></span><span class="g" style="height:81%"></span><span class="g" style="height:70%"></span>
             </div>
           </div>
+
           <div class="studio-lock-card">
             <div class="studio-lock-icon" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -127,11 +147,12 @@
               </svg>
             </div>
             <div class="studio-lock-title">Unlock ${esc(pillarTitle)}</div>
+            <div class="studio-lock-sub">Full live telemetry is loaded behind the blur—upgrade to reveal every chart, split &amp; interactive map.</div>
             <ul class="studio-lock-list">
               ${bullets.map((b) => `<li>${esc(b)}</li>`).join('')}
             </ul>
             <button type="button" class="studio-upgrade-btn" onclick="window.AlignIQPro?.openProModal?.()">
-              Upgrade to AlignIQ Pro
+              Unlock AlignIQ Pro ($24.99/mo)
             </button>
           </div>
         </div>

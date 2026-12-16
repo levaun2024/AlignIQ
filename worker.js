@@ -2,10 +2,10 @@
 // Bindings required in Cloudflare (alighiq-gate):
 //   Secrets:   ODDS_API_KEY, FIREBASE_API_KEY, GITHUB_TOKEN
 //   Variables: OWNER_EMAIL
-//   Optional:  PANDASCORE_API_KEY, ODDS_MONTHLY_QUOTA, ODDS_CACHE_TTL_SEC, ALLOWED_ORIGINS, GITHUB_REPO
+//   Optional:  PANDASCORE_API_KEY, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_ID_MONTHLY, STRIPE_PRICE_ID_ANNUAL, ODDS_MONTHLY_QUOTA, ODDS_CACHE_TTL_SEC, ALLOWED_ORIGINS, GITHUB_REPO
 //   KV:        SECURITY_KV
 
-const WORKER_VERSION = '2.5.0';
+const WORKER_VERSION = '2.6.0';
 const DEFAULT_MONTHLY_QUOTA = 20000;
 const DEFAULT_ODDS_CACHE_TTL_SEC = 1800; // 30 minutes
 const PRIZEPICKS_LEAGUES_TTL_SEC = 1800; // 30 minutes
@@ -91,7 +91,9 @@ const KV_KEYS = Object.freeze({
   PP_PROJ_PREFIX: 'pp_proj:v1:',
   KALSHI_PREFIX: 'kalshi_mkts:v1:',
   PANDASCORE_PREFIX: 'pandascore:v1:',
-  OPENDOTA_PREFIX: 'opendota:v1:'
+  OPENDOTA_PREFIX: 'opendota:v1:',
+  SUBS_PREFIX: 'sub:v1:',
+  SUBS_INDEX: 'subs_index:v1'
 });
 
 const EMPTY_BANS = Object.freeze({
@@ -1618,6 +1620,275 @@ async function handleClearOddsCache(request, env) {
   return jsonResponse(request, env, { ok: true, deleted_keys: deleted });
 }
 
+// --- STRIPE BILLING, AUTO-EXPIRING SUBSCRIPTIONS & OWNER SUB MANAGER ---
+
+function normEmailKey(email) {
+  return String(email || '').trim().toLowerCase();
+}
+
+async function getSubscriptionRecord(env, email) {
+  const key = normEmailKey(email);
+  if (!key || !env?.SECURITY_KV) return null;
+  return await env.SECURITY_KV.get(`${KV_KEYS.SUBS_PREFIX}${key}`, 'json').catch(() => null);
+}
+
+function evaluateSubscriptionTier(sub, isOwner) {
+  if (isOwner) {
+    return { tier: 'pro', active: true, source: 'owner', status: 'owner', currentPeriodEnd: null, plan: 'owner' };
+  }
+  if (!sub || typeof sub !== 'object') {
+    return { tier: 'free', active: false, source: 'none', status: 'none', currentPeriodEnd: null, plan: 'free' };
+  }
+  const now = Date.now();
+  const expMs = Number(sub.currentPeriodEndMs || 0);
+  const validStatus = sub.status === 'active' || sub.status === 'trialing';
+  const isUnexpired = expMs > now;
+  if (validStatus && isUnexpired) {
+    return {
+      tier: 'pro',
+      active: true,
+      source: sub.source || 'stripe',
+      status: sub.status,
+      plan: sub.plan || 'monthly',
+      currentPeriodEnd: new Date(expMs).toISOString(),
+      currentPeriodEndMs: expMs,
+      cancelAtPeriodEnd: Boolean(sub.cancelAtPeriodEnd),
+      stripeCustomerId: sub.stripeCustomerId || ''
+    };
+  }
+  return {
+    tier: 'free',
+    active: false,
+    source: sub.source || 'stripe',
+    status: expMs > 0 && expMs <= now ? 'expired' : (sub.status || 'canceled'),
+    plan: sub.plan || 'monthly',
+    currentPeriodEnd: expMs > 0 ? new Date(expMs).toISOString() : null,
+    currentPeriodEndMs: expMs,
+    cancelAtPeriodEnd: Boolean(sub.cancelAtPeriodEnd),
+    stripeCustomerId: sub.stripeCustomerId || ''
+  };
+}
+
+async function saveSubscriptionRecord(env, email, record) {
+  const key = normEmailKey(email);
+  if (!key || !env?.SECURITY_KV) return;
+  const payload = { ...record, email: key, updatedAt: new Date().toISOString() };
+  await env.SECURITY_KV.put(`${KV_KEYS.SUBS_PREFIX}${key}`, JSON.stringify(payload));
+  const idx = (await env.SECURITY_KV.get(KV_KEYS.SUBS_INDEX, 'json').catch(() => [])) || [];
+  const next = [key, ...idx.filter((e) => e !== key)].slice(0, 500);
+  await env.SECURITY_KV.put(KV_KEYS.SUBS_INDEX, JSON.stringify(next));
+}
+
+async function listAllSubscriptions(env) {
+  if (!env?.SECURITY_KV) return [];
+  const idx = (await env.SECURITY_KV.get(KV_KEYS.SUBS_INDEX, 'json').catch(() => [])) || [];
+  const rows = await Promise.all(
+    idx.slice(0, 150).map(async (em) => {
+      const rec = await getSubscriptionRecord(env, em);
+      if (!rec) return null;
+      const evalRes = evaluateSubscriptionTier(rec, false);
+      return {
+        email: em,
+        tier: evalRes.tier,
+        active: evalRes.active,
+        status: evalRes.status,
+        plan: evalRes.plan,
+        source: evalRes.source,
+        currentPeriodEnd: evalRes.currentPeriodEnd,
+        updatedAt: rec.updatedAt || null
+      };
+    })
+  );
+  return rows.filter(Boolean);
+}
+
+async function stripeApiCall(env, endpoint, formParams = null) {
+  const secret = cleanEnv(env?.STRIPE_SECRET_KEY);
+  if (!secret) return { ok: false, configured: false, status: 503, error: 'Stripe billing is not configured yet.' };
+  const opts = {
+    method: formParams ? 'POST' : 'GET',
+    headers: {
+      Authorization: `Bearer ${secret}`,
+      ...(formParams ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {})
+    }
+  };
+  if (formParams) {
+    const body = new URLSearchParams();
+    for (const [k, v] of Object.entries(formParams)) {
+      if (v !== undefined && v !== null && v !== '') body.set(k, String(v));
+    }
+    opts.body = body.toString();
+  }
+  const res = await fetch(`https://api.stripe.com/v1${endpoint}`, opts);
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok, configured: true, status: res.status, data, error: data?.error?.message || '' };
+}
+
+async function verifyStripeWebhookSignature(rawBody, sigHeader, secret) {
+  if (!sigHeader || !secret) return false;
+  const parts = {};
+  for (const item of String(sigHeader).split(',')) {
+    const [k, v] = item.split('=');
+    if (k && v) {
+      if (!parts[k]) parts[k] = [];
+      parts[k].push(v.trim());
+    }
+  }
+  const ts = Number(parts.t?.[0] || 0);
+  const v1List = parts.v1 || [];
+  if (!ts || !v1List.length) return false;
+  if (Math.abs(Math.floor(Date.now() / 1000) - ts) > 300) return false;
+
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const sigBuf = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${ts}.${rawBody}`));
+  const expectedHex = [...new Uint8Array(sigBuf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return v1List.some((cand) => cand.length === expectedHex.length && cand.toLowerCase() === expectedHex);
+}
+
+async function handleCreateCheckout(request, env, user) {
+  const secret = cleanEnv(env?.STRIPE_SECRET_KEY);
+  const monthlyPrice = cleanEnv(env?.STRIPE_PRICE_ID_MONTHLY);
+  const annualPrice = cleanEnv(env?.STRIPE_PRICE_ID_ANNUAL);
+  if (!secret || !monthlyPrice) {
+    return jsonResponse(request, env, {
+      ok: false,
+      configured: false,
+      error: 'Stripe checkout is not configured yet. Owner needs to add STRIPE_SECRET_KEY and STRIPE_PRICE_ID_MONTHLY in Cloudflare Worker secrets.'
+    }, 200);
+  }
+  const body = await request.json().catch(() => ({}));
+  const plan = body?.plan === 'annual' && annualPrice ? 'annual' : 'monthly';
+  const priceId = plan === 'annual' ? annualPrice : monthlyPrice;
+  const origin = resolveCorsOrigin(request, env);
+  const successUrl = `${origin}/AlignIQ/?billing=success`;
+  const cancelUrl = `${origin}/AlignIQ/?billing=cancel`;
+
+  const res = await stripeApiCall(env, '/checkout/sessions', {
+    mode: 'subscription',
+    'line_items[0][price]': priceId,
+    'line_items[0][quantity]': '1',
+    customer_email: user.email,
+    client_reference_id: user.uid,
+    'metadata[email]': normEmailKey(user.email),
+    'metadata[uid]': user.uid,
+    'metadata[plan]': plan,
+    'subscription_data[metadata][email]': normEmailKey(user.email),
+    'subscription_data[metadata][uid]': user.uid,
+    'subscription_data[metadata][plan]': plan,
+    allow_promotion_codes: 'true',
+    success_url: successUrl,
+    cancel_url: cancelUrl
+  });
+
+  if (!res.ok || !res.data?.url) {
+    return jsonResponse(request, env, { ok: false, configured: true, error: res.error || 'Unable to start Stripe Checkout.' }, 502);
+  }
+  return jsonResponse(request, env, { ok: true, configured: true, url: res.data.url, plan });
+}
+
+async function handleBillingPortal(request, env, user) {
+  const sub = await getSubscriptionRecord(env, user.email);
+  if (!sub?.stripeCustomerId) {
+    return jsonResponse(request, env, { ok: false, error: 'No Stripe customer record found for this account.' }, 404);
+  }
+  const origin = resolveCorsOrigin(request, env);
+  const res = await stripeApiCall(env, '/billing_portal/sessions', {
+    customer: sub.stripeCustomerId,
+    return_url: `${origin}/AlignIQ/`
+  });
+  if (!res.ok || !res.data?.url) {
+    return jsonResponse(request, env, { ok: false, error: res.error || 'Unable to open Billing Portal.' }, 502);
+  }
+  return jsonResponse(request, env, { ok: true, url: res.data.url });
+}
+
+async function handleStripeWebhook(request, env) {
+  const webhookSecret = cleanEnv(env?.STRIPE_WEBHOOK_SECRET);
+  if (!webhookSecret) {
+    return new Response(JSON.stringify({ error: 'Webhook secret not configured.' }), { status: 503 });
+  }
+  const rawBody = await request.text();
+  const sigHeader = request.headers.get('Stripe-Signature') || '';
+  const valid = await verifyStripeWebhookSignature(rawBody, sigHeader, webhookSecret);
+  if (!valid) {
+    return new Response(JSON.stringify({ error: 'Invalid Stripe signature.' }), { status: 400 });
+  }
+
+  const event = JSON.parse(rawBody);
+  const type = event?.type || '';
+  const obj = event?.data?.object || {};
+
+  if (type === 'checkout.session.completed') {
+    const email = normEmailKey(obj.customer_details?.email || obj.customer_email || obj.metadata?.email);
+    if (email) {
+      const plan = obj.metadata?.plan || 'monthly';
+      const defaultPeriodMs = Date.now() + (plan === 'annual' ? 366 : 32) * 86400 * 1000;
+      let periodEndMs = defaultPeriodMs;
+      if (obj.subscription) {
+        const subRes = await stripeApiCall(env, `/subscriptions/${encodeURIComponent(obj.subscription)}`);
+        if (subRes.ok && subRes.data?.current_period_end) {
+          periodEndMs = Number(subRes.data.current_period_end) * 1000;
+        }
+      }
+      await saveSubscriptionRecord(env, email, {
+        uid: obj.client_reference_id || obj.metadata?.uid || '',
+        stripeCustomerId: obj.customer || '',
+        stripeSubscriptionId: obj.subscription || '',
+        status: 'active',
+        plan,
+        source: 'stripe',
+        currentPeriodEndMs: periodEndMs,
+        cancelAtPeriodEnd: false
+      });
+    }
+  } else if (type === 'customer.subscription.updated' || type === 'customer.subscription.deleted') {
+    let email = normEmailKey(obj.metadata?.email);
+    if (!email && obj.customer) {
+      const custRes = await stripeApiCall(env, `/customers/${encodeURIComponent(obj.customer)}`);
+      if (custRes.ok && custRes.data?.email) email = normEmailKey(custRes.data.email);
+    }
+    if (email) {
+      const prev = (await getSubscriptionRecord(env, email)) || {};
+      const periodEndMs = obj.current_period_end ? Number(obj.current_period_end) * 1000 : (prev.currentPeriodEndMs || 0);
+      await saveSubscriptionRecord(env, email, {
+        ...prev,
+        stripeCustomerId: obj.customer || prev.stripeCustomerId || '',
+        stripeSubscriptionId: obj.id || prev.stripeSubscriptionId || '',
+        status: type === 'customer.subscription.deleted' ? 'canceled' : (obj.status || 'canceled'),
+        plan: obj.metadata?.plan || prev.plan || 'monthly',
+        source: 'stripe',
+        currentPeriodEndMs: type === 'customer.subscription.deleted' ? Math.min(periodEndMs, Date.now()) : periodEndMs,
+        cancelAtPeriodEnd: Boolean(obj.cancel_at_period_end)
+      });
+    }
+  } else if (type === 'invoice.paid' || type === 'invoice.payment_failed') {
+    const email = normEmailKey(obj.customer_email || obj.subscription_details?.metadata?.email);
+    if (email) {
+      const prev = (await getSubscriptionRecord(env, email)) || {};
+      const linePeriodEnd = obj.lines?.data?.[0]?.period?.end ? Number(obj.lines.data[0].period.end) * 1000 : 0;
+      await saveSubscriptionRecord(env, email, {
+        ...prev,
+        stripeCustomerId: obj.customer || prev.stripeCustomerId || '',
+        stripeSubscriptionId: obj.subscription || prev.stripeSubscriptionId || '',
+        status: type === 'invoice.paid' ? 'active' : 'past_due',
+        source: 'stripe',
+        currentPeriodEndMs: type === 'invoice.paid' ? (linePeriodEnd || Date.now() + 32 * 86400 * 1000) : Math.min(prev.currentPeriodEndMs || Date.now(), Date.now())
+      });
+    }
+  }
+
+  return new Response(JSON.stringify({ received: true }), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json' }
+  });
+}
+
 // --- MAIN REQUEST ROUTER ---
 
 export default {
@@ -1639,6 +1910,11 @@ export default {
         routes: ['/odds/*', '/prizepicks/leagues', '/prizepicks/projections', '/kalshi/markets', '/esports/pandascore', '/esports/opendota'],
         timestamp: new Date().toISOString()
       });
+    }
+
+    // POST /billing/webhook — Stripe server-to-server signed webhook (HMAC-SHA256 verified)
+    if (path === '/billing/webhook' && request.method === 'POST') {
+      return handleStripeWebhook(request, env);
     }
 
     // Retire legacy /youtube route with 410 Gone
@@ -1667,10 +1943,14 @@ export default {
         return jsonResponse(request, env, { allowed: false, isOwner: false, reason: banReason }, 403);
       }
       ctx.waitUntil(recordUserSession(env, user));
+      const subRec = user.isOwner ? null : await getSubscriptionRecord(env, user.email);
+      const subEval = evaluateSubscriptionTier(subRec, user.isOwner);
       return jsonResponse(request, env, {
         allowed: true,
         isOwner: user.isOwner,
-        tier: user.isOwner ? 'pro' : 'free',
+        tier: subEval.tier,
+        subscription: subEval,
+        stripeConfigured: Boolean(cleanEnv(env?.STRIPE_SECRET_KEY) && cleanEnv(env?.STRIPE_PRICE_ID_MONTHLY)),
         email: user.email
       });
     }
@@ -1709,6 +1989,22 @@ export default {
       return handleOpenDotaProxy(request, env, ctx, url, user);
     }
 
+    // Authenticated Stripe Billing routes
+    if (path === '/billing/checkout' && request.method === 'POST') {
+      return handleCreateCheckout(request, env, user);
+    }
+    if (path === '/billing/portal' && request.method === 'POST') {
+      return handleBillingPortal(request, env, user);
+    }
+    if (path === '/billing/status' && request.method === 'GET') {
+      const subRec = user.isOwner ? null : await getSubscriptionRecord(env, user.email);
+      return jsonResponse(request, env, {
+        ok: true,
+        subscription: evaluateSubscriptionTier(subRec, user.isOwner),
+        stripeConfigured: Boolean(cleanEnv(env?.STRIPE_SECRET_KEY) && cleanEnv(env?.STRIPE_PRICE_ID_MONTHLY))
+      });
+    }
+
     // --- OWNER-ONLY COMMAND ROUTES ---
     if (path.startsWith('/admin/') || path.startsWith('/owner/')) {
       if (!user.isOwner) {
@@ -1717,6 +2013,48 @@ export default {
 
       if (path === '/admin/state' && request.method === 'GET') {
         return jsonResponse(request, env, { bans, users });
+      }
+
+      if (path === '/admin/subscriptions' && request.method === 'GET') {
+        const subs = await listAllSubscriptions(env);
+        return jsonResponse(request, env, {
+          ok: true,
+          stripeConfigured: Boolean(cleanEnv(env?.STRIPE_SECRET_KEY) && cleanEnv(env?.STRIPE_PRICE_ID_MONTHLY)),
+          subscriptions: subs
+        });
+      }
+
+      if (path === '/admin/subscriptions/manage' && request.method === 'POST') {
+        const body = await request.json().catch(() => ({}));
+        const targetEmail = normEmailKey(body?.email);
+        const action = String(body?.action || '').trim().toLowerCase();
+        const days = Math.max(1, Math.min(3650, toIntOrNull(body?.days) || 30));
+        if (!targetEmail || !targetEmail.includes('@')) {
+          return jsonResponse(request, env, { error: 'Valid subscriber email required.' }, 400);
+        }
+        const prev = (await getSubscriptionRecord(env, targetEmail)) || {};
+        if (action === 'grant') {
+          await saveSubscriptionRecord(env, targetEmail, {
+            ...prev,
+            status: 'active',
+            plan: days >= 360 ? 'annual' : 'monthly',
+            source: 'manual',
+            currentPeriodEndMs: Date.now() + days * 86400 * 1000,
+            cancelAtPeriodEnd: false
+          });
+        } else if (action === 'revoke') {
+          await saveSubscriptionRecord(env, targetEmail, {
+            ...prev,
+            status: 'canceled',
+            source: prev.source || 'manual',
+            currentPeriodEndMs: Date.now() - 1000,
+            cancelAtPeriodEnd: true
+          });
+        } else {
+          return jsonResponse(request, env, { error: 'Action must be grant or revoke.' }, 400);
+        }
+        const subs = await listAllSubscriptions(env);
+        return jsonResponse(request, env, { ok: true, subscriptions: subs });
       }
 
       if (path === '/admin/update' && request.method === 'POST') {

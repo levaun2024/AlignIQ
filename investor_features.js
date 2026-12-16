@@ -866,16 +866,25 @@
 
   // --- 7. PRO PLANS & LEGAL / COMPLIANCE MODALS ---
 
+  function isProUser() {
+    return Boolean(global.ALIGNIQ_IS_OWNER) || String(global.ALIGNIQ_USER_TIER || 'free').toLowerCase() === 'pro';
+  }
+
   function openProModal() {
+    const hasPro = isProUser();
+    const isOwner = Boolean(global.ALIGNIQ_IS_OWNER);
     const html = `
       <div class="dense-takeaway">
         <div style="font-size:12px;color:var(--text);line-height:1.45;">
-          <strong>AlignIQ Pro (Founding Access):</strong> Prediction-market &amp; DFS quantitative intelligence at a fraction of $150+/mo desktop screens.
+          <strong>Your Plan:</strong> ${isOwner ? '<span style="color:var(--accent);font-weight:800;">Owner (Full Pro Access)</span>' : hasPro ? '<span style="color:var(--accent);font-weight:800;">AlignIQ Pro Active</span>' : '<span style="color:var(--blue);font-weight:800;">Free Tier</span> · Upgrade to unlock Pro tools.'}
         </div>
       </div>
 
-      <div class="dossier-card">
-        <div class="dossier-card-title"><span>Free Tier</span><span class="status-tag info">$0 / mo</span></div>
+      <div class="dossier-card" ${!hasPro ? 'style="border-color:rgba(56,189,248,0.45);"' : ''}>
+        <div class="dossier-card-title">
+          <span>Free Tier</span>
+          <span class="status-tag ${!hasPro ? 'ok' : 'info'}">${!hasPro ? 'Current Plan ✓' : '$0 / mo'}</span>
+        </div>
         <div style="font-size:11.5px;color:var(--text-muted);line-height:1.5;">
           • Full multi-sport Slate (NBA, NFL, NHL, NCAAB, Soccer, Esports)<br/>
           • Live Kalshi, Novig &amp; DFS odds comparison<br/>
@@ -884,7 +893,10 @@
       </div>
 
       <div class="dossier-card" style="border-color:var(--accent-border);background:rgba(16,185,129,0.06);">
-        <div class="dossier-card-title"><span>AlignIQ Pro</span><span class="status-tag ok">$24.99 / mo · $179 / yr</span></div>
+        <div class="dossier-card-title">
+          <span>AlignIQ Pro</span>
+          <span class="status-tag ${hasPro ? 'ok' : 'info'}">${hasPro ? 'Active ✓' : '$24.99 / mo · $179 / yr'}</span>
+        </div>
         <div style="font-size:11.5px;color:var(--text);line-height:1.55;">
           ✓ Unlimited <strong>+EV &amp; Cross-Exchange Arbitrage</strong> scanner<br/>
           ✓ Full <strong>PrizePicks &amp; DFS Props</strong> with L5/L10 hit-rate charts<br/>
@@ -892,12 +904,25 @@
           ✓ <strong>Parlay Correlation Engine</strong> &amp; Live Mid-Game Hedge Calculator<br/>
           ✓ Full <strong>Boardroom Audit Dossiers</strong> &amp; Factor Post-Mortems
         </div>
-        <button type="button" class="primary-btn" style="margin-top:8px;" onclick="window.AlignIQPro.closeModal(); if(window.showToast) window.showToast('Founding Preview Active — Full Pro features unlocked!');">
-          Founding Pro Preview Active ✓
-        </button>
+        ${
+          hasPro
+            ? `<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+                 <button type="button" class="secondary-btn" disabled>
+                   ${isOwner ? 'Owner Pro Access Active ✓' : `AlignIQ Pro Active ✓${window.ALIGNIQ_SUBSCRIPTION?.currentPeriodEnd ? ' · Renews/Exp ' + window.ALIGNIQ_SUBSCRIPTION.currentPeriodEnd.slice(0, 10) : ''}`}
+                 </button>
+                 ${!isOwner && window.ALIGNIQ_SUBSCRIPTION?.source === 'stripe'
+                   ? `<button type="button" class="mini-btn" style="height:34px;font-size:11.5px;" onclick="window.AlignIQPro.openStripePortal(this)">Manage or Cancel Subscription</button>`
+                   : ''}
+               </div>`
+            : `<div style="display:flex;flex-direction:column;gap:7px;margin-top:10px;">
+                 <button type="button" class="primary-btn" onclick="window.AlignIQPro.startCheckout('monthly', this)">Subscribe Monthly — $24.99 / mo</button>
+                 <button type="button" class="secondary-btn" style="height:38px;font-size:12px;" onclick="window.AlignIQPro.startCheckout('annual', this)">Subscribe Annual — $179 / yr (Save 40%)</button>
+                 <div id="pro-checkout-msg" style="font-size:11px;color:var(--amber);text-align:center;min-height:14px;"></div>
+               </div>`
+        }
       </div>
     `;
-    openProModalShell('AlignIQ Plans & Founding Access', html);
+    openProModalShell('AlignIQ Plans & Membership', html);
   }
 
   function openLegalModal(tab = 'terms') {
@@ -949,7 +974,36 @@
     computeHedge,
     analyzeSlipCorrelations,
     openMorningDigestModal,
+    isProUser,
     openProModal,
+    async startCheckout(plan = 'monthly', btnEl = null) {
+      const msgEl = document.getElementById('pro-checkout-msg');
+      if (btnEl) btnEl.disabled = true;
+      if (msgEl) msgEl.textContent = 'Opening secure Stripe Checkout...';
+      try {
+        const res = await window.AlignIQGateway?.createCheckoutSession?.(plan);
+        if (res && res.ok && res.url) {
+          window.location.href = res.url;
+          return;
+        }
+        if (msgEl) msgEl.textContent = res?.error || 'Checkout temporarily unavailable. Please try again shortly.';
+      } catch (err) {
+        if (msgEl) msgEl.textContent = err?.message || 'Unable to start checkout.';
+      }
+      if (btnEl) btnEl.disabled = false;
+    },
+    async openStripePortal(btnEl = null) {
+      if (btnEl) btnEl.disabled = true;
+      try {
+        const res = await window.AlignIQGateway?.openBillingPortal?.();
+        if (res && res.ok && res.url) {
+          window.location.href = res.url;
+          return;
+        }
+        if (window.showToast) window.showToast(res?.error || 'Unable to open billing portal.');
+      } catch {}
+      if (btnEl) btnEl.disabled = false;
+    },
     openLegalModal,
     closeModal: closeProModalShell
   };

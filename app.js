@@ -2262,6 +2262,15 @@
       return;
     }
 
+    if (window.AlignIQMedia?.registerMedia) {
+      state.games.forEach((gm) => {
+        if (gm.home?.logo) window.AlignIQMedia.registerMedia(gm.home.name, gm.home.logo, gm.league);
+        if (gm.away?.logo) window.AlignIQMedia.registerMedia(gm.away.name, gm.away.logo, gm.league);
+      });
+      (state.prizePicksProps || []).forEach((pr) => {
+        if (pr.imageUrl && pr.player) window.AlignIQMedia.registerMedia(pr.player, pr.imageUrl, pr.league);
+      });
+    }
     feed.innerHTML = noticeHtml + filtered.map(renderGameCardHtml).join('');
   };
 
@@ -2344,7 +2353,15 @@
           class="team-row scoutable ${isPick ? 'picked' : ''}"
           onclick="event.stopPropagation(); openGameScouting('${esc(g.id)}', '${side}')">
           <div class="team-left">
-            ${team.logo ? `<img class="team-logo" src="${esc(team.logo)}" alt="" loading="lazy" />` : `<div class="team-logo placeholder">${esc(team.abbr.slice(0, 3))}</div>`}
+            ${(() => {
+              const m = window.AlignIQMedia?.getImgAttrs
+                ? window.AlignIQMedia.getImgAttrs(team.name, g.league, team.logo)
+                : { src: team.logo || '', fallback: '', mediaKey: '' };
+              if (m.src) {
+                return `<img class="team-logo" src="${esc(m.src)}" data-media-key="${esc(m.mediaKey)}" alt="" loading="lazy" onerror="this.onerror=null;if('${esc(m.fallback)}')this.src='${esc(m.fallback)}';" />`;
+              }
+              return `<div class="team-logo placeholder">${esc(team.abbr.slice(0, 3))}</div>`;
+            })()}
             <div class="team-meta">
               <div class="team-name-line">
                 <span class="team-name">${esc(cleanName)}</span>
