@@ -1236,6 +1236,7 @@ class VPAnalytics:
         combined_candidates.extend(quant_report.get("proposals") or [])
         combined_candidates.extend((ops_reports.get("engineering_report") or {}).get("engineering_queue") or [])
         combined_candidates.extend((ops_reports.get("ux_report") or {}).get("ux_tickets") or [])
+        combined_candidates.extend((ops_reports.get("ai_council") or {}).get("proposals") or [])
 
         ceo_queue = self._build_ceo_proposal_queue(all_candidates=combined_candidates)
 
@@ -1363,6 +1364,7 @@ class VPAnalytics:
             },
             "council_roster": council_board,
             "ceo_gate": ceo_queue,
+            "ai_council": ops_reports.get("ai_council") or {"enabled": False, "mode": "deterministic_fallback"},
             "departments": {
                 "data_worker": worker_report,
                 "data_supervisor": supervisor_report,

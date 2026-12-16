@@ -1167,20 +1167,42 @@
           }
 
           const catTag = String(p.category || p.lane || 'PROPOSAL').toUpperCase();
+          const isWeightShift = catTag === 'WEIGHT_TUNING' || Boolean(pw);
           const fp = p.factor_postmortem || null;
           const t95 = p.monthly_target_95 || null;
+          const hasPreview = Boolean(p.preview_before && p.preview_after);
+          const previewHtml = hasPreview
+            ? `<div style="margin-top:8px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <span style="font-size:10px;font-weight:800;letter-spacing:.04em;color:var(--accent);">BEFORE vs. AFTER MOBILE PREVIEW</span>
+                  <span style="font-size:10px;color:var(--text-muted);">Tap image to zoom</span>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                  <div style="cursor:pointer;" onclick="window.AlignIQAudits.openPreviewZoom('${esc(p.preview_before)}','BEFORE · ${esc(p.title || pid)}')">
+                    <div style="font-size:9.5px;font-weight:700;color:var(--text-muted);margin-bottom:3px;text-align:center;">BEFORE (Live)</div>
+                    <img src="${esc(p.preview_before)}" alt="Before preview" loading="lazy" style="width:100%;aspect-ratio:9/16;object-fit:cover;object-position:top;border-radius:8px;border:1px solid var(--border);display:block;" onerror="this.parentElement.parentElement.parentElement.style.display='none';" />
+                  </div>
+                  <div style="cursor:pointer;" onclick="window.AlignIQAudits.openPreviewZoom('${esc(p.preview_after)}','AFTER · ${esc(p.title || pid)}')">
+                    <div style="font-size:9.5px;font-weight:700;color:var(--accent);margin-bottom:3px;text-align:center;">AFTER (Proposed)</div>
+                    <img src="${esc(p.preview_after)}" alt="After preview" loading="lazy" style="width:100%;aspect-ratio:9/16;object-fit:cover;object-position:top;border-radius:8px;border:1px solid rgba(16,185,129,.45);display:block;" onerror="this.parentElement.parentElement.parentElement.style.display='none';" />
+                  </div>
+                </div>
+              </div>`
+            : '';
           return `
             <div class="dossier-card" ${p.reopened_unresolved ? 'style="border-color:rgba(245,158,11,.4);"' : ''}>
               <div class="dossier-card-title">
                 <span>${esc(p.title || pid)}</span>
                 <div style="display:flex;gap:4px;flex-wrap:wrap;">
                   ${p.reopened_unresolved ? '<span class="status-tag q">REOPENED · UNRESOLVED</span>' : ''}
+                  <span class="status-tag ${isWeightShift ? 'ok' : 'info'}">${isWeightShift ? 'WEIGHT SHIFT · AUTO' : 'ADVISORY · NO AUTO-CODE'}</span>
                   <span class="status-tag ${catTag === 'SRE' || catTag === 'ENGINEERING' ? 'out' : 'info'}">${esc(catTag)}</span>
                   <span class="status-tag info">${esc(p.league || 'GLOBAL')}</span>
                 </div>
               </div>
               <div style="font-size:10.5px;color:var(--blue);font-weight:700;">${esc(p.owner_agent || p.owner || 'AlignIQ Council')}</div>
               <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">${esc(p.rationale || p.detail || '')}</div>
+              ${previewHtml}
               ${
                 fp || t95
                   ? `<div style="font-size:10.5px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 8px;color:var(--text-muted);">
@@ -1465,6 +1487,24 @@
         notify(res?.error || 'Unable to commit CEO decision');
       }
     }
+  };
+
+  api.openPreviewZoom = function (src, caption) {
+    let lb = document.getElementById('ceo-preview-lightbox');
+    if (!lb) {
+      lb = document.createElement('div');
+      lb.id = 'ceo-preview-lightbox';
+      lb.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(4,7,12,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);';
+      lb.onclick = () => lb.remove();
+      document.body.appendChild(lb);
+    }
+    lb.innerHTML = `
+      <div style="width:100%;max-width:420px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#fff;font-size:12px;font-weight:700;">
+        <span>${esc(caption || 'Visual Preview')}</span>
+        <span style="padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12);font-size:11px;">Tap to Close ×</span>
+      </div>
+      <img src="${esc(src)}" alt="Zoomed preview" style="max-width:100%;max-height:82dvh;border-radius:14px;border:1px solid rgba(255,255,255,.18);box-shadow:0 20px 50px rgba(0,0,0,.6);" />
+    `;
   };
 
   global.AlignIQAudits = api;

@@ -1,0 +1,59 @@
+name: AlignIQ Council Weight-Shift Executor (CEO Approved)
+
+on:
+  workflow_dispatch:
+    inputs:
+      proposal_id:
+        description: 'Specific CEO-approved WEIGHT_TUNING proposal ID to apply'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Validate weight shift without committing algo_config.json (true/false)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aligniq-council-weight-executor
+  cancel-in-progress: false
+
+jobs:
+  apply-weight-shift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout AlignIQ repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Apply CEO-Approved Weight Shift (algo_config.json ONLY)
+        env:
+          PROPOSAL_ID: ${{ github.event.inputs.proposal_id || '' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+        run: |
+          python -m council.executor
+
+      - name: Commit Verified Weight Shift to algo_config.json
+        if: ${{ (github.event.inputs.dry_run || 'false') != 'true' }}
+        run: |
+          git config user.name "AlignIQ Council"
+          git config user.email "council@aligniq.local"
+          git add algo_config.json council_executed_approvals.json
+          if git diff --cached --quiet; then
+            echo "No weight shift changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(council-weights): apply CEO-approved weight shift"
+          git push origin HEAD:main
