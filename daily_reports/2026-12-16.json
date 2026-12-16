@@ -1,48 +1,47 @@
 {
   "schema_version": "2.4.0",
   "date": "2026-12-16",
-  "run_id": "run-20261216-203800-gh82",
-  "generated_at": "2026-12-16T20:38:15Z",
+  "run_id": "run-20261216-233713-gh83",
+  "generated_at": "2026-12-16T23:37:29Z",
   "signed_off_by": {
     "id": "vp_analytics",
     "name": "Elena Rostova",
     "badge": "VP ANALYTICS"
   },
   "platform_health": {
-    "score": 87,
-    "grade": "B",
-    "status": "HEALTHY",
+    "score": 92,
+    "grade": "A",
+    "status": "OPTIMAL",
     "deductions": [
-      "-8: SRE hygiene warning(s) active",
-      "-5: Pending engineering cleanup ticket(s)"
+      "-8: SRE hygiene warning(s) active"
     ]
   },
   "qa_status": "PASS",
   "day_recap": {
     "date": "2026-12-16",
-    "record": "10-1",
-    "wins": 10,
+    "record": "11-1",
+    "wins": 11,
     "losses": 1,
     "pushes": 0,
-    "pending_locked": 107,
-    "win_rate_pct": 90.9,
-    "flat_roi_pct": 73.55,
-    "quarter_kelly_roi_pct": 86.11,
+    "pending_locked": 106,
+    "win_rate_pct": 91.7,
+    "flat_roi_pct": 75.0,
+    "quarter_kelly_roi_pct": 86.73,
     "avg_clv_pct": null,
     "factor_attribution": {
       "h2h": {
         "label": "Market Odds & Consensus",
-        "wins": 9,
+        "wins": 10,
         "losses": 1,
-        "games": 10,
-        "accuracy_pct": 90.0
+        "games": 11,
+        "accuracy_pct": 90.9
       },
       "ros": {
         "label": "Form, Rest & Injuries",
-        "wins": 9,
+        "wins": 10,
         "losses": 1,
-        "games": 10,
-        "accuracy_pct": 90.0
+        "games": 11,
+        "accuracy_pct": 90.9
       },
       "gem": {
         "label": "Pattern Signals (Alt Lab)",
@@ -54,7 +53,7 @@
     },
     "pillar_consensus": {
       "all_three_agree": {
-        "wins": 8,
+        "wins": 9,
         "losses": 1
       },
       "split_pillars": {
@@ -68,6 +67,27 @@
       "missed_upsets": 0
     },
     "games_and_fights": [
+      {
+        "event_id": "401938019",
+        "league": "NCAAW",
+        "matchup": "LaGrange Panthers @ West Georgia Wolves",
+        "picked_team_name": "West Georgia Wolves",
+        "confidence_pct": 73,
+        "confidence_tier": "HIGH",
+        "clv_pct": null,
+        "result": "WIN",
+        "final_score": "44 - 102",
+        "determining_factors": [
+          "Market Odds",
+          "Form & Rest"
+        ],
+        "boxscore_drivers": [
+          "West Georgia won Team Turnovers (0 vs 2)",
+          "West Georgia won Turnovers (5 vs 37)",
+          "West Georgia won Total Turnovers (5 vs 37)"
+        ],
+        "outcome_note": "Thesis validated: West Georgia Wolves won (44 - 102). Decisive boxscore swings: West Georgia won Team Turnovers (0 vs 2); West Georgia won Turnovers (5 vs 37); West Georgia won Total Turnovers (5 vs 37)."
+      },
       {
         "event_id": "401918946",
         "league": "NCAAW",
@@ -320,8 +340,8 @@
     {
       "league": "NCAAW",
       "weight_mode": "core_2pillar",
-      "sample_games": 737,
-      "holdout_games": 258,
+      "sample_games": 738,
+      "holdout_games": 259,
       "current_weights": {
         "gem": 0,
         "h2h": 62,
@@ -332,9 +352,9 @@
         "h2h": 72,
         "ros": 28
       },
-      "baseline_brier": 0.18292,
-      "candidate_brier": 0.18115,
-      "brier_improvement": 0.00177,
+      "baseline_brier": 0.18249,
+      "candidate_brier": 0.18071,
+      "brier_improvement": 0.00178,
       "roi_lift_pct": 0.0,
       "win_rate_lift_pct": 0.0,
       "tier_monotonic": true,
@@ -518,8 +538,8 @@
     {
       "league": "NCAAW",
       "weight_mode": "alt_signals_3pillar",
-      "sample_games": 737,
-      "holdout_games": 258,
+      "sample_games": 738,
+      "holdout_games": 259,
       "current_weights": {
         "gem": 4,
         "h2h": 62,
@@ -530,9 +550,9 @@
         "h2h": 70,
         "ros": 28
       },
-      "baseline_brier": 0.18457,
-      "candidate_brier": 0.18252,
-      "brier_improvement": 0.00205,
+      "baseline_brier": 0.18416,
+      "candidate_brier": 0.1821,
+      "brier_improvement": 0.00206,
       "roi_lift_pct": 0.0,
       "win_rate_lift_pct": 0.0,
       "tier_monotonic": true,
@@ -725,19 +745,6 @@
       "detail": "Current 62/38 held (Core 2-Pillar); closest 72/28 yielded holdout Brier +0.0018 & ROI +0.00%."
     },
     {
-      "proposal_id": "eng-remove-retired-assets",
-      "category": "ENGINEERING",
-      "execution_type": "OWNER_CODE",
-      "owner_agent": "Devon Brooks (STAFF ENGINEER)",
-      "severity": "MEDIUM",
-      "title": "Delete 1 retired file(s) from repository",
-      "rationale": "Retired files still present: owner_agents.py. Delete to keep repository clean.",
-      "lane": "Features & Analytics",
-      "detail": "Retired files still present: owner_agents.py. Delete to keep repository clean.",
-      "owner": "Devon Brooks (STAFF ENGINEER)",
-      "ceo_decision": "APPROVED"
-    },
-    {
       "proposal_id": "info-finops-status-2026-12",
       "category": "ADVISORY",
       "lane": "FinOps & Reliability",
@@ -747,6 +754,17 @@
       "league": "GLOBAL",
       "title": "Edge Cache & Quota Healthy (0 Backend Credits · ESPN 100.0% Uptime)",
       "detail": "Shared 30-minute Cloudflare KV cache active across us + us_ex markets. PFL shares UFC's cached payload at 0 extra credits, and Team/Player Scouting runs 100% on free ESPN + MLB Stats endpoints."
+    },
+    {
+      "proposal_id": "info-clv-status-2026-12",
+      "category": "ADVISORY",
+      "lane": "Features & Analytics",
+      "informational": true,
+      "owner_agent": "Elena Rostova (VP ANALYTICS)",
+      "owner": "Elena Rostova (VP ANALYTICS)",
+      "league": "GLOBAL",
+      "title": "Live Priced Coverage & CLV Telemetry (153/1842 Priced)",
+      "detail": "Avg CLV +0.68% · Core 2-Pillar & Alt-Signals 3-Pillar engines verified in 1-to-1 JS/Python parity on 2026-12-16."
     }
   ],
   "daily_work_log": [
@@ -763,16 +781,16 @@
       "name": "Marcus Vance",
       "badge": "CHIEF OF STAFF",
       "status": "PASS",
-      "summary": "Orchestrated DAG run run-20261216-203800-gh82 across all 12 council roles.",
-      "work_done": "Executed deterministic 12-agent pipeline run `run-20261216-203800-gh82`, validated typed handoffs, and synced durable council state."
+      "summary": "Orchestrated DAG run run-20261216-233713-gh83 across all 12 council roles.",
+      "work_done": "Executed deterministic 12-agent pipeline run `run-20261216-233713-gh83`, validated typed handoffs, and synced durable council state."
     },
     {
       "id": "vp_analytics",
       "name": "Elena Rostova",
       "badge": "VP ANALYTICS",
       "status": "PASS",
-      "summary": "Published v2.4.0 daily brief (10-1 today) & 0 CEO Gate item(s).",
-      "work_done": "Signed off on 2026-12-16 daily brief (10-1), finalized yesterday's archive, and synced CEO Gate."
+      "summary": "Published v2.4.0 daily brief (11-1 today) & 0 CEO Gate item(s).",
+      "work_done": "Signed off on 2026-12-16 daily brief (11-1), finalized yesterday's archive, and synced CEO Gate."
     },
     {
       "id": "data_supervisor",
@@ -787,16 +805,16 @@
       "name": "Dr. Priya Nair",
       "badge": "LEAD QUANT",
       "status": "PASS",
-      "summary": "Live pre-game archive: 1297-544-16 (70.45% win rate, Brier 0.2027, Flat ROI +32.14%, 1/4 Kelly ROI +22.47%, Avg CLV +0.68%).",
+      "summary": "Live pre-game archive: 1298-544-16 (70.47% win rate, Brier 0.2026, Flat ROI +32.17%, 1/4 Kelly ROI +22.47%, Avg CLV +0.68%).",
       "work_done": "Recomputed 60-day Brier/ROI/CLV% and ran dual-mode (Core 2-Pillar & Alt 3-Pillar) walk-forward checks across 9 league(s)."
     },
     {
       "id": "staff_engineer",
       "name": "Devon Brooks",
       "badge": "STAFF ENGINEER",
-      "status": "WARN",
-      "summary": "JS/PY parity: OK; 1 ticket(s).",
-      "work_done": "Verified JS/Python `scoring_engine` v2.2 parity (PASS) and audited schema contracts (1 ticket(s))."
+      "status": "PASS",
+      "summary": "JS/PY parity: OK; 0 ticket(s).",
+      "work_done": "Verified JS/Python `scoring_engine` v2.2 parity (PASS) and audited schema contracts (0 ticket(s))."
     },
     {
       "id": "devops_sre",
@@ -843,18 +861,18 @@
       "name": "Sam Reyes",
       "badge": "DATA WORKER",
       "status": "PASS",
-      "summary": "Locked 0 today / 0 tomorrow; graded 11.",
-      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 0 tomorrow; graded 11."
+      "summary": "Locked 0 today / 0 tomorrow; graded 1.",
+      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 0 tomorrow; graded 1."
     }
   ],
   "live_60d": {
-    "sample_size": 1841,
-    "record": "1297-544-16",
-    "win_rate_pct": 70.45,
-    "brier_score": 0.2027,
+    "sample_size": 1842,
+    "record": "1298-544-16",
+    "win_rate_pct": 70.47,
+    "brier_score": 0.2026,
     "avg_clv_pct": 0.68,
-    "flat_roi_pct": 32.14,
-    "flat_profit_units": 591.73,
+    "flat_roi_pct": 32.17,
+    "flat_profit_units": 592.64,
     "quarter_kelly_roi_pct": 22.47,
     "quarter_kelly_profit_units": 17.9
   },
@@ -979,7 +997,7 @@
   },
   "pending_ceo_approvals": 0,
   "highlights": [
-    "Live pre-game archive: 1297-544-16 (70.45% win rate, Brier 0.2027, Flat ROI +32.14%, 1/4 Kelly ROI +22.47%, Avg CLV +0.68%).",
+    "Live pre-game archive: 1298-544-16 (70.47% win rate, Brier 0.2026, Flat ROI +32.17%, 1/4 Kelly ROI +22.47%, Avg CLV +0.68%).",
     "500+ Game Historical Backtest (Core 2-Pillar): 558 matches tested (425-133-2, 76.16% win rate, Brier 0.1874, Flat ROI +45.41%, 1/4 Kelly ROI +63.23%) at 0 Odds API credits.",
     "Apex 80%+ Conviction Cohort (Backtest): 19-0 (100.0% win rate, +90.91% ROI).",
     "Large-scale walk-forward audit scanned 9 league(s) across Core 2-Pillar & Alt-Signals 3-Pillar (min 60 games / +0.0030 Brier); current weights held strong."
@@ -997,14 +1015,14 @@
       "name": "Marcus Vance",
       "badge": "CHIEF OF STAFF",
       "status": "PASS",
-      "summary": "Orchestrated DAG run run-20261216-203800-gh82 across all 12 council roles."
+      "summary": "Orchestrated DAG run run-20261216-233713-gh83 across all 12 council roles."
     },
     {
       "id": "vp_analytics",
       "name": "Elena Rostova",
       "badge": "VP ANALYTICS",
       "status": "PASS",
-      "summary": "Published v2.4.0 daily brief (10-1 today) & 0 CEO Gate item(s)."
+      "summary": "Published v2.4.0 daily brief (11-1 today) & 0 CEO Gate item(s)."
     },
     {
       "id": "data_supervisor",
@@ -1018,14 +1036,14 @@
       "name": "Dr. Priya Nair",
       "badge": "LEAD QUANT",
       "status": "PASS",
-      "summary": "Live pre-game archive: 1297-544-16 (70.45% win rate, Brier 0.2027, Flat ROI +32.14%, 1/4 Kelly ROI +22.47%, Avg CLV +0.68%)."
+      "summary": "Live pre-game archive: 1298-544-16 (70.47% win rate, Brier 0.2026, Flat ROI +32.17%, 1/4 Kelly ROI +22.47%, Avg CLV +0.68%)."
     },
     {
       "id": "staff_engineer",
       "name": "Devon Brooks",
       "badge": "STAFF ENGINEER",
-      "status": "WARN",
-      "summary": "JS/PY parity: OK; 1 ticket(s)."
+      "status": "PASS",
+      "summary": "JS/PY parity: OK; 0 ticket(s)."
     },
     {
       "id": "devops_sre",
@@ -1067,10 +1085,249 @@
       "name": "Sam Reyes",
       "badge": "DATA WORKER",
       "status": "PASS",
-      "summary": "Locked 0 today / 0 tomorrow; graded 11."
+      "summary": "Locked 0 today / 0 tomorrow; graded 1."
     }
   ],
   "graded_today": [
+    {
+      "event_id": "401938019",
+      "league": "NCAAW",
+      "date": "2026-12-16",
+      "tipoff_utc": "2026-12-16T19:00Z",
+      "venue": "The Coliseum",
+      "matchup": "LaGrange Panthers @ West Georgia Wolves",
+      "away_team": {
+        "id": "548",
+        "name": "LaGrange Panthers",
+        "short": "LaGrange",
+        "abbr": "LGC",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/548.png",
+        "record": "0-0",
+        "home_away_split": ""
+      },
+      "home_team": {
+        "id": "2698",
+        "name": "West Georgia Wolves",
+        "short": "West Georgia",
+        "abbr": "WGA",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2698.png",
+        "record": "7-3",
+        "home_away_split": "Home 3-1"
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 44,
+        "home": 102,
+        "display": "44 - 102",
+        "winner_side": "home",
+        "winner_name": "West Georgia Wolves"
+      },
+      "verdict_header": {
+        "picked_side": "home",
+        "picked_team_name": "West Georgia Wolves",
+        "opponent_team_name": "LaGrange Panthers",
+        "confidence_pct": 73,
+        "confidence_tier": "HIGH",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.3",
+        "model_mode": "core_2pillar",
+        "weights_at_pick": {
+          "gem": 0.0,
+          "h2h": 62.0,
+          "ros": 38.0
+        },
+        "locked_at": "2026-12-15T06:28:50Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Market Odds (62%)",
+            "Form & Rest (38%)"
+          ],
+          "away_label": "LaGrange",
+          "home_label": "West Georgia",
+          "away_weighted": [
+            14.57,
+            12.31
+          ],
+          "home_weighted": [
+            47.43,
+            25.31
+          ],
+          "away_normalized": [
+            23.5,
+            32.4
+          ],
+          "home_normalized": [
+            76.5,
+            66.6
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "West Georgia Wolves",
+          "model_confidence_pct": 73,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "off",
+        "h2h": "home",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "0-0",
+        "home_record": "7-3",
+        "away_split": "",
+        "home_split": "Home 3-1",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "35",
+            "home": "51"
+          },
+          {
+            "label": "Three Point %",
+            "away": "40",
+            "home": "26"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "67",
+            "home": "80"
+          },
+          {
+            "label": "Rebounds",
+            "away": "33",
+            "home": "43"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "9",
+            "home": "17"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "24",
+            "home": "26"
+          },
+          {
+            "label": "Assists",
+            "away": "5",
+            "home": "15"
+          },
+          {
+            "label": "Turnovers",
+            "away": "37",
+            "home": "5"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "2",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "37",
+            "home": "5"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Trinity Reynolds",
+              "position": "G",
+              "category": "Points",
+              "line": "11"
+            },
+            {
+              "name": "Taillieur Malone",
+              "position": "G",
+              "category": "Assists",
+              "line": "1"
+            },
+            {
+              "name": "Camiyah Hudson",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "4"
+            }
+          ],
+          "home": [
+            {
+              "name": "Parris Parham",
+              "position": "G",
+              "category": "Points",
+              "line": "18"
+            },
+            {
+              "name": "Grace O'Gara",
+              "position": "G",
+              "category": "Assists",
+              "line": "3"
+            },
+            {
+              "name": "Trishay Collins",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "8"
+            }
+          ]
+        },
+        "notes": ""
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected West Georgia Wolves over LaGrange Panthers at 73% confidence (HIGH tier); backed by Market Odds (62% wt), Form, Rest & Injuries (38% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: West Georgia Wolves won (44 - 102). Decisive boxscore swings: West Georgia won Team Turnovers (0 vs 2); West Georgia won Turnovers (5 vs 37); West Georgia won Total Turnovers (5 vs 37).",
+        "decisive_boxscore_drivers": [
+          "West Georgia won Team Turnovers (0 vs 2)",
+          "West Georgia won Turnovers (5 vs 37)",
+          "West Georgia won Total Turnovers (5 vs 37)"
+        ],
+        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
+      },
+      "verified_sources": [
+        {
+          "label": "Gamecast",
+          "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401938019"
+        },
+        {
+          "label": "Boxscore",
+          "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401938019"
+        }
+      ]
+    },
     {
       "event_id": "401918946",
       "league": "NCAAW",
@@ -3583,6 +3840,245 @@
   ],
   "recent_graded": [
     {
+      "event_id": "401938019",
+      "league": "NCAAW",
+      "date": "2026-12-16",
+      "tipoff_utc": "2026-12-16T19:00Z",
+      "venue": "The Coliseum",
+      "matchup": "LaGrange Panthers @ West Georgia Wolves",
+      "away_team": {
+        "id": "548",
+        "name": "LaGrange Panthers",
+        "short": "LaGrange",
+        "abbr": "LGC",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/548.png",
+        "record": "0-0",
+        "home_away_split": ""
+      },
+      "home_team": {
+        "id": "2698",
+        "name": "West Georgia Wolves",
+        "short": "West Georgia",
+        "abbr": "WGA",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2698.png",
+        "record": "7-3",
+        "home_away_split": "Home 3-1"
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 44,
+        "home": 102,
+        "display": "44 - 102",
+        "winner_side": "home",
+        "winner_name": "West Georgia Wolves"
+      },
+      "verdict_header": {
+        "picked_side": "home",
+        "picked_team_name": "West Georgia Wolves",
+        "opponent_team_name": "LaGrange Panthers",
+        "confidence_pct": 73,
+        "confidence_tier": "HIGH",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.3",
+        "model_mode": "core_2pillar",
+        "weights_at_pick": {
+          "gem": 0.0,
+          "h2h": 62.0,
+          "ros": 38.0
+        },
+        "locked_at": "2026-12-15T06:28:50Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Market Odds (62%)",
+            "Form & Rest (38%)"
+          ],
+          "away_label": "LaGrange",
+          "home_label": "West Georgia",
+          "away_weighted": [
+            14.57,
+            12.31
+          ],
+          "home_weighted": [
+            47.43,
+            25.31
+          ],
+          "away_normalized": [
+            23.5,
+            32.4
+          ],
+          "home_normalized": [
+            76.5,
+            66.6
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "West Georgia Wolves",
+          "model_confidence_pct": 73,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "off",
+        "h2h": "home",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "0-0",
+        "home_record": "7-3",
+        "away_split": "",
+        "home_split": "Home 3-1",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "35",
+            "home": "51"
+          },
+          {
+            "label": "Three Point %",
+            "away": "40",
+            "home": "26"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "67",
+            "home": "80"
+          },
+          {
+            "label": "Rebounds",
+            "away": "33",
+            "home": "43"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "9",
+            "home": "17"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "24",
+            "home": "26"
+          },
+          {
+            "label": "Assists",
+            "away": "5",
+            "home": "15"
+          },
+          {
+            "label": "Turnovers",
+            "away": "37",
+            "home": "5"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "2",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "37",
+            "home": "5"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Trinity Reynolds",
+              "position": "G",
+              "category": "Points",
+              "line": "11"
+            },
+            {
+              "name": "Taillieur Malone",
+              "position": "G",
+              "category": "Assists",
+              "line": "1"
+            },
+            {
+              "name": "Camiyah Hudson",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "4"
+            }
+          ],
+          "home": [
+            {
+              "name": "Parris Parham",
+              "position": "G",
+              "category": "Points",
+              "line": "18"
+            },
+            {
+              "name": "Grace O'Gara",
+              "position": "G",
+              "category": "Assists",
+              "line": "3"
+            },
+            {
+              "name": "Trishay Collins",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "8"
+            }
+          ]
+        },
+        "notes": ""
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected West Georgia Wolves over LaGrange Panthers at 73% confidence (HIGH tier); backed by Market Odds (62% wt), Form, Rest & Injuries (38% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: West Georgia Wolves won (44 - 102). Decisive boxscore swings: West Georgia won Team Turnovers (0 vs 2); West Georgia won Turnovers (5 vs 37); West Georgia won Total Turnovers (5 vs 37).",
+        "decisive_boxscore_drivers": [
+          "West Georgia won Team Turnovers (0 vs 2)",
+          "West Georgia won Turnovers (5 vs 37)",
+          "West Georgia won Total Turnovers (5 vs 37)"
+        ],
+        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
+      },
+      "verified_sources": [
+        {
+          "label": "Gamecast",
+          "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401938019"
+        },
+        {
+          "label": "Boxscore",
+          "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401938019"
+        }
+      ]
+    },
+    {
       "event_id": "401918946",
       "league": "NCAAW",
       "date": "2026-12-16",
@@ -5634,233 +6130,6 @@
         {
           "label": "Boxscore",
           "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401912071"
-        }
-      ]
-    },
-    {
-      "event_id": "401911499",
-      "league": "NCAAW",
-      "date": "2026-12-16",
-      "tipoff_utc": "2026-12-16T16:00Z",
-      "venue": "Paul Porter Arena",
-      "matchup": "Tennessee Tech Golden Eagles @ Gardner-Webb Runnin' Bulldogs",
-      "away_team": {
-        "id": "2635",
-        "name": "Tennessee Tech Golden Eagles",
-        "short": "Tennessee Tech",
-        "abbr": "TNTC",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2635.png",
-        "record": "5-6",
-        "home_away_split": "Away 1-3"
-      },
-      "home_team": {
-        "id": "2241",
-        "name": "Gardner-Webb Runnin' Bulldogs",
-        "short": "Gardner-Webb",
-        "abbr": "GWEB",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2241.png",
-        "record": "1-9",
-        "home_away_split": "Home 0-4"
-      },
-      "status": "GRADED",
-      "result": "WIN",
-      "final_score": {
-        "away": 69,
-        "home": 34,
-        "display": "69 - 34",
-        "winner_side": "away",
-        "winner_name": "Tennessee Tech Golden Eagles"
-      },
-      "verdict_header": {
-        "picked_side": "away",
-        "picked_team_name": "Tennessee Tech Golden Eagles",
-        "opponent_team_name": "Gardner-Webb Runnin' Bulldogs",
-        "confidence_pct": 60,
-        "confidence_tier": "MODERATE",
-        "fair_pick_prob_pct": null,
-        "closing_fair_pick_pct": null,
-        "clv_pct": null,
-        "edge_pct": null,
-        "ev_pct": 0.0,
-        "picked_ml": null,
-        "picked_ml_display": "N/A",
-        "closing_ml": null,
-        "closing_ml_display": "N/A",
-        "spread": "PK",
-        "over_under": null,
-        "quarter_kelly_units": 0.0,
-        "is_underdog_pick": false,
-        "dog_gate_triggered": false,
-        "engine_version": "aligniq-v2.3",
-        "model_mode": "core_2pillar",
-        "weights_at_pick": {
-          "gem": 0.0,
-          "h2h": 62.0,
-          "ros": 38.0
-        },
-        "locked_at": "2026-12-15T06:28:50Z"
-      },
-      "charts": {
-        "pillar_attribution": {
-          "labels": [
-            "Market Odds (62%)",
-            "Form & Rest (38%)"
-          ],
-          "away_label": "Tennessee Tech",
-          "home_label": "Gardner-Webb",
-          "away_weighted": [
-            38.28,
-            16.76
-          ],
-          "home_weighted": [
-            23.72,
-            10.91
-          ],
-          "away_normalized": [
-            61.8,
-            44.1
-          ],
-          "home_normalized": [
-            38.3,
-            28.7
-          ]
-        },
-        "probability_comparison": {
-          "picked_team": "Tennessee Tech Golden Eagles",
-          "model_confidence_pct": 60,
-          "no_vig_market_pct": null,
-          "closing_market_pct": null,
-          "book_implied_pct": null,
-          "edge_pct": null,
-          "ev_pct": 0.0,
-          "clv_pct": null
-        }
-      },
-      "pillar_leans": {
-        "gem": "off",
-        "h2h": "away",
-        "ros": "away"
-      },
-      "context_flags": {
-        "away_record": "5-6",
-        "home_record": "1-9",
-        "away_split": "Away 1-3",
-        "home_split": "Home 0-4",
-        "away_b2b": false,
-        "home_b2b": false,
-        "away_l5_pct": null,
-        "home_l5_pct": null,
-        "away_injury_out": 0,
-        "home_injury_out": 0,
-        "odds_source": "Form-Derived Baseline",
-        "vig_pct": 0.0
-      },
-      "boxscore": {
-        "available": true,
-        "team_stats": [
-          {
-            "label": "Field Goal %",
-            "away": "40",
-            "home": "29"
-          },
-          {
-            "label": "Three Point %",
-            "away": "45",
-            "home": "19"
-          },
-          {
-            "label": "Free Throw %",
-            "away": "80",
-            "home": "50"
-          },
-          {
-            "label": "Rebounds",
-            "away": "45",
-            "home": "27"
-          },
-          {
-            "label": "Offensive Rebounds",
-            "away": "16",
-            "home": "8"
-          },
-          {
-            "label": "Defensive Rebounds",
-            "away": "29",
-            "home": "19"
-          },
-          {
-            "label": "Assists",
-            "away": "15",
-            "home": "7"
-          },
-          {
-            "label": "Turnovers",
-            "away": "11",
-            "home": "14"
-          },
-          {
-            "label": "Team Turnovers",
-            "away": "2",
-            "home": "2"
-          },
-          {
-            "label": "Total Turnovers",
-            "away": "11",
-            "home": "14"
-          }
-        ],
-        "top_performers": {
-          "away": [
-            {
-              "name": "Morgan Sieper",
-              "position": "G",
-              "category": "Points",
-              "line": "23"
-            },
-            {
-              "name": "Savannah Davis",
-              "position": "G",
-              "category": "Assists",
-              "line": "4"
-            },
-            {
-              "name": "LaReesha Cawthorn",
-              "position": "F",
-              "category": "Rebounds",
-              "line": "12"
-            }
-          ],
-          "home": [
-            {
-              "name": "Jordan Brooks",
-              "position": "G",
-              "category": "Points",
-              "line": "7"
-            }
-          ]
-        },
-        "notes": ""
-      },
-      "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Tennessee Tech Golden Eagles over Gardner-Webb Runnin' Bulldogs at 60% confidence (MODERATE tier); backed by Market Odds (62% wt), Form, Rest & Injuries (38% wt).",
-        "market_context": "Standard pre-game market baseline.",
-        "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Tennessee Tech Golden Eagles won (69 - 34). Decisive boxscore swings: Tennessee Tech won Three Point % (45 vs 19); Tennessee Tech won Assists (15 vs 7); Tennessee Tech won Offensive Rebounds (16 vs 8).",
-        "decisive_boxscore_drivers": [
-          "Tennessee Tech won Three Point % (45 vs 19)",
-          "Tennessee Tech won Assists (15 vs 7)",
-          "Tennessee Tech won Offensive Rebounds (16 vs 8)"
-        ],
-        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
-      },
-      "verified_sources": [
-        {
-          "label": "Gamecast",
-          "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401911499"
-        },
-        {
-          "label": "Boxscore",
-          "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401911499"
         }
       ]
     }

@@ -2,8 +2,8 @@
   "schema_version": "2.4.0",
   "council_version": "2.2.0",
   "engine_version": "aligniq-v2.3",
-  "run_id": "run-20261216-203800-gh82",
-  "generated_at": "2026-12-16T20:38:15Z",
+  "run_id": "run-20261216-233713-gh83",
+  "generated_at": "2026-12-16T23:37:29Z",
   "report_date": "2026-12-16",
   "executive_summary": {
     "signed_off_by": {
@@ -12,20 +12,19 @@
       "badge": "VP ANALYTICS"
     },
     "platform_health": {
-      "score": 87,
-      "grade": "B",
-      "status": "HEALTHY",
+      "score": 92,
+      "grade": "A",
+      "status": "OPTIMAL",
       "deductions": [
-        "-8: SRE hygiene warning(s) active",
-        "-5: Pending engineering cleanup ticket(s)"
+        "-8: SRE hygiene warning(s) active"
       ]
     },
     "qa_status": "PASS",
     "publish_approved": true,
     "headline_metrics": {
-      "live_60d_record": "1297-544-16",
-      "live_60d_win_rate_pct": 70.45,
-      "live_60d_roi_pct": 32.14,
+      "live_60d_record": "1298-544-16",
+      "live_60d_win_rate_pct": 70.47,
+      "live_60d_roi_pct": 32.17,
       "live_60d_kelly_roi_pct": 22.47,
       "live_60d_avg_clv_pct": 0.68,
       "backtest_sample_size": 558,
@@ -36,7 +35,7 @@
       "pending_ceo_approvals": 0
     },
     "highlights": [
-      "Live pre-game archive: 1297-544-16 (70.45% win rate, Brier 0.2027, Flat ROI +32.14%, 1/4 Kelly ROI +22.47%, Avg CLV +0.68%).",
+      "Live pre-game archive: 1298-544-16 (70.47% win rate, Brier 0.2026, Flat ROI +32.17%, 1/4 Kelly ROI +22.47%, Avg CLV +0.68%).",
       "500+ Game Historical Backtest (Core 2-Pillar): 558 matches tested (425-133-2, 76.16% win rate, Brier 0.1874, Flat ROI +45.41%, 1/4 Kelly ROI +63.23%) at 0 Odds API credits.",
       "Apex 80%+ Conviction Cohort (Backtest): 19-0 (100.0% win rate, +90.91% ROI).",
       "Large-scale walk-forward audit scanned 9 league(s) across Core 2-Pillar & Alt-Signals 3-Pillar (min 60 games / +0.0030 Brier); current weights held strong."
@@ -83,8 +82,8 @@
         "audit_trail.json"
       ],
       "status": "PASS",
-      "last_run_summary": "Orchestrated DAG run run-20261216-203800-gh82 across all 12 council roles.",
-      "work_done": "Executed deterministic 12-agent pipeline run `run-20261216-203800-gh82`, validated typed handoffs, and synced durable council state."
+      "last_run_summary": "Orchestrated DAG run run-20261216-233713-gh83 across all 12 council roles.",
+      "work_done": "Executed deterministic 12-agent pipeline run `run-20261216-233713-gh83`, validated typed handoffs, and synced durable council state."
     },
     {
       "id": "vp_analytics",
@@ -107,8 +106,8 @@
         "analysis_report.json"
       ],
       "status": "PASS",
-      "last_run_summary": "Published v2.4.0 daily brief (10-1 today) & 0 CEO Gate item(s).",
-      "work_done": "Signed off on 2026-12-16 daily brief (10-1), finalized yesterday's archive, and synced CEO Gate."
+      "last_run_summary": "Published v2.4.0 daily brief (11-1 today) & 0 CEO Gate item(s).",
+      "work_done": "Signed off on 2026-12-16 daily brief (11-1), finalized yesterday's archive, and synced CEO Gate."
     },
     {
       "id": "data_supervisor",
@@ -150,7 +149,7 @@
         "algo_config.json (proposals)"
       ],
       "status": "PASS",
-      "last_run_summary": "Live pre-game archive: 1297-544-16 (70.45% win rate, Brier 0.2027, Flat ROI +32.14%, 1/4 Kelly ROI +22.47%, Avg CLV +0.68%).",
+      "last_run_summary": "Live pre-game archive: 1298-544-16 (70.47% win rate, Brier 0.2026, Flat ROI +32.17%, 1/4 Kelly ROI +22.47%, Avg CLV +0.68%).",
       "work_done": "Recomputed 60-day Brier/ROI/CLV% and ran dual-mode (Core 2-Pillar & Alt 3-Pillar) walk-forward checks across 9 league(s)."
     },
     {
@@ -171,9 +170,9 @@
       "owned_artifacts": [
         "analysis_report.json (engineering_queue)"
       ],
-      "status": "WARN",
-      "last_run_summary": "JS/PY parity: OK; 1 ticket(s).",
-      "work_done": "Verified JS/Python `scoring_engine` v2.2 parity (PASS) and audited schema contracts (1 ticket(s))."
+      "status": "PASS",
+      "last_run_summary": "JS/PY parity: OK; 0 ticket(s).",
+      "work_done": "Verified JS/Python `scoring_engine` v2.2 parity (PASS) and audited schema contracts (0 ticket(s))."
     },
     {
       "id": "devops_sre",
@@ -301,32 +300,47 @@
         "history.json (raw_ingest)"
       ],
       "status": "PASS",
-      "last_run_summary": "Locked 0 today / 0 tomorrow; graded 11.",
-      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 0 tomorrow; graded 11."
+      "last_run_summary": "Locked 0 today / 0 tomorrow; graded 1.",
+      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 0 tomorrow; graded 1."
     }
   ],
   "ceo_gate": {
     "pending_count": 0,
     "archived_count": 9,
-    "total_count": 1,
+    "total_count": 0,
     "pending_proposals": [],
     "archived_decisions": [
       {
         "proposal_id": "eng-remove-retired-assets",
-        "category": "ENGINEERING",
-        "execution_type": "OWNER_CODE",
-        "owner_agent": "Devon Brooks (STAFF ENGINEER)",
-        "severity": "MEDIUM",
         "title": "Delete 1 retired file(s) from repository",
-        "rationale": "Retired files still present: owner_agents.py. Delete to keep repository clean.",
+        "category": "ENGINEERING",
         "lane": "Features & Analytics",
-        "detail": "Retired files still present: owner_agents.py. Delete to keep repository clean.",
-        "owner": "Devon Brooks (STAFF ENGINEER)",
+        "owner_agent": "Devon Brooks (STAFF ENGINEER)",
+        "league": "GLOBAL",
         "ceo_decision": "APPROVED",
         "ceo_note": "Approved as proposed by CEO.",
         "decided_at": "2026-12-10T15:30:56.266Z",
         "decided_by": "levaun2024@gmail.com",
-        "qa_transcript": []
+        "proposed_weights": null,
+        "applied_patch": null,
+        "original_proposal": {
+          "proposal_id": "eng-remove-retired-assets",
+          "category": "ENGINEERING",
+          "execution_type": "OWNER_CODE",
+          "owner_agent": "Devon Brooks (STAFF ENGINEER)",
+          "severity": "MEDIUM",
+          "title": "Delete 1 retired file(s) from repository",
+          "rationale": "Retired files still present: owner_agents.py. Delete to keep repository clean.",
+          "lane": "Features & Analytics",
+          "detail": "Retired files still present: owner_agents.py. Delete to keep repository clean.",
+          "owner": "Devon Brooks (STAFF ENGINEER)",
+          "ceo_decision": "PENDING",
+          "ceo_note": "",
+          "decided_at": null,
+          "decided_by": null
+        },
+        "qa_transcript": [],
+        "rationale": "Retired files still present: owner_agents.py. Delete to keep repository clean."
       },
       {
         "proposal_id": "sug-algo-watch-NBA-2026-12",
@@ -598,44 +612,8 @@
       }
     ],
     "agent_auto": [],
-    "owner_code": [
-      {
-        "proposal_id": "eng-remove-retired-assets",
-        "category": "ENGINEERING",
-        "execution_type": "OWNER_CODE",
-        "owner_agent": "Devon Brooks (STAFF ENGINEER)",
-        "severity": "MEDIUM",
-        "title": "Delete 1 retired file(s) from repository",
-        "rationale": "Retired files still present: owner_agents.py. Delete to keep repository clean.",
-        "lane": "Features & Analytics",
-        "detail": "Retired files still present: owner_agents.py. Delete to keep repository clean.",
-        "owner": "Devon Brooks (STAFF ENGINEER)",
-        "ceo_decision": "APPROVED",
-        "ceo_note": "Approved as proposed by CEO.",
-        "decided_at": "2026-12-10T15:30:56.266Z",
-        "decided_by": "levaun2024@gmail.com",
-        "qa_transcript": []
-      }
-    ],
-    "all_proposals": [
-      {
-        "proposal_id": "eng-remove-retired-assets",
-        "category": "ENGINEERING",
-        "execution_type": "OWNER_CODE",
-        "owner_agent": "Devon Brooks (STAFF ENGINEER)",
-        "severity": "MEDIUM",
-        "title": "Delete 1 retired file(s) from repository",
-        "rationale": "Retired files still present: owner_agents.py. Delete to keep repository clean.",
-        "lane": "Features & Analytics",
-        "detail": "Retired files still present: owner_agents.py. Delete to keep repository clean.",
-        "owner": "Devon Brooks (STAFF ENGINEER)",
-        "ceo_decision": "APPROVED",
-        "ceo_note": "Approved as proposed by CEO.",
-        "decided_at": "2026-12-10T15:30:56.266Z",
-        "decided_by": "levaun2024@gmail.com",
-        "qa_transcript": []
-      }
-    ]
+    "owner_code": [],
+    "all_proposals": []
   },
   "departments": {
     "data_worker": {
@@ -645,18 +623,18 @@
         "badge": "DATA WORKER"
       },
       "status": "PASS",
-      "executed_at": "2026-12-16T20:38:13Z",
+      "executed_at": "2026-12-16T23:37:27Z",
       "metrics": {
         "purged_legacy_rows": 0,
         "pruned_expired_rows": 0,
         "hydrated_identities": 0,
         "locked_today": 0,
         "locked_tomorrow": 0,
-        "graded_this_run": 11,
-        "boxscores_fetched": 28,
+        "graded_this_run": 1,
+        "boxscores_fetched": 18,
         "total_archive_games": 2070,
-        "total_graded_games": 1857,
-        "total_locked_upcoming": 212,
+        "total_graded_games": 1858,
+        "total_locked_upcoming": 211,
         "odds_api_credits_used": 0
       },
       "api_errors": [],
@@ -672,12 +650,12 @@
         "badge": "DATA SUPERVISOR"
       },
       "status": "PASS",
-      "checked_at": "2026-12-16T20:38:13Z",
+      "checked_at": "2026-12-16T23:37:27Z",
       "validated_games": 2070,
       "quarantined_this_run": 0,
       "duplicates_removed": 0,
       "missing_boxscore_graded": 17,
-      "missing_odds_locked": 171,
+      "missing_odds_locked": 170,
       "warnings": [
         "17 graded game(s) awaiting ESPN boxscore hydration on next sync."
       ],
@@ -693,22 +671,22 @@
         "badge": "LEAD QUANT"
       },
       "status": "PASS",
-      "executed_at": "2026-12-16T20:38:14Z",
+      "executed_at": "2026-12-16T23:37:28Z",
       "engine_version": "aligniq-v2.3",
       "live_60d": {
         "dataset": "live_60d_pregame_locked",
-        "sample_size": 1841,
-        "record": "1297-544-16",
-        "wins": 1297,
+        "sample_size": 1842,
+        "record": "1298-544-16",
+        "wins": 1298,
         "losses": 544,
         "pushes": 16,
-        "win_rate_pct": 70.45,
-        "brier_score": 0.2027,
-        "log_loss": 0.5932,
+        "win_rate_pct": 70.47,
+        "brier_score": 0.2026,
+        "log_loss": 0.5931,
         "flat_1u": {
-          "staked_units": 1841.0,
-          "profit_units": 591.73,
-          "roi_pct": 32.14
+          "staked_units": 1842.0,
+          "profit_units": 592.64,
+          "roi_pct": 32.17
         },
         "priced_ml_only": {
           "games": 153,
@@ -773,14 +751,14 @@
           {
             "tier": "HIGH",
             "range": "70-74%",
-            "games": 141,
-            "wins": 128,
+            "games": 142,
+            "wins": 129,
             "losses": 13,
             "win_rate_pct": 90.8,
             "avg_predicted_conf_pct": 71.8,
             "calibration_error_pct": 19.0,
-            "profit_units": 94.49,
-            "roi_pct": 67.01
+            "profit_units": 95.4,
+            "roi_pct": 67.18
           },
           {
             "tier": "ELITE",
@@ -823,27 +801,27 @@
           },
           "h2h": {
             "label": "Market Odds & Consensus Line",
-            "directional_games": 1758,
+            "directional_games": 1759,
             "even_games": 83,
-            "wins": 1253,
+            "wins": 1254,
             "losses": 505,
-            "accuracy_pct": 71.27
+            "accuracy_pct": 71.29
           },
           "ros": {
             "label": "Sport-Tuned Form, Rest, Injuries & Matchup",
-            "directional_games": 1710,
+            "directional_games": 1711,
             "even_games": 131,
-            "wins": 1224,
+            "wins": 1225,
             "losses": 486,
-            "accuracy_pct": 71.58
+            "accuracy_pct": 71.6
           }
         },
         "pillar_consensus": {
           "all_three_agree": {
-            "games": 843,
-            "wins": 644,
+            "games": 844,
+            "wins": 645,
             "losses": 199,
-            "win_rate_pct": 76.39,
+            "win_rate_pct": 76.42,
             "profit_units": 0.0,
             "roi_pct": 0.0
           },
@@ -866,22 +844,22 @@
             "roi_pct": 20.15
           },
           "non_positive_edge": {
-            "games": 1819,
-            "wins": 1284,
+            "games": 1820,
+            "wins": 1285,
             "losses": 535,
-            "win_rate_pct": 70.59,
-            "profit_units": 587.3,
-            "roi_pct": 32.29
+            "win_rate_pct": 70.6,
+            "profit_units": 588.21,
+            "roi_pct": 32.32
           }
         },
         "market_role_split": {
           "favorites": {
-            "games": 1829,
-            "wins": 1292,
+            "games": 1830,
+            "wins": 1293,
             "losses": 537,
-            "win_rate_pct": 70.64,
-            "profit_units": 593.93,
-            "roi_pct": 32.47
+            "win_rate_pct": 70.66,
+            "profit_units": 594.84,
+            "roi_pct": 32.5
           },
           "underdogs": {
             "games": 12,
@@ -911,13 +889,13 @@
           },
           {
             "league": "NCAAW",
-            "games": 736,
-            "wins": 540,
+            "games": 737,
+            "wins": 541,
             "losses": 196,
-            "win_rate_pct": 73.37,
-            "profit_units": 294.91,
-            "roi_pct": 40.07,
-            "brier_score": 0.1945
+            "win_rate_pct": 73.41,
+            "profit_units": 295.82,
+            "roi_pct": 40.14,
+            "brier_score": 0.1943
           },
           {
             "league": "NHL",
@@ -1146,12 +1124,12 @@
           },
           {
             "date": "2026-12-16",
-            "games": 11,
-            "wins": 10,
+            "games": 12,
+            "wins": 11,
             "losses": 1,
-            "daily_profit_units": 8.09,
-            "cumulative_profit_units": 591.73,
-            "cumulative_win_rate_pct": 70.45
+            "daily_profit_units": 9.0,
+            "cumulative_profit_units": 592.64,
+            "cumulative_win_rate_pct": 70.47
           }
         ]
       },
@@ -2153,8 +2131,8 @@
         {
           "league": "NCAAW",
           "weight_mode": "core_2pillar",
-          "sample_games": 737,
-          "holdout_games": 258,
+          "sample_games": 738,
+          "holdout_games": 259,
           "current_weights": {
             "gem": 0,
             "h2h": 62,
@@ -2165,9 +2143,9 @@
             "h2h": 72,
             "ros": 28
           },
-          "baseline_brier": 0.18292,
-          "candidate_brier": 0.18115,
-          "brier_improvement": 0.00177,
+          "baseline_brier": 0.18249,
+          "candidate_brier": 0.18071,
+          "brier_improvement": 0.00178,
           "roi_lift_pct": 0.0,
           "win_rate_lift_pct": 0.0,
           "tier_monotonic": true,
@@ -2375,8 +2353,8 @@
         {
           "league": "NCAAW",
           "weight_mode": "alt_signals_3pillar",
-          "sample_games": 737,
-          "holdout_games": 258,
+          "sample_games": 738,
+          "holdout_games": 259,
           "current_weights": {
             "gem": 4,
             "h2h": 62,
@@ -2387,9 +2365,9 @@
             "h2h": 70,
             "ros": 28
           },
-          "baseline_brier": 0.18457,
-          "candidate_brier": 0.18252,
-          "brier_improvement": 0.00205,
+          "baseline_brier": 0.18416,
+          "candidate_brier": 0.1821,
+          "brier_improvement": 0.00206,
           "roi_lift_pct": 0.0,
           "win_rate_lift_pct": 0.0,
           "tier_monotonic": true,
@@ -2594,7 +2572,7 @@
         }
       ],
       "highlights": [
-        "Live pre-game archive: 1297-544-16 (70.45% win rate, Brier 0.2027, Flat ROI +32.14%, 1/4 Kelly ROI +22.47%, Avg CLV +0.68%).",
+        "Live pre-game archive: 1298-544-16 (70.47% win rate, Brier 0.2026, Flat ROI +32.17%, 1/4 Kelly ROI +22.47%, Avg CLV +0.68%).",
         "500+ Game Historical Backtest (Core 2-Pillar): 558 matches tested (425-133-2, 76.16% win rate, Brier 0.1874, Flat ROI +45.41%, 1/4 Kelly ROI +63.23%) at 0 Odds API credits.",
         "Apex 80%+ Conviction Cohort (Backtest): 19-0 (100.0% win rate, +90.91% ROI).",
         "Large-scale walk-forward audit scanned 9 league(s) across Core 2-Pillar & Alt-Signals 3-Pillar (min 60 games / +0.0030 Brier); current weights held strong."
@@ -2611,7 +2589,7 @@
         "badge": "FINOPS LEAD"
       },
       "status": "PASS",
-      "executed_at": "2026-12-16T20:38:15Z",
+      "executed_at": "2026-12-16T23:37:28Z",
       "plan": {
         "provider": "The Odds API",
         "tier": "Paid 20K Monthly",
@@ -2631,7 +2609,7 @@
       "live_telemetry_source": {
         "worker_endpoint": "/admin/finops",
         "worker_healthy": true,
-        "worker_version": "2.6.0",
+        "worker_version": "2.7.1",
         "kv_cache_ttl_sec": 1800,
         "note": "Owner Dashboard merges real-time remaining credits, 30-min KV hit ratio, and burn forecast directly from Cloudflare SECURITY_KV."
       },
@@ -2647,7 +2625,7 @@
         "badge": "DEVOPS / SRE"
       },
       "status": "WARN",
-      "executed_at": "2026-12-16T20:38:15Z",
+      "executed_at": "2026-12-16T23:37:28Z",
       "espn_uptime": {
         "probes": 31,
         "healthy": 31,
@@ -2657,8 +2635,8 @@
       "edge_gateway": {
         "ok": true,
         "url": "https://alighiq-gate.levaun2024.workers.dev/health",
-        "latency_ms": 135,
-        "worker_version": "2.6.0",
+        "latency_ms": 69,
+        "worker_version": "2.7.1",
         "cache_ttl_sec": 1800,
         "error": null
       },
@@ -2671,7 +2649,7 @@
       "artifacts": {
         "history.json": {
           "exists": true,
-          "bytes": 7746388,
+          "bytes": 7747531,
           "valid_json": true,
           "compact": true,
           "measured": "current_run"
@@ -2698,25 +2676,25 @@
         },
         "agent_report.json": {
           "exists": true,
-          "bytes": 1917864,
+          "bytes": 1918475,
           "valid_json": true,
           "measured": "disk"
         },
         "analysis_report.json": {
           "exists": true,
-          "bytes": 590472,
+          "bytes": 590339,
           "valid_json": true,
           "measured": "disk"
         },
         "council_state.json": {
           "exists": true,
-          "bytes": 5359,
+          "bytes": 5361,
           "valid_json": true,
           "measured": "disk"
         },
         "audit_trail.json": {
           "exists": true,
-          "bytes": 41928,
+          "bytes": 41919,
           "valid_json": true,
           "measured": "disk"
         }
@@ -2735,8 +2713,8 @@
         "name": "Devon Brooks",
         "badge": "STAFF ENGINEER"
       },
-      "status": "WARN",
-      "executed_at": "2026-12-16T20:38:15Z",
+      "status": "PASS",
+      "executed_at": "2026-12-16T23:37:28Z",
       "checks": {
         "python_scoring_self_test": true,
         "js_py_version_parity": true,
@@ -2744,21 +2722,9 @@
         "js_engine_version": "aligniq-v2.3",
         "scoring_engine_loaded_in_html": true,
         "mobile_meta_present": true,
-        "leftover_retired_files": [
-          "owner_agents.py"
-        ]
+        "leftover_retired_files": []
       },
-      "engineering_queue": [
-        {
-          "proposal_id": "eng-remove-retired-assets",
-          "category": "ENGINEERING",
-          "execution_type": "OWNER_CODE",
-          "owner_agent": "Devon Brooks (STAFF ENGINEER)",
-          "severity": "MEDIUM",
-          "title": "Delete 1 retired file(s) from repository",
-          "rationale": "Retired files still present: owner_agents.py. Delete to keep repository clean."
-        }
-      ],
+      "engineering_queue": [],
       "handoff_to": [
         "Claire Mercer (QA CRITIC)",
         "CEO Gate (You)"
@@ -2771,7 +2737,7 @@
         "badge": "PRODUCT & UX"
       },
       "status": "PASS",
-      "executed_at": "2026-12-16T20:38:15Z",
+      "executed_at": "2026-12-16T23:37:28Z",
       "ux_score": 100,
       "data_ux_checks": {
         "total_archive_games": 2070,
@@ -2795,7 +2761,7 @@
         "badge": "SECURITY & GOV"
       },
       "status": "PASS",
-      "executed_at": "2026-12-16T20:38:15Z",
+      "executed_at": "2026-12-16T23:37:29Z",
       "checks": {
         "zero_secret_leaks": true,
         "locked_pick_immutability": true,
@@ -2815,7 +2781,7 @@
       },
       "status": "PASS",
       "publish_approved": true,
-      "executed_at": "2026-12-16T20:38:15Z",
+      "executed_at": "2026-12-16T23:37:29Z",
       "critic_refiner_passes": 1,
       "metrics": {
         "input_games": 2070,
@@ -2836,6 +2802,245 @@
     }
   },
   "recent_graded_dossiers": [
+    {
+      "event_id": "401938019",
+      "league": "NCAAW",
+      "date": "2026-12-16",
+      "tipoff_utc": "2026-12-16T19:00Z",
+      "venue": "The Coliseum",
+      "matchup": "LaGrange Panthers @ West Georgia Wolves",
+      "away_team": {
+        "id": "548",
+        "name": "LaGrange Panthers",
+        "short": "LaGrange",
+        "abbr": "LGC",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/548.png",
+        "record": "0-0",
+        "home_away_split": ""
+      },
+      "home_team": {
+        "id": "2698",
+        "name": "West Georgia Wolves",
+        "short": "West Georgia",
+        "abbr": "WGA",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2698.png",
+        "record": "7-3",
+        "home_away_split": "Home 3-1"
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 44,
+        "home": 102,
+        "display": "44 - 102",
+        "winner_side": "home",
+        "winner_name": "West Georgia Wolves"
+      },
+      "verdict_header": {
+        "picked_side": "home",
+        "picked_team_name": "West Georgia Wolves",
+        "opponent_team_name": "LaGrange Panthers",
+        "confidence_pct": 73,
+        "confidence_tier": "HIGH",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.3",
+        "model_mode": "core_2pillar",
+        "weights_at_pick": {
+          "gem": 0.0,
+          "h2h": 62.0,
+          "ros": 38.0
+        },
+        "locked_at": "2026-12-15T06:28:50Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Market Odds (62%)",
+            "Form & Rest (38%)"
+          ],
+          "away_label": "LaGrange",
+          "home_label": "West Georgia",
+          "away_weighted": [
+            14.57,
+            12.31
+          ],
+          "home_weighted": [
+            47.43,
+            25.31
+          ],
+          "away_normalized": [
+            23.5,
+            32.4
+          ],
+          "home_normalized": [
+            76.5,
+            66.6
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "West Georgia Wolves",
+          "model_confidence_pct": 73,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "off",
+        "h2h": "home",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "0-0",
+        "home_record": "7-3",
+        "away_split": "",
+        "home_split": "Home 3-1",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "35",
+            "home": "51"
+          },
+          {
+            "label": "Three Point %",
+            "away": "40",
+            "home": "26"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "67",
+            "home": "80"
+          },
+          {
+            "label": "Rebounds",
+            "away": "33",
+            "home": "43"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "9",
+            "home": "17"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "24",
+            "home": "26"
+          },
+          {
+            "label": "Assists",
+            "away": "5",
+            "home": "15"
+          },
+          {
+            "label": "Turnovers",
+            "away": "37",
+            "home": "5"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "2",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "37",
+            "home": "5"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Trinity Reynolds",
+              "position": "G",
+              "category": "Points",
+              "line": "11"
+            },
+            {
+              "name": "Taillieur Malone",
+              "position": "G",
+              "category": "Assists",
+              "line": "1"
+            },
+            {
+              "name": "Camiyah Hudson",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "4"
+            }
+          ],
+          "home": [
+            {
+              "name": "Parris Parham",
+              "position": "G",
+              "category": "Points",
+              "line": "18"
+            },
+            {
+              "name": "Grace O'Gara",
+              "position": "G",
+              "category": "Assists",
+              "line": "3"
+            },
+            {
+              "name": "Trishay Collins",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "8"
+            }
+          ]
+        },
+        "notes": ""
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected West Georgia Wolves over LaGrange Panthers at 73% confidence (HIGH tier); backed by Market Odds (62% wt), Form, Rest & Injuries (38% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: West Georgia Wolves won (44 - 102). Decisive boxscore swings: West Georgia won Team Turnovers (0 vs 2); West Georgia won Turnovers (5 vs 37); West Georgia won Total Turnovers (5 vs 37).",
+        "decisive_boxscore_drivers": [
+          "West Georgia won Team Turnovers (0 vs 2)",
+          "West Georgia won Turnovers (5 vs 37)",
+          "West Georgia won Total Turnovers (5 vs 37)"
+        ],
+        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
+      },
+      "verified_sources": [
+        {
+          "label": "Gamecast",
+          "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401938019"
+        },
+        {
+          "label": "Boxscore",
+          "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401938019"
+        }
+      ]
+    },
     {
       "event_id": "401918946",
       "league": "NCAAW",
@@ -14041,220 +14246,6 @@
         {
           "label": "Boxscore",
           "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401918524"
-        }
-      ]
-    },
-    {
-      "event_id": "401892931",
-      "league": "NHL",
-      "date": "2026-12-15",
-      "tipoff_utc": "2026-12-16T00:00Z",
-      "venue": "TD Garden",
-      "matchup": "Florida Panthers @ Boston Bruins",
-      "away_team": {
-        "id": "26",
-        "name": "Florida Panthers",
-        "short": "Panthers",
-        "abbr": "FLA",
-        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/fla.png",
-        "record": "20-10-3",
-        "home_away_split": "Away 11-6-3"
-      },
-      "home_team": {
-        "id": "1",
-        "name": "Boston Bruins",
-        "short": "Bruins",
-        "abbr": "BOS",
-        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/bos.png",
-        "record": "18-13-1",
-        "home_away_split": "Home 11-8-0"
-      },
-      "status": "GRADED",
-      "result": "WIN",
-      "final_score": {
-        "away": 3,
-        "home": 4,
-        "display": "3 - 4",
-        "winner_side": "home",
-        "winner_name": "Boston Bruins"
-      },
-      "verdict_header": {
-        "picked_side": "home",
-        "picked_team_name": "Boston Bruins",
-        "opponent_team_name": "Florida Panthers",
-        "confidence_pct": 52,
-        "confidence_tier": "LEAN",
-        "fair_pick_prob_pct": null,
-        "closing_fair_pick_pct": null,
-        "clv_pct": null,
-        "edge_pct": null,
-        "ev_pct": 0.0,
-        "picked_ml": null,
-        "picked_ml_display": "N/A",
-        "closing_ml": null,
-        "closing_ml_display": "N/A",
-        "spread": "PK",
-        "over_under": null,
-        "quarter_kelly_units": 0.0,
-        "is_underdog_pick": false,
-        "dog_gate_triggered": false,
-        "engine_version": "aligniq-v2.3",
-        "model_mode": "core_2pillar",
-        "weights_at_pick": {
-          "gem": 0.0,
-          "h2h": 58.0,
-          "ros": 42.0
-        },
-        "locked_at": "2026-12-14T06:57:04Z"
-      },
-      "charts": {
-        "pillar_attribution": {
-          "labels": [
-            "Market Odds (58%)",
-            "Form & Rest (42%)"
-          ],
-          "away_label": "Panthers",
-          "home_label": "Bruins",
-          "away_weighted": [
-            28.69,
-            22.13
-          ],
-          "home_weighted": [
-            29.31,
-            24.57
-          ],
-          "away_normalized": [
-            49.5,
-            52.7
-          ],
-          "home_normalized": [
-            50.5,
-            58.5
-          ]
-        },
-        "probability_comparison": {
-          "picked_team": "Boston Bruins",
-          "model_confidence_pct": 52,
-          "no_vig_market_pct": null,
-          "closing_market_pct": null,
-          "book_implied_pct": null,
-          "edge_pct": null,
-          "ev_pct": 0.0,
-          "clv_pct": null
-        }
-      },
-      "pillar_leans": {
-        "gem": "off",
-        "h2h": "even",
-        "ros": "home"
-      },
-      "context_flags": {
-        "away_record": "20-10-3",
-        "home_record": "18-13-1",
-        "away_split": "Away 11-6-3",
-        "home_split": "Home 11-8-0",
-        "away_b2b": true,
-        "home_b2b": false,
-        "away_l5_pct": null,
-        "home_l5_pct": null,
-        "away_injury_out": 0,
-        "home_injury_out": 0,
-        "odds_source": "Form-Derived Baseline",
-        "vig_pct": 0.0
-      },
-      "boxscore": {
-        "available": true,
-        "team_stats": [
-          {
-            "label": "Blocked Shots",
-            "away": "17",
-            "home": "9"
-          },
-          {
-            "label": "Shots",
-            "away": "31",
-            "home": "36"
-          },
-          {
-            "label": "Power Play Goals",
-            "away": "1",
-            "home": "1"
-          },
-          {
-            "label": "Power Play Opportunities",
-            "away": "3",
-            "home": "3"
-          },
-          {
-            "label": "Power Play Percentage",
-            "away": "33.3",
-            "home": "33.3"
-          },
-          {
-            "label": "Hits",
-            "away": "31",
-            "home": "29"
-          },
-          {
-            "label": "Faceoffs Won",
-            "away": "27",
-            "home": "36"
-          },
-          {
-            "label": "Takeaways",
-            "away": "4",
-            "home": "2"
-          },
-          {
-            "label": "Short Handed Goals",
-            "away": "0",
-            "home": "0"
-          },
-          {
-            "label": "Shootout Goals",
-            "away": "0",
-            "home": "0"
-          }
-        ],
-        "top_performers": {
-          "away": [
-            {
-              "name": "Brady Tkachuk",
-              "position": "LW",
-              "category": "Goals",
-              "line": "1"
-            }
-          ],
-          "home": [
-            {
-              "name": "Charlie McAvoy",
-              "position": "D",
-              "category": "Goals",
-              "line": "1"
-            }
-          ]
-        },
-        "notes": "JJ Peterka's goal in closing seconds of OT lifts Bruins past Panthers, 4-3"
-      },
-      "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Boston Bruins over Florida Panthers at 52% confidence (LEAN tier); backed by Form, Rest & Injuries (42% wt).",
-        "market_context": "Florida Panthers on a back-to-back.",
-        "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Boston Bruins won (3 - 4). Decisive boxscore swings: Bruins won Faceoffs Won (36 vs 27); Bruins won Shots (36 vs 31).",
-        "decisive_boxscore_drivers": [
-          "Bruins won Faceoffs Won (36 vs 27)",
-          "Bruins won Shots (36 vs 31)"
-        ],
-        "quant_calibration_impact": "Winning pillars (Form, Rest & Injuries (42% wt)) improved 60-day Brier calibration."
-      },
-      "verified_sources": [
-        {
-          "label": "Gamecast",
-          "url": "https://www.espn.com/nhl/game/_/gameId/401892931"
-        },
-        {
-          "label": "Boxscore",
-          "url": "https://www.espn.com/nhl/boxscore/_/gameId/401892931"
         }
       ]
     }
