@@ -1,8 +1,8 @@
 {
   "schema_version": "2.4.0",
   "date": "2026-12-16",
-  "run_id": "run-20261216-053013-gh80",
-  "generated_at": "2026-12-16T05:30:25Z",
+  "run_id": "run-20261216-123136-gh81",
+  "generated_at": "2026-12-16T12:31:44Z",
   "signed_off_by": {
     "id": "vp_analytics",
     "name": "Elena Rostova",
@@ -140,7 +140,7 @@
     {
       "league": "NBA",
       "weight_mode": "core_2pillar",
-      "sample_games": 96,
+      "sample_games": 97,
       "holdout_games": 34,
       "current_weights": {
         "gem": 0,
@@ -149,18 +149,18 @@
       },
       "candidate_weights": {
         "gem": 0,
-        "h2h": 54,
-        "ros": 46
+        "h2h": 52,
+        "ros": 48
       },
-      "baseline_brier": 0.24682,
-      "candidate_brier": 0.24631,
-      "brier_improvement": 0.00051,
+      "baseline_brier": 0.24714,
+      "candidate_brier": 0.24665,
+      "brier_improvement": 0.00049,
       "roi_lift_pct": 0.0,
       "win_rate_lift_pct": 0.0,
       "tier_monotonic": false,
       "triggered_proposal": false,
       "status": "HOLDING_CURRENT",
-      "note": "Current 62/38 held (Core 2-Pillar); closest 54/46 yielded holdout Brier +0.0005 & ROI +0.00%."
+      "note": "Current 62/38 held (Core 2-Pillar); closest 52/48 yielded holdout Brier +0.0005 & ROI +0.00%."
     },
     {
       "league": "NHL",
@@ -363,7 +363,7 @@
     {
       "league": "NBA",
       "weight_mode": "alt_signals_3pillar",
-      "sample_games": 96,
+      "sample_games": 97,
       "holdout_games": 34,
       "current_weights": {
         "gem": 8,
@@ -375,15 +375,15 @@
         "h2h": 60,
         "ros": 28
       },
-      "baseline_brier": 0.24581,
-      "candidate_brier": 0.24606,
-      "brier_improvement": -0.00025,
+      "baseline_brier": 0.24612,
+      "candidate_brier": 0.24636,
+      "brier_improvement": -0.00024,
       "roi_lift_pct": 0.0,
       "win_rate_lift_pct": 0.0,
       "tier_monotonic": false,
       "triggered_proposal": false,
       "status": "HOLDING_CURRENT",
-      "note": "Current 8/58/34 held (Alt-Signals 3-Pillar); closest 12/60/28 yielded holdout Brier -0.0003 & ROI +0.00%."
+      "note": "Current 8/58/34 held (Alt-Signals 3-Pillar); closest 12/60/28 yielded holdout Brier -0.0002 & ROI +0.00%."
     },
     {
       "league": "EPL",
@@ -533,8 +533,8 @@
       "name": "Marcus Vance",
       "badge": "CHIEF OF STAFF",
       "status": "PASS",
-      "summary": "Orchestrated DAG run run-20261216-053013-gh80 across all 12 council roles.",
-      "work_done": "Executed deterministic 12-agent pipeline run `run-20261216-053013-gh80`, validated typed handoffs, and synced durable council state."
+      "summary": "Orchestrated DAG run run-20261216-123136-gh81 across all 12 council roles.",
+      "work_done": "Executed deterministic 12-agent pipeline run `run-20261216-123136-gh81`, validated typed handoffs, and synced durable council state."
     },
     {
       "id": "vp_analytics",
@@ -557,7 +557,7 @@
       "name": "Dr. Priya Nair",
       "badge": "LEAD QUANT",
       "status": "PASS",
-      "summary": "Live pre-game archive: 1287-542-16 (70.37% win rate, Brier 0.2029, Flat ROI +31.97%, 1/4 Kelly ROI +22.47%, Avg CLV +0.68%).",
+      "summary": "Live pre-game archive: 1287-543-16 (70.33% win rate, Brier 0.203, Flat ROI +31.89%, 1/4 Kelly ROI +22.47%, Avg CLV +0.68%).",
       "work_done": "Recomputed 60-day Brier/ROI/CLV% and ran dual-mode (Core 2-Pillar & Alt 3-Pillar) walk-forward checks across 9 league(s)."
     },
     {
@@ -613,18 +613,18 @@
       "name": "Sam Reyes",
       "badge": "DATA WORKER",
       "status": "PASS",
-      "summary": "Locked 0 today / 65 tomorrow; graded 81.",
-      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 65 tomorrow; graded 81."
+      "summary": "Locked 0 today / 0 tomorrow; graded 1.",
+      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 0 tomorrow; graded 1."
     }
   ],
   "live_60d": {
-    "sample_size": 1829,
-    "record": "1287-542-16",
-    "win_rate_pct": 70.37,
-    "brier_score": 0.2029,
+    "sample_size": 1830,
+    "record": "1287-543-16",
+    "win_rate_pct": 70.33,
+    "brier_score": 0.203,
     "avg_clv_pct": 0.68,
-    "flat_roi_pct": 31.97,
-    "flat_profit_units": 584.64,
+    "flat_roi_pct": 31.89,
+    "flat_profit_units": 583.64,
     "quarter_kelly_roi_pct": 22.47,
     "quarter_kelly_profit_units": 17.9
   },
@@ -749,7 +749,7 @@
   },
   "pending_ceo_approvals": 0,
   "highlights": [
-    "Live pre-game archive: 1287-542-16 (70.37% win rate, Brier 0.2029, Flat ROI +31.97%, 1/4 Kelly ROI +22.47%, Avg CLV +0.68%).",
+    "Live pre-game archive: 1287-543-16 (70.33% win rate, Brier 0.203, Flat ROI +31.89%, 1/4 Kelly ROI +22.47%, Avg CLV +0.68%).",
     "500+ Game Historical Backtest (Core 2-Pillar): 558 matches tested (425-133-2, 76.16% win rate, Brier 0.1874, Flat ROI +45.41%, 1/4 Kelly ROI +63.23%) at 0 Odds API credits.",
     "Apex 80%+ Conviction Cohort (Backtest): 19-0 (100.0% win rate, +90.91% ROI).",
     "Large-scale walk-forward audit scanned 9 league(s) across Core 2-Pillar & Alt-Signals 3-Pillar (min 60 games / +0.0030 Brier); current weights held strong."
@@ -767,7 +767,7 @@
       "name": "Marcus Vance",
       "badge": "CHIEF OF STAFF",
       "status": "PASS",
-      "summary": "Orchestrated DAG run run-20261216-053013-gh80 across all 12 council roles."
+      "summary": "Orchestrated DAG run run-20261216-123136-gh81 across all 12 council roles."
     },
     {
       "id": "vp_analytics",
@@ -788,7 +788,7 @@
       "name": "Dr. Priya Nair",
       "badge": "LEAD QUANT",
       "status": "PASS",
-      "summary": "Live pre-game archive: 1287-542-16 (70.37% win rate, Brier 0.2029, Flat ROI +31.97%, 1/4 Kelly ROI +22.47%, Avg CLV +0.68%)."
+      "summary": "Live pre-game archive: 1287-543-16 (70.33% win rate, Brier 0.203, Flat ROI +31.89%, 1/4 Kelly ROI +22.47%, Avg CLV +0.68%)."
     },
     {
       "id": "staff_engineer",
@@ -837,11 +837,238 @@
       "name": "Sam Reyes",
       "badge": "DATA WORKER",
       "status": "PASS",
-      "summary": "Locked 0 today / 65 tomorrow; graded 81."
+      "summary": "Locked 0 today / 0 tomorrow; graded 1."
     }
   ],
   "graded_today": [],
   "recent_graded": [
+    {
+      "event_id": "401910116",
+      "league": "NBA",
+      "date": "2026-12-15",
+      "tipoff_utc": "2026-12-16T04:00Z",
+      "venue": "Moda Center",
+      "matchup": "Denver Nuggets @ Portland Trail Blazers",
+      "away_team": {
+        "id": "7",
+        "name": "Denver Nuggets",
+        "short": "Nuggets",
+        "abbr": "DEN",
+        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/den.png",
+        "record": "13-10",
+        "home_away_split": "Away 7-6"
+      },
+      "home_team": {
+        "id": "22",
+        "name": "Portland Trail Blazers",
+        "short": "Trail Blazers",
+        "abbr": "POR",
+        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/por.png",
+        "record": "15-10",
+        "home_away_split": "Home 7-5"
+      },
+      "status": "GRADED",
+      "result": "LOSS",
+      "final_score": {
+        "away": 120,
+        "home": 111,
+        "display": "120 - 111",
+        "winner_side": "away",
+        "winner_name": "Denver Nuggets"
+      },
+      "verdict_header": {
+        "picked_side": "home",
+        "picked_team_name": "Portland Trail Blazers",
+        "opponent_team_name": "Denver Nuggets",
+        "confidence_pct": 54,
+        "confidence_tier": "LEAN",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.3",
+        "model_mode": "core_2pillar",
+        "weights_at_pick": {
+          "gem": 0.0,
+          "h2h": 62.0,
+          "ros": 38.0
+        },
+        "locked_at": "2026-12-14T06:57:04Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Market Odds (62%)",
+            "Form & Rest (38%)"
+          ],
+          "away_label": "Nuggets",
+          "home_label": "Trail Blazers",
+          "away_weighted": [
+            27.73,
+            20.6
+          ],
+          "home_weighted": [
+            34.27,
+            22.61
+          ],
+          "away_normalized": [
+            44.7,
+            54.2
+          ],
+          "home_normalized": [
+            55.3,
+            59.5
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Portland Trail Blazers",
+          "model_confidence_pct": 54,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "off",
+        "h2h": "home",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "13-10",
+        "home_record": "15-10",
+        "away_split": "Away 7-6",
+        "home_split": "Home 7-5",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "51",
+            "home": "42"
+          },
+          {
+            "label": "Three Point %",
+            "away": "38",
+            "home": "32"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "83",
+            "home": "82"
+          },
+          {
+            "label": "Rebounds",
+            "away": "38",
+            "home": "45"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "6",
+            "home": "15"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "32",
+            "home": "30"
+          },
+          {
+            "label": "Assists",
+            "away": "23",
+            "home": "20"
+          },
+          {
+            "label": "Turnovers",
+            "away": "16",
+            "home": "18"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "16",
+            "home": "18"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Nikola Jokic",
+              "position": "C",
+              "category": "Points",
+              "line": "30"
+            },
+            {
+              "name": "Aaron Gordon",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "8"
+            }
+          ],
+          "home": [
+            {
+              "name": "Deni Avdija",
+              "position": "F",
+              "category": "Points",
+              "line": "25"
+            },
+            {
+              "name": "Donovan Clingan",
+              "position": "C",
+              "category": "Rebounds",
+              "line": "8"
+            }
+          ]
+        },
+        "notes": "Nikola Jokic scores 30 points before getting ejected from Nuggets' 120-111 win over Trail Blazers"
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Portland Trail Blazers over Denver Nuggets at 54% confidence (LEAN tier); backed by Market Odds (62% wt), Form, Rest & Injuries (38% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Projection missed: Denver Nuggets prevailed (120 - 111) against the 54% model call on Portland Trail Blazers. Decisive boxscore swings: Nuggets won Field Goal % (51 vs 42); Nuggets won Three Point % (38 vs 32); Nuggets won Assists (23 vs 20).",
+        "decisive_boxscore_drivers": [
+          "Nuggets won Field Goal % (51 vs 42)",
+          "Nuggets won Three Point % (38 vs 32)",
+          "Nuggets won Assists (23 vs 20)"
+        ],
+        "quant_calibration_impact": "High-variance upset against unanimous 54% projection; adds calibration penalty to NBA Brier score."
+      },
+      "verified_sources": [
+        {
+          "label": "Gamecast",
+          "url": "https://www.espn.com/nba/game/_/gameId/401910116"
+        },
+        {
+          "label": "Boxscore",
+          "url": "https://www.espn.com/nba/boxscore/_/gameId/401910116"
+        }
+      ]
+    },
     {
       "event_id": "401917574",
       "league": "NCAAB",
@@ -2909,245 +3136,6 @@
         {
           "label": "Boxscore",
           "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401909767"
-        }
-      ]
-    },
-    {
-      "event_id": "401909734",
-      "league": "NCAAB",
-      "date": "2026-12-15",
-      "tipoff_utc": "2026-12-16T02:00Z",
-      "venue": "LJVM Coliseum",
-      "matchup": "Gardner-Webb Runnin' Bulldogs @ Wake Forest Demon Deacons",
-      "away_team": {
-        "id": "2241",
-        "name": "Gardner-Webb Runnin' Bulldogs",
-        "short": "Gardner-Webb",
-        "abbr": "GWEB",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2241.png",
-        "record": "3-8",
-        "home_away_split": "Away 0-5"
-      },
-      "home_team": {
-        "id": "154",
-        "name": "Wake Forest Demon Deacons",
-        "short": "Wake Forest",
-        "abbr": "WAKE",
-        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/154.png",
-        "record": "8-3",
-        "home_away_split": "Home 6-0"
-      },
-      "status": "GRADED",
-      "result": "WIN",
-      "final_score": {
-        "away": 61,
-        "home": 96,
-        "display": "61 - 96",
-        "winner_side": "home",
-        "winner_name": "Wake Forest Demon Deacons"
-      },
-      "verdict_header": {
-        "picked_side": "home",
-        "picked_team_name": "Wake Forest Demon Deacons",
-        "opponent_team_name": "Gardner-Webb Runnin' Bulldogs",
-        "confidence_pct": 72,
-        "confidence_tier": "HIGH",
-        "fair_pick_prob_pct": null,
-        "closing_fair_pick_pct": null,
-        "clv_pct": null,
-        "edge_pct": null,
-        "ev_pct": 0.0,
-        "picked_ml": null,
-        "picked_ml_display": "N/A",
-        "closing_ml": null,
-        "closing_ml_display": "N/A",
-        "spread": "PK",
-        "over_under": null,
-        "quarter_kelly_units": 0.0,
-        "is_underdog_pick": false,
-        "dog_gate_triggered": false,
-        "engine_version": "aligniq-v2.3",
-        "model_mode": "core_2pillar",
-        "weights_at_pick": {
-          "gem": 0.0,
-          "h2h": 64.0,
-          "ros": 36.0
-        },
-        "locked_at": "2026-12-14T06:57:04Z"
-      },
-      "charts": {
-        "pillar_attribution": {
-          "labels": [
-            "Market Odds (64%)",
-            "Form & Rest (36%)"
-          ],
-          "away_label": "Gardner-Webb",
-          "home_label": "Wake Forest",
-          "away_weighted": [
-            16.88,
-            11.59
-          ],
-          "home_weighted": [
-            47.12,
-            26.21
-          ],
-          "away_normalized": [
-            26.4,
-            32.2
-          ],
-          "home_normalized": [
-            73.6,
-            72.8
-          ]
-        },
-        "probability_comparison": {
-          "picked_team": "Wake Forest Demon Deacons",
-          "model_confidence_pct": 72,
-          "no_vig_market_pct": null,
-          "closing_market_pct": null,
-          "book_implied_pct": null,
-          "edge_pct": null,
-          "ev_pct": 0.0,
-          "clv_pct": null
-        }
-      },
-      "pillar_leans": {
-        "gem": "off",
-        "h2h": "home",
-        "ros": "home"
-      },
-      "context_flags": {
-        "away_record": "3-8",
-        "home_record": "8-3",
-        "away_split": "Away 0-5",
-        "home_split": "Home 6-0",
-        "away_b2b": false,
-        "home_b2b": false,
-        "away_l5_pct": null,
-        "home_l5_pct": null,
-        "away_injury_out": 0,
-        "home_injury_out": 0,
-        "odds_source": "Form-Derived Baseline",
-        "vig_pct": 0.0
-      },
-      "boxscore": {
-        "available": true,
-        "team_stats": [
-          {
-            "label": "Field Goal %",
-            "away": "40",
-            "home": "53"
-          },
-          {
-            "label": "Three Point %",
-            "away": "33",
-            "home": "48"
-          },
-          {
-            "label": "Free Throw %",
-            "away": "86",
-            "home": "90"
-          },
-          {
-            "label": "Rebounds",
-            "away": "26",
-            "home": "35"
-          },
-          {
-            "label": "Offensive Rebounds",
-            "away": "9",
-            "home": "11"
-          },
-          {
-            "label": "Defensive Rebounds",
-            "away": "17",
-            "home": "24"
-          },
-          {
-            "label": "Assists",
-            "away": "6",
-            "home": "22"
-          },
-          {
-            "label": "Turnovers",
-            "away": "18",
-            "home": "12"
-          },
-          {
-            "label": "Team Turnovers",
-            "away": "0",
-            "home": "0"
-          },
-          {
-            "label": "Total Turnovers",
-            "away": "18",
-            "home": "12"
-          }
-        ],
-        "top_performers": {
-          "away": [
-            {
-              "name": "Jamias Ferere",
-              "position": "G",
-              "category": "Points",
-              "line": "13"
-            },
-            {
-              "name": "Rue Wells",
-              "position": "G",
-              "category": "Assists",
-              "line": "2"
-            },
-            {
-              "name": "Mikhail Pocknett",
-              "position": "F",
-              "category": "Rebounds",
-              "line": "5"
-            }
-          ],
-          "home": [
-            {
-              "name": "Gavin Placide",
-              "position": "F",
-              "category": "Points",
-              "line": "17"
-            },
-            {
-              "name": "Kevair Kennedy",
-              "position": "G",
-              "category": "Assists",
-              "line": "10"
-            },
-            {
-              "name": "Xander Pintelon",
-              "position": "F",
-              "category": "Rebounds",
-              "line": "7"
-            }
-          ]
-        },
-        "notes": "Gavin Placide scores 17, Wake Forest beats Gardner-Webb 96-61"
-      },
-      "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Wake Forest Demon Deacons over Gardner-Webb Runnin' Bulldogs at 72% confidence (HIGH tier); backed by Market Odds (64% wt), Form, Rest & Injuries (36% wt).",
-        "market_context": "Standard pre-game market baseline.",
-        "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Wake Forest Demon Deacons won (61 - 96). Decisive boxscore swings: Wake Forest won Assists (22 vs 6); Wake Forest won Turnovers (12 vs 18); Wake Forest won Total Turnovers (12 vs 18).",
-        "decisive_boxscore_drivers": [
-          "Wake Forest won Assists (22 vs 6)",
-          "Wake Forest won Turnovers (12 vs 18)",
-          "Wake Forest won Total Turnovers (12 vs 18)"
-        ],
-        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
-      },
-      "verified_sources": [
-        {
-          "label": "Gamecast",
-          "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401909734"
-        },
-        {
-          "label": "Boxscore",
-          "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401909734"
         }
       ]
     }
