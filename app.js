@@ -1985,29 +1985,87 @@
     renderCurrentPrimaryView();
   };
 
-  function renderSportCategoryBar(playableGames) {
-    const catBar = document.getElementById('sport-cat-bar');
-    if (!catBar) return;
-    const activeCat = state.selectedCategory || 'ALL';
-    const wlSet = getWatchlistSet();
-    const savedCount = playableGames.filter((g) => wlSet.has(String(g.id))).length;
-    const hasActiveFilter =
-      activeCat !== 'ALL' ||
-      state.selectedLeague !== 'ALL' ||
-      state.filterMode !== 'all' ||
-      Boolean((document.getElementById('search-input')?.value || '').trim());
+  function syncFilterSortButtonUI() {
+    const btn = document.getElementById('filter-sort-btn');
+    const dot = document.getElementById('filter-sort-dot');
+    const lbl = document.getElementById('filter-sort-lbl');
+    if (!btn) return;
+    const isCustomFilter = !['all', 'ev', 'high', 'live'].includes(state.filterMode || 'all');
+    const isCustomSort = (state.sortBy || 'playable') !== 'playable';
+    const active = isCustomFilter || isCustomSort;
+    btn.classList.toggle('has-active', active);
+    if (dot) dot.style.display = active ? '' : 'none';
+    if (lbl) {
+      const sortShort = { playable: 'Filter & Sort', ev: 'Sort: +EV', conf: 'Sort: Conf', time: 'Sort: Tip' };
+      lbl.textContent = isCustomFilter ? 'Filtered' : (sortShort[state.sortBy] || 'Filter & Sort');
+    }
+  }
 
-    const pills = SPORT_CATEGORIES.map((cat) => {
-      let badge = '';
-      if (cat.key === 'WATCHLIST') badge = ` <span class="tnum" style="opacity:0.8;">${savedCount}</span>`;
-      const isAct = activeCat === cat.key ? 'active' : '';
-      return `<button type="button" class="sport-cat-pill ${isAct}" onclick="selectSportCategory('${cat.key}')">${esc(cat.label)}${badge}</button>`;
+  window.openSportsPickerModal = function () {
+    const modal = document.getElementById('sports-picker-modal');
+    const body = document.getElementById('sports-picker-body');
+    if (!modal || !body) return;
+    const playableGames = state.games.filter((g) => !(state.myBooks.length && g.statusState !== 'post' && getFilteredOffers(g).length === 0));
+    const wlSet = getWatchlistSet();
+    const activeCat = state.selectedCategory || 'ALL';
+
+    const catBtns = SPORT_CATEGORIES.map((cat) => {
+      const cnt = cat.key === 'ALL'
+        ? playableGames.filter((g) => g.exactDateMatch).length
+        : cat.key === 'WATCHLIST'
+          ? playableGames.filter((g) => wlSet.has(String(g.id))).length
+          : playableGames.filter((g) => cat.leagues && cat.leagues.has(g.league)).length;
+      return `
+        <button type="button" class="sheet-option-btn ${activeCat === cat.key ? 'active' : ''}" onclick="selectSportCategory('${cat.key}');closeModal('sports-picker-modal')">
+          <span>${esc(cat.label)}</span>
+          <span class="sheet-option-cnt tnum">${cnt}</span>
+        </button>`;
     }).join('');
 
-    const resetBtn = hasActiveFilter
-      ? `<button type="button" class="sport-cat-pill reset" onclick="resetAllSlateFilters()">✕ Reset</button>`
-      : '';
-    catBar.innerHTML = pills + resetBtn;
+    body.innerHTML = `
+      <div class="sheet-section-lbl">Sport Groups</div>
+      <div class="sheet-option-grid">${catBtns}</div>
+      <button type="button" class="secondary-btn" style="width:100%;height:38px;font-size:12px;" onclick="resetAllSlateFilters();closeModal('sports-picker-modal')">Reset All Filters</button>`;
+    modal.classList.add('open');
+  };
+
+  window.openFilterSortModal = function () {
+    const modal = document.getElementById('filter-sort-modal');
+    const body = document.getElementById('filter-sort-body');
+    if (!modal || !body) return;
+
+    const filterOpts = [
+      { key: 'all', label: 'All Matchups' },
+      { key: 'ev', label: '+EV Only' },
+      { key: 'apex', label: 'Apex Value' },
+      { key: 'high', label: 'Top Locks 70%+' },
+      { key: 'live', label: 'Live Now' },
+      { key: 'upcoming', label: 'Upcoming' }
+    ];
+    if (state.altSignalsEnabled) filterOpts.push({ key: 'gem', label: 'High Signal' });
+
+    const sortOpts = [
+      { key: 'playable', label: 'Playable Value' },
+      { key: 'ev', label: 'Best +EV %' },
+      { key: 'conf', label: 'Highest Conf %' },
+      { key: 'time', label: 'Tip-Off Time' }
+    ];
+
+    body.innerHTML = `
+      <div class="sheet-section-lbl">Filter Slate</div>
+      <div class="sheet-option-grid">
+        ${filterOpts.map((f) => `<button type="button" class="sheet-option-btn ${state.filterMode === f.key ? 'active' : ''}" onclick="setFilterMode('${f.key}');closeModal('filter-sort-modal')"><span>${esc(f.label)}</span></button>`).join('')}
+      </div>
+      <div class="sheet-section-lbl">Sort By</div>
+      <div class="sheet-option-grid">
+        ${sortOpts.map((s) => `<button type="button" class="sheet-option-btn ${(state.sortBy || 'playable') === s.key ? 'active' : ''}" onclick="setFeedSort('${s.key}');closeModal('filter-sort-modal')"><span>${esc(s.label)}</span></button>`).join('')}
+      </div>
+      <button type="button" class="secondary-btn" style="width:100%;height:38px;font-size:12px;" onclick="resetAllSlateFilters();closeModal('filter-sort-modal')">Reset Filters &amp; Sort</button>`;
+    modal.classList.add('open');
+  };
+
+  function renderSportCategoryBar() {
+    syncFilterSortButtonUI();
   }
 
   function renderSportsBar() {
@@ -2056,7 +2114,9 @@
       state.selectedLeague = 'ALL';
     }
 
-    bar.innerHTML = visibleLeagues.map((lg) => {
+    const activeCatLabel = (SPORT_CATEGORIES.find((c) => c.key === (state.selectedCategory || 'ALL'))?.label) || 'All Sports';
+    const pickerChip = `<button type="button" class="sports-picker-chip" onclick="openSportsPickerModal()"><span>${esc(activeCatLabel)}</span><span class="chev">▾</span></button>`;
+    bar.innerHTML = pickerChip + visibleLeagues.map((lg) => {
       const cnt = activeMap[lg.key] || 0;
       const active = state.selectedLeague === lg.key ? 'active' : '';
       return `<button type="button" class="sport-pill ${active}" onclick="selectLeague('${lg.key}')">${esc(lg.label)} <span class="tnum" style="opacity:0.72;">${cnt}</span></button>`;
@@ -2073,12 +2133,14 @@
   window.setFilterMode = function (mode) {
     state.filterMode = mode;
     document.querySelectorAll('.mode-pill').forEach((p) => p.classList.toggle('active', p.id === `mode-${mode}`));
+    syncFilterSortButtonUI();
     renderFeed();
   };
 
   window.setFeedSort = function (sortKey) {
     state.sortBy = sortKey || 'playable';
     localStorage.setItem(STORAGE_KEYS.SORT, state.sortBy);
+    syncFilterSortButtonUI();
     renderFeed();
   };
 

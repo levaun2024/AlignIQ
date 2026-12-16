@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="styles.css?v=24.0" />
+  <link rel="stylesheet" href="styles.css?v=24.1" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
 </head>
 <body>
@@ -133,26 +133,25 @@
         </div>
 
         <!-- LEAGUES BAR (SHARED ACROSS SLATE, +EV, PROPS) -->
-        <nav id="sport-cat-bar" class="sport-cat-bar" aria-label="Sport Categories"></nav>
         <nav id="sports-bar" class="sports-bar" aria-label="Leagues"></nav>
 
-        <!-- SLATE FILTER & SORT STRIP -->
+        <!-- SLATE FILTER & SORT STRIP (CLEAN 2-ROW LAYOUT) -->
         <div id="slate-controls-bar" class="slate-controls-bar">
           <div class="mode-pills" role="tablist" aria-label="Feed filters">
             <button type="button" id="mode-all" class="mode-pill active" onclick="setFilterMode('all')">All</button>
-            <button type="button" id="mode-ev" class="mode-pill" onclick="setFilterMode('ev')">+EV Only</button>
-            <button type="button" id="mode-apex" class="mode-pill" onclick="setFilterMode('apex')">Apex Value</button>
-            <button type="button" id="mode-high" class="mode-pill" onclick="setFilterMode('high')">Top Locks 70%+</button>
+            <button type="button" id="mode-ev" class="mode-pill" onclick="setFilterMode('ev')">+EV</button>
+            <button type="button" id="mode-high" class="mode-pill" onclick="setFilterMode('high')">70%+ Locks</button>
             <button type="button" id="mode-live" class="mode-pill" onclick="setFilterMode('live')">Live</button>
-            <button type="button" id="mode-upcoming" class="mode-pill" onclick="setFilterMode('upcoming')">Upcoming</button>
-            <button type="button" id="mode-gem" class="mode-pill alt-signals-only" style="display:none;" onclick="setFilterMode('gem')">High Signal</button>
           </div>
-          <select id="feed-sort" class="sort-select" aria-label="Sort matchups" onchange="setFeedSort(this.value)">
-            <option value="playable">Playable Value</option>
-            <option value="ev">Best +EV</option>
-            <option value="conf">Highest Conf</option>
-            <option value="time">Tip Time</option>
-          </select>
+          <button type="button" id="filter-sort-btn" class="filter-sheet-btn" onclick="openFilterSortModal()" aria-label="Filters and Sort">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="7" y1="12" x2="17" y2="12"></line>
+              <line x1="10" y1="18" x2="14" y2="18"></line>
+            </svg>
+            <span id="filter-sort-lbl">Filter &amp; Sort</span>
+            <span id="filter-sort-dot" class="filter-sheet-dot" style="display:none;"></span>
+          </button>
         </div>
       </header>
 
@@ -633,6 +632,28 @@
       </div>
     </div>
 
+    <!-- === SPORTS DIRECTORY PICKER MODAL === -->
+    <div id="sports-picker-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeModalOnBg(event, 'sports-picker-modal')">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h2>Browse Sports</h2>
+          <button type="button" class="close-btn" onclick="closeModal('sports-picker-modal')" aria-label="Close">×</button>
+        </div>
+        <div id="sports-picker-body" style="padding:12px 14px 18px;overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- === FILTER & SORT MODAL === -->
+    <div id="filter-sort-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeModalOnBg(event, 'filter-sort-modal')">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h2>Filter &amp; Sort Slate</h2>
+          <button type="button" class="close-btn" onclick="closeModal('filter-sort-modal')" aria-label="Close">×</button>
+        </div>
+        <div id="filter-sort-body" style="padding:12px 14px 18px;overflow-y:auto;"></div>
+      </div>
+    </div>
+
     <!-- === SETTINGS & HELP MODAL === -->
     <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeModalOnBg(event, 'settings-modal')">
       <div class="modal-sheet">
@@ -685,13 +706,13 @@
   <script src="analytics_studio.js?v=27.0"></script>
   <script src="player_metrics.js?v=18.0"></script>
   <script src="investor_features.js?v=25.0"></script>
-  <script src="app.js?v=26.0"></script>
+  <script src="app.js?v=26.1"></script>
   <script src="audit_analytics.js?v=74.0"></script>
   <script type="module" src="security.js?v=24"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=31').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=32').catch(() => {});
       });
     }
   </script>
