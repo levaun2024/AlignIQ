@@ -12,6 +12,9 @@
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://alighiq-gate.levaun2024.workers.dev" crossorigin />
+  <link rel="preconnect" href="https://site.api.espn.com" crossorigin />
+  <link rel="preconnect" href="https://a.espncdn.com" crossorigin />
   <link rel="stylesheet" href="styles.css?v=25.0" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
 </head>
@@ -703,17 +706,17 @@
     }
   </script>
   <script src="scoring_engine.js?v=24"></script>
-  <script src="media_resolver.js?v=28.0"></script>
+  <script src="media_resolver.js?v=29.0"></script>
   <script src="analytics_studio.js?v=28.0"></script>
-  <script src="player_metrics.js?v=18.0"></script>
+  <script src="player_metrics.js?v=19.0"></script>
   <script src="investor_features.js?v=26.0"></script>
-  <script src="app.js?v=27.0"></script>
+  <script src="app.js?v=28.0"></script>
   <script src="audit_analytics.js?v=74.0"></script>
   <script type="module" src="security.js?v=25"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=33').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=34').catch(() => {});
       });
     }
   </script>

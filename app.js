@@ -557,10 +557,19 @@
       }
     } catch {}
 
-    await ensureHistoryCacheLoaded();
-    autoGradeTrackedBets();
     syncWeightsPanelUI();
     updateAccuracyBanner();
+
+    // v29 Turbo Perf: Load 6.5MB history.json in background without blocking initial slate paint
+    ensureHistoryCacheLoaded()
+      .then(() => {
+        autoGradeTrackedBets();
+        updateAccuracyBanner();
+        if (state.games.length && !state.loading) {
+          window.renderFeed();
+        }
+      })
+      .catch(() => {});
   }
 
   function updateAccuracyBanner() {
@@ -1549,10 +1558,13 @@
     const feedEl = document.getElementById('games-feed');
     if (badgeEl) badgeEl.textContent = 'Syncing...';
     if (!silent && feedEl && !state.games.length) {
-      feedEl.innerHTML = '<div class="empty-card">Syncing live Exchange (us_ex) &amp; DFS (us_dfs) markets...</div>';
+      feedEl.innerHTML = Array.from({ length: 4 }, () =>
+        '<div class="skeleton-card" style="height:152px;margin-bottom:12px;border-radius:16px;"></div>'
+      ).join('');
     }
 
-    await syncCouncilMetadata();
+    // v29 Turbo Perf: Run council metadata sync in parallel with live scoreboards
+    const councilSyncPromise = syncCouncilMetadata().catch(() => {});
 
     const activeLeagues = LEAGUES.filter((l) => l.key !== 'ALL');
     const espnLeagues = activeLeagues.filter((l) => Boolean(l.espn));
@@ -1583,6 +1595,7 @@
       });
     });
     state.yesterdayTeamIds = yestIds;
+    await Promise.race([councilSyncPromise, new Promise((r) => setTimeout(r, 900))]);
 
     const neededOddsKeys = new Set();
     if (isTodayOrFuture) {
@@ -2271,7 +2284,64 @@
         if (pr.imageUrl && pr.player) window.AlignIQMedia.registerMedia(pr.player, pr.imageUrl, pr.league);
       });
     }
-    feed.innerHTML = noticeHtml + filtered.map(renderGameCardHtml).join('');
+    if (window._aligniqFeedObserver) {
+      try { window._aligniqFeedObserver.disconnect(); } catch {}
+      window._aligniqFeedObserver = null;
+    }
+
+    const CHUNK_SIZE = 24;
+    if (filtered.length <= CHUNK_SIZE) {
+      feed.innerHTML = noticeHtml + filtered.map(renderGameCardHtml).join('');
+      return;
+    }
+
+    let renderedCount = CHUNK_SIZE;
+    feed.innerHTML =
+      noticeHtml +
+      filtered.slice(0, renderedCount).map(renderGameCardHtml).join('') +
+      `<div id="feed-load-more-sentinel" style="padding:14px 0;text-align:center;">
+        <button type="button" class="secondary-btn" id="feed-load-more-btn" style="font-size:12px;padding:8px 18px;">
+          Show More Matchups (${filtered.length - renderedCount} remaining)
+        </button>
+      </div>`;
+
+    const appendNextChunk = () => {
+      const sentinel = document.getElementById('feed-load-more-sentinel');
+      if (!sentinel) return;
+      const nextSlice = filtered.slice(renderedCount, renderedCount + CHUNK_SIZE);
+      if (nextSlice.length) {
+        sentinel.insertAdjacentHTML('beforebegin', nextSlice.map(renderGameCardHtml).join(''));
+        renderedCount += nextSlice.length;
+      }
+      const remaining = filtered.length - renderedCount;
+      if (remaining <= 0) {
+        if (window._aligniqFeedObserver) {
+          try { window._aligniqFeedObserver.disconnect(); } catch {}
+          window._aligniqFeedObserver = null;
+        }
+        sentinel.remove();
+      } else {
+        const btn = document.getElementById('feed-load-more-btn');
+        if (btn) btn.textContent = `Show More Matchups (${remaining} remaining)`;
+      }
+    };
+
+    const moreBtn = document.getElementById('feed-load-more-btn');
+    if (moreBtn) moreBtn.addEventListener('click', appendNextChunk);
+
+    const sentinelEl = document.getElementById('feed-load-more-sentinel');
+    if (sentinelEl && 'IntersectionObserver' in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            appendNextChunk();
+          }
+        },
+        { rootMargin: '600px 0px' }
+      );
+      obs.observe(sentinelEl);
+      window._aligniqFeedObserver = obs;
+    }
   };
 
   function resolveCardPickAndGrade(g) {
@@ -3511,6 +3581,7 @@
     if (modal) modal.classList.add('open');
 
     fetchGameSummary(g).catch(() => {});
+    window.AlignIQScouting?.prefetchGame?.(g);
     renderDetailTab();
   };
 

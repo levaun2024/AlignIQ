@@ -6,7 +6,7 @@
 (function (global) {
   'use strict';
 
-  const MODULE_VERSION = '18.0';
+  const MODULE_VERSION = '19.0';
 
   const ESPN_PATHS = {
     NBA:   'basketball/nba',
@@ -252,6 +252,11 @@
   async function fetchTeamBundle(league, teamId) {
     const path = ESPN_PATHS[String(league || '').toUpperCase()];
     if (!path || !teamId) return { stats: {}, roster: [], leaders: [] };
+    const ssKey = `aligniq_tb_v1:${path}:${teamId}`;
+    try {
+      const hit = JSON.parse(sessionStorage.getItem(ssKey) || 'null');
+      if (hit && hit.ts && Date.now() - hit.ts < 900000 && hit.data) return hit.data;
+    } catch {}
 
     const statsUrl = `https://site.api.espn.com/apis/site/v2/sports/${path}/teams/${teamId}/statistics`;
     const rosterUrl = `https://site.api.espn.com/apis/site/v2/sports/${path}/teams/${teamId}/roster`;
@@ -292,12 +297,16 @@
       });
     }
 
-    return {
+    const bundle = {
       stats,
       roster: roster.slice(0, 28),
       leaders: leaders.slice(0, 6),
       record: teamRaw?.team?.record?.items?.[0]?.summary || ''
     };
+    try {
+      sessionStorage.setItem(ssKey, JSON.stringify({ ts: Date.now(), data: bundle }));
+    } catch {}
+    return bundle;
   }
 
   async function fetchTeamH2HVsOpponent(league, teamId, oppTeam) {
@@ -1319,7 +1328,7 @@
           <button type="button" class="scout-side-btn ${initialSide === 'home' ? 'active' : ''}" onclick="window.AlignIQScouting.switchSide('home')">${esc(homeLbl)}</button>
         </div>
       </div>
-      <div id="scout-card-mount"><div class="empty-card">Loading matchup scouting telemetry &amp; H2H opponent splits...</div></div>`;
+      <div id="scout-card-mount"><div style="display:flex;flex-direction:column;gap:10px;"><div class="skeleton-card"></div><div class="skeleton-card" style="min-height:140px;"></div></div></div>`;
 
     const mount = container.querySelector('#scout-card-mount');
     if (isEsports) {
@@ -1583,6 +1592,13 @@
   const api = {
     VERSION: MODULE_VERSION,
     renderScoutingTab,
+    prefetchGame(game) {
+      if (!game || !game.league) return;
+      const lg = String(game.league).toUpperCase();
+      if (!ESPN_PATHS[lg]) return;
+      if (game.away?.id && !String(game.away.id).startsWith('kal-')) fetchTeamBundle(lg, game.away.id).catch(() => {});
+      if (game.home?.id && !String(game.home.id).startsWith('kal-')) fetchTeamBundle(lg, game.home.id).catch(() => {});
+    },
     fetchTeamBundle,
     fetchTeamH2HVsOpponent,
     computePlayerVsOpponentAverages,

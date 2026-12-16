@@ -2,7 +2,7 @@
 // Scoped strictly to same-origin static shell files.
 // Cross-origin APIs (Cloudflare Worker, ESPN, MLB Stats API, Firebase, CDNs) and live JSON reports bypass SW completely.
 
-const CACHE_NAME = 'aligniq-shell-v15';
+const CACHE_NAME = 'aligniq-shell-v16';
 
 const STATIC_EXT_RE = /\.(?:html|css|js|png|jpe?g|svg|ico|webp|woff2?)$/i;
 
@@ -92,26 +92,31 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   const canonicalKey = `${url.origin}${url.pathname}`;
 
+  // Stale-While-Revalidate for versioned static shell assets (instant boot + silent refresh)
   event.respondWith(
-    fetch(event.request, { cache: 'no-store' })
-      .then((res) => {
-        if (res && res.ok && res.type === 'basic') {
-          const copy = res.clone();
-          caches
-            .open(CACHE_NAME)
-            .then((cache) => cache.put(canonicalKey, copy))
-            .catch(() => {});
-        }
-        return res;
-      })
-      .catch(async () => {
-        const hit = await caches.match(canonicalKey);
-        if (hit) return hit;
-        if (event.request.mode === 'navigate') {
-          const indexUrl = new URL('./index.html', self.location.href);
-          return caches.match(`${indexUrl.origin}${indexUrl.pathname}`);
-        }
-        return Response.error();
-      })
+    caches.open(CACHE_NAME).then(async (cache) => {
+      const cached = await cache.match(canonicalKey);
+      const netPromise = fetch(event.request)
+        .then((res) => {
+          if (res && res.ok && res.type === 'basic') {
+            cache.put(canonicalKey, res.clone()).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => null);
+
+      if (cached) {
+        event.waitUntil(netPromise);
+        return cached;
+      }
+      const fresh = await netPromise;
+      if (fresh) return fresh;
+      if (event.request.mode === 'navigate') {
+        const indexUrl = new URL('./index.html', self.location.href);
+        const fallback = await cache.match(`${indexUrl.origin}${indexUrl.pathname}`);
+        if (fallback) return fallback;
+      }
+      return Response.error();
+    })
   );
 });

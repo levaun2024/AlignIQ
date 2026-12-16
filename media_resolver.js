@@ -289,6 +289,56 @@
     return '';
   }
 
+  const _fetchQueue = [];
+  let _activeFetches = 0;
+  const MAX_CONCURRENT_MEDIA = 4;
+
+  function enqueueMediaFetch(cKey, name) {
+    _fetchQueue.push({ cKey, name });
+    drainMediaQueue();
+  }
+
+  function drainMediaQueue() {
+    while (_activeFetches < MAX_CONCURRENT_MEDIA && _fetchQueue.length > 0) {
+      const job = _fetchQueue.shift();
+      _activeFetches++;
+      const q = encodeURIComponent(String(job.name).trim());
+      fetch(`https://site.web.api.espn.com/apis/common/v3/search?query=${q}&limit=3`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          const items = Array.isArray(data?.items) ? data.items : [];
+          let foundUrl = '';
+          for (const it of items) {
+            const img = it?.image?.default || it?.image?.href || (Array.isArray(it?.images) && it.images[0]?.url) || '';
+            if (img && /^https?:\/\//i.test(img)) {
+              foundUrl = img;
+              break;
+            }
+          }
+          _lsCache[job.cKey] = { url: foundUrl, ts: Date.now() };
+          saveCache(_lsCache);
+          if (foundUrl) _runtimeMap.set(job.cKey, foundUrl);
+          const cbs = _pending.get(job.cKey) || [];
+          _pending.delete(job.cKey);
+          if (foundUrl) {
+            cbs.forEach((fn) => {
+              try { fn(foundUrl); } catch {}
+            });
+            document.querySelectorAll(`img[data-media-key="${CSS.escape(job.cKey)}"]`).forEach((imgEl) => {
+              imgEl.src = foundUrl;
+            });
+          }
+        })
+        .catch(() => {
+          _pending.delete(job.cKey);
+        })
+        .finally(() => {
+          _activeFetches = Math.max(0, _activeFetches - 1);
+          drainMediaQueue();
+        });
+    }
+  }
+
   function queueLiveLookup(name, league, onResolved) {
     const n = norm(name);
     const lg = String(league || '').toUpperCase();
@@ -305,38 +355,8 @@
     }
     _pending.set(cKey, typeof onResolved === 'function' ? [onResolved] : []);
 
-    // Free public ESPN athlete & team search (0 Odds API credits)
-    const q = encodeURIComponent(String(name).trim());
-    fetch(`https://site.web.api.espn.com/apis/common/v3/search?query=${q}&limit=3`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        const items = Array.isArray(data?.items) ? data.items : [];
-        let foundUrl = '';
-        for (const it of items) {
-          const img = it?.image?.default || it?.image?.href || (Array.isArray(it?.images) && it.images[0]?.url) || '';
-          if (img && /^https?:\/\//i.test(img)) {
-            foundUrl = img;
-            break;
-          }
-        }
-        _lsCache[cKey] = { url: foundUrl, ts: Date.now() };
-        saveCache(_lsCache);
-        if (foundUrl) _runtimeMap.set(cKey, foundUrl);
-        const cbs = _pending.get(cKey) || [];
-        _pending.delete(cKey);
-        if (foundUrl) {
-          cbs.forEach((fn) => {
-            try { fn(foundUrl); } catch {}
-          });
-          // Live-update any rendered DOM images waiting for this key
-          document.querySelectorAll(`img[data-media-key="${CSS.escape(cKey)}"]`).forEach((imgEl) => {
-            imgEl.src = foundUrl;
-          });
-        }
-      })
-      .catch(() => {
-        _pending.delete(cKey);
-      });
+    // Enqueue into throttled concurrency worker (max 4 in-flight so live odds stay instant)
+    enqueueMediaFetch(cKey, name);
   }
 
   function getImgAttrs(name, league, existingLogo = '') {
@@ -352,7 +372,7 @@
   }
 
   global.AlignIQMedia = {
-    VERSION: '28.0',
+    VERSION: '29.0',
     registerMedia,
     resolveSync,
     getDefaultAvatar,
