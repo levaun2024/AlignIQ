@@ -1194,13 +1194,20 @@
     if (state.summaryCache[g.id]) return state.summaryCache[g.id];
     const url = `https://site.api.espn.com/apis/site/v2/sports/${g.sport}/${g.espnLeague}/summary?event=${g.espnEventId}`;
     try {
-      const res = await fetch(url);
+      if (state._summaryAbort) {
+        try { state._summaryAbort.abort(); } catch {}
+      }
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      state._summaryAbort = ctrl;
+      const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
       if (!res.ok) return null;
       const data = await res.json();
+      if (ctrl && ctrl.signal.aborted) return null;
       state.summaryCache[g.id] = data;
       hydrateSummaryContextIntoGame(g, data);
       return data;
-    } catch {
+    } catch (err) {
+      if (err && err.name === 'AbortError') return null;
       return null;
     }
   }
@@ -1552,7 +1559,14 @@
   };
 
   window.loadSlate = async function (silent = false, explicitForceBypass = false) {
-    if (state.loading) return;
+    // Phase 1 Safety Net: Cancel superseded slate syncs so rapid date/refresh taps never race or drop
+    if (state.loading && !explicitForceBypass && silent) return;
+    if (state._slateAbort) {
+      try { state._slateAbort.abort(); } catch {}
+    }
+    const slateCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    state._slateAbort = slateCtrl;
+    const mySlateSeq = (state._slateSeq = (state._slateSeq || 0) + 1);
     state.loading = true;
     const badgeEl = document.getElementById('live-count-badge');
     const feedEl = document.getElementById('games-feed');
@@ -1596,6 +1610,7 @@
     });
     state.yesterdayTeamIds = yestIds;
     await Promise.race([councilSyncPromise, new Promise((r) => setTimeout(r, 900))]);
+    if (mySlateSeq !== state._slateSeq) return;
 
     const neededOddsKeys = new Set();
     if (isTodayOrFuture) {
@@ -1889,6 +1904,7 @@
     }
 
     state.games = assembled;
+    if (mySlateSeq !== state._slateSeq) return;
     state.loading = false;
 
     const hasSelectedLeague =
