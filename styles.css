@@ -4385,3 +4385,134 @@ html, body {
   line-height: 1.4;
   margin-bottom: 9px;
 }
+
+/* === PHASE 2: NATIVE-FEEL MOBILE POLISH (v32) === */
+:root {
+  --keyboard-inset: 0px;
+}
+
+/* Eliminate 300ms double-tap delay & gray WebKit flash while keeping pinch-zoom */
+button,
+[role="button"],
+[role="tab"],
+.tab-btn,
+.mini-btn,
+.primary-btn,
+.secondary-btn,
+.icon-btn,
+.nav-item,
+.bottom-nav button,
+.pill-btn,
+.filter-chip {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Scope non-selectable text strictly to UI chrome (stats, odds & names stay copyable) */
+header,
+nav,
+.bottom-nav,
+button,
+.tab-btn,
+.mini-btn,
+.pill-btn,
+.filter-chip {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Crisp native-feeling press feedback on interactive controls (NEVER on .game-card) */
+button:not(:disabled),
+.tab-btn,
+.mini-btn,
+.primary-btn,
+.secondary-btn,
+.icon-btn,
+.pill-btn,
+.filter-chip {
+  transition: transform 110ms ease-out, opacity 110ms ease-out, background-color 140ms ease, border-color 140ms ease;
+}
+
+button:not(:disabled):active,
+.tab-btn:active,
+.mini-btn:active,
+.primary-btn:active,
+.secondary-btn:active,
+.icon-btn:active,
+.pill-btn:active,
+.filter-chip:active {
+  transform: scale(0.97);
+  opacity: 0.88;
+}
+
+/* Fitts's Law: Ensure primary icon buttons & bottom-nav hit targets meet >= 44px */
+.icon-btn,
+.bottom-nav button,
+.bottom-nav .nav-item {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Keyboard-safe bottom padding for modals & sheets on iOS Safari */
+.modal-backdrop.open .modal-card,
+.modal-backdrop.open .detail-sheet,
+.sheet-panel.open {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--keyboard-inset, 0px) + 12px);
+}
+
+/* Live data freshness badge (closes Gulf of Evaluation) */
+.freshness-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.24);
+  border-radius: 999px;
+  padding: 2px 8px;
+  margin-left: 6px;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+.freshness-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent, #10b981);
+}
+.freshness-pill.stale {
+  color: var(--amber, #f59e0b);
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.32);
+}
+.freshness-pill.stale::before {
+  background: var(--amber, #f59e0b);
+}
+
+/* Native-feeling View Transitions (Chrome 111+, iOS Safari 18+) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 140ms;
+  animation-timing-function: ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0ms;
+  }
+  button:not(:disabled):active,
+  .tab-btn:active,
+  .mini-btn:active,
+  .primary-btn:active,
+  .secondary-btn:active,
+  .icon-btn:active,
+  .pill-btn:active,
+  .filter-chip:active {
+    transform: none;
+  }
+}
