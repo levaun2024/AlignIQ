@@ -313,23 +313,25 @@
     el._t = setTimeout(() => el.classList.remove('show'), 2200);
   };
 
-  // Phase 4 Strangler-Fig Delegation -> modules/core_utils.js (100% unit-tested in Node CI)
-  const _U = window.AlignIQUtils || {};
-  const esc = (v) => (_U.esc ? _U.esc(v) : String(v ?? ''));
-  const safeUrl = (u) => (_U.safeUrl ? _U.safeUrl(u) : '');
-  const toNum = (v, fb = null) => (_U.toNum ? _U.toNum(v, fb) : Number(v));
-  const cleanTeamTitle = (name) => (_U.cleanTeamTitle ? _U.cleanTeamTitle(name) : String(name || '').trim());
-  const fmtMl = (ml) =>
-    _U.fmtMl
-      ? _U.fmtMl(ml, window.AlignIQPro && typeof window.AlignIQPro.formatOdds === 'function' ? window.AlignIQPro.formatOdds : null)
+  // Phase 4 Strangler-Fig Delegation -> modules/core_utils.js (hoisted function declarations — zero TDZ)
+  function _getU() { return window.AlignIQUtils || {}; }
+  function esc(v) { const u = _getU(); return u.esc ? u.esc(v) : String(v ?? ''); }
+  function safeUrl(u) { const util = _getU(); return util.safeUrl ? util.safeUrl(u) : ''; }
+  function toNum(v, fb = null) { const u = _getU(); return u.toNum ? u.toNum(v, fb) : Number(v); }
+  function cleanTeamTitle(name) { const u = _getU(); return u.cleanTeamTitle ? u.cleanTeamTitle(name) : String(name || '').trim(); }
+  function fmtMl(ml) {
+    const u = _getU();
+    return u.fmtMl
+      ? u.fmtMl(ml, window.AlignIQPro && typeof window.AlignIQPro.formatOdds === 'function' ? window.AlignIQPro.formatOdds : null)
       : String(ml ?? '—');
-  const fmtSigned = (n, suffix = '') => (_U.fmtSigned ? _U.fmtSigned(n, suffix) : String(n ?? '—'));
-  const fmtCurrency = (n) => (_U.fmtCurrency ? _U.fmtCurrency(n) : `$${Number(n || 0).toFixed(2)}`);
-  const getTodayEtStr = (offsetDays = 0) => (_U.getTodayEtStr ? _U.getTodayEtStr(offsetDays) : new Date().toISOString().slice(0, 10));
-  const etDateFromIsoUtc = (isoUtc) => (_U.etDateFromIsoUtc ? _U.etDateFromIsoUtc(isoUtc) : '');
-  const shiftIsoDate = (isoDate, deltaDays) => (_U.shiftIsoDate ? _U.shiftIsoDate(isoDate, deltaDays) : isoDate);
-  const formatDisplayDate = (isoDate) => (_U.formatDisplayDate ? _U.formatDisplayDate(isoDate) : isoDate);
-  const formatTipoff = (isoUtc) => (_U.formatTipoff ? _U.formatTipoff(isoUtc) : '');
+  }
+  function fmtSigned(n, suffix = '') { const u = _getU(); return u.fmtSigned ? u.fmtSigned(n, suffix) : String(n ?? '—'); }
+  function fmtCurrency(n) { const u = _getU(); return u.fmtCurrency ? u.fmtCurrency(n) : `$${Number(n || 0).toFixed(2)}`; }
+  function getTodayEtStr(offsetDays = 0) { const u = _getU(); return u.getTodayEtStr ? u.getTodayEtStr(offsetDays) : new Date().toISOString().slice(0, 10); }
+  function etDateFromIsoUtc(isoUtc) { const u = _getU(); return u.etDateFromIsoUtc ? u.etDateFromIsoUtc(isoUtc) : ''; }
+  function shiftIsoDate(isoDate, deltaDays) { const u = _getU(); return u.shiftIsoDate ? u.shiftIsoDate(isoDate, deltaDays) : isoDate; }
+  function formatDisplayDate(isoDate) { const u = _getU(); return u.formatDisplayDate ? u.formatDisplayDate(isoDate) : isoDate; }
+  function formatTipoff(isoUtc) { const u = _getU(); return u.formatTipoff ? u.formatTipoff(isoUtc) : ''; }
 
   function normalizeTeamKey(name) {
     return String(name || '')
