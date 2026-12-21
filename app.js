@@ -313,95 +313,23 @@
     el._t = setTimeout(() => el.classList.remove('show'), 2200);
   };
 
-  function esc(v) {
-    return String(v ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
-  function safeUrl(u) {
-    const s = String(u || '').trim();
-    return /^https?:\/\//i.test(s) ? s : '';
-  }
-
-  function toNum(v, fallback = null) {
-    if (v === null || v === undefined || v === '' || typeof v === 'boolean') return fallback;
-    const n = Number(v);
-    return Number.isFinite(n) ? n : fallback;
-  }
-
-  function cleanTeamTitle(name) {
-    return String(name || '').replace(/\s*\bB2B\b\s*$/i, '').trim();
-  }
-
-  function fmtMl(ml) {
-    if (window.AlignIQPro && typeof window.AlignIQPro.formatOdds === 'function') {
-      return window.AlignIQPro.formatOdds(ml);
-    }
-    const n = Number(ml);
-    if (!Number.isFinite(n) || n === 0) return '—';
-    const iv = Math.round(n);
-    return iv > 0 ? `+${iv}` : `${iv}`;
-  }
-
-  function fmtSigned(n, suffix = '') {
-    const num = Number(n);
-    if (!Number.isFinite(num)) return '—';
-    return `${num > 0 ? '+' : ''}${num}${suffix}`;
-  }
-
-  function fmtCurrency(n) {
-    const num = Number(n || 0);
-    const sign = num > 0 ? '+' : num < 0 ? '-' : '';
-    return `${sign}$${Math.abs(num).toFixed(2)}`;
-  }
-
-  function getTodayEtStr(offsetDays = 0) {
-    const now = new Date();
-    const etNow = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
-    etNow.setDate(etNow.getDate() + offsetDays);
-    const y = etNow.getFullYear();
-    const m = String(etNow.getMonth() + 1).padStart(2, '0');
-    const d = String(etNow.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-  }
-
-  function etDateFromIsoUtc(isoUtc) {
-    if (!isoUtc) return '';
-    const dt = new Date(isoUtc);
-    if (Number.isNaN(dt.getTime())) return '';
-    const et = new Date(dt.toLocaleString('en-US', { timeZone: 'America/New_York' }));
-    const y = et.getFullYear();
-    const m = String(et.getMonth() + 1).padStart(2, '0');
-    const d = String(et.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-  }
-
-  function shiftIsoDate(isoDate, deltaDays) {
-    const [y, m, d] = isoDate.split('-').map(Number);
-    const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
-    return dt.toISOString().slice(0, 10);
-  }
-
-  function formatDisplayDate(isoDate) {
-    const today = getTodayEtStr(0);
-    if (isoDate === today) return 'Today';
-    if (isoDate === getTodayEtStr(-1)) return 'Yesterday';
-    if (isoDate === getTodayEtStr(1)) return 'Tomorrow';
-    const [y, m, d] = isoDate.split('-').map(Number);
-    const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
-    return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-  }
-
-  function formatTipoff(isoUtc) {
-    if (!isoUtc) return '';
-    const dt = new Date(isoUtc);
-    if (Number.isNaN(dt.getTime())) return '';
-    return dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-  }
+  // Phase 4 Strangler-Fig Delegation -> modules/core_utils.js (100% unit-tested in Node CI)
+  const _U = window.AlignIQUtils || {};
+  const esc = (v) => (_U.esc ? _U.esc(v) : String(v ?? ''));
+  const safeUrl = (u) => (_U.safeUrl ? _U.safeUrl(u) : '');
+  const toNum = (v, fb = null) => (_U.toNum ? _U.toNum(v, fb) : Number(v));
+  const cleanTeamTitle = (name) => (_U.cleanTeamTitle ? _U.cleanTeamTitle(name) : String(name || '').trim());
+  const fmtMl = (ml) =>
+    _U.fmtMl
+      ? _U.fmtMl(ml, window.AlignIQPro && typeof window.AlignIQPro.formatOdds === 'function' ? window.AlignIQPro.formatOdds : null)
+      : String(ml ?? '—');
+  const fmtSigned = (n, suffix = '') => (_U.fmtSigned ? _U.fmtSigned(n, suffix) : String(n ?? '—'));
+  const fmtCurrency = (n) => (_U.fmtCurrency ? _U.fmtCurrency(n) : `$${Number(n || 0).toFixed(2)}`);
+  const getTodayEtStr = (offsetDays = 0) => (_U.getTodayEtStr ? _U.getTodayEtStr(offsetDays) : new Date().toISOString().slice(0, 10));
+  const etDateFromIsoUtc = (isoUtc) => (_U.etDateFromIsoUtc ? _U.etDateFromIsoUtc(isoUtc) : '');
+  const shiftIsoDate = (isoDate, deltaDays) => (_U.shiftIsoDate ? _U.shiftIsoDate(isoDate, deltaDays) : isoDate);
+  const formatDisplayDate = (isoDate) => (_U.formatDisplayDate ? _U.formatDisplayDate(isoDate) : isoDate);
+  const formatTipoff = (isoUtc) => (_U.formatTipoff ? _U.formatTipoff(isoUtc) : '');
 
   function normalizeTeamKey(name) {
     return String(name || '')
@@ -1906,6 +1834,10 @@
     state.games = assembled;
     if (mySlateSeq !== state._slateSeq) return;
     state.loading = false;
+    state.lastSlateSyncedAt = Date.now();
+    if (typeof window.updateSlateFreshnessBadge === 'function') {
+      window.updateSlateFreshnessBadge();
+    }
 
     const hasSelectedLeague =
       assembled.some((g) => g.league === state.selectedLeague) ||
@@ -3601,12 +3533,25 @@
     renderDetailTab();
   };
 
+  function runViewTransition(fn) {
+    try {
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduced && typeof document.startViewTransition === 'function') {
+        document.startViewTransition(() => fn());
+        return;
+      }
+    } catch {}
+    fn();
+  }
+
   window.switchTab = function (tabName, btnEl) {
-    destroyDetailCharts();
-    state.activeDetailTab = tabName;
-    document.querySelectorAll('#detail-tabs .tab-btn').forEach((b) => b.classList.remove('active'));
-    if (btnEl) btnEl.classList.add('active');
-    renderDetailTab();
+    runViewTransition(() => {
+      destroyDetailCharts();
+      state.activeDetailTab = tabName;
+      document.querySelectorAll('#detail-tabs .tab-btn').forEach((b) => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderDetailTab();
+    });
   };
 
   async function renderDetailTab() {
@@ -4923,4 +4868,68 @@
   } else {
     startApp();
   }
+
+  // === PHASE 2: NATIVE-FEEL MOBILE BOOTSTRAP (v32) ===
+  (function initNativeMobilePolish() {
+    if (typeof window === 'undefined' || window._aligniqPhase2Init) return;
+    window._aligniqPhase2Init = true;
+
+    // 1. Enable reliable :active press states on iOS WebKit
+    try {
+      document.addEventListener('touchstart', () => {}, { passive: true });
+    } catch {}
+
+    // 2. Track iOS/Android on-screen keyboard height into --keyboard-inset
+    if (window.visualViewport) {
+      const syncKb = () => {
+        try {
+          const inset = Math.max(0, Math.round(window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop));
+          document.documentElement.style.setProperty('--keyboard-inset', `${inset > 60 ? inset : 0}px`);
+        } catch {}
+      };
+      window.visualViewport.addEventListener('resize', syncKb, { passive: true });
+      window.visualViewport.addEventListener('scroll', syncKb, { passive: true });
+    }
+
+    // 3. Live "Updated Xm ago" freshness pill (ticks only while visible)
+    window.updateSlateFreshnessBadge = function () {
+      const ts = state.lastSlateSyncedAt;
+      if (!ts) return;
+      const badge = document.getElementById('live-count-badge');
+      if (!badge || !badge.parentElement) return;
+      let pill = document.getElementById('slate-freshness-pill');
+      if (!pill) {
+        pill = document.createElement('span');
+        pill.id = 'slate-freshness-pill';
+        pill.className = 'freshness-pill';
+        badge.insertAdjacentElement('afterend', pill);
+      }
+      const ageSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      let label = 'Updated just now';
+      if (ageSec >= 3600) label = `Updated ${Math.floor(ageSec / 3600)}h ago`;
+      else if (ageSec >= 60) label = `Updated ${Math.floor(ageSec / 60)}m ago`;
+      else if (ageSec >= 15) label = `Updated ${ageSec}s ago`;
+      pill.textContent = label;
+      pill.classList.toggle('stale', ageSec >= 600);
+    };
+
+    setInterval(() => {
+      if (document.visibilityState === 'visible' && state.lastSlateSyncedAt) {
+        window.updateSlateFreshnessBadge();
+      }
+    }, 30000);
+
+    // 4. Visibility-aware resume: zero background battery drain; silent refresh only if >15m stale
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      if (state.lastSlateSyncedAt) {
+        window.updateSlateFreshnessBadge();
+        const staleMs = Date.now() - state.lastSlateSyncedAt;
+        if (staleMs > 15 * 60 * 1000 && !state.loading && typeof window.loadSlate === 'function') {
+          window.loadSlate(true, false);
+        }
+      }
+    });
+  })();
+
 })(window);
