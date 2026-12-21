@@ -4516,3 +4516,114 @@ button:not(:disabled):active,
     transform: none;
   }
 }
+
+/* === PHASE 3: REFACTORING UI CARD & SCREEN CLEANUP (v33) === */
+
+/* Ambiguous Spacing Rule: Clear breathing room between separate matchup cards */
+#games-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Cleaner card surface: softer hairline border, deeper elevation, zero scroll-jank active scale */
+.game-card {
+  padding: 14px;
+  gap: 10px;
+  border-radius: 16px;
+  border-color: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.24);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+.game-card:active {
+  transform: none !important;
+}
+
+/* De-emphasize secondary header chrome so Teams + Pick + Edge own the visual hierarchy */
+.league-pill {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+/* Eliminate box-in-box clutter: unpicked row stays clean; picked row pops via subtle tint + left accent */
+.team-row {
+  padding: 7px 8px;
+  border-radius: 10px;
+  background: transparent;
+  border: 1px solid transparent;
+}
+.team-row.picked {
+  background: rgba(16, 185, 129, 0.07);
+  border-color: rgba(16, 185, 129, 0.16);
+  box-shadow: inset 3px 0 0 var(--accent, #10b981);
+}
+.team-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.15px;
+}
+
+/* Tabular-aligned odds pills: quiet secondary odds, crisp primary edge */
+.odds-pill {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: transparent;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  padding: 5px 8px;
+  min-width: 54px;
+}
+.odds-pill.accent {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.3);
+  color: var(--accent, #10b981);
+}
+
+/* Confidence badge: crisp tabular figure, cleaner proportions */
+.conf-box {
+  width: 66px;
+  border-radius: 12px;
+  padding: 8px 6px;
+}
+.conf-num {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.5px;
+}
+
+/* Quiet ghost action buttons in anchored footer (stop competing with the pick) */
+.card-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 9px;
+  margin-top: 2px;
+}
+.mini-btn {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border-color: transparent;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+@media (hover: hover) and (pointer: fine) {
+  .mini-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: var(--text);
+  }
+}
+.mini-btn.saved {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.3);
+  color: var(--accent, #10b981);
+}
+
+/* Cleaner modal & dossier cards: reduce border noise inside modals too */
+.dossier-card {
+  border-color: rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 13px;
+}
