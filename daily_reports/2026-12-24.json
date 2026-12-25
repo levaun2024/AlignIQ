@@ -19,29 +19,29 @@
   "qa_status": "PASS",
   "day_recap": {
     "date": "2026-12-24",
-    "record": "0-0",
-    "wins": 0,
+    "record": "1-0",
+    "wins": 1,
     "losses": 0,
     "pushes": 0,
-    "pending_locked": 1,
-    "win_rate_pct": null,
-    "flat_roi_pct": null,
+    "pending_locked": 0,
+    "win_rate_pct": 100.0,
+    "flat_roi_pct": 28.49,
     "quarter_kelly_roi_pct": null,
     "avg_clv_pct": null,
     "factor_attribution": {
       "h2h": {
         "label": "Market Odds & Consensus",
-        "wins": 0,
+        "wins": 1,
         "losses": 0,
-        "games": 0,
-        "accuracy_pct": 0.0
+        "games": 1,
+        "accuracy_pct": 100.0
       },
       "ros": {
         "label": "Form, Rest & Injuries",
-        "wins": 0,
+        "wins": 1,
         "losses": 0,
-        "games": 0,
-        "accuracy_pct": 0.0
+        "games": 1,
+        "accuracy_pct": 100.0
       },
       "gem": {
         "label": "Pattern Signals (Alt Lab)",
@@ -53,7 +53,7 @@
     },
     "pillar_consensus": {
       "all_three_agree": {
-        "wins": 0,
+        "wins": 1,
         "losses": 0
       },
       "split_pillars": {
@@ -66,7 +66,29 @@
       "saved_losses": 0,
       "missed_upsets": 0
     },
-    "games_and_fights": []
+    "games_and_fights": [
+      {
+        "event_id": "401873140",
+        "league": "NFL",
+        "matchup": "Houston Texans @ Philadelphia Eagles",
+        "picked_team_name": "Houston Texans",
+        "confidence_pct": 68,
+        "confidence_tier": "MODERATE",
+        "clv_pct": null,
+        "result": "WIN",
+        "final_score": "17 - 13",
+        "determining_factors": [
+          "Market Odds",
+          "Form & Rest"
+        ],
+        "boxscore_drivers": [
+          "Texans won Turnovers (0 vs 1)",
+          "Texans won 3rd down efficiency (6-17 vs 2-14)",
+          "Texans won Rushing 1st downs (8 vs 5)"
+        ],
+        "outcome_note": "Thesis validated: Houston Texans won (17 - 13). Decisive boxscore swings: Texans won Turnovers (0 vs 1); Texans won 3rd down efficiency (6-17 vs 2-14); Texans won Rushing 1st downs (8 vs 5)."
+      }
+    ]
   },
   "apex_cohort": {
     "games": 69,
@@ -1035,7 +1057,247 @@
       "summary": "Locked 0 today / 0 tomorrow; graded 0."
     }
   ],
-  "graded_today": [],
+  "graded_today": [
+    {
+      "event_id": "401873140",
+      "league": "NFL",
+      "date": "2026-12-24",
+      "tipoff_utc": "2026-12-25T01:15Z",
+      "venue": "Lincoln Financial Field",
+      "matchup": "Houston Texans @ Philadelphia Eagles",
+      "away_team": {
+        "id": "34",
+        "name": "Houston Texans",
+        "short": "Texans",
+        "abbr": "HOU",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/hou.png",
+        "record": "5-9",
+        "home_away_split": "Away 3-4"
+      },
+      "home_team": {
+        "id": "21",
+        "name": "Philadelphia Eagles",
+        "short": "Eagles",
+        "abbr": "PHI",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/phi.png",
+        "record": "4-10",
+        "home_away_split": "Home 2-6"
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 17,
+        "home": 13,
+        "display": "17 - 13",
+        "winner_side": "away",
+        "winner_name": "Houston Texans"
+      },
+      "verdict_header": {
+        "picked_side": "away",
+        "picked_team_name": "Houston Texans",
+        "opponent_team_name": "Philadelphia Eagles",
+        "confidence_pct": 68,
+        "confidence_tier": "MODERATE",
+        "fair_pick_prob_pct": 74.8,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": -6.8,
+        "ev_pct": -12.63,
+        "picked_ml": -351,
+        "picked_ml_display": "-351",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "HOU -7",
+        "over_under": 36.5,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.3",
+        "model_mode": "core_2pillar",
+        "weights_at_pick": {
+          "gem": 0.0,
+          "h2h": 66.0,
+          "ros": 34.0
+        },
+        "locked_at": "2026-12-23T12:03:47Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Market Odds (66%)",
+            "Form & Rest (34%)"
+          ],
+          "away_label": "Texans",
+          "home_label": "Eagles",
+          "away_weighted": [
+            51.37,
+            15.03
+          ],
+          "home_weighted": [
+            16.61,
+            13.87
+          ],
+          "away_normalized": [
+            77.8,
+            44.2
+          ],
+          "home_normalized": [
+            25.2,
+            40.8
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Houston Texans",
+          "model_confidence_pct": 68,
+          "no_vig_market_pct": 74.8,
+          "closing_market_pct": null,
+          "book_implied_pct": 77.8,
+          "edge_pct": -6.8,
+          "ev_pct": -12.63,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "off",
+        "h2h": "away",
+        "ros": "away"
+      },
+      "context_flags": {
+        "away_record": "5-9",
+        "home_record": "4-10",
+        "away_split": "Away 3-4",
+        "home_split": "Home 2-6",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Draft Kings",
+        "vig_pct": 4.01
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Turnovers",
+            "away": "0",
+            "home": "1"
+          },
+          {
+            "label": "Total Yards",
+            "away": "256",
+            "home": "217"
+          },
+          {
+            "label": "3rd down efficiency",
+            "away": "6-17",
+            "home": "2-14"
+          },
+          {
+            "label": "Possession",
+            "away": "33:15",
+            "home": "26:45"
+          },
+          {
+            "label": "1st Downs",
+            "away": "17",
+            "home": "13"
+          },
+          {
+            "label": "Passing 1st downs",
+            "away": "7",
+            "home": "7"
+          },
+          {
+            "label": "Rushing 1st downs",
+            "away": "8",
+            "home": "5"
+          },
+          {
+            "label": "1st downs from penalties",
+            "away": "2",
+            "home": "1"
+          },
+          {
+            "label": "4th down efficiency",
+            "away": "0-0",
+            "home": "1-2"
+          },
+          {
+            "label": "Total Plays",
+            "away": "65",
+            "home": "57"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "C.J. Stroud",
+              "position": "QB",
+              "category": "Passing Yards",
+              "line": "16/28, 114 YDS, 2 TD"
+            },
+            {
+              "name": "Woody Marks",
+              "position": "RB",
+              "category": "Rushing Yards",
+              "line": "17 CAR, 68 YDS"
+            },
+            {
+              "name": "Marvin Harrison Jr.",
+              "position": "WR",
+              "category": "Receiving Yards",
+              "line": "6 REC, 66 YDS, 1 TD"
+            }
+          ],
+          "home": [
+            {
+              "name": "Tanner McKee",
+              "position": "QB",
+              "category": "Passing Yards",
+              "line": "14/26, 119 YDS"
+            },
+            {
+              "name": "Tank Bigsby",
+              "position": "RB",
+              "category": "Rushing Yards",
+              "line": "12 CAR, 69 YDS, 1 TD"
+            },
+            {
+              "name": "DeVonta Smith",
+              "position": "WR",
+              "category": "Receiving Yards",
+              "line": "3 REC, 44 YDS"
+            }
+          ]
+        },
+        "notes": "Stroud connects with Harrison to rally Texans past Eagles 17-13 in rainy Philly"
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Houston Texans over Philadelphia Eagles at 68% confidence (MODERATE tier); backed by Market Odds (66% wt), Form, Rest & Injuries (34% wt).",
+        "market_context": "No-Vig market consensus priced Houston Texans at 74.8%. locked ML -351. model edge -6.8%. estimated EV -12.6%.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: Houston Texans won (17 - 13). Decisive boxscore swings: Texans won Turnovers (0 vs 1); Texans won 3rd down efficiency (6-17 vs 2-14); Texans won Rushing 1st downs (8 vs 5).",
+        "decisive_boxscore_drivers": [
+          "Texans won Turnovers (0 vs 1)",
+          "Texans won 3rd down efficiency (6-17 vs 2-14)",
+          "Texans won Rushing 1st downs (8 vs 5)"
+        ],
+        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
+      },
+      "verified_sources": [
+        {
+          "label": "Gamecast",
+          "url": "https://www.espn.com/nfl/game/_/gameId/401873140"
+        },
+        {
+          "label": "Boxscore",
+          "url": "https://www.espn.com/nfl/boxscore/_/gameId/401873140"
+        }
+      ]
+    }
+  ],
   "recent_graded": [
     {
       "event_id": "401910186",
@@ -3337,5 +3599,6 @@
         }
       ]
     }
-  ]
+  ],
+  "finalized_at": "2026-12-25T11:59:38Z"
 }
