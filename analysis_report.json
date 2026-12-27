@@ -2,8 +2,8 @@
   "schema_version": "2.4.0",
   "council_version": "2.2.0",
   "engine_version": "aligniq-v2.3",
-  "run_id": "run-20261227-113857-gh117",
-  "generated_at": "2026-12-27T11:39:21Z",
+  "run_id": "run-20261227-173856-gh118",
+  "generated_at": "2026-12-27T17:39:11Z",
   "report_date": "2026-12-27",
   "executive_summary": {
     "signed_off_by": {
@@ -22,9 +22,9 @@
     "qa_status": "PASS",
     "publish_approved": true,
     "headline_metrics": {
-      "live_60d_record": "1995-798-21",
-      "live_60d_win_rate_pct": 71.43,
-      "live_60d_roi_pct": 34.4,
+      "live_60d_record": "1996-798-21",
+      "live_60d_win_rate_pct": 71.44,
+      "live_60d_roi_pct": 34.41,
       "live_60d_kelly_roi_pct": 22.47,
       "live_60d_avg_clv_pct": 0.6,
       "backtest_sample_size": 557,
@@ -35,7 +35,7 @@
       "pending_ceo_approvals": 2
     },
     "highlights": [
-      "Live pre-game archive: 1995-798-21 (71.43% win rate, Brier 0.1999, Flat ROI +34.40%, 1/4 Kelly ROI +22.47%, Avg CLV +0.60%).",
+      "Live pre-game archive: 1996-798-21 (71.44% win rate, Brier 0.1999, Flat ROI +34.41%, 1/4 Kelly ROI +22.47%, Avg CLV +0.60%).",
       "500+ Game Historical Backtest (Core 2-Pillar): 557 matches tested (412-145-3, 73.97% win rate, Brier 0.1901, Flat ROI +41.21%, 1/4 Kelly ROI +63.85%) at 0 Odds API credits.",
       "Apex 80%+ Conviction Cohort (Backtest): 10-0 (100.0% win rate, +90.91% ROI).",
       "Large-scale walk-forward audit scanned 10 league(s) across Core 2-Pillar & Alt-Signals 3-Pillar (min 60 games / +0.0030 Brier); current weights held strong."
@@ -82,8 +82,8 @@
         "audit_trail.json"
       ],
       "status": "PASS",
-      "last_run_summary": "Orchestrated DAG run run-20261227-113857-gh117 across all 12 council roles.",
-      "work_done": "Executed deterministic 12-agent pipeline run `run-20261227-113857-gh117`, validated typed handoffs, and synced durable council state."
+      "last_run_summary": "Orchestrated DAG run run-20261227-173856-gh118 across all 12 council roles.",
+      "work_done": "Executed deterministic 12-agent pipeline run `run-20261227-173856-gh118`, validated typed handoffs, and synced durable council state."
     },
     {
       "id": "vp_analytics",
@@ -106,8 +106,8 @@
         "analysis_report.json"
       ],
       "status": "PASS",
-      "last_run_summary": "Published v2.4.0 daily brief (0-0 today) & 2 CEO Gate item(s).",
-      "work_done": "Signed off on 2026-12-27 daily brief (0-0), finalized yesterday's archive, and synced CEO Gate."
+      "last_run_summary": "Published v2.4.0 daily brief (1-0 today) & 2 CEO Gate item(s).",
+      "work_done": "Signed off on 2026-12-27 daily brief (1-0), finalized yesterday's archive, and synced CEO Gate."
     },
     {
       "id": "data_supervisor",
@@ -149,7 +149,7 @@
         "algo_config.json (proposals)"
       ],
       "status": "PASS",
-      "last_run_summary": "Live pre-game archive: 1995-798-21 (71.43% win rate, Brier 0.1999, Flat ROI +34.40%, 1/4 Kelly ROI +22.47%, Avg CLV +0.60%).",
+      "last_run_summary": "Live pre-game archive: 1996-798-21 (71.44% win rate, Brier 0.1999, Flat ROI +34.41%, 1/4 Kelly ROI +22.47%, Avg CLV +0.60%).",
       "work_done": "Recomputed 60-day Brier/ROI/CLV% and ran dual-mode (Core 2-Pillar & Alt 3-Pillar) walk-forward checks across 10 league(s)."
     },
     {
@@ -300,8 +300,8 @@
         "history.json (raw_ingest)"
       ],
       "status": "PASS",
-      "last_run_summary": "Locked 0 today / 80 tomorrow; graded 19.",
-      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 80 tomorrow; graded 19."
+      "last_run_summary": "Locked 0 today / 0 tomorrow; graded 1.",
+      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 0 tomorrow; graded 1."
     }
   ],
   "ceo_gate": {
@@ -782,7 +782,7 @@
     "model": "gemini-2.5-flash",
     "executive_narrative": null,
     "proposals": [],
-    "generated_at": "2026-12-27T11:39:21Z"
+    "generated_at": "2026-12-27T17:39:11Z"
   },
   "departments": {
     "data_worker": {
@@ -792,18 +792,18 @@
         "badge": "DATA WORKER"
       },
       "status": "PASS",
-      "executed_at": "2026-12-27T11:39:18Z",
+      "executed_at": "2026-12-27T17:39:09Z",
       "metrics": {
         "purged_legacy_rows": 0,
         "pruned_expired_rows": 0,
         "hydrated_identities": 0,
         "locked_today": 0,
-        "locked_tomorrow": 80,
-        "graded_this_run": 19,
-        "boxscores_fetched": 63,
+        "locked_tomorrow": 0,
+        "graded_this_run": 1,
+        "boxscores_fetched": 45,
         "total_archive_games": 2972,
-        "total_graded_games": 2814,
-        "total_locked_upcoming": 157,
+        "total_graded_games": 2815,
+        "total_locked_upcoming": 156,
         "odds_api_credits_used": 0
       },
       "api_errors": [],
@@ -819,7 +819,7 @@
         "badge": "DATA SUPERVISOR"
       },
       "status": "PASS",
-      "checked_at": "2026-12-27T11:39:18Z",
+      "checked_at": "2026-12-27T17:39:09Z",
       "validated_games": 2972,
       "quarantined_this_run": 0,
       "duplicates_removed": 0,
@@ -840,29 +840,29 @@
         "badge": "LEAD QUANT"
       },
       "status": "PASS",
-      "executed_at": "2026-12-27T11:39:20Z",
+      "executed_at": "2026-12-27T17:39:10Z",
       "engine_version": "aligniq-v2.3",
       "live_60d": {
         "dataset": "live_60d_pregame_locked",
-        "sample_size": 2793,
-        "record": "1995-798-21",
-        "wins": 1995,
+        "sample_size": 2794,
+        "record": "1996-798-21",
+        "wins": 1996,
         "losses": 798,
         "pushes": 21,
-        "win_rate_pct": 71.43,
+        "win_rate_pct": 71.44,
         "brier_score": 0.1999,
-        "log_loss": 0.5875,
+        "log_loss": 0.5874,
         "flat_1u": {
-          "staked_units": 2793.0,
-          "profit_units": 960.71,
-          "roi_pct": 34.4
+          "staked_units": 2794.0,
+          "profit_units": 961.36,
+          "roi_pct": 34.41
         },
         "priced_ml_only": {
-          "games": 204,
+          "games": 205,
           "coverage_pct": 7.3,
-          "record": "140-64",
-          "profit_units": 8.33,
-          "roi_pct": 4.09
+          "record": "141-64",
+          "profit_units": 8.98,
+          "roi_pct": 4.38
         },
         "quarter_kelly": {
           "bets_sized": 22,
@@ -908,14 +908,14 @@
           {
             "tier": "MODERATE",
             "range": "60-69%",
-            "games": 933,
-            "wins": 735,
+            "games": 934,
+            "wins": 736,
             "losses": 198,
             "win_rate_pct": 78.8,
             "avg_predicted_conf_pct": 64.0,
             "calibration_error_pct": 14.8,
-            "profit_units": 442.8,
-            "roi_pct": 47.46
+            "profit_units": 443.45,
+            "roi_pct": 47.48
           },
           {
             "tier": "HIGH",
@@ -970,27 +970,27 @@
           },
           "h2h": {
             "label": "Market Odds & Consensus Line",
-            "directional_games": 2659,
+            "directional_games": 2660,
             "even_games": 134,
-            "wins": 1926,
+            "wins": 1927,
             "losses": 733,
-            "accuracy_pct": 72.43
+            "accuracy_pct": 72.44
           },
           "ros": {
             "label": "Sport-Tuned Form, Rest, Injuries & Matchup",
-            "directional_games": 2601,
+            "directional_games": 2602,
             "even_games": 192,
-            "wins": 1879,
+            "wins": 1880,
             "losses": 722,
-            "accuracy_pct": 72.24
+            "accuracy_pct": 72.25
           }
         },
         "pillar_consensus": {
           "all_three_agree": {
-            "games": 1633,
-            "wins": 1256,
+            "games": 1634,
+            "wins": 1257,
             "losses": 377,
-            "win_rate_pct": 76.91,
+            "win_rate_pct": 76.93,
             "profit_units": 0.0,
             "roi_pct": 0.0
           },
@@ -1013,22 +1013,22 @@
             "roi_pct": 20.15
           },
           "non_positive_edge": {
-            "games": 2771,
-            "wins": 1982,
+            "games": 2772,
+            "wins": 1983,
             "losses": 789,
-            "win_rate_pct": 71.53,
-            "profit_units": 956.28,
-            "roi_pct": 34.51
+            "win_rate_pct": 71.54,
+            "profit_units": 956.93,
+            "roi_pct": 34.52
           }
         },
         "market_role_split": {
           "favorites": {
-            "games": 2779,
-            "wins": 1988,
+            "games": 2780,
+            "wins": 1989,
             "losses": 791,
-            "win_rate_pct": 71.54,
-            "profit_units": 961.09,
-            "roi_pct": 34.58
+            "win_rate_pct": 71.55,
+            "profit_units": 961.73,
+            "roi_pct": 34.59
           },
           "underdogs": {
             "games": 14,
@@ -1098,13 +1098,13 @@
           },
           {
             "league": "EPL",
-            "games": 35,
-            "wins": 25,
+            "games": 36,
+            "wins": 26,
             "losses": 10,
-            "win_rate_pct": 71.43,
-            "profit_units": 11.17,
-            "roi_pct": 31.92,
-            "brier_score": 0.211
+            "win_rate_pct": 72.22,
+            "profit_units": 11.82,
+            "roi_pct": 32.82,
+            "brier_score": 0.2083
           },
           {
             "league": "UFC",
@@ -1399,6 +1399,15 @@
             "daily_profit_units": 6.11,
             "cumulative_profit_units": 960.71,
             "cumulative_win_rate_pct": 71.43
+          },
+          {
+            "date": "2026-12-27",
+            "games": 1,
+            "wins": 1,
+            "losses": 0,
+            "daily_profit_units": 0.65,
+            "cumulative_profit_units": 961.36,
+            "cumulative_win_rate_pct": 71.44
           }
         ]
       },
@@ -2602,7 +2611,7 @@
         {
           "league": "EPL",
           "weight_mode": "core_2pillar",
-          "sample_games": 53,
+          "sample_games": 54,
           "holdout_games": 0,
           "current_weights": {
             "gem": 0,
@@ -2621,7 +2630,7 @@
           "win_rate_lift_pct": 0.0,
           "triggered_proposal": false,
           "status": "GATHERING_SAMPLE",
-          "note": "Need 7 more decided EPL games (min 60) before Core 2-Pillar tuning activates."
+          "note": "Need 6 more decided EPL games (min 60) before Core 2-Pillar tuning activates."
         },
         {
           "league": "MLS",
@@ -2934,7 +2943,7 @@
         {
           "league": "EPL",
           "weight_mode": "alt_signals_3pillar",
-          "sample_games": 53,
+          "sample_games": 54,
           "holdout_games": 0,
           "current_weights": {
             "gem": 6,
@@ -2953,7 +2962,7 @@
           "win_rate_lift_pct": 0.0,
           "triggered_proposal": false,
           "status": "GATHERING_SAMPLE",
-          "note": "Need 7 more decided EPL games (min 60) before Alt-Signals 3-Pillar tuning activates."
+          "note": "Need 6 more decided EPL games (min 60) before Alt-Signals 3-Pillar tuning activates."
         },
         {
           "league": "MLS",
@@ -3053,7 +3062,7 @@
         }
       ],
       "highlights": [
-        "Live pre-game archive: 1995-798-21 (71.43% win rate, Brier 0.1999, Flat ROI +34.40%, 1/4 Kelly ROI +22.47%, Avg CLV +0.60%).",
+        "Live pre-game archive: 1996-798-21 (71.44% win rate, Brier 0.1999, Flat ROI +34.41%, 1/4 Kelly ROI +22.47%, Avg CLV +0.60%).",
         "500+ Game Historical Backtest (Core 2-Pillar): 557 matches tested (412-145-3, 73.97% win rate, Brier 0.1901, Flat ROI +41.21%, 1/4 Kelly ROI +63.85%) at 0 Odds API credits.",
         "Apex 80%+ Conviction Cohort (Backtest): 10-0 (100.0% win rate, +90.91% ROI).",
         "Large-scale walk-forward audit scanned 10 league(s) across Core 2-Pillar & Alt-Signals 3-Pillar (min 60 games / +0.0030 Brier); current weights held strong."
@@ -3070,7 +3079,7 @@
         "badge": "FINOPS LEAD"
       },
       "status": "PASS",
-      "executed_at": "2026-12-27T11:39:21Z",
+      "executed_at": "2026-12-27T17:39:11Z",
       "plan": {
         "provider": "The Odds API",
         "tier": "Paid 20K Monthly",
@@ -3106,17 +3115,17 @@
         "badge": "DEVOPS / SRE"
       },
       "status": "WARN",
-      "executed_at": "2026-12-27T11:39:21Z",
+      "executed_at": "2026-12-27T17:39:11Z",
       "espn_uptime": {
-        "probes": 32,
-        "healthy": 32,
+        "probes": 31,
+        "healthy": 31,
         "success_rate_pct": 100.0,
         "failed_endpoints": []
       },
       "edge_gateway": {
         "ok": true,
         "url": "https://alighiq-gate.levaun2024.workers.dev/health",
-        "latency_ms": 326,
+        "latency_ms": 97,
         "worker_version": "2.7.1",
         "cache_ttl_sec": 1800,
         "error": null
@@ -3130,7 +3139,7 @@
       "artifacts": {
         "history.json": {
           "exists": true,
-          "bytes": 11400906,
+          "bytes": 11402245,
           "valid_json": true,
           "compact": true,
           "measured": "current_run"
@@ -3157,25 +3166,25 @@
         },
         "agent_report.json": {
           "exists": true,
-          "bytes": 1913454,
+          "bytes": 1929032,
           "valid_json": true,
           "measured": "disk"
         },
         "analysis_report.json": {
           "exists": true,
-          "bytes": 610464,
+          "bytes": 610963,
           "valid_json": true,
           "measured": "disk"
         },
         "council_state.json": {
           "exists": true,
-          "bytes": 5980,
+          "bytes": 5979,
           "valid_json": true,
           "measured": "disk"
         },
         "audit_trail.json": {
           "exists": true,
-          "bytes": 41894,
+          "bytes": 41905,
           "valid_json": true,
           "measured": "disk"
         }
@@ -3195,7 +3204,7 @@
         "badge": "STAFF ENGINEER"
       },
       "status": "PASS",
-      "executed_at": "2026-12-27T11:39:21Z",
+      "executed_at": "2026-12-27T17:39:11Z",
       "checks": {
         "python_scoring_self_test": true,
         "js_py_version_parity": true,
@@ -3218,7 +3227,7 @@
         "badge": "PRODUCT & UX"
       },
       "status": "PASS",
-      "executed_at": "2026-12-27T11:39:21Z",
+      "executed_at": "2026-12-27T17:39:11Z",
       "ux_score": 100,
       "data_ux_checks": {
         "total_archive_games": 2972,
@@ -3242,7 +3251,7 @@
         "badge": "SECURITY & GOV"
       },
       "status": "PASS",
-      "executed_at": "2026-12-27T11:39:21Z",
+      "executed_at": "2026-12-27T17:39:11Z",
       "checks": {
         "zero_secret_leaks": true,
         "locked_pick_immutability": true,
@@ -3262,7 +3271,7 @@
       },
       "status": "PASS",
       "publish_approved": true,
-      "executed_at": "2026-12-27T11:39:21Z",
+      "executed_at": "2026-12-27T17:39:11Z",
       "critic_refiner_passes": 1,
       "metrics": {
         "input_games": 2972,
@@ -3283,6 +3292,245 @@
     }
   },
   "recent_graded_dossiers": [
+    {
+      "event_id": "401878736",
+      "league": "EPL",
+      "date": "2026-12-27",
+      "tipoff_utc": "2026-12-27T14:00Z",
+      "venue": "Coventry Building Society Arena",
+      "matchup": "Chelsea @ Coventry City",
+      "away_team": {
+        "id": "363",
+        "name": "Chelsea",
+        "short": "Chelsea",
+        "abbr": "CHE",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/363.png",
+        "record": "7-2-7",
+        "home_away_split": ""
+      },
+      "home_team": {
+        "id": "388",
+        "name": "Coventry City",
+        "short": "Coventry",
+        "abbr": "COV",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/388.png",
+        "record": "5-1-10",
+        "home_away_split": ""
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 3,
+        "home": 1,
+        "display": "3 - 1",
+        "winner_side": "away",
+        "winner_name": "Chelsea"
+      },
+      "verdict_header": {
+        "picked_side": "away",
+        "picked_team_name": "Chelsea",
+        "opponent_team_name": "Coventry City",
+        "confidence_pct": 66,
+        "confidence_tier": "MODERATE",
+        "fair_pick_prob_pct": 57.7,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": -6.3,
+        "ev_pct": -15.39,
+        "picked_ml": -155,
+        "picked_ml_display": "-155",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "CHE -155",
+        "over_under": 2.5,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.3",
+        "model_mode": "core_2pillar",
+        "weights_at_pick": {
+          "gem": 0.0,
+          "h2h": 60.0,
+          "ros": 40.0
+        },
+        "locked_at": "2026-12-26T11:30:51Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Market Odds (60%)",
+            "Form & Rest (40%)"
+          ],
+          "away_label": "Chelsea",
+          "home_label": "Coventry",
+          "away_weighted": [
+            46.24,
+            22.72
+          ],
+          "home_weighted": [
+            15.56,
+            21.8
+          ],
+          "away_normalized": [
+            77.1,
+            56.8
+          ],
+          "home_normalized": [
+            25.9,
+            54.5
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Chelsea",
+          "model_confidence_pct": 66,
+          "no_vig_market_pct": 57.7,
+          "closing_market_pct": null,
+          "book_implied_pct": 60.8,
+          "edge_pct": -6.3,
+          "ev_pct": -15.39,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "off",
+        "h2h": "away",
+        "ros": "away"
+      },
+      "context_flags": {
+        "away_record": "7-2-7",
+        "home_record": "5-1-10",
+        "away_split": "",
+        "home_split": "",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": 0.5,
+        "home_l5_pct": 0.3,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "DraftKings",
+        "vig_pct": 5.32
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "SHOTS",
+            "away": "13",
+            "home": "11"
+          },
+          {
+            "label": "ON GOAL",
+            "away": "4",
+            "home": "4"
+          },
+          {
+            "label": "Penalty Kicks Taken",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Blocked Shots",
+            "away": "6",
+            "home": "2"
+          },
+          {
+            "label": "Possession",
+            "away": "71.9",
+            "home": "28.1"
+          },
+          {
+            "label": "Saves",
+            "away": "4",
+            "home": "1"
+          },
+          {
+            "label": "Fouls",
+            "away": "11",
+            "home": "15"
+          },
+          {
+            "label": "Yellow Cards",
+            "away": "3",
+            "home": "2"
+          },
+          {
+            "label": "Red Cards",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Offsides",
+            "away": "0",
+            "home": "2"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Pedro Neto",
+              "position": "F",
+              "category": "Total Shots",
+              "line": "4"
+            },
+            {
+              "name": "Maxence Lacroix",
+              "position": "D",
+              "category": "Accurate Passes",
+              "line": "87"
+            },
+            {
+              "name": "Pep Chavarría",
+              "position": "D",
+              "category": "Defensive Interventions",
+              "line": "12"
+            }
+          ],
+          "home": [
+            {
+              "name": "Aurèle Amenda",
+              "position": "D",
+              "category": "Total Shots",
+              "line": "3"
+            },
+            {
+              "name": "Gustavo Hamer",
+              "position": "M",
+              "category": "Accurate Passes",
+              "line": "36"
+            },
+            {
+              "name": "Bobby Thomas",
+              "position": "D",
+              "category": "Defensive Interventions",
+              "line": "13"
+            }
+          ]
+        },
+        "notes": "Chelsea's João Pedro nets sublime hat-trick on return to sink Coventry"
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Chelsea over Coventry City at 66% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (40% wt).",
+        "market_context": "No-Vig market consensus priced Chelsea at 57.7%. locked ML -155. model edge -6.3%. estimated EV -15.4%.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: Chelsea won (3 - 1). Decisive boxscore swings: Chelsea won Saves (4 vs 1); Chelsea won Blocked Shots (6 vs 2); Chelsea won Possession (71.9 vs 28.1).",
+        "decisive_boxscore_drivers": [
+          "Chelsea won Saves (4 vs 1)",
+          "Chelsea won Blocked Shots (6 vs 2)",
+          "Chelsea won Possession (71.9 vs 28.1)"
+        ],
+        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
+      },
+      "verified_sources": [
+        {
+          "label": "Gamecast",
+          "url": "https://www.espn.com/soccer/match/_/gameId/401878736"
+        },
+        {
+          "label": "Boxscore",
+          "url": "https://www.espn.com/soccer/matchstats/_/gameId/401878736"
+        }
+      ]
+    },
     {
       "event_id": "401910194",
       "league": "NBA",
@@ -14604,239 +14852,6 @@
         {
           "label": "Boxscore",
           "url": "https://www.espn.com/nba/boxscore/_/gameId/401910177"
-        }
-      ]
-    },
-    {
-      "event_id": "401910178",
-      "league": "NBA",
-      "date": "2026-12-23",
-      "tipoff_utc": "2026-12-24T00:30Z",
-      "venue": "Madison Square Garden",
-      "matchup": "Utah Jazz @ New York Knicks",
-      "away_team": {
-        "id": "26",
-        "name": "Utah Jazz",
-        "short": "Jazz",
-        "abbr": "UTAH",
-        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/utah.png",
-        "record": "7-23",
-        "home_away_split": "Away 4-11"
-      },
-      "home_team": {
-        "id": "18",
-        "name": "New York Knicks",
-        "short": "Knicks",
-        "abbr": "NY",
-        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/ny.png",
-        "record": "15-14",
-        "home_away_split": "Home 7-6"
-      },
-      "status": "GRADED",
-      "result": "LOSS",
-      "final_score": {
-        "away": 127,
-        "home": 114,
-        "display": "127 - 114",
-        "winner_side": "away",
-        "winner_name": "Utah Jazz"
-      },
-      "verdict_header": {
-        "picked_side": "home",
-        "picked_team_name": "New York Knicks",
-        "opponent_team_name": "Utah Jazz",
-        "confidence_pct": 64,
-        "confidence_tier": "MODERATE",
-        "fair_pick_prob_pct": null,
-        "closing_fair_pick_pct": null,
-        "clv_pct": null,
-        "edge_pct": null,
-        "ev_pct": 0.0,
-        "picked_ml": null,
-        "picked_ml_display": "N/A",
-        "closing_ml": null,
-        "closing_ml_display": "N/A",
-        "spread": "PK",
-        "over_under": null,
-        "quarter_kelly_units": 0.0,
-        "is_underdog_pick": false,
-        "dog_gate_triggered": false,
-        "engine_version": "aligniq-v2.3",
-        "model_mode": "core_2pillar",
-        "weights_at_pick": {
-          "gem": 0.0,
-          "h2h": 62.0,
-          "ros": 38.0
-        },
-        "locked_at": "2026-12-22T12:29:41Z"
-      },
-      "charts": {
-        "pillar_attribution": {
-          "labels": [
-            "Market Odds (62%)",
-            "Form & Rest (38%)"
-          ],
-          "away_label": "Jazz",
-          "home_label": "Knicks",
-          "away_weighted": [
-            20.98,
-            13.76
-          ],
-          "home_weighted": [
-            41.02,
-            21.05
-          ],
-          "away_normalized": [
-            33.8,
-            36.2
-          ],
-          "home_normalized": [
-            66.2,
-            55.4
-          ]
-        },
-        "probability_comparison": {
-          "picked_team": "New York Knicks",
-          "model_confidence_pct": 64,
-          "no_vig_market_pct": null,
-          "closing_market_pct": null,
-          "book_implied_pct": null,
-          "edge_pct": null,
-          "ev_pct": 0.0,
-          "clv_pct": null
-        }
-      },
-      "pillar_leans": {
-        "gem": "off",
-        "h2h": "home",
-        "ros": "home"
-      },
-      "context_flags": {
-        "away_record": "7-23",
-        "home_record": "15-14",
-        "away_split": "Away 4-11",
-        "home_split": "Home 7-6",
-        "away_b2b": false,
-        "home_b2b": false,
-        "away_l5_pct": null,
-        "home_l5_pct": null,
-        "away_injury_out": 0,
-        "home_injury_out": 0,
-        "odds_source": "Form-Derived Baseline",
-        "vig_pct": 0.0
-      },
-      "boxscore": {
-        "available": true,
-        "team_stats": [
-          {
-            "label": "Field Goal %",
-            "away": "51",
-            "home": "49"
-          },
-          {
-            "label": "Three Point %",
-            "away": "37",
-            "home": "32"
-          },
-          {
-            "label": "Free Throw %",
-            "away": "93",
-            "home": "90"
-          },
-          {
-            "label": "Rebounds",
-            "away": "38",
-            "home": "35"
-          },
-          {
-            "label": "Offensive Rebounds",
-            "away": "8",
-            "home": "9"
-          },
-          {
-            "label": "Defensive Rebounds",
-            "away": "30",
-            "home": "26"
-          },
-          {
-            "label": "Assists",
-            "away": "32",
-            "home": "29"
-          },
-          {
-            "label": "Turnovers",
-            "away": "16",
-            "home": "15"
-          },
-          {
-            "label": "Team Turnovers",
-            "away": "0",
-            "home": "0"
-          },
-          {
-            "label": "Total Turnovers",
-            "away": "16",
-            "home": "15"
-          }
-        ],
-        "top_performers": {
-          "away": [
-            {
-              "name": "Lauri Markkanen",
-              "position": "F",
-              "category": "Points",
-              "line": "30"
-            },
-            {
-              "name": "Keyonte George",
-              "position": "G",
-              "category": "Assists",
-              "line": "17"
-            }
-          ],
-          "home": [
-            {
-              "name": "Jalen Brunson",
-              "position": "G",
-              "category": "Points",
-              "line": "29"
-            },
-            {
-              "name": "Josh Hart",
-              "position": "G",
-              "category": "Assists",
-              "line": "9"
-            },
-            {
-              "name": "Karl-Anthony Towns",
-              "position": "C",
-              "category": "Rebounds",
-              "line": "15"
-            }
-          ]
-        },
-        "notes": "Jazz rout the Knicks 127-114- at MSG to snap a 5-game losing streak"
-      },
-      "executive_critique": {
-        "pregame_thesis": "Pre-game model projected New York Knicks over Utah Jazz at 64% confidence (MODERATE tier); backed by Market Odds (62% wt), Form, Rest & Injuries (38% wt).",
-        "market_context": "Standard pre-game market baseline.",
-        "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Projection missed: Utah Jazz prevailed (127 - 114) against the 64% model call on New York Knicks. Decisive boxscore swings: Jazz won Three Point % (37 vs 32); Jazz won Defensive Rebounds (30 vs 26); Jazz won Assists (32 vs 29).",
-        "decisive_boxscore_drivers": [
-          "Jazz won Three Point % (37 vs 32)",
-          "Jazz won Defensive Rebounds (30 vs 26)",
-          "Jazz won Assists (32 vs 29)"
-        ],
-        "quant_calibration_impact": "High-variance upset against unanimous 64% projection; adds calibration penalty to NBA Brier score."
-      },
-      "verified_sources": [
-        {
-          "label": "Gamecast",
-          "url": "https://www.espn.com/nba/game/_/gameId/401910178"
-        },
-        {
-          "label": "Boxscore",
-          "url": "https://www.espn.com/nba/boxscore/_/gameId/401910178"
         }
       ]
     }

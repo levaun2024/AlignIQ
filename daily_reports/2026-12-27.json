@@ -1,8 +1,8 @@
 {
   "schema_version": "2.4.0",
   "date": "2026-12-27",
-  "run_id": "run-20261227-113857-gh117",
-  "generated_at": "2026-12-27T11:39:21Z",
+  "run_id": "run-20261227-173856-gh118",
+  "generated_at": "2026-12-27T17:39:11Z",
   "signed_off_by": {
     "id": "vp_analytics",
     "name": "Elena Rostova",
@@ -19,29 +19,29 @@
   "qa_status": "PASS",
   "day_recap": {
     "date": "2026-12-27",
-    "record": "0-0",
-    "wins": 0,
+    "record": "1-0",
+    "wins": 1,
     "losses": 0,
     "pushes": 0,
-    "pending_locked": 37,
-    "win_rate_pct": null,
-    "flat_roi_pct": null,
+    "pending_locked": 36,
+    "win_rate_pct": 100.0,
+    "flat_roi_pct": 64.52,
     "quarter_kelly_roi_pct": null,
     "avg_clv_pct": null,
     "factor_attribution": {
       "h2h": {
         "label": "Market Odds & Consensus",
-        "wins": 0,
+        "wins": 1,
         "losses": 0,
-        "games": 0,
-        "accuracy_pct": 0.0
+        "games": 1,
+        "accuracy_pct": 100.0
       },
       "ros": {
         "label": "Form, Rest & Injuries",
-        "wins": 0,
+        "wins": 1,
         "losses": 0,
-        "games": 0,
-        "accuracy_pct": 0.0
+        "games": 1,
+        "accuracy_pct": 100.0
       },
       "gem": {
         "label": "Pattern Signals (Alt Lab)",
@@ -53,7 +53,7 @@
     },
     "pillar_consensus": {
       "all_three_agree": {
-        "wins": 0,
+        "wins": 1,
         "losses": 0
       },
       "split_pillars": {
@@ -66,7 +66,29 @@
       "saved_losses": 0,
       "missed_upsets": 0
     },
-    "games_and_fights": []
+    "games_and_fights": [
+      {
+        "event_id": "401878736",
+        "league": "EPL",
+        "matchup": "Chelsea @ Coventry City",
+        "picked_team_name": "Chelsea",
+        "confidence_pct": 66,
+        "confidence_tier": "MODERATE",
+        "clv_pct": null,
+        "result": "WIN",
+        "final_score": "3 - 1",
+        "determining_factors": [
+          "Market Odds",
+          "Form & Rest"
+        ],
+        "boxscore_drivers": [
+          "Chelsea won Saves (4 vs 1)",
+          "Chelsea won Blocked Shots (6 vs 2)",
+          "Chelsea won Possession (71.9 vs 28.1)"
+        ],
+        "outcome_note": "Thesis validated: Chelsea won (3 - 1). Decisive boxscore swings: Chelsea won Saves (4 vs 1); Chelsea won Blocked Shots (6 vs 2); Chelsea won Possession (71.9 vs 28.1)."
+      }
+    ]
   },
   "apex_cohort": {
     "games": 69,
@@ -299,7 +321,7 @@
     {
       "league": "EPL",
       "weight_mode": "core_2pillar",
-      "sample_games": 53,
+      "sample_games": 54,
       "holdout_games": 0,
       "current_weights": {
         "gem": 0,
@@ -318,7 +340,7 @@
       "win_rate_lift_pct": 0.0,
       "triggered_proposal": false,
       "status": "GATHERING_SAMPLE",
-      "note": "Need 7 more decided EPL games (min 60) before Core 2-Pillar tuning activates."
+      "note": "Need 6 more decided EPL games (min 60) before Core 2-Pillar tuning activates."
     },
     {
       "league": "MLS",
@@ -583,7 +605,7 @@
     {
       "league": "EPL",
       "weight_mode": "alt_signals_3pillar",
-      "sample_games": 53,
+      "sample_games": 54,
       "holdout_games": 0,
       "current_weights": {
         "gem": 6,
@@ -602,7 +624,7 @@
       "win_rate_lift_pct": 0.0,
       "triggered_proposal": false,
       "status": "GATHERING_SAMPLE",
-      "note": "Need 7 more decided EPL games (min 60) before Alt-Signals 3-Pillar tuning activates."
+      "note": "Need 6 more decided EPL games (min 60) before Alt-Signals 3-Pillar tuning activates."
     },
     {
       "league": "MLS",
@@ -736,7 +758,7 @@
       "owner_agent": "Elena Rostova (VP ANALYTICS)",
       "owner": "Elena Rostova (VP ANALYTICS)",
       "league": "GLOBAL",
-      "title": "Live Priced Coverage & CLV Telemetry (204/2793 Priced)",
+      "title": "Live Priced Coverage & CLV Telemetry (205/2794 Priced)",
       "detail": "Avg CLV +0.60% · Core 2-Pillar & Alt-Signals 3-Pillar engines verified in 1-to-1 JS/Python parity on 2026-12-27."
     }
   ],
@@ -754,16 +776,16 @@
       "name": "Marcus Vance",
       "badge": "CHIEF OF STAFF",
       "status": "PASS",
-      "summary": "Orchestrated DAG run run-20261227-113857-gh117 across all 12 council roles.",
-      "work_done": "Executed deterministic 12-agent pipeline run `run-20261227-113857-gh117`, validated typed handoffs, and synced durable council state."
+      "summary": "Orchestrated DAG run run-20261227-173856-gh118 across all 12 council roles.",
+      "work_done": "Executed deterministic 12-agent pipeline run `run-20261227-173856-gh118`, validated typed handoffs, and synced durable council state."
     },
     {
       "id": "vp_analytics",
       "name": "Elena Rostova",
       "badge": "VP ANALYTICS",
       "status": "PASS",
-      "summary": "Published v2.4.0 daily brief (0-0 today) & 2 CEO Gate item(s).",
-      "work_done": "Signed off on 2026-12-27 daily brief (0-0), finalized yesterday's archive, and synced CEO Gate."
+      "summary": "Published v2.4.0 daily brief (1-0 today) & 2 CEO Gate item(s).",
+      "work_done": "Signed off on 2026-12-27 daily brief (1-0), finalized yesterday's archive, and synced CEO Gate."
     },
     {
       "id": "data_supervisor",
@@ -778,7 +800,7 @@
       "name": "Dr. Priya Nair",
       "badge": "LEAD QUANT",
       "status": "PASS",
-      "summary": "Live pre-game archive: 1995-798-21 (71.43% win rate, Brier 0.1999, Flat ROI +34.40%, 1/4 Kelly ROI +22.47%, Avg CLV +0.60%).",
+      "summary": "Live pre-game archive: 1996-798-21 (71.44% win rate, Brier 0.1999, Flat ROI +34.41%, 1/4 Kelly ROI +22.47%, Avg CLV +0.60%).",
       "work_done": "Recomputed 60-day Brier/ROI/CLV% and ran dual-mode (Core 2-Pillar & Alt 3-Pillar) walk-forward checks across 10 league(s)."
     },
     {
@@ -834,18 +856,18 @@
       "name": "Sam Reyes",
       "badge": "DATA WORKER",
       "status": "PASS",
-      "summary": "Locked 0 today / 80 tomorrow; graded 19.",
-      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 80 tomorrow; graded 19."
+      "summary": "Locked 0 today / 0 tomorrow; graded 1.",
+      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 0 tomorrow; graded 1."
     }
   ],
   "live_60d": {
-    "sample_size": 2793,
-    "record": "1995-798-21",
-    "win_rate_pct": 71.43,
+    "sample_size": 2794,
+    "record": "1996-798-21",
+    "win_rate_pct": 71.44,
     "brier_score": 0.1999,
     "avg_clv_pct": 0.6,
-    "flat_roi_pct": 34.4,
-    "flat_profit_units": 960.71,
+    "flat_roi_pct": 34.41,
+    "flat_profit_units": 961.36,
     "quarter_kelly_roi_pct": 22.47,
     "quarter_kelly_profit_units": 17.9
   },
@@ -980,7 +1002,7 @@
   },
   "pending_ceo_approvals": 2,
   "highlights": [
-    "Live pre-game archive: 1995-798-21 (71.43% win rate, Brier 0.1999, Flat ROI +34.40%, 1/4 Kelly ROI +22.47%, Avg CLV +0.60%).",
+    "Live pre-game archive: 1996-798-21 (71.44% win rate, Brier 0.1999, Flat ROI +34.41%, 1/4 Kelly ROI +22.47%, Avg CLV +0.60%).",
     "500+ Game Historical Backtest (Core 2-Pillar): 557 matches tested (412-145-3, 73.97% win rate, Brier 0.1901, Flat ROI +41.21%, 1/4 Kelly ROI +63.85%) at 0 Odds API credits.",
     "Apex 80%+ Conviction Cohort (Backtest): 10-0 (100.0% win rate, +90.91% ROI).",
     "Large-scale walk-forward audit scanned 10 league(s) across Core 2-Pillar & Alt-Signals 3-Pillar (min 60 games / +0.0030 Brier); current weights held strong."
@@ -998,14 +1020,14 @@
       "name": "Marcus Vance",
       "badge": "CHIEF OF STAFF",
       "status": "PASS",
-      "summary": "Orchestrated DAG run run-20261227-113857-gh117 across all 12 council roles."
+      "summary": "Orchestrated DAG run run-20261227-173856-gh118 across all 12 council roles."
     },
     {
       "id": "vp_analytics",
       "name": "Elena Rostova",
       "badge": "VP ANALYTICS",
       "status": "PASS",
-      "summary": "Published v2.4.0 daily brief (0-0 today) & 2 CEO Gate item(s)."
+      "summary": "Published v2.4.0 daily brief (1-0 today) & 2 CEO Gate item(s)."
     },
     {
       "id": "data_supervisor",
@@ -1019,7 +1041,7 @@
       "name": "Dr. Priya Nair",
       "badge": "LEAD QUANT",
       "status": "PASS",
-      "summary": "Live pre-game archive: 1995-798-21 (71.43% win rate, Brier 0.1999, Flat ROI +34.40%, 1/4 Kelly ROI +22.47%, Avg CLV +0.60%)."
+      "summary": "Live pre-game archive: 1996-798-21 (71.44% win rate, Brier 0.1999, Flat ROI +34.41%, 1/4 Kelly ROI +22.47%, Avg CLV +0.60%)."
     },
     {
       "id": "staff_engineer",
@@ -1068,11 +1090,490 @@
       "name": "Sam Reyes",
       "badge": "DATA WORKER",
       "status": "PASS",
-      "summary": "Locked 0 today / 80 tomorrow; graded 19."
+      "summary": "Locked 0 today / 0 tomorrow; graded 1."
     }
   ],
-  "graded_today": [],
+  "graded_today": [
+    {
+      "event_id": "401878736",
+      "league": "EPL",
+      "date": "2026-12-27",
+      "tipoff_utc": "2026-12-27T14:00Z",
+      "venue": "Coventry Building Society Arena",
+      "matchup": "Chelsea @ Coventry City",
+      "away_team": {
+        "id": "363",
+        "name": "Chelsea",
+        "short": "Chelsea",
+        "abbr": "CHE",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/363.png",
+        "record": "7-2-7",
+        "home_away_split": ""
+      },
+      "home_team": {
+        "id": "388",
+        "name": "Coventry City",
+        "short": "Coventry",
+        "abbr": "COV",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/388.png",
+        "record": "5-1-10",
+        "home_away_split": ""
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 3,
+        "home": 1,
+        "display": "3 - 1",
+        "winner_side": "away",
+        "winner_name": "Chelsea"
+      },
+      "verdict_header": {
+        "picked_side": "away",
+        "picked_team_name": "Chelsea",
+        "opponent_team_name": "Coventry City",
+        "confidence_pct": 66,
+        "confidence_tier": "MODERATE",
+        "fair_pick_prob_pct": 57.7,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": -6.3,
+        "ev_pct": -15.39,
+        "picked_ml": -155,
+        "picked_ml_display": "-155",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "CHE -155",
+        "over_under": 2.5,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.3",
+        "model_mode": "core_2pillar",
+        "weights_at_pick": {
+          "gem": 0.0,
+          "h2h": 60.0,
+          "ros": 40.0
+        },
+        "locked_at": "2026-12-26T11:30:51Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Market Odds (60%)",
+            "Form & Rest (40%)"
+          ],
+          "away_label": "Chelsea",
+          "home_label": "Coventry",
+          "away_weighted": [
+            46.24,
+            22.72
+          ],
+          "home_weighted": [
+            15.56,
+            21.8
+          ],
+          "away_normalized": [
+            77.1,
+            56.8
+          ],
+          "home_normalized": [
+            25.9,
+            54.5
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Chelsea",
+          "model_confidence_pct": 66,
+          "no_vig_market_pct": 57.7,
+          "closing_market_pct": null,
+          "book_implied_pct": 60.8,
+          "edge_pct": -6.3,
+          "ev_pct": -15.39,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "off",
+        "h2h": "away",
+        "ros": "away"
+      },
+      "context_flags": {
+        "away_record": "7-2-7",
+        "home_record": "5-1-10",
+        "away_split": "",
+        "home_split": "",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": 0.5,
+        "home_l5_pct": 0.3,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "DraftKings",
+        "vig_pct": 5.32
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "SHOTS",
+            "away": "13",
+            "home": "11"
+          },
+          {
+            "label": "ON GOAL",
+            "away": "4",
+            "home": "4"
+          },
+          {
+            "label": "Penalty Kicks Taken",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Blocked Shots",
+            "away": "6",
+            "home": "2"
+          },
+          {
+            "label": "Possession",
+            "away": "71.9",
+            "home": "28.1"
+          },
+          {
+            "label": "Saves",
+            "away": "4",
+            "home": "1"
+          },
+          {
+            "label": "Fouls",
+            "away": "11",
+            "home": "15"
+          },
+          {
+            "label": "Yellow Cards",
+            "away": "3",
+            "home": "2"
+          },
+          {
+            "label": "Red Cards",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Offsides",
+            "away": "0",
+            "home": "2"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Pedro Neto",
+              "position": "F",
+              "category": "Total Shots",
+              "line": "4"
+            },
+            {
+              "name": "Maxence Lacroix",
+              "position": "D",
+              "category": "Accurate Passes",
+              "line": "87"
+            },
+            {
+              "name": "Pep Chavarría",
+              "position": "D",
+              "category": "Defensive Interventions",
+              "line": "12"
+            }
+          ],
+          "home": [
+            {
+              "name": "Aurèle Amenda",
+              "position": "D",
+              "category": "Total Shots",
+              "line": "3"
+            },
+            {
+              "name": "Gustavo Hamer",
+              "position": "M",
+              "category": "Accurate Passes",
+              "line": "36"
+            },
+            {
+              "name": "Bobby Thomas",
+              "position": "D",
+              "category": "Defensive Interventions",
+              "line": "13"
+            }
+          ]
+        },
+        "notes": "Chelsea's João Pedro nets sublime hat-trick on return to sink Coventry"
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Chelsea over Coventry City at 66% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (40% wt).",
+        "market_context": "No-Vig market consensus priced Chelsea at 57.7%. locked ML -155. model edge -6.3%. estimated EV -15.4%.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: Chelsea won (3 - 1). Decisive boxscore swings: Chelsea won Saves (4 vs 1); Chelsea won Blocked Shots (6 vs 2); Chelsea won Possession (71.9 vs 28.1).",
+        "decisive_boxscore_drivers": [
+          "Chelsea won Saves (4 vs 1)",
+          "Chelsea won Blocked Shots (6 vs 2)",
+          "Chelsea won Possession (71.9 vs 28.1)"
+        ],
+        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
+      },
+      "verified_sources": [
+        {
+          "label": "Gamecast",
+          "url": "https://www.espn.com/soccer/match/_/gameId/401878736"
+        },
+        {
+          "label": "Boxscore",
+          "url": "https://www.espn.com/soccer/matchstats/_/gameId/401878736"
+        }
+      ]
+    }
+  ],
   "recent_graded": [
+    {
+      "event_id": "401878736",
+      "league": "EPL",
+      "date": "2026-12-27",
+      "tipoff_utc": "2026-12-27T14:00Z",
+      "venue": "Coventry Building Society Arena",
+      "matchup": "Chelsea @ Coventry City",
+      "away_team": {
+        "id": "363",
+        "name": "Chelsea",
+        "short": "Chelsea",
+        "abbr": "CHE",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/363.png",
+        "record": "7-2-7",
+        "home_away_split": ""
+      },
+      "home_team": {
+        "id": "388",
+        "name": "Coventry City",
+        "short": "Coventry",
+        "abbr": "COV",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/388.png",
+        "record": "5-1-10",
+        "home_away_split": ""
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 3,
+        "home": 1,
+        "display": "3 - 1",
+        "winner_side": "away",
+        "winner_name": "Chelsea"
+      },
+      "verdict_header": {
+        "picked_side": "away",
+        "picked_team_name": "Chelsea",
+        "opponent_team_name": "Coventry City",
+        "confidence_pct": 66,
+        "confidence_tier": "MODERATE",
+        "fair_pick_prob_pct": 57.7,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": -6.3,
+        "ev_pct": -15.39,
+        "picked_ml": -155,
+        "picked_ml_display": "-155",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "CHE -155",
+        "over_under": 2.5,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.3",
+        "model_mode": "core_2pillar",
+        "weights_at_pick": {
+          "gem": 0.0,
+          "h2h": 60.0,
+          "ros": 40.0
+        },
+        "locked_at": "2026-12-26T11:30:51Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Market Odds (60%)",
+            "Form & Rest (40%)"
+          ],
+          "away_label": "Chelsea",
+          "home_label": "Coventry",
+          "away_weighted": [
+            46.24,
+            22.72
+          ],
+          "home_weighted": [
+            15.56,
+            21.8
+          ],
+          "away_normalized": [
+            77.1,
+            56.8
+          ],
+          "home_normalized": [
+            25.9,
+            54.5
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Chelsea",
+          "model_confidence_pct": 66,
+          "no_vig_market_pct": 57.7,
+          "closing_market_pct": null,
+          "book_implied_pct": 60.8,
+          "edge_pct": -6.3,
+          "ev_pct": -15.39,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "off",
+        "h2h": "away",
+        "ros": "away"
+      },
+      "context_flags": {
+        "away_record": "7-2-7",
+        "home_record": "5-1-10",
+        "away_split": "",
+        "home_split": "",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": 0.5,
+        "home_l5_pct": 0.3,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "DraftKings",
+        "vig_pct": 5.32
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "SHOTS",
+            "away": "13",
+            "home": "11"
+          },
+          {
+            "label": "ON GOAL",
+            "away": "4",
+            "home": "4"
+          },
+          {
+            "label": "Penalty Kicks Taken",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Blocked Shots",
+            "away": "6",
+            "home": "2"
+          },
+          {
+            "label": "Possession",
+            "away": "71.9",
+            "home": "28.1"
+          },
+          {
+            "label": "Saves",
+            "away": "4",
+            "home": "1"
+          },
+          {
+            "label": "Fouls",
+            "away": "11",
+            "home": "15"
+          },
+          {
+            "label": "Yellow Cards",
+            "away": "3",
+            "home": "2"
+          },
+          {
+            "label": "Red Cards",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Offsides",
+            "away": "0",
+            "home": "2"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Pedro Neto",
+              "position": "F",
+              "category": "Total Shots",
+              "line": "4"
+            },
+            {
+              "name": "Maxence Lacroix",
+              "position": "D",
+              "category": "Accurate Passes",
+              "line": "87"
+            },
+            {
+              "name": "Pep Chavarría",
+              "position": "D",
+              "category": "Defensive Interventions",
+              "line": "12"
+            }
+          ],
+          "home": [
+            {
+              "name": "Aurèle Amenda",
+              "position": "D",
+              "category": "Total Shots",
+              "line": "3"
+            },
+            {
+              "name": "Gustavo Hamer",
+              "position": "M",
+              "category": "Accurate Passes",
+              "line": "36"
+            },
+            {
+              "name": "Bobby Thomas",
+              "position": "D",
+              "category": "Defensive Interventions",
+              "line": "13"
+            }
+          ]
+        },
+        "notes": "Chelsea's João Pedro nets sublime hat-trick on return to sink Coventry"
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Chelsea over Coventry City at 66% confidence (MODERATE tier); backed by Market Odds (60% wt), Form, Rest & Injuries (40% wt).",
+        "market_context": "No-Vig market consensus priced Chelsea at 57.7%. locked ML -155. model edge -6.3%. estimated EV -15.4%.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: Chelsea won (3 - 1). Decisive boxscore swings: Chelsea won Saves (4 vs 1); Chelsea won Blocked Shots (6 vs 2); Chelsea won Possession (71.9 vs 28.1).",
+        "decisive_boxscore_drivers": [
+          "Chelsea won Saves (4 vs 1)",
+          "Chelsea won Blocked Shots (6 vs 2)",
+          "Chelsea won Possession (71.9 vs 28.1)"
+        ],
+        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
+      },
+      "verified_sources": [
+        {
+          "label": "Gamecast",
+          "url": "https://www.espn.com/soccer/match/_/gameId/401878736"
+        },
+        {
+          "label": "Boxscore",
+          "url": "https://www.espn.com/soccer/matchstats/_/gameId/401878736"
+        }
+      ]
+    },
     {
       "event_id": "401910194",
       "league": "NBA",
@@ -3128,231 +3629,6 @@
         {
           "label": "Boxscore",
           "url": "https://www.espn.com/nba/boxscore/_/gameId/401910191"
-        }
-      ]
-    },
-    {
-      "event_id": "401892995",
-      "league": "NHL",
-      "date": "2026-12-26",
-      "tipoff_utc": "2026-12-27T00:00Z",
-      "venue": "TD Garden",
-      "matchup": "New York Islanders @ Boston Bruins",
-      "away_team": {
-        "id": "12",
-        "name": "New York Islanders",
-        "short": "Islanders",
-        "abbr": "NYI",
-        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/nyi.png",
-        "record": "18-12-7",
-        "home_away_split": "Away 10-4-4"
-      },
-      "home_team": {
-        "id": "1",
-        "name": "Boston Bruins",
-        "short": "Bruins",
-        "abbr": "BOS",
-        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/bos.png",
-        "record": "19-17-1",
-        "home_away_split": "Home 12-10-0"
-      },
-      "status": "GRADED",
-      "result": "WIN",
-      "final_score": {
-        "away": 2,
-        "home": 5,
-        "display": "2 - 5",
-        "winner_side": "home",
-        "winner_name": "Boston Bruins"
-      },
-      "verdict_header": {
-        "picked_side": "home",
-        "picked_team_name": "Boston Bruins",
-        "opponent_team_name": "New York Islanders",
-        "confidence_pct": 52,
-        "confidence_tier": "LEAN",
-        "fair_pick_prob_pct": 53.3,
-        "closing_fair_pick_pct": null,
-        "clv_pct": null,
-        "edge_pct": -1.3,
-        "ev_pct": -6.4,
-        "picked_ml": -125,
-        "picked_ml_display": "-125",
-        "closing_ml": null,
-        "closing_ml_display": "N/A",
-        "spread": "BOS -125",
-        "over_under": 6.5,
-        "quarter_kelly_units": 0.0,
-        "is_underdog_pick": false,
-        "dog_gate_triggered": false,
-        "engine_version": "aligniq-v2.3",
-        "model_mode": "core_2pillar",
-        "weights_at_pick": {
-          "gem": 0.0,
-          "h2h": 58.0,
-          "ros": 42.0
-        },
-        "locked_at": "2026-12-25T11:59:28Z"
-      },
-      "charts": {
-        "pillar_attribution": {
-          "labels": [
-            "Market Odds (58%)",
-            "Form & Rest (42%)"
-          ],
-          "away_label": "Islanders",
-          "home_label": "Bruins",
-          "away_weighted": [
-            27.12,
-            24.15
-          ],
-          "home_weighted": [
-            30.89,
-            23.48
-          ],
-          "away_normalized": [
-            46.8,
-            57.5
-          ],
-          "home_normalized": [
-            53.3,
-            55.9
-          ]
-        },
-        "probability_comparison": {
-          "picked_team": "Boston Bruins",
-          "model_confidence_pct": 52,
-          "no_vig_market_pct": 53.3,
-          "closing_market_pct": null,
-          "book_implied_pct": 55.6,
-          "edge_pct": -1.3,
-          "ev_pct": -6.4,
-          "clv_pct": null
-        }
-      },
-      "pillar_leans": {
-        "gem": "off",
-        "h2h": "home",
-        "ros": "even"
-      },
-      "context_flags": {
-        "away_record": "18-12-7",
-        "home_record": "19-17-1",
-        "away_split": "Away 10-4-4",
-        "home_split": "Home 12-10-0",
-        "away_b2b": false,
-        "home_b2b": false,
-        "away_l5_pct": null,
-        "home_l5_pct": null,
-        "away_injury_out": 0,
-        "home_injury_out": 0,
-        "odds_source": "DraftKings",
-        "vig_pct": 4.34
-      },
-      "boxscore": {
-        "available": true,
-        "team_stats": [
-          {
-            "label": "Blocked Shots",
-            "away": "17",
-            "home": "21"
-          },
-          {
-            "label": "Shots",
-            "away": "26",
-            "home": "25"
-          },
-          {
-            "label": "Power Play Goals",
-            "away": "1",
-            "home": "1"
-          },
-          {
-            "label": "Power Play Opportunities",
-            "away": "2",
-            "home": "2"
-          },
-          {
-            "label": "Power Play Percentage",
-            "away": "50.0",
-            "home": "50.0"
-          },
-          {
-            "label": "Hits",
-            "away": "26",
-            "home": "26"
-          },
-          {
-            "label": "Faceoffs Won",
-            "away": "32",
-            "home": "22"
-          },
-          {
-            "label": "Takeaways",
-            "away": "7",
-            "home": "2"
-          },
-          {
-            "label": "Short Handed Goals",
-            "away": "0",
-            "home": "0"
-          },
-          {
-            "label": "Shootout Goals",
-            "away": "0",
-            "home": "0"
-          }
-        ],
-        "top_performers": {
-          "away": [
-            {
-              "name": "Simon Holmstrom",
-              "position": "RW",
-              "category": "Goals",
-              "line": "1"
-            },
-            {
-              "name": "Scott Mayfield",
-              "position": "D",
-              "category": "Assists",
-              "line": "1"
-            }
-          ],
-          "home": [
-            {
-              "name": "Pavel Zacha",
-              "position": "C",
-              "category": "Goals",
-              "line": "2"
-            },
-            {
-              "name": "David Pastrnak",
-              "position": "RW",
-              "category": "Assists",
-              "line": "2"
-            }
-          ]
-        },
-        "notes": "Zacha scores 2 goals, Boston Bruins snap 4-game losing streak with 5-2 win over New York Islanders"
-      },
-      "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Boston Bruins over New York Islanders at 52% confidence (LEAN tier); backed by Market Odds (58% wt).",
-        "market_context": "No-Vig market consensus priced Boston Bruins at 53.3%. locked ML -125. model edge -1.3%. estimated EV -6.4%.",
-        "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Boston Bruins won (2 - 5). Decisive boxscore swings: Bruins won Blocked Shots (21 vs 17).",
-        "decisive_boxscore_drivers": [
-          "Bruins won Blocked Shots (21 vs 17)"
-        ],
-        "quant_calibration_impact": "Winning pillars (Market Odds (58% wt)) improved 60-day Brier calibration."
-      },
-      "verified_sources": [
-        {
-          "label": "Gamecast",
-          "url": "https://www.espn.com/nhl/game/_/gameId/401892995"
-        },
-        {
-          "label": "Boxscore",
-          "url": "https://www.espn.com/nhl/boxscore/_/gameId/401892995"
         }
       ]
     }
