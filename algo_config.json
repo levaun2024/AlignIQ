@@ -1,7 +1,7 @@
 {
   "schema_version": "2.3.0",
   "engine_version": "aligniq-v2.3",
-  "updated_at": "2026-12-12T07:25:00Z",
+  "updated_at": "2026-12-28T21:51:00Z",
   "weights": {
     "gem": 0,
     "h2h": 64,
@@ -614,9 +614,9 @@
     }
   },
   "runtime_tunables": {
-    "l5_weight": 0.25,
-    "injury_out_penalty": 3.0,
-    "injury_cap": 12.0,
+    "l5_weight": 0.3,
+    "injury_out_penalty": 3.5,
+    "injury_cap": 14.0,
     "b2b_penalty": 6.5,
     "apex_threshold": 80
   },
@@ -631,9 +631,35 @@
     "sug-finops-kv-guard-2026-12",
     "sug-ui-apex-filter-2026-12",
     "sug-algo-watch-NCAAW-2026-12",
-    "sug-algo-watch-NBA-2026-12"
+    "sug-algo-watch-NBA-2026-12",
+    "sug-calib-NFL-2026-12"
   ],
   "weight_changelog": [
+    {
+      "proposal_id": "sug-calib-NFL-2026-12",
+      "decision": "APPROVED",
+      "league": "NFL",
+      "weight_mode": "core_2pillar",
+      "previous_weights": null,
+      "new_weights": null,
+      "parameter_patch": {
+        "league": "NFL",
+        "weight_mode": "core_2pillar",
+        "weights": {
+          "gem": 0,
+          "h2h": 64,
+          "ros": 36
+        },
+        "runtime_tunables": {
+          "injury_out_penalty": 3.5,
+          "injury_cap": 14,
+          "l5_weight": 0.3
+        }
+      },
+      "note": "Approved as proposed by CEO.",
+      "approved_by": "levaun2024@gmail.com",
+      "applied_at": "2026-12-28T21:51:00Z"
+    },
     {
       "proposal_id": "sug-algo-watch-NBA-2026-12",
       "decision": "APPROVED",
