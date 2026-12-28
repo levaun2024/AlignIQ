@@ -292,9 +292,157 @@
       "qa_transcript": [],
       "decided_by": "levaun2024@gmail.com",
       "decided_at": "2026-12-10T15:30:56.266Z"
+    },
+    "sug-calib-NFL-2026-12": {
+      "proposal_id": "sug-calib-NFL-2026-12",
+      "title": "Tighten NFL Injury & L5 Form Sensitivity (40.74% WR / 27 games)",
+      "decision": "APPROVED",
+      "archived": true,
+      "note": "Approved as proposed by CEO.",
+      "category": "RUNTIME_TUNABLE",
+      "lane": "Algorithm Shift",
+      "owner_agent": "Dr. Priya Nair (LEAD QUANT)",
+      "league": "NFL",
+      "proposed_weights": {
+        "gem": 0,
+        "h2h": 64,
+        "ros": 36
+      },
+      "parameter_patch": {
+        "league": "NFL",
+        "weight_mode": "core_2pillar",
+        "weights": {
+          "gem": 0,
+          "h2h": 64,
+          "ros": 36
+        },
+        "runtime_tunables": {
+          "injury_out_penalty": 3.5,
+          "injury_cap": 14,
+          "l5_weight": 0.3
+        }
+      },
+      "original_proposal": {
+        "proposal_id": "sug-calib-NFL-2026-12",
+        "category": "RUNTIME_TUNABLE",
+        "lane": "Algorithm Shift",
+        "execution_type": "AGENT_AUTO",
+        "owner_agent": "Dr. Priya Nair (LEAD QUANT)",
+        "owner": "Dr. Priya Nair (LEAD QUANT)",
+        "league": "NFL",
+        "weight_mode": "core_2pillar",
+        "title": "Tighten NFL Injury & L5 Form Sensitivity (40.74% WR / 27 games)",
+        "current_weights": {
+          "gem": 0,
+          "h2h": 66,
+          "ros": 34
+        },
+        "proposed_weights": {
+          "gem": 0,
+          "h2h": 64,
+          "ros": 36
+        },
+        "parameter_patch": {
+          "league": "NFL",
+          "weight_mode": "core_2pillar",
+          "weights": {
+            "gem": 0,
+            "h2h": 64,
+            "ros": 36
+          },
+          "runtime_tunables": {
+            "injury_out_penalty": 3.5,
+            "injury_cap": 14,
+            "l5_weight": 0.3
+          }
+        },
+        "detail": "NFL trails overall pace (Brier 0.2459, ROI -22.22%). Shifts NFL Core weights to 64/36, raises OUT injury deduction to 3.5 pts (cap 14.0), and sets L5 momentum weight to 30%.",
+        "rationale": "Targets NFL parity variance by weighting confirmed scratches and L5 momentum higher.",
+        "ceo_decision": "PENDING",
+        "ceo_note": "",
+        "decided_at": null,
+        "decided_by": null
+      },
+      "qa_transcript": [],
+      "decided_by": "levaun2024@gmail.com",
+      "decided_at": "2026-12-28T16:42:37.017Z"
     }
   },
   "history": [
+    {
+      "proposal_id": "sug-calib-NFL-2026-12",
+      "title": "Tighten NFL Injury & L5 Form Sensitivity (40.74% WR / 27 games)",
+      "decision": "APPROVED",
+      "archived": true,
+      "note": "Approved as proposed by CEO.",
+      "category": "RUNTIME_TUNABLE",
+      "lane": "Algorithm Shift",
+      "owner_agent": "Dr. Priya Nair (LEAD QUANT)",
+      "league": "NFL",
+      "proposed_weights": {
+        "gem": 0,
+        "h2h": 64,
+        "ros": 36
+      },
+      "parameter_patch": {
+        "league": "NFL",
+        "weight_mode": "core_2pillar",
+        "weights": {
+          "gem": 0,
+          "h2h": 64,
+          "ros": 36
+        },
+        "runtime_tunables": {
+          "injury_out_penalty": 3.5,
+          "injury_cap": 14,
+          "l5_weight": 0.3
+        }
+      },
+      "original_proposal": {
+        "proposal_id": "sug-calib-NFL-2026-12",
+        "category": "RUNTIME_TUNABLE",
+        "lane": "Algorithm Shift",
+        "execution_type": "AGENT_AUTO",
+        "owner_agent": "Dr. Priya Nair (LEAD QUANT)",
+        "owner": "Dr. Priya Nair (LEAD QUANT)",
+        "league": "NFL",
+        "weight_mode": "core_2pillar",
+        "title": "Tighten NFL Injury & L5 Form Sensitivity (40.74% WR / 27 games)",
+        "current_weights": {
+          "gem": 0,
+          "h2h": 66,
+          "ros": 34
+        },
+        "proposed_weights": {
+          "gem": 0,
+          "h2h": 64,
+          "ros": 36
+        },
+        "parameter_patch": {
+          "league": "NFL",
+          "weight_mode": "core_2pillar",
+          "weights": {
+            "gem": 0,
+            "h2h": 64,
+            "ros": 36
+          },
+          "runtime_tunables": {
+            "injury_out_penalty": 3.5,
+            "injury_cap": 14,
+            "l5_weight": 0.3
+          }
+        },
+        "detail": "NFL trails overall pace (Brier 0.2459, ROI -22.22%). Shifts NFL Core weights to 64/36, raises OUT injury deduction to 3.5 pts (cap 14.0), and sets L5 momentum weight to 30%.",
+        "rationale": "Targets NFL parity variance by weighting confirmed scratches and L5 momentum higher.",
+        "ceo_decision": "PENDING",
+        "ceo_note": "",
+        "decided_at": null,
+        "decided_by": null
+      },
+      "qa_transcript": [],
+      "decided_by": "levaun2024@gmail.com",
+      "decided_at": "2026-12-28T16:42:37.017Z"
+    },
     {
       "proposal_id": "eng-remove-retired-assets",
       "title": "Delete 1 retired file(s) from repository",
@@ -692,5 +840,5 @@
       "decided_at": "2026-11-29T08:32:03.239Z"
     }
   ],
-  "updated_at": "2026-12-10T15:30:56.266Z"
+  "updated_at": "2026-12-28T16:42:37.017Z"
 }
