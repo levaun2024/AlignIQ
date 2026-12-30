@@ -1,0 +1,3359 @@
+{
+  "schema_version": "2.4.0",
+  "date": "2026-12-30",
+  "run_id": "run-20261230-123841-gh126",
+  "generated_at": "2026-12-30T12:38:56Z",
+  "signed_off_by": {
+    "id": "vp_analytics",
+    "name": "Elena Rostova",
+    "badge": "VP ANALYTICS"
+  },
+  "platform_health": {
+    "score": 92,
+    "grade": "A",
+    "status": "OPTIMAL",
+    "deductions": [
+      "-8: SRE hygiene warning(s) active"
+    ]
+  },
+  "qa_status": "PASS",
+  "day_recap": {
+    "date": "2026-12-30",
+    "record": "0-0",
+    "wins": 0,
+    "losses": 0,
+    "pushes": 0,
+    "pending_locked": 129,
+    "win_rate_pct": null,
+    "flat_roi_pct": null,
+    "quarter_kelly_roi_pct": null,
+    "avg_clv_pct": null,
+    "factor_attribution": {
+      "h2h": {
+        "label": "Market Odds & Consensus",
+        "wins": 0,
+        "losses": 0,
+        "games": 0,
+        "accuracy_pct": 0.0
+      },
+      "ros": {
+        "label": "Form, Rest & Injuries",
+        "wins": 0,
+        "losses": 0,
+        "games": 0,
+        "accuracy_pct": 0.0
+      },
+      "gem": {
+        "label": "Pattern Signals (Alt Lab)",
+        "wins": 0,
+        "losses": 0,
+        "games": 0,
+        "accuracy_pct": 0.0
+      }
+    },
+    "pillar_consensus": {
+      "all_three_agree": {
+        "wins": 0,
+        "losses": 0
+      },
+      "split_pillars": {
+        "wins": 0,
+        "losses": 0
+      }
+    },
+    "underdog_gate_audit": {
+      "triggered": 0,
+      "saved_losses": 0,
+      "missed_upsets": 0
+    },
+    "games_and_fights": []
+  },
+  "apex_cohort": {
+    "games": 89,
+    "wins": 89,
+    "losses": 0,
+    "win_rate_pct": 100.0,
+    "profit_units": 72.3,
+    "roi_pct": 81.24,
+    "threshold": 80,
+    "unanimous_3pillar": {
+      "games": 76,
+      "wins": 76,
+      "losses": 0,
+      "win_rate_pct": 100.0,
+      "profit_units": 64.96,
+      "roi_pct": 85.47
+    }
+  },
+  "algorithm_shift_watchlist": [
+    {
+      "league": "NFL",
+      "weight_mode": "core_2pillar",
+      "sample_games": 72,
+      "holdout_games": 26,
+      "current_weights": {
+        "gem": 0,
+        "h2h": 66,
+        "ros": 34
+      },
+      "candidate_weights": {
+        "gem": 0,
+        "h2h": 76,
+        "ros": 24
+      },
+      "baseline_brier": 0.2177,
+      "candidate_brier": 0.21554,
+      "brier_improvement": 0.00216,
+      "roi_lift_pct": 0.0,
+      "win_rate_lift_pct": 0.0,
+      "tier_monotonic": true,
+      "factor_postmortem": {
+        "decided": 71,
+        "wins": 50,
+        "losses": 21,
+        "win_rate_pct": 70.42,
+        "monthly_target_pct": 95.0,
+        "gap_to_target_pct": 24.58,
+        "elite_win_rate_pct": 87.5,
+        "market_right_on_wins_pct": 98.0,
+        "form_right_on_wins_pct": 82.0,
+        "market_misled_on_losses_pct": 100.0,
+        "form_misled_on_losses_pct": 66.7,
+        "market_called_winner_on_losses_pct": 0.0,
+        "form_called_winner_on_losses_pct": 23.8,
+        "dominant_loss_driver": "Market Odds"
+      },
+      "target_95_gap_pct": 24.58,
+      "triggered_proposal": false,
+      "status": "HOLDING_CURRENT",
+      "note": "Current 66/34 held (Core 2-Pillar); closest 76/24 yielded holdout Brier +0.0022 & ROI +0.00%."
+    },
+    {
+      "league": "NCAAB",
+      "weight_mode": "core_2pillar",
+      "sample_games": 1294,
+      "holdout_games": 453,
+      "current_weights": {
+        "gem": 0,
+        "h2h": 64,
+        "ros": 36
+      },
+      "candidate_weights": {
+        "gem": 0,
+        "h2h": 74,
+        "ros": 26
+      },
+      "baseline_brier": 0.17088,
+      "candidate_brier": 0.16979,
+      "brier_improvement": 0.00109,
+      "roi_lift_pct": 0.0,
+      "win_rate_lift_pct": 0.0,
+      "tier_monotonic": true,
+      "factor_postmortem": {
+        "decided": 1293,
+        "wins": 976,
+        "losses": 317,
+        "win_rate_pct": 75.48,
+        "monthly_target_pct": 95.0,
+        "gap_to_target_pct": 19.52,
+        "elite_win_rate_pct": 97.3,
+        "market_right_on_wins_pct": 97.0,
+        "form_right_on_wins_pct": 90.7,
+        "market_misled_on_losses_pct": 89.9,
+        "form_misled_on_losses_pct": 71.6,
+        "market_called_winner_on_losses_pct": 0.9,
+        "form_called_winner_on_losses_pct": 19.2,
+        "dominant_loss_driver": "Market Odds"
+      },
+      "target_95_gap_pct": 19.52,
+      "triggered_proposal": false,
+      "status": "HOLDING_CURRENT",
+      "note": "Current 64/36 held (Core 2-Pillar); closest 74/26 yielded holdout Brier +0.0011 & ROI +0.00%."
+    },
+    {
+      "league": "NCAAW",
+      "weight_mode": "core_2pillar",
+      "sample_games": 1172,
+      "holdout_games": 411,
+      "current_weights": {
+        "gem": 0,
+        "h2h": 62,
+        "ros": 38
+      },
+      "candidate_weights": {
+        "gem": 0,
+        "h2h": 72,
+        "ros": 28
+      },
+      "baseline_brier": 0.18337,
+      "candidate_brier": 0.1823,
+      "brier_improvement": 0.00107,
+      "roi_lift_pct": 0.0,
+      "win_rate_lift_pct": 0.0,
+      "tier_monotonic": true,
+      "factor_postmortem": {
+        "decided": 1171,
+        "wins": 875,
+        "losses": 296,
+        "win_rate_pct": 74.72,
+        "monthly_target_pct": 95.0,
+        "gap_to_target_pct": 20.28,
+        "elite_win_rate_pct": 99.0,
+        "market_right_on_wins_pct": 96.8,
+        "form_right_on_wins_pct": 89.5,
+        "market_misled_on_losses_pct": 90.5,
+        "form_misled_on_losses_pct": 77.7,
+        "market_called_winner_on_losses_pct": 0.7,
+        "form_called_winner_on_losses_pct": 11.8,
+        "dominant_loss_driver": "Market Odds"
+      },
+      "target_95_gap_pct": 20.28,
+      "triggered_proposal": false,
+      "status": "HOLDING_CURRENT",
+      "note": "Current 62/38 held (Core 2-Pillar); closest 72/28 yielded holdout Brier +0.0011 & ROI +0.00%."
+    },
+    {
+      "league": "NHL",
+      "weight_mode": "core_2pillar",
+      "sample_games": 209,
+      "holdout_games": 74,
+      "current_weights": {
+        "gem": 0,
+        "h2h": 58,
+        "ros": 42
+      },
+      "candidate_weights": {
+        "gem": 0,
+        "h2h": 54,
+        "ros": 46
+      },
+      "baseline_brier": 0.24729,
+      "candidate_brier": 0.24729,
+      "brier_improvement": 0.0,
+      "roi_lift_pct": 0.0,
+      "win_rate_lift_pct": 0.0,
+      "tier_monotonic": true,
+      "factor_postmortem": {
+        "decided": 209,
+        "wins": 118,
+        "losses": 91,
+        "win_rate_pct": 56.46,
+        "monthly_target_pct": 95.0,
+        "gap_to_target_pct": 38.54,
+        "elite_win_rate_pct": null,
+        "market_right_on_wins_pct": 91.5,
+        "form_right_on_wins_pct": 81.4,
+        "market_misled_on_losses_pct": 89.0,
+        "form_misled_on_losses_pct": 75.8,
+        "market_called_winner_on_losses_pct": 0.0,
+        "form_called_winner_on_losses_pct": 7.7,
+        "dominant_loss_driver": "Market Odds"
+      },
+      "target_95_gap_pct": 38.54,
+      "triggered_proposal": false,
+      "status": "HOLDING_CURRENT",
+      "note": "Current 58/42 held (Core 2-Pillar); closest 54/46 yielded holdout Brier +0.0000 & ROI +0.00%."
+    },
+    {
+      "league": "NBA",
+      "weight_mode": "core_2pillar",
+      "sample_games": 205,
+      "holdout_games": 72,
+      "current_weights": {
+        "gem": 0,
+        "h2h": 62,
+        "ros": 38
+      },
+      "candidate_weights": {
+        "gem": 0,
+        "h2h": 52,
+        "ros": 48
+      },
+      "baseline_brier": 0.21806,
+      "candidate_brier": 0.2192,
+      "brier_improvement": -0.00114,
+      "roi_lift_pct": 0.0,
+      "win_rate_lift_pct": 0.0,
+      "tier_monotonic": true,
+      "factor_postmortem": {
+        "decided": 205,
+        "wins": 126,
+        "losses": 79,
+        "win_rate_pct": 61.46,
+        "monthly_target_pct": 95.0,
+        "gap_to_target_pct": 33.54,
+        "elite_win_rate_pct": 100.0,
+        "market_right_on_wins_pct": 96.8,
+        "form_right_on_wins_pct": 88.1,
+        "market_misled_on_losses_pct": 94.9,
+        "form_misled_on_losses_pct": 84.8,
+        "market_called_winner_on_losses_pct": 1.3,
+        "form_called_winner_on_losses_pct": 2.5,
+        "dominant_loss_driver": "Market Odds"
+      },
+      "target_95_gap_pct": 33.54,
+      "triggered_proposal": false,
+      "status": "HOLDING_CURRENT",
+      "note": "Current 62/38 held (Core 2-Pillar); closest 52/48 yielded holdout Brier -0.0011 & ROI +0.00%."
+    },
+    {
+      "league": "EPL",
+      "weight_mode": "core_2pillar",
+      "sample_games": 59,
+      "holdout_games": 0,
+      "current_weights": {
+        "gem": 0,
+        "h2h": 60,
+        "ros": 40
+      },
+      "candidate_weights": {
+        "gem": 0,
+        "h2h": 60,
+        "ros": 40
+      },
+      "baseline_brier": null,
+      "candidate_brier": null,
+      "brier_improvement": 0.0,
+      "roi_lift_pct": 0.0,
+      "win_rate_lift_pct": 0.0,
+      "triggered_proposal": false,
+      "status": "GATHERING_SAMPLE",
+      "note": "Need 1 more decided EPL games (min 60) before Core 2-Pillar tuning activates."
+    },
+    {
+      "league": "MLS",
+      "weight_mode": "core_2pillar",
+      "sample_games": 10,
+      "holdout_games": 0,
+      "current_weights": {
+        "gem": 0,
+        "h2h": 60,
+        "ros": 40
+      },
+      "candidate_weights": {
+        "gem": 0,
+        "h2h": 60,
+        "ros": 40
+      },
+      "baseline_brier": null,
+      "candidate_brier": null,
+      "brier_improvement": 0.0,
+      "roi_lift_pct": 0.0,
+      "win_rate_lift_pct": 0.0,
+      "triggered_proposal": false,
+      "status": "GATHERING_SAMPLE",
+      "note": "Need 50 more decided MLS games (min 60) before Core 2-Pillar tuning activates."
+    },
+    {
+      "league": "NCAAF",
+      "weight_mode": "core_2pillar",
+      "sample_games": 27,
+      "holdout_games": 0,
+      "current_weights": {
+        "gem": 0,
+        "h2h": 68,
+        "ros": 32
+      },
+      "candidate_weights": {
+        "gem": 0,
+        "h2h": 68,
+        "ros": 32
+      },
+      "baseline_brier": null,
+      "candidate_brier": null,
+      "brier_improvement": 0.0,
+      "roi_lift_pct": 0.0,
+      "win_rate_lift_pct": 0.0,
+      "triggered_proposal": false,
+      "status": "GATHERING_SAMPLE",
+      "note": "Need 33 more decided NCAAF games (min 60) before Core 2-Pillar tuning activates."
+    }
+  ],
+  "alt_algorithm_shift_watchlist": [
+    {
+      "league": "NCAAW",
+      "weight_mode": "alt_signals_3pillar",
+      "sample_games": 1172,
+      "holdout_games": 411,
+      "current_weights": {
+        "gem": 4,
+        "h2h": 62,
+        "ros": 34
+      },
+      "candidate_weights": {
+        "gem": 2,
+        "h2h": 68,
+        "ros": 30
+      },
+      "baseline_brier": 0.18468,
+      "candidate_brier": 0.18307,
+      "brier_improvement": 0.00161,
+      "roi_lift_pct": 0.47,
+      "win_rate_lift_pct": 0.25,
+      "tier_monotonic": true,
+      "factor_postmortem": {
+        "decided": 1171,
+        "wins": 875,
+        "losses": 296,
+        "win_rate_pct": 74.72,
+        "monthly_target_pct": 95.0,
+        "gap_to_target_pct": 20.28,
+        "elite_win_rate_pct": 99.0,
+        "market_right_on_wins_pct": 96.8,
+        "form_right_on_wins_pct": 89.5,
+        "market_misled_on_losses_pct": 90.5,
+        "form_misled_on_losses_pct": 77.7,
+        "market_called_winner_on_losses_pct": 0.7,
+        "form_called_winner_on_losses_pct": 11.8,
+        "dominant_loss_driver": "Market Odds"
+      },
+      "target_95_gap_pct": 20.28,
+      "triggered_proposal": false,
+      "status": "HOLDING_CURRENT",
+      "note": "Current 4/62/34 held (Alt-Signals 3-Pillar); closest 2/68/30 yielded holdout Brier +0.0016 & ROI +0.47%."
+    },
+    {
+      "league": "NCAAB",
+      "weight_mode": "alt_signals_3pillar",
+      "sample_games": 1294,
+      "holdout_games": 453,
+      "current_weights": {
+        "gem": 6,
+        "h2h": 64,
+        "ros": 30
+      },
+      "candidate_weights": {
+        "gem": 2,
+        "h2h": 60,
+        "ros": 38
+      },
+      "baseline_brier": 0.17381,
+      "candidate_brier": 0.17258,
+      "brier_improvement": 0.00123,
+      "roi_lift_pct": 0.85,
+      "win_rate_lift_pct": 0.44,
+      "tier_monotonic": false,
+      "factor_postmortem": {
+        "decided": 1293,
+        "wins": 976,
+        "losses": 317,
+        "win_rate_pct": 75.48,
+        "monthly_target_pct": 95.0,
+        "gap_to_target_pct": 19.52,
+        "elite_win_rate_pct": 97.3,
+        "market_right_on_wins_pct": 97.0,
+        "form_right_on_wins_pct": 90.7,
+        "market_misled_on_losses_pct": 89.9,
+        "form_misled_on_losses_pct": 71.6,
+        "market_called_winner_on_losses_pct": 0.9,
+        "form_called_winner_on_losses_pct": 19.2,
+        "dominant_loss_driver": "Market Odds"
+      },
+      "target_95_gap_pct": 19.52,
+      "triggered_proposal": false,
+      "status": "HOLDING_CURRENT",
+      "note": "Current 6/64/30 held (Alt-Signals 3-Pillar); closest 2/60/38 yielded holdout Brier +0.0012 & ROI +0.85%."
+    },
+    {
+      "league": "NFL",
+      "weight_mode": "alt_signals_3pillar",
+      "sample_games": 72,
+      "holdout_games": 26,
+      "current_weights": {
+        "gem": 6,
+        "h2h": 62,
+        "ros": 32
+      },
+      "candidate_weights": {
+        "gem": 2,
+        "h2h": 66,
+        "ros": 32
+      },
+      "baseline_brier": 0.21804,
+      "candidate_brier": 0.2177,
+      "brier_improvement": 0.00034,
+      "roi_lift_pct": 0.0,
+      "win_rate_lift_pct": 0.0,
+      "tier_monotonic": true,
+      "factor_postmortem": {
+        "decided": 71,
+        "wins": 50,
+        "losses": 21,
+        "win_rate_pct": 70.42,
+        "monthly_target_pct": 95.0,
+        "gap_to_target_pct": 24.58,
+        "elite_win_rate_pct": 87.5,
+        "market_right_on_wins_pct": 98.0,
+        "form_right_on_wins_pct": 82.0,
+        "market_misled_on_losses_pct": 100.0,
+        "form_misled_on_losses_pct": 66.7,
+        "market_called_winner_on_losses_pct": 0.0,
+        "form_called_winner_on_losses_pct": 23.8,
+        "dominant_loss_driver": "Market Odds"
+      },
+      "target_95_gap_pct": 24.58,
+      "triggered_proposal": false,
+      "status": "HOLDING_CURRENT",
+      "note": "Current 6/62/32 held (Alt-Signals 3-Pillar); closest 2/66/32 yielded holdout Brier +0.0003 & ROI +0.00%."
+    },
+    {
+      "league": "NHL",
+      "weight_mode": "alt_signals_3pillar",
+      "sample_games": 209,
+      "holdout_games": 74,
+      "current_weights": {
+        "gem": 6,
+        "h2h": 55,
+        "ros": 39
+      },
+      "candidate_weights": {
+        "gem": 2,
+        "h2h": 63,
+        "ros": 35
+      },
+      "baseline_brier": 0.24712,
+      "candidate_brier": 0.24779,
+      "brier_improvement": -0.00067,
+      "roi_lift_pct": 0.0,
+      "win_rate_lift_pct": 0.0,
+      "tier_monotonic": true,
+      "factor_postmortem": {
+        "decided": 209,
+        "wins": 118,
+        "losses": 91,
+        "win_rate_pct": 56.46,
+        "monthly_target_pct": 95.0,
+        "gap_to_target_pct": 38.54,
+        "elite_win_rate_pct": null,
+        "market_right_on_wins_pct": 91.5,
+        "form_right_on_wins_pct": 81.4,
+        "market_misled_on_losses_pct": 89.0,
+        "form_misled_on_losses_pct": 75.8,
+        "market_called_winner_on_losses_pct": 0.0,
+        "form_called_winner_on_losses_pct": 7.7,
+        "dominant_loss_driver": "Market Odds"
+      },
+      "target_95_gap_pct": 38.54,
+      "triggered_proposal": false,
+      "status": "HOLDING_CURRENT",
+      "note": "Current 6/55/39 held (Alt-Signals 3-Pillar); closest 2/63/35 yielded holdout Brier -0.0007 & ROI +0.00%."
+    },
+    {
+      "league": "NBA",
+      "weight_mode": "alt_signals_3pillar",
+      "sample_games": 205,
+      "holdout_games": 72,
+      "current_weights": {
+        "gem": 8,
+        "h2h": 58,
+        "ros": 34
+      },
+      "candidate_weights": {
+        "gem": 12,
+        "h2h": 52,
+        "ros": 36
+      },
+      "baseline_brier": 0.22064,
+      "candidate_brier": 0.22176,
+      "brier_improvement": -0.00112,
+      "roi_lift_pct": 0.0,
+      "win_rate_lift_pct": 0.0,
+      "tier_monotonic": true,
+      "factor_postmortem": {
+        "decided": 205,
+        "wins": 126,
+        "losses": 79,
+        "win_rate_pct": 61.46,
+        "monthly_target_pct": 95.0,
+        "gap_to_target_pct": 33.54,
+        "elite_win_rate_pct": 100.0,
+        "market_right_on_wins_pct": 96.8,
+        "form_right_on_wins_pct": 88.1,
+        "market_misled_on_losses_pct": 94.9,
+        "form_misled_on_losses_pct": 84.8,
+        "market_called_winner_on_losses_pct": 1.3,
+        "form_called_winner_on_losses_pct": 2.5,
+        "dominant_loss_driver": "Market Odds"
+      },
+      "target_95_gap_pct": 33.54,
+      "triggered_proposal": false,
+      "status": "HOLDING_CURRENT",
+      "note": "Current 8/58/34 held (Alt-Signals 3-Pillar); closest 12/52/36 yielded holdout Brier -0.0011 & ROI +0.00%."
+    },
+    {
+      "league": "EPL",
+      "weight_mode": "alt_signals_3pillar",
+      "sample_games": 59,
+      "holdout_games": 0,
+      "current_weights": {
+        "gem": 6,
+        "h2h": 56,
+        "ros": 38
+      },
+      "candidate_weights": {
+        "gem": 6,
+        "h2h": 56,
+        "ros": 38
+      },
+      "baseline_brier": null,
+      "candidate_brier": null,
+      "brier_improvement": 0.0,
+      "roi_lift_pct": 0.0,
+      "win_rate_lift_pct": 0.0,
+      "triggered_proposal": false,
+      "status": "GATHERING_SAMPLE",
+      "note": "Need 1 more decided EPL games (min 60) before Alt-Signals 3-Pillar tuning activates."
+    },
+    {
+      "league": "MLS",
+      "weight_mode": "alt_signals_3pillar",
+      "sample_games": 10,
+      "holdout_games": 0,
+      "current_weights": {
+        "gem": 6,
+        "h2h": 56,
+        "ros": 38
+      },
+      "candidate_weights": {
+        "gem": 6,
+        "h2h": 56,
+        "ros": 38
+      },
+      "baseline_brier": null,
+      "candidate_brier": null,
+      "brier_improvement": 0.0,
+      "roi_lift_pct": 0.0,
+      "win_rate_lift_pct": 0.0,
+      "triggered_proposal": false,
+      "status": "GATHERING_SAMPLE",
+      "note": "Need 50 more decided MLS games (min 60) before Alt-Signals 3-Pillar tuning activates."
+    },
+    {
+      "league": "NCAAF",
+      "weight_mode": "alt_signals_3pillar",
+      "sample_games": 27,
+      "holdout_games": 0,
+      "current_weights": {
+        "gem": 4,
+        "h2h": 64,
+        "ros": 32
+      },
+      "candidate_weights": {
+        "gem": 4,
+        "h2h": 64,
+        "ros": 32
+      },
+      "baseline_brier": null,
+      "candidate_brier": null,
+      "brier_improvement": 0.0,
+      "roi_lift_pct": 0.0,
+      "win_rate_lift_pct": 0.0,
+      "triggered_proposal": false,
+      "status": "GATHERING_SAMPLE",
+      "note": "Need 33 more decided NCAAF games (min 60) before Alt-Signals 3-Pillar tuning activates."
+    }
+  ],
+  "council_suggestions": [
+    {
+      "proposal_id": "info-algo-hold-NFL-2026-12",
+      "category": "ADVISORY",
+      "lane": "Algorithm Shift",
+      "informational": true,
+      "owner_agent": "Dr. Priya Nair (LEAD QUANT)",
+      "owner": "Dr. Priya Nair (LEAD QUANT)",
+      "league": "NFL",
+      "title": "NFL Weights Holding Strong (66/34 Core)",
+      "detail": "Current 66/34 held (Core 2-Pillar); closest 76/24 yielded holdout Brier +0.0022 & ROI +0.00%."
+    },
+    {
+      "proposal_id": "sug-calib-NFL-2026-12",
+      "category": "RUNTIME_TUNABLE",
+      "lane": "Algorithm Shift",
+      "execution_type": "AGENT_AUTO",
+      "owner_agent": "Dr. Priya Nair (LEAD QUANT)",
+      "owner": "Dr. Priya Nair (LEAD QUANT)",
+      "league": "NFL",
+      "weight_mode": "core_2pillar",
+      "title": "Tighten NFL Injury & L5 Form Sensitivity (40.74% WR / 27 games)",
+      "current_weights": {
+        "gem": 0,
+        "h2h": 66,
+        "ros": 34
+      },
+      "proposed_weights": {
+        "gem": 0,
+        "h2h": 64,
+        "ros": 36
+      },
+      "parameter_patch": {
+        "league": "NFL",
+        "weight_mode": "core_2pillar",
+        "weights": {
+          "gem": 0,
+          "h2h": 64,
+          "ros": 36
+        },
+        "runtime_tunables": {
+          "injury_out_penalty": 4.0,
+          "injury_cap": 16.0,
+          "l5_weight": 0.35
+        }
+      },
+      "detail": "NFL trails overall pace (Brier 0.2459, ROI -22.22%). Shifts NFL Core weights to 64/36, raises OUT injury deduction to 4.0 pts (cap 16.0), and sets L5 momentum weight to 35%.",
+      "rationale": "Targets NFL parity variance by weighting confirmed scratches and L5 momentum higher.",
+      "ceo_decision": "APPROVED"
+    },
+    {
+      "proposal_id": "sre-hygiene-oversized-json-artifact-s-history-js",
+      "category": "SRE",
+      "lane": "FinOps & Reliability",
+      "execution_type": "OWNER_ACTION",
+      "owner_agent": "Tomas Lind (DEVOPS / SRE)",
+      "owner": "Tomas Lind (DEVOPS / SRE)",
+      "league": "GLOBAL",
+      "title": "Resolve SRE Warning: Oversized JSON artifact(s): history.json (12.26 MB)",
+      "detail": "Oversized JSON artifact(s): history.json (12.26 MB)",
+      "rationale": "Active SRE hygiene warning deducting -8 Health points until resolved: Oversized JSON artifact(s): history.json (12.26 MB)",
+      "status": "PENDING_CEO_APPROVAL",
+      "ceo_decision": "PENDING"
+    },
+    {
+      "proposal_id": "info-finops-status-2026-12",
+      "category": "ADVISORY",
+      "lane": "FinOps & Reliability",
+      "informational": true,
+      "owner_agent": "Nadia Okafor & Tomas Lind",
+      "owner": "Nadia Okafor & Tomas Lind",
+      "league": "GLOBAL",
+      "title": "Edge Cache & Quota Healthy (0 Backend Credits · ESPN 100.0% Uptime)",
+      "detail": "Shared 30-minute Cloudflare KV cache active across us + us_ex markets. PFL shares UFC's cached payload at 0 extra credits, and Team/Player Scouting runs 100% on free ESPN + MLB Stats endpoints."
+    },
+    {
+      "proposal_id": "info-clv-status-2026-12",
+      "category": "ADVISORY",
+      "lane": "Features & Analytics",
+      "informational": true,
+      "owner_agent": "Elena Rostova (VP ANALYTICS)",
+      "owner": "Elena Rostova (VP ANALYTICS)",
+      "league": "GLOBAL",
+      "title": "Live Priced Coverage & CLV Telemetry (221/3048 Priced)",
+      "detail": "Avg CLV +0.88% · Core 2-Pillar & Alt-Signals 3-Pillar engines verified in 1-to-1 JS/Python parity on 2026-12-30."
+    }
+  ],
+  "daily_work_log": [
+    {
+      "id": "ceo_gate",
+      "name": "You",
+      "badge": "CEO · GATE",
+      "status": "ACTION_REQUIRED",
+      "summary": "1 pending · 10 archived decision(s).",
+      "work_done": "Reconciled CEO Gate queue (`owner_approvals.json`): 1 active proposal(s) and 10 archived for research."
+    },
+    {
+      "id": "chief_of_staff",
+      "name": "Marcus Vance",
+      "badge": "CHIEF OF STAFF",
+      "status": "PASS",
+      "summary": "Orchestrated DAG run run-20261230-123841-gh126 across all 12 council roles.",
+      "work_done": "Executed deterministic 12-agent pipeline run `run-20261230-123841-gh126`, validated typed handoffs, and synced durable council state."
+    },
+    {
+      "id": "vp_analytics",
+      "name": "Elena Rostova",
+      "badge": "VP ANALYTICS",
+      "status": "PASS",
+      "summary": "Published v2.4.0 daily brief (0-0 today) & 1 CEO Gate item(s).",
+      "work_done": "Signed off on 2026-12-30 daily brief (0-0), finalized yesterday's archive, and synced CEO Gate."
+    },
+    {
+      "id": "data_supervisor",
+      "name": "Derrick Cole",
+      "badge": "DATA SUPERVISOR",
+      "status": "PASS",
+      "summary": "Validated 3380 games; quarantined 0.",
+      "work_done": "Audited 3380 archive records for duplicate IDs, missing team names, and post-tip contamination (0 quarantined)."
+    },
+    {
+      "id": "lead_quant",
+      "name": "Dr. Priya Nair",
+      "badge": "LEAD QUANT",
+      "status": "PASS",
+      "summary": "Live pre-game archive: 2207-841-24 (72.41% win rate, Brier 0.1967, Flat ROI +36.25%, 1/4 Kelly ROI +22.47%, Avg CLV +0.88%).",
+      "work_done": "Recomputed 60-day Brier/ROI/CLV% and ran dual-mode (Core 2-Pillar & Alt 3-Pillar) walk-forward checks across 10 league(s)."
+    },
+    {
+      "id": "staff_engineer",
+      "name": "Devon Brooks",
+      "badge": "STAFF ENGINEER",
+      "status": "PASS",
+      "summary": "JS/PY parity: OK; 0 ticket(s).",
+      "work_done": "Verified JS/Python `scoring_engine` v2.2 parity (PASS) and audited schema contracts (0 ticket(s))."
+    },
+    {
+      "id": "devops_sre",
+      "name": "Tomas Lind",
+      "badge": "DEVOPS / SRE",
+      "status": "WARN",
+      "summary": "ESPN 100.0% healthy; Worker UP.",
+      "work_done": "Checked ESPN scoreboard uptime (100.0%), Cloudflare Edge Gateway health, and compact JSON size budgets."
+    },
+    {
+      "id": "product_ux",
+      "name": "Sora Takahashi",
+      "badge": "PRODUCT & UX",
+      "status": "PASS",
+      "summary": "UX score 100/100; 0 raw-ID violations.",
+      "work_done": "Scored commercial UX readiness at 100/100 and confirmed zero banned badges, raw Game # IDs, or generic Home/Away pick labels."
+    },
+    {
+      "id": "qa_critic",
+      "name": "Claire Mercer",
+      "badge": "QA CRITIC",
+      "status": "PASS",
+      "summary": "Certified 3380 dossiers in 1 pass(es).",
+      "work_done": "Ran 1 Critic-Refiner pass(es): certified 3380 boardroom dossiers, remediated 0, rejected 0."
+    },
+    {
+      "id": "security_gov",
+      "name": "Julian Hayes",
+      "badge": "SECURITY & GOV",
+      "status": "PASS",
+      "summary": "Zero secret leaks; locked pre-game pick immutability verified.",
+      "work_done": "Scanned outgoing artifacts for secret patterns and verified cryptographic immutability of locked pre-game picks."
+    },
+    {
+      "id": "finops_lead",
+      "name": "Nadia Okafor",
+      "badge": "FINOPS LEAD",
+      "status": "PASS",
+      "summary": "Backend spent 0 Odds API credits; 20K quota live telemetry wired via /admin/finops.",
+      "work_done": "Confirmed 0 Odds API credits burned by backend jobs; 1 day(s) left in billing cycle."
+    },
+    {
+      "id": "data_worker",
+      "name": "Sam Reyes",
+      "badge": "DATA WORKER",
+      "status": "PASS",
+      "summary": "Locked 0 today / 136 tomorrow; graded 95.",
+      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 136 tomorrow; graded 95."
+    }
+  ],
+  "live_60d": {
+    "sample_size": 3048,
+    "record": "2207-841-24",
+    "win_rate_pct": 72.41,
+    "brier_score": 0.1967,
+    "avg_clv_pct": 0.88,
+    "flat_roi_pct": 36.25,
+    "flat_profit_units": 1104.76,
+    "quarter_kelly_roi_pct": 22.47,
+    "quarter_kelly_profit_units": 17.9
+  },
+  "backtest_500plus": {
+    "sample_size": 554,
+    "record": "393-161-6",
+    "win_rate_pct": 70.94,
+    "brier_score": 0.1944,
+    "flat_roi_pct": 35.43,
+    "flat_profit_units": 196.28,
+    "quarter_kelly_roi_pct": 59.15,
+    "quarter_kelly_profit_units": 990.52,
+    "by_league": [
+      {
+        "league": "NCAAB",
+        "games": 202,
+        "wins": 161,
+        "losses": 41,
+        "win_rate_pct": 79.7,
+        "profit_units": 105.37,
+        "roi_pct": 52.16,
+        "brier_score": 0.1711
+      },
+      {
+        "league": "NCAAW",
+        "games": 180,
+        "wins": 140,
+        "losses": 40,
+        "win_rate_pct": 77.78,
+        "profit_units": 87.27,
+        "roi_pct": 48.49,
+        "brier_score": 0.1805
+      },
+      {
+        "league": "NBA",
+        "games": 67,
+        "wins": 42,
+        "losses": 25,
+        "win_rate_pct": 62.69,
+        "profit_units": 13.18,
+        "roi_pct": 19.67,
+        "brier_score": 0.2255
+      },
+      {
+        "league": "NHL",
+        "games": 51,
+        "wins": 25,
+        "losses": 26,
+        "win_rate_pct": 49.02,
+        "profit_units": -3.27,
+        "roi_pct": -6.42,
+        "brier_score": 0.2463
+      },
+      {
+        "league": "NFL",
+        "games": 27,
+        "wins": 11,
+        "losses": 16,
+        "win_rate_pct": 40.74,
+        "profit_units": -6.0,
+        "roi_pct": -22.22,
+        "brier_score": 0.2459
+      },
+      {
+        "league": "NCAAF",
+        "games": 16,
+        "wins": 8,
+        "losses": 8,
+        "win_rate_pct": 50.0,
+        "profit_units": -0.73,
+        "roi_pct": -4.54,
+        "brier_score": 0.2339
+      },
+      {
+        "league": "EPL",
+        "games": 11,
+        "wins": 6,
+        "losses": 5,
+        "win_rate_pct": 54.55,
+        "profit_units": 0.45,
+        "roi_pct": 4.13,
+        "brier_score": 0.2369
+      }
+    ],
+    "underdog_gate_audit": {
+      "triggered": 16,
+      "saved_losses": 3,
+      "missed_upsets": 13,
+      "save_rate_pct": 18.8
+    },
+    "factor_attribution": {
+      "gem": {
+        "label": "Pattern Signals (Alt Lab)",
+        "directional_games": 0,
+        "even_games": 0,
+        "wins": 0,
+        "losses": 0,
+        "accuracy_pct": 0.0
+      },
+      "h2h": {
+        "label": "Market Odds & Consensus Line",
+        "directional_games": 520,
+        "even_games": 34,
+        "wins": 383,
+        "losses": 137,
+        "accuracy_pct": 73.65
+      },
+      "ros": {
+        "label": "Sport-Tuned Form, Rest, Injuries & Matchup",
+        "directional_games": 520,
+        "even_games": 34,
+        "wins": 400,
+        "losses": 120,
+        "accuracy_pct": 76.92
+      }
+    }
+  },
+  "finops_summary": {
+    "backend_run_credits": 0,
+    "monthly_quota": 20000,
+    "days_remaining": 1
+  },
+  "pending_ceo_approvals": 1,
+  "highlights": [
+    "Live pre-game archive: 2207-841-24 (72.41% win rate, Brier 0.1967, Flat ROI +36.25%, 1/4 Kelly ROI +22.47%, Avg CLV +0.88%).",
+    "500+ Game Historical Backtest (Core 2-Pillar): 554 matches tested (393-161-6, 70.94% win rate, Brier 0.1944, Flat ROI +35.43%, 1/4 Kelly ROI +59.15%) at 0 Odds API credits.",
+    "Apex 80%+ Conviction Cohort (Backtest): 12-0 (100.0% win rate, +90.91% ROI).",
+    "Large-scale walk-forward audit scanned 10 league(s) across Core 2-Pillar & Alt-Signals 3-Pillar (min 60 games / +0.0030 Brier); current weights held strong."
+  ],
+  "council_statuses": [
+    {
+      "id": "ceo_gate",
+      "name": "You",
+      "badge": "CEO · GATE",
+      "status": "ACTION_REQUIRED",
+      "summary": "1 pending · 10 archived decision(s)."
+    },
+    {
+      "id": "chief_of_staff",
+      "name": "Marcus Vance",
+      "badge": "CHIEF OF STAFF",
+      "status": "PASS",
+      "summary": "Orchestrated DAG run run-20261230-123841-gh126 across all 12 council roles."
+    },
+    {
+      "id": "vp_analytics",
+      "name": "Elena Rostova",
+      "badge": "VP ANALYTICS",
+      "status": "PASS",
+      "summary": "Published v2.4.0 daily brief (0-0 today) & 1 CEO Gate item(s)."
+    },
+    {
+      "id": "data_supervisor",
+      "name": "Derrick Cole",
+      "badge": "DATA SUPERVISOR",
+      "status": "PASS",
+      "summary": "Validated 3380 games; quarantined 0."
+    },
+    {
+      "id": "lead_quant",
+      "name": "Dr. Priya Nair",
+      "badge": "LEAD QUANT",
+      "status": "PASS",
+      "summary": "Live pre-game archive: 2207-841-24 (72.41% win rate, Brier 0.1967, Flat ROI +36.25%, 1/4 Kelly ROI +22.47%, Avg CLV +0.88%)."
+    },
+    {
+      "id": "staff_engineer",
+      "name": "Devon Brooks",
+      "badge": "STAFF ENGINEER",
+      "status": "PASS",
+      "summary": "JS/PY parity: OK; 0 ticket(s)."
+    },
+    {
+      "id": "devops_sre",
+      "name": "Tomas Lind",
+      "badge": "DEVOPS / SRE",
+      "status": "WARN",
+      "summary": "ESPN 100.0% healthy; Worker UP."
+    },
+    {
+      "id": "product_ux",
+      "name": "Sora Takahashi",
+      "badge": "PRODUCT & UX",
+      "status": "PASS",
+      "summary": "UX score 100/100; 0 raw-ID violations."
+    },
+    {
+      "id": "qa_critic",
+      "name": "Claire Mercer",
+      "badge": "QA CRITIC",
+      "status": "PASS",
+      "summary": "Certified 3380 dossiers in 1 pass(es)."
+    },
+    {
+      "id": "security_gov",
+      "name": "Julian Hayes",
+      "badge": "SECURITY & GOV",
+      "status": "PASS",
+      "summary": "Zero secret leaks; locked pre-game pick immutability verified."
+    },
+    {
+      "id": "finops_lead",
+      "name": "Nadia Okafor",
+      "badge": "FINOPS LEAD",
+      "status": "PASS",
+      "summary": "Backend spent 0 Odds API credits; 20K quota live telemetry wired via /admin/finops."
+    },
+    {
+      "id": "data_worker",
+      "name": "Sam Reyes",
+      "badge": "DATA WORKER",
+      "status": "PASS",
+      "summary": "Locked 0 today / 136 tomorrow; graded 95."
+    }
+  ],
+  "graded_today": [],
+  "recent_graded": [
+    {
+      "event_id": "401910219",
+      "league": "NBA",
+      "date": "2026-12-29",
+      "tipoff_utc": "2026-12-30T03:30Z",
+      "venue": "crypto.com Arena",
+      "matchup": "Houston Rockets @ Los Angeles Lakers",
+      "away_team": {
+        "id": "10",
+        "name": "Houston Rockets",
+        "short": "Rockets",
+        "abbr": "HOU",
+        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/hou.png",
+        "record": "22-9",
+        "home_away_split": "Away 8-6"
+      },
+      "home_team": {
+        "id": "13",
+        "name": "Los Angeles Lakers",
+        "short": "Lakers",
+        "abbr": "LAL",
+        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/lal.png",
+        "record": "24-8",
+        "home_away_split": "Home 11-5"
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 113,
+        "home": 131,
+        "display": "113 - 131",
+        "winner_side": "home",
+        "winner_name": "Los Angeles Lakers"
+      },
+      "verdict_header": {
+        "picked_side": "home",
+        "picked_team_name": "Los Angeles Lakers",
+        "opponent_team_name": "Houston Rockets",
+        "confidence_pct": 55,
+        "confidence_tier": "LEAN",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.3",
+        "model_mode": "core_2pillar",
+        "weights_at_pick": {
+          "gem": 0.0,
+          "h2h": 62.0,
+          "ros": 38.0
+        },
+        "locked_at": "2026-12-28T13:59:07Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Market Odds (62%)",
+            "Form & Rest (38%)"
+          ],
+          "away_label": "Rockets",
+          "home_label": "Lakers",
+          "away_weighted": [
+            27.59,
+            22.91
+          ],
+          "home_weighted": [
+            34.41,
+            25.54
+          ],
+          "away_normalized": [
+            44.5,
+            60.3
+          ],
+          "home_normalized": [
+            55.5,
+            67.2
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Los Angeles Lakers",
+          "model_confidence_pct": 55,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "off",
+        "h2h": "home",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "22-9",
+        "home_record": "24-8",
+        "away_split": "Away 8-6",
+        "home_split": "Home 11-5",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "48",
+            "home": "57"
+          },
+          {
+            "label": "Three Point %",
+            "away": "43",
+            "home": "43"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "85",
+            "home": "80"
+          },
+          {
+            "label": "Rebounds",
+            "away": "35",
+            "home": "39"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "9",
+            "home": "11"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "26",
+            "home": "28"
+          },
+          {
+            "label": "Assists",
+            "away": "27",
+            "home": "32"
+          },
+          {
+            "label": "Turnovers",
+            "away": "18",
+            "home": "17"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "19",
+            "home": "17"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Alperen Sengun",
+              "position": "C",
+              "category": "Points",
+              "line": "28"
+            },
+            {
+              "name": "Amen Thompson",
+              "position": "G",
+              "category": "Assists",
+              "line": "8"
+            }
+          ],
+          "home": [
+            {
+              "name": "Luka Doncic",
+              "position": "G",
+              "category": "Points",
+              "line": "40"
+            },
+            {
+              "name": "Walker Kessler",
+              "position": "C",
+              "category": "Rebounds",
+              "line": "14"
+            }
+          ]
+        },
+        "notes": "Luka Doncic drops 40 in his return from injury, leading Lakers past Rockets 131-113"
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Los Angeles Lakers over Houston Rockets at 55% confidence (LEAN tier); backed by Market Odds (62% wt), Form, Rest & Injuries (38% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: Los Angeles Lakers won (113 - 131). Decisive boxscore swings: Lakers won Team Turnovers (0 vs 1); Lakers won Offensive Rebounds (11 vs 9); Lakers won Field Goal % (57 vs 48).",
+        "decisive_boxscore_drivers": [
+          "Lakers won Team Turnovers (0 vs 1)",
+          "Lakers won Offensive Rebounds (11 vs 9)",
+          "Lakers won Field Goal % (57 vs 48)"
+        ],
+        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
+      },
+      "verified_sources": [
+        {
+          "label": "Gamecast",
+          "url": "https://www.espn.com/nba/game/_/gameId/401910219"
+        },
+        {
+          "label": "Boxscore",
+          "url": "https://www.espn.com/nba/boxscore/_/gameId/401910219"
+        }
+      ]
+    },
+    {
+      "event_id": "401910217",
+      "league": "NBA",
+      "date": "2026-12-29",
+      "tipoff_utc": "2026-12-30T03:00Z",
+      "venue": "Moda Center",
+      "matchup": "Brooklyn Nets @ Portland Trail Blazers",
+      "away_team": {
+        "id": "17",
+        "name": "Brooklyn Nets",
+        "short": "Nets",
+        "abbr": "BKN",
+        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/bkn.png",
+        "record": "12-20",
+        "home_away_split": "Away 7-9"
+      },
+      "home_team": {
+        "id": "22",
+        "name": "Portland Trail Blazers",
+        "short": "Trail Blazers",
+        "abbr": "POR",
+        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/por.png",
+        "record": "17-15",
+        "home_away_split": "Home 7-6"
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 118,
+        "home": 132,
+        "display": "118 - 132",
+        "winner_side": "home",
+        "winner_name": "Portland Trail Blazers"
+      },
+      "verdict_header": {
+        "picked_side": "home",
+        "picked_team_name": "Portland Trail Blazers",
+        "opponent_team_name": "Brooklyn Nets",
+        "confidence_pct": 59,
+        "confidence_tier": "LEAN",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.3",
+        "model_mode": "core_2pillar",
+        "weights_at_pick": {
+          "gem": 0.0,
+          "h2h": 62.0,
+          "ros": 38.0
+        },
+        "locked_at": "2026-12-28T13:59:07Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Market Odds (62%)",
+            "Form & Rest (38%)"
+          ],
+          "away_label": "Nets",
+          "home_label": "Trail Blazers",
+          "away_weighted": [
+            24.43,
+            17.1
+          ],
+          "home_weighted": [
+            37.57,
+            21.28
+          ],
+          "away_normalized": [
+            39.4,
+            45.0
+          ],
+          "home_normalized": [
+            60.6,
+            56.0
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Portland Trail Blazers",
+          "model_confidence_pct": 59,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "off",
+        "h2h": "home",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "12-20",
+        "home_record": "17-15",
+        "away_split": "Away 7-9",
+        "home_split": "Home 7-6",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "42",
+            "home": "58"
+          },
+          {
+            "label": "Three Point %",
+            "away": "54",
+            "home": "36"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "76",
+            "home": "85"
+          },
+          {
+            "label": "Rebounds",
+            "away": "39",
+            "home": "44"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "16",
+            "home": "10"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "23",
+            "home": "34"
+          },
+          {
+            "label": "Assists",
+            "away": "26",
+            "home": "30"
+          },
+          {
+            "label": "Turnovers",
+            "away": "12",
+            "home": "13"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "12",
+            "home": "13"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Julius Randle",
+              "position": "F",
+              "category": "Points",
+              "line": "26"
+            },
+            {
+              "name": "Day'Ron Sharpe",
+              "position": "C",
+              "category": "Assists",
+              "line": "5"
+            }
+          ],
+          "home": [
+            {
+              "name": "Deni Avdija",
+              "position": "F",
+              "category": "Points",
+              "line": "34"
+            },
+            {
+              "name": "Donovan Clingan",
+              "position": "C",
+              "category": "Rebounds",
+              "line": "16"
+            }
+          ]
+        },
+        "notes": "Daimian Lillard scores 24 points in return as Trail Blazers beat Nets 132-118"
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Portland Trail Blazers over Brooklyn Nets at 59% confidence (LEAN tier); backed by Market Odds (62% wt), Form, Rest & Injuries (38% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: Portland Trail Blazers won (118 - 132). Decisive boxscore swings: Trail Blazers won Defensive Rebounds (34 vs 23); Trail Blazers won Field Goal % (58 vs 42); Trail Blazers won Assists (30 vs 26).",
+        "decisive_boxscore_drivers": [
+          "Trail Blazers won Defensive Rebounds (34 vs 23)",
+          "Trail Blazers won Field Goal % (58 vs 42)",
+          "Trail Blazers won Assists (30 vs 26)"
+        ],
+        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
+      },
+      "verified_sources": [
+        {
+          "label": "Gamecast",
+          "url": "https://www.espn.com/nba/game/_/gameId/401910217"
+        },
+        {
+          "label": "Boxscore",
+          "url": "https://www.espn.com/nba/boxscore/_/gameId/401910217"
+        }
+      ]
+    },
+    {
+      "event_id": "401910218",
+      "league": "NBA",
+      "date": "2026-12-29",
+      "tipoff_utc": "2026-12-30T03:00Z",
+      "venue": "Golden 1 Center",
+      "matchup": "Philadelphia 76ers @ Sacramento Kings",
+      "away_team": {
+        "id": "20",
+        "name": "Philadelphia 76ers",
+        "short": "76ers",
+        "abbr": "PHI",
+        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/phi.png",
+        "record": "21-11",
+        "home_away_split": "Away 10-5"
+      },
+      "home_team": {
+        "id": "23",
+        "name": "Sacramento Kings",
+        "short": "Kings",
+        "abbr": "SAC",
+        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/sac.png",
+        "record": "4-26",
+        "home_away_split": "Home 2-15"
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 128,
+        "home": 85,
+        "display": "128 - 85",
+        "winner_side": "away",
+        "winner_name": "Philadelphia 76ers"
+      },
+      "verdict_header": {
+        "picked_side": "away",
+        "picked_team_name": "Philadelphia 76ers",
+        "opponent_team_name": "Sacramento Kings",
+        "confidence_pct": 67,
+        "confidence_tier": "MODERATE",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.3",
+        "model_mode": "core_2pillar",
+        "weights_at_pick": {
+          "gem": 0.0,
+          "h2h": 62.0,
+          "ros": 38.0
+        },
+        "locked_at": "2026-12-28T13:59:07Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Market Odds (62%)",
+            "Form & Rest (38%)"
+          ],
+          "away_label": "76ers",
+          "home_label": "Kings",
+          "away_weighted": [
+            42.85,
+            22.91
+          ],
+          "home_weighted": [
+            19.15,
+            12.31
+          ],
+          "away_normalized": [
+            69.1,
+            60.3
+          ],
+          "home_normalized": [
+            30.9,
+            32.4
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Philadelphia 76ers",
+          "model_confidence_pct": 67,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "off",
+        "h2h": "away",
+        "ros": "away"
+      },
+      "context_flags": {
+        "away_record": "21-11",
+        "home_record": "4-26",
+        "away_split": "Away 10-5",
+        "home_split": "Home 2-15",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "47",
+            "home": "32"
+          },
+          {
+            "label": "Three Point %",
+            "away": "38",
+            "home": "25"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "82",
+            "home": "67"
+          },
+          {
+            "label": "Rebounds",
+            "away": "52",
+            "home": "56"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "7",
+            "home": "16"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "45",
+            "home": "40"
+          },
+          {
+            "label": "Assists",
+            "away": "33",
+            "home": "22"
+          },
+          {
+            "label": "Turnovers",
+            "away": "7",
+            "home": "17"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "2"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "7",
+            "home": "19"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Dominick Barlow",
+              "position": "F",
+              "category": "Points",
+              "line": "22"
+            },
+            {
+              "name": "LeBron James",
+              "position": "F",
+              "category": "Assists",
+              "line": "11"
+            },
+            {
+              "name": "Adem Bona",
+              "position": "C",
+              "category": "Rebounds",
+              "line": "13"
+            }
+          ],
+          "home": [
+            {
+              "name": "Malik Monk",
+              "position": "G",
+              "category": "Points",
+              "line": "14"
+            },
+            {
+              "name": "Domantas Sabonis",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "11"
+            }
+          ]
+        },
+        "notes": "LeBron James' triple-double leads the 76ers past the Kings 128-85"
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Philadelphia 76ers over Sacramento Kings at 67% confidence (MODERATE tier); backed by Market Odds (62% wt), Form, Rest & Injuries (38% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: Philadelphia 76ers won (128 - 85). Decisive boxscore swings: 76ers won Team Turnovers (0 vs 2); 76ers won Total Turnovers (7 vs 19); 76ers won Turnovers (7 vs 17).",
+        "decisive_boxscore_drivers": [
+          "76ers won Team Turnovers (0 vs 2)",
+          "76ers won Total Turnovers (7 vs 19)",
+          "76ers won Turnovers (7 vs 17)"
+        ],
+        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
+      },
+      "verified_sources": [
+        {
+          "label": "Gamecast",
+          "url": "https://www.espn.com/nba/game/_/gameId/401910218"
+        },
+        {
+          "label": "Boxscore",
+          "url": "https://www.espn.com/nba/boxscore/_/gameId/401910218"
+        }
+      ]
+    },
+    {
+      "event_id": "401893029",
+      "league": "NHL",
+      "date": "2026-12-29",
+      "tipoff_utc": "2026-12-30T03:00Z",
+      "venue": "Honda Center",
+      "matchup": "Toronto Maple Leafs @ Anaheim Ducks",
+      "away_team": {
+        "id": "21",
+        "name": "Toronto Maple Leafs",
+        "short": "Maple Leafs",
+        "abbr": "TOR",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/tor.png",
+        "record": "12-21-7",
+        "home_away_split": "Away 6-7-5"
+      },
+      "home_team": {
+        "id": "25",
+        "name": "Anaheim Ducks",
+        "short": "Ducks",
+        "abbr": "ANA",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/ana.png",
+        "record": "19-18-3",
+        "home_away_split": "Home 10-7-2"
+      },
+      "status": "GRADED",
+      "result": "LOSS",
+      "final_score": {
+        "away": 5,
+        "home": 2,
+        "display": "5 - 2",
+        "winner_side": "away",
+        "winner_name": "Toronto Maple Leafs"
+      },
+      "verdict_header": {
+        "picked_side": "home",
+        "picked_team_name": "Anaheim Ducks",
+        "opponent_team_name": "Toronto Maple Leafs",
+        "confidence_pct": 57,
+        "confidence_tier": "LEAN",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.3",
+        "model_mode": "core_2pillar",
+        "weights_at_pick": {
+          "gem": 0.0,
+          "h2h": 58.0,
+          "ros": 42.0
+        },
+        "locked_at": "2026-12-28T13:59:08Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Market Odds (58%)",
+            "Form & Rest (42%)"
+          ],
+          "away_label": "Maple Leafs",
+          "home_label": "Ducks",
+          "away_weighted": [
+            23.65,
+            19.4
+          ],
+          "home_weighted": [
+            34.35,
+            23.56
+          ],
+          "away_normalized": [
+            40.8,
+            46.2
+          ],
+          "home_normalized": [
+            59.2,
+            56.1
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Anaheim Ducks",
+          "model_confidence_pct": 57,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "off",
+        "h2h": "home",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "12-21-7",
+        "home_record": "19-18-3",
+        "away_split": "Away 6-7-5",
+        "home_split": "Home 10-7-2",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Blocked Shots",
+            "away": "11",
+            "home": "12"
+          },
+          {
+            "label": "Shots",
+            "away": "29",
+            "home": "33"
+          },
+          {
+            "label": "Power Play Goals",
+            "away": "1",
+            "home": "0"
+          },
+          {
+            "label": "Power Play Opportunities",
+            "away": "3",
+            "home": "1"
+          },
+          {
+            "label": "Power Play Percentage",
+            "away": "33.3",
+            "home": "0.0"
+          },
+          {
+            "label": "Hits",
+            "away": "23",
+            "home": "29"
+          },
+          {
+            "label": "Faceoffs Won",
+            "away": "32",
+            "home": "26"
+          },
+          {
+            "label": "Takeaways",
+            "away": "7",
+            "home": "1"
+          },
+          {
+            "label": "Short Handed Goals",
+            "away": "0",
+            "home": "1"
+          },
+          {
+            "label": "Shootout Goals",
+            "away": "0",
+            "home": "0"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Easton Cowan",
+              "position": "RW",
+              "category": "Goals",
+              "line": "2"
+            },
+            {
+              "name": "William Nylander",
+              "position": "RW",
+              "category": "Assists",
+              "line": "3"
+            }
+          ],
+          "home": [
+            {
+              "name": "Jackson LaCombe",
+              "position": "D",
+              "category": "Goals",
+              "line": "1"
+            },
+            {
+              "name": "Ian Moore",
+              "position": "D",
+              "category": "Assists",
+              "line": "1"
+            }
+          ]
+        },
+        "notes": "Easton Cowan scores twice as Maple Leafs beat Ducks 5-2 in Gerard Gallant's debut as coach"
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Anaheim Ducks over Toronto Maple Leafs at 57% confidence (LEAN tier); backed by Market Odds (58% wt), Form, Rest & Injuries (42% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Projection missed: Toronto Maple Leafs prevailed (5 - 2) against the 57% model call on Anaheim Ducks. Decisive boxscore swings: Maple Leafs won Power Play Goals (1 vs 0); Maple Leafs won Power Play Percentage (33.3 vs 0.0); Maple Leafs won Takeaways (7 vs 1).",
+        "decisive_boxscore_drivers": [
+          "Maple Leafs won Power Play Goals (1 vs 0)",
+          "Maple Leafs won Power Play Percentage (33.3 vs 0.0)",
+          "Maple Leafs won Takeaways (7 vs 1)"
+        ],
+        "quant_calibration_impact": "High-variance upset against unanimous 57% projection; adds calibration penalty to NHL Brier score."
+      },
+      "verified_sources": [
+        {
+          "label": "Gamecast",
+          "url": "https://www.espn.com/nhl/game/_/gameId/401893029"
+        },
+        {
+          "label": "Boxscore",
+          "url": "https://www.espn.com/nhl/boxscore/_/gameId/401893029"
+        }
+      ]
+    },
+    {
+      "event_id": "401926140",
+      "league": "NCAAB",
+      "date": "2026-12-29",
+      "tipoff_utc": "2026-12-30T03:00Z",
+      "venue": "Pauley Pavilion",
+      "matchup": "San Diego State Aztecs @ UCLA Bruins",
+      "away_team": {
+        "id": "21",
+        "name": "San Diego State Aztecs",
+        "short": "San Diego St",
+        "abbr": "SDSU",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/21.png",
+        "record": "10-2",
+        "home_away_split": "Away 0-0"
+      },
+      "home_team": {
+        "id": "26",
+        "name": "UCLA Bruins",
+        "short": "UCLA",
+        "abbr": "UCLA",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/26.png",
+        "record": "12-1",
+        "home_away_split": "Home 8-0"
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 84,
+        "home": 85,
+        "display": "84 - 85",
+        "winner_side": "home",
+        "winner_name": "UCLA Bruins"
+      },
+      "verdict_header": {
+        "picked_side": "home",
+        "picked_team_name": "UCLA Bruins",
+        "opponent_team_name": "San Diego State Aztecs",
+        "confidence_pct": 70,
+        "confidence_tier": "HIGH",
+        "fair_pick_prob_pct": 78.6,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": -8.6,
+        "ev_pct": -14.34,
+        "picked_ml": -447,
+        "picked_ml_display": "-447",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "UCLA -9.5",
+        "over_under": 148.5,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.3",
+        "model_mode": "core_2pillar",
+        "weights_at_pick": {
+          "gem": 0.0,
+          "h2h": 64.0,
+          "ros": 36.0
+        },
+        "locked_at": "2026-12-28T13:59:09Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Market Odds (64%)",
+            "Form & Rest (36%)"
+          ],
+          "away_label": "San Diego St",
+          "home_label": "UCLA",
+          "away_weighted": [
+            13.7,
+            25.31
+          ],
+          "home_weighted": [
+            50.3,
+            28.84
+          ],
+          "away_normalized": [
+            21.4,
+            70.3
+          ],
+          "home_normalized": [
+            78.6,
+            80.1
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "UCLA Bruins",
+          "model_confidence_pct": 70,
+          "no_vig_market_pct": 78.6,
+          "closing_market_pct": null,
+          "book_implied_pct": 81.7,
+          "edge_pct": -8.6,
+          "ev_pct": -14.34,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "off",
+        "h2h": "home",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "10-2",
+        "home_record": "12-1",
+        "away_split": "Away 0-0",
+        "home_split": "Home 8-0",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "DraftKings",
+        "vig_pct": 3.99
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "43",
+            "home": "41"
+          },
+          {
+            "label": "Three Point %",
+            "away": "36",
+            "home": "34"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "92",
+            "home": "68"
+          },
+          {
+            "label": "Rebounds",
+            "away": "37",
+            "home": "38"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "10",
+            "home": "14"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "27",
+            "home": "24"
+          },
+          {
+            "label": "Assists",
+            "away": "11",
+            "home": "14"
+          },
+          {
+            "label": "Turnovers",
+            "away": "16",
+            "home": "11"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "1"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "16",
+            "home": "11"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Latrell Davis",
+              "position": "G",
+              "category": "Points",
+              "line": "20"
+            },
+            {
+              "name": "Tae Simmons",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "8"
+            }
+          ],
+          "home": [
+            {
+              "name": "Trent Perry",
+              "position": "G",
+              "category": "Points",
+              "line": "20"
+            },
+            {
+              "name": "Eric Dailey Jr.",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "10"
+            }
+          ]
+        },
+        "notes": "Trent Perry’s late free throw lifts No. 10 UCLA over San Diego State 85-84"
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected UCLA Bruins over San Diego State Aztecs at 70% confidence (HIGH tier); backed by Market Odds (64% wt), Form, Rest & Injuries (36% wt).",
+        "market_context": "No-Vig market consensus priced UCLA Bruins at 78.6%. locked ML -447. model edge -8.6%. estimated EV -14.3%.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: UCLA Bruins won (84 - 85). Decisive boxscore swings: UCLA won Turnovers (11 vs 16); UCLA won Total Turnovers (11 vs 16); UCLA won Offensive Rebounds (14 vs 10).",
+        "decisive_boxscore_drivers": [
+          "UCLA won Turnovers (11 vs 16)",
+          "UCLA won Total Turnovers (11 vs 16)",
+          "UCLA won Offensive Rebounds (14 vs 10)"
+        ],
+        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
+      },
+      "verified_sources": [
+        {
+          "label": "Gamecast",
+          "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401926140"
+        },
+        {
+          "label": "Boxscore",
+          "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401926140"
+        }
+      ]
+    },
+    {
+      "event_id": "401921070",
+      "league": "NCAAB",
+      "date": "2026-12-29",
+      "tipoff_utc": "2026-12-30T03:00Z",
+      "venue": "The Sobrato Center",
+      "matchup": "Yale Bulldogs @ San Francisco Dons",
+      "away_team": {
+        "id": "43",
+        "name": "Yale Bulldogs",
+        "short": "Yale",
+        "abbr": "YALE",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/43.png",
+        "record": "8-6",
+        "home_away_split": "Away 0-4"
+      },
+      "home_team": {
+        "id": "2539",
+        "name": "San Francisco Dons",
+        "short": "San Francisco",
+        "abbr": "SF",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2539.png",
+        "record": "9-6",
+        "home_away_split": "Home 7-2"
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 61,
+        "home": 77,
+        "display": "61 - 77",
+        "winner_side": "home",
+        "winner_name": "San Francisco Dons"
+      },
+      "verdict_header": {
+        "picked_side": "home",
+        "picked_team_name": "San Francisco Dons",
+        "opponent_team_name": "Yale Bulldogs",
+        "confidence_pct": 57,
+        "confidence_tier": "LEAN",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.3",
+        "model_mode": "core_2pillar",
+        "weights_at_pick": {
+          "gem": 0.0,
+          "h2h": 64.0,
+          "ros": 36.0
+        },
+        "locked_at": "2026-12-28T13:59:09Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Market Odds (64%)",
+            "Form & Rest (36%)"
+          ],
+          "away_label": "Yale",
+          "home_label": "San Francisco",
+          "away_weighted": [
+            28.8,
+            15.59
+          ],
+          "home_weighted": [
+            35.2,
+            22.86
+          ],
+          "away_normalized": [
+            45.0,
+            43.3
+          ],
+          "home_normalized": [
+            55.0,
+            63.5
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "San Francisco Dons",
+          "model_confidence_pct": 57,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "off",
+        "h2h": "home",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "8-6",
+        "home_record": "9-6",
+        "away_split": "Away 0-4",
+        "home_split": "Home 7-2",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "43",
+            "home": "52"
+          },
+          {
+            "label": "Three Point %",
+            "away": "20",
+            "home": "42"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "69",
+            "home": "45"
+          },
+          {
+            "label": "Rebounds",
+            "away": "34",
+            "home": "34"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "9",
+            "home": "11"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "25",
+            "home": "23"
+          },
+          {
+            "label": "Assists",
+            "away": "5",
+            "home": "15"
+          },
+          {
+            "label": "Turnovers",
+            "away": "12",
+            "home": "5"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "2"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "12",
+            "home": "5"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Riley Fox",
+              "position": "F",
+              "category": "Points",
+              "line": "15"
+            },
+            {
+              "name": "Courtney Wallace",
+              "position": "G",
+              "category": "Assists",
+              "line": "2"
+            }
+          ],
+          "home": [
+            {
+              "name": "Ismaila Diagne",
+              "position": "C",
+              "category": "Points",
+              "line": "15"
+            },
+            {
+              "name": "Dylan Bordon",
+              "position": "G",
+              "category": "Assists",
+              "line": "8"
+            }
+          ]
+        },
+        "notes": "Diagne scores 15, San Francisco defeats Yale 77-61"
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected San Francisco Dons over Yale Bulldogs at 57% confidence (LEAN tier); backed by Market Odds (64% wt), Form, Rest & Injuries (36% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: San Francisco Dons won (61 - 77). Decisive boxscore swings: San Francisco won Assists (15 vs 5); San Francisco won Turnovers (5 vs 12); San Francisco won Total Turnovers (5 vs 12).",
+        "decisive_boxscore_drivers": [
+          "San Francisco won Assists (15 vs 5)",
+          "San Francisco won Turnovers (5 vs 12)",
+          "San Francisco won Total Turnovers (5 vs 12)"
+        ],
+        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
+      },
+      "verified_sources": [
+        {
+          "label": "Gamecast",
+          "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921070"
+        },
+        {
+          "label": "Boxscore",
+          "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401921070"
+        }
+      ]
+    },
+    {
+      "event_id": "401917594",
+      "league": "NCAAB",
+      "date": "2026-12-29",
+      "tipoff_utc": "2026-12-30T03:00Z",
+      "venue": "Gersten Pavilion",
+      "matchup": "Pepperdine Waves @ Loyola Marymount Lions",
+      "away_team": {
+        "id": "2492",
+        "name": "Pepperdine Waves",
+        "short": "Pepperdine",
+        "abbr": "PEPP",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2492.png",
+        "record": "11-4",
+        "home_away_split": "Away 2-3"
+      },
+      "home_team": {
+        "id": "2351",
+        "name": "Loyola Marymount Lions",
+        "short": "LMU",
+        "abbr": "LMU",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2351.png",
+        "record": "7-8",
+        "home_away_split": "Home 5-3"
+      },
+      "status": "GRADED",
+      "result": "LOSS",
+      "final_score": {
+        "away": 77,
+        "home": 80,
+        "display": "77 - 80",
+        "winner_side": "home",
+        "winner_name": "Loyola Marymount Lions"
+      },
+      "verdict_header": {
+        "picked_side": "away",
+        "picked_team_name": "Pepperdine Waves",
+        "opponent_team_name": "Loyola Marymount Lions",
+        "confidence_pct": 55,
+        "confidence_tier": "LEAN",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.3",
+        "model_mode": "core_2pillar",
+        "weights_at_pick": {
+          "gem": 0.0,
+          "h2h": 64.0,
+          "ros": 36.0
+        },
+        "locked_at": "2026-12-28T13:59:09Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Market Odds (64%)",
+            "Form & Rest (36%)"
+          ],
+          "away_label": "Pepperdine",
+          "home_label": "LMU",
+          "away_weighted": [
+            37.06,
+            20.74
+          ],
+          "home_weighted": [
+            26.94,
+            19.91
+          ],
+          "away_normalized": [
+            57.9,
+            57.6
+          ],
+          "home_normalized": [
+            42.1,
+            55.3
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Pepperdine Waves",
+          "model_confidence_pct": 55,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "off",
+        "h2h": "away",
+        "ros": "away"
+      },
+      "context_flags": {
+        "away_record": "11-4",
+        "home_record": "7-8",
+        "away_split": "Away 2-3",
+        "home_split": "Home 5-3",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "42",
+            "home": "49"
+          },
+          {
+            "label": "Three Point %",
+            "away": "28",
+            "home": "48"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "67",
+            "home": "64"
+          },
+          {
+            "label": "Rebounds",
+            "away": "36",
+            "home": "29"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "16",
+            "home": "7"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "20",
+            "home": "22"
+          },
+          {
+            "label": "Assists",
+            "away": "15",
+            "home": "21"
+          },
+          {
+            "label": "Turnovers",
+            "away": "12",
+            "home": "11"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "12",
+            "home": "11"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Alex Constanza",
+              "position": "F",
+              "category": "Points",
+              "line": "22"
+            },
+            {
+              "name": "Will McClendon",
+              "position": "G",
+              "category": "Assists",
+              "line": "5"
+            },
+            {
+              "name": "Anthony Robinson",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "9"
+            }
+          ],
+          "home": [
+            {
+              "name": "AJ Thomas",
+              "position": "G",
+              "category": "Points",
+              "line": "16"
+            },
+            {
+              "name": "Zion Sensley",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "6"
+            }
+          ]
+        },
+        "notes": "Thomas, Sensley lead Loyola Marymount over Pepperdine 80-77"
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Pepperdine Waves over Loyola Marymount Lions at 55% confidence (LEAN tier); backed by Market Odds (64% wt), Form, Rest & Injuries (36% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Projection missed: Loyola Marymount Lions prevailed (77 - 80) against the 55% model call on Pepperdine Waves. Decisive boxscore swings: LMU won Three Point % (48 vs 28); LMU won Assists (21 vs 15); LMU won Field Goal % (49 vs 42).",
+        "decisive_boxscore_drivers": [
+          "LMU won Three Point % (48 vs 28)",
+          "LMU won Assists (21 vs 15)",
+          "LMU won Field Goal % (49 vs 42)"
+        ],
+        "quant_calibration_impact": "High-variance upset against unanimous 55% projection; adds calibration penalty to NCAAB Brier score."
+      },
+      "verified_sources": [
+        {
+          "label": "Gamecast",
+          "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917594"
+        },
+        {
+          "label": "Boxscore",
+          "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401917594"
+        }
+      ]
+    },
+    {
+      "event_id": "401917591",
+      "league": "NCAAB",
+      "date": "2026-12-29",
+      "tipoff_utc": "2026-12-30T03:00Z",
+      "venue": "University Credit Union Pavilion",
+      "matchup": "Princeton Tigers @ Saint Mary's Gaels",
+      "away_team": {
+        "id": "163",
+        "name": "Princeton Tigers",
+        "short": "Princeton",
+        "abbr": "PRIN",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/163.png",
+        "record": "8-6",
+        "home_away_split": "Away 1-5"
+      },
+      "home_team": {
+        "id": "2608",
+        "name": "Saint Mary's Gaels",
+        "short": "Saint Mary's",
+        "abbr": "SMC",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2608.png",
+        "record": "11-4",
+        "home_away_split": "Home 10-0"
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 87,
+        "home": 97,
+        "display": "87 - 97",
+        "winner_side": "home",
+        "winner_name": "Saint Mary's Gaels"
+      },
+      "verdict_header": {
+        "picked_side": "home",
+        "picked_team_name": "Saint Mary's Gaels",
+        "opponent_team_name": "Princeton Tigers",
+        "confidence_pct": 62,
+        "confidence_tier": "MODERATE",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.3",
+        "model_mode": "core_2pillar",
+        "weights_at_pick": {
+          "gem": 0.0,
+          "h2h": 64.0,
+          "ros": 36.0
+        },
+        "locked_at": "2026-12-28T13:59:09Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Market Odds (64%)",
+            "Form & Rest (36%)"
+          ],
+          "away_label": "Princeton",
+          "home_label": "Saint Mary's",
+          "away_weighted": [
+            25.06,
+            16.85
+          ],
+          "home_weighted": [
+            38.94,
+            26.32
+          ],
+          "away_normalized": [
+            39.2,
+            46.8
+          ],
+          "home_normalized": [
+            60.8,
+            73.1
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Saint Mary's Gaels",
+          "model_confidence_pct": 62,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "off",
+        "h2h": "home",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "8-6",
+        "home_record": "11-4",
+        "away_split": "Away 1-5",
+        "home_split": "Home 10-0",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "44",
+            "home": "52"
+          },
+          {
+            "label": "Three Point %",
+            "away": "44",
+            "home": "36"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "67",
+            "home": "90"
+          },
+          {
+            "label": "Rebounds",
+            "away": "31",
+            "home": "42"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "8",
+            "home": "11"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "23",
+            "home": "31"
+          },
+          {
+            "label": "Assists",
+            "away": "25",
+            "home": "21"
+          },
+          {
+            "label": "Turnovers",
+            "away": "9",
+            "home": "9"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "1",
+            "home": "0"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "9",
+            "home": "9"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Christopher Kirkpatrick",
+              "position": "G",
+              "category": "Points",
+              "line": "30"
+            },
+            {
+              "name": "Jackson Hicke",
+              "position": "G",
+              "category": "Assists",
+              "line": "10"
+            }
+          ],
+          "home": [
+            {
+              "name": "Mantas Juzenas",
+              "position": "G",
+              "category": "Points",
+              "line": "23"
+            },
+            {
+              "name": "Darius Bivins",
+              "position": "G",
+              "category": "Assists",
+              "line": "5"
+            }
+          ]
+        },
+        "notes": "Juzenas' 23 help Saint Mary's (CA) down Princeton 97-87"
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Saint Mary's Gaels over Princeton Tigers at 62% confidence (MODERATE tier); backed by Market Odds (64% wt), Form, Rest & Injuries (36% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: Saint Mary's Gaels won (87 - 97). Decisive boxscore swings: Saint Mary's won Team Turnovers (0 vs 1); Saint Mary's won Offensive Rebounds (11 vs 8); Saint Mary's won Rebounds (42 vs 31).",
+        "decisive_boxscore_drivers": [
+          "Saint Mary's won Team Turnovers (0 vs 1)",
+          "Saint Mary's won Offensive Rebounds (11 vs 8)",
+          "Saint Mary's won Rebounds (42 vs 31)"
+        ],
+        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
+      },
+      "verified_sources": [
+        {
+          "label": "Gamecast",
+          "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917591"
+        },
+        {
+          "label": "Boxscore",
+          "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401917591"
+        }
+      ]
+    },
+    {
+      "event_id": "401911464",
+      "league": "NCAAB",
+      "date": "2026-12-29",
+      "tipoff_utc": "2026-12-30T03:00Z",
+      "venue": "Lawlor Events Center",
+      "matchup": "South Dakota State Jackrabbits @ Nevada Wolf Pack",
+      "away_team": {
+        "id": "2571",
+        "name": "South Dakota State Jackrabbits",
+        "short": "S Dakota St",
+        "abbr": "SDST",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2571.png",
+        "record": "11-4",
+        "home_away_split": "Away 3-1"
+      },
+      "home_team": {
+        "id": "2440",
+        "name": "Nevada Wolf Pack",
+        "short": "Nevada",
+        "abbr": "NEV",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2440.png",
+        "record": "11-2",
+        "home_away_split": "Home 6-1"
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 64,
+        "home": 86,
+        "display": "64 - 86",
+        "winner_side": "home",
+        "winner_name": "Nevada Wolf Pack"
+      },
+      "verdict_header": {
+        "picked_side": "home",
+        "picked_team_name": "Nevada Wolf Pack",
+        "opponent_team_name": "South Dakota State Jackrabbits",
+        "confidence_pct": 57,
+        "confidence_tier": "LEAN",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.3",
+        "model_mode": "core_2pillar",
+        "weights_at_pick": {
+          "gem": 0.0,
+          "h2h": 64.0,
+          "ros": 36.0
+        },
+        "locked_at": "2026-12-28T13:59:09Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Market Odds (64%)",
+            "Form & Rest (36%)"
+          ],
+          "away_label": "S Dakota St",
+          "home_label": "Nevada",
+          "away_weighted": [
+            26.44,
+            23.36
+          ],
+          "home_weighted": [
+            37.56,
+            26.75
+          ],
+          "away_normalized": [
+            41.3,
+            64.9
+          ],
+          "home_normalized": [
+            58.7,
+            74.3
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Nevada Wolf Pack",
+          "model_confidence_pct": 57,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "off",
+        "h2h": "home",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "11-4",
+        "home_record": "11-2",
+        "away_split": "Away 3-1",
+        "home_split": "Home 6-1",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "42",
+            "home": "45"
+          },
+          {
+            "label": "Three Point %",
+            "away": "44",
+            "home": "46"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "75",
+            "home": "86"
+          },
+          {
+            "label": "Rebounds",
+            "away": "29",
+            "home": "33"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "8",
+            "home": "9"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "21",
+            "home": "24"
+          },
+          {
+            "label": "Assists",
+            "away": "13",
+            "home": "21"
+          },
+          {
+            "label": "Turnovers",
+            "away": "16",
+            "home": "7"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "0",
+            "home": "1"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "16",
+            "home": "7"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Davis Kern",
+              "position": "F",
+              "category": "Points",
+              "line": "17"
+            },
+            {
+              "name": "Semaj Stampley",
+              "position": "G",
+              "category": "Assists",
+              "line": "4"
+            },
+            {
+              "name": "Jon Mekonnen",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "10"
+            }
+          ],
+          "home": [
+            {
+              "name": "Styles Phipps",
+              "position": "G",
+              "category": "Points",
+              "line": "17"
+            },
+            {
+              "name": "Elijah Price",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "8"
+            }
+          ]
+        },
+        "notes": "Nevada defeats South Dakota State 86-64"
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Nevada Wolf Pack over South Dakota State Jackrabbits at 57% confidence (LEAN tier); backed by Market Odds (64% wt), Form, Rest & Injuries (36% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: Nevada Wolf Pack won (64 - 86). Decisive boxscore swings: Nevada won Turnovers (7 vs 16); Nevada won Total Turnovers (7 vs 16); Nevada won Assists (21 vs 13).",
+        "decisive_boxscore_drivers": [
+          "Nevada won Turnovers (7 vs 16)",
+          "Nevada won Total Turnovers (7 vs 16)",
+          "Nevada won Assists (21 vs 13)"
+        ],
+        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
+      },
+      "verified_sources": [
+        {
+          "label": "Gamecast",
+          "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911464"
+        },
+        {
+          "label": "Boxscore",
+          "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401911464"
+        }
+      ]
+    },
+    {
+      "event_id": "401911344",
+      "league": "NCAAB",
+      "date": "2026-12-29",
+      "tipoff_utc": "2026-12-30T03:00Z",
+      "venue": "Jon M. Huntsman Center",
+      "matchup": "Air Force Falcons @ Utah Utes",
+      "away_team": {
+        "id": "2005",
+        "name": "Air Force Falcons",
+        "short": "Air Force",
+        "abbr": "AF",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2005.png",
+        "record": "8-5",
+        "home_away_split": "Away 0-4"
+      },
+      "home_team": {
+        "id": "254",
+        "name": "Utah Utes",
+        "short": "Utah",
+        "abbr": "UTAH",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/254.png",
+        "record": "7-6",
+        "home_away_split": "Home 7-4"
+      },
+      "status": "GRADED",
+      "result": "LOSS",
+      "final_score": {
+        "away": 98,
+        "home": 95,
+        "display": "98 - 95",
+        "winner_side": "away",
+        "winner_name": "Air Force Falcons"
+      },
+      "verdict_header": {
+        "picked_side": "home",
+        "picked_team_name": "Utah Utes",
+        "opponent_team_name": "Air Force Falcons",
+        "confidence_pct": 53,
+        "confidence_tier": "LEAN",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.3",
+        "model_mode": "core_2pillar",
+        "weights_at_pick": {
+          "gem": 0.0,
+          "h2h": 64.0,
+          "ros": 36.0
+        },
+        "locked_at": "2026-12-28T13:59:09Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Market Odds (64%)",
+            "Form & Rest (36%)"
+          ],
+          "away_label": "Air Force",
+          "home_label": "Utah",
+          "away_weighted": [
+            31.76,
+            16.16
+          ],
+          "home_weighted": [
+            32.24,
+            20.99
+          ],
+          "away_normalized": [
+            49.6,
+            44.9
+          ],
+          "home_normalized": [
+            50.4,
+            58.3
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Utah Utes",
+          "model_confidence_pct": 53,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "off",
+        "h2h": "even",
+        "ros": "home"
+      },
+      "context_flags": {
+        "away_record": "8-5",
+        "home_record": "7-6",
+        "away_split": "Away 0-4",
+        "home_split": "Home 7-4",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "43",
+            "home": "46"
+          },
+          {
+            "label": "Three Point %",
+            "away": "32",
+            "home": "30"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "72",
+            "home": "41"
+          },
+          {
+            "label": "Rebounds",
+            "away": "44",
+            "home": "47"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "12",
+            "home": "16"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "32",
+            "home": "31"
+          },
+          {
+            "label": "Assists",
+            "away": "11",
+            "home": "19"
+          },
+          {
+            "label": "Turnovers",
+            "away": "12",
+            "home": "12"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "2",
+            "home": "1"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "12",
+            "home": "12"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Kam Sanders",
+              "position": "G",
+              "category": "Points",
+              "line": "28"
+            },
+            {
+              "name": "Caleb Walker",
+              "position": "F",
+              "category": "Rebounds",
+              "line": "7"
+            }
+          ],
+          "home": [
+            {
+              "name": "Taison Chatman",
+              "position": "G",
+              "category": "Points",
+              "line": "20"
+            },
+            {
+              "name": "Jackson Holcombe",
+              "position": "G",
+              "category": "Assists",
+              "line": "5"
+            },
+            {
+              "name": "Fynn Schott",
+              "position": "C",
+              "category": "Rebounds",
+              "line": "12"
+            }
+          ]
+        },
+        "notes": "Sanders hits late 3 in OT as Air Force beats Utah 98-95, ends 32-game road losing streak"
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Utah Utes over Air Force Falcons at 53% confidence (LEAN tier); backed by Form, Rest & Injuries (36% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Projection missed: Air Force Falcons prevailed (98 - 95) against the 53% model call on Utah Utes. Decisive boxscore swings: Air Force won Free Throw % (72 vs 41).",
+        "decisive_boxscore_drivers": [
+          "Air Force won Free Throw % (72 vs 41)"
+        ],
+        "quant_calibration_impact": "High-variance upset against unanimous 53% projection; adds calibration penalty to NCAAB Brier score."
+      },
+      "verified_sources": [
+        {
+          "label": "Gamecast",
+          "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911344"
+        },
+        {
+          "label": "Boxscore",
+          "url": "https://www.espn.com/mens-college-basketball/boxscore/_/gameId/401911344"
+        }
+      ]
+    }
+  ]
+}
