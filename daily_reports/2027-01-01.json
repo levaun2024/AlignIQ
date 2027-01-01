@@ -1,8 +1,8 @@
 {
   "schema_version": "2.4.0",
   "date": "2027-01-01",
-  "run_id": "run-20270101-132815-gh132",
-  "generated_at": "2027-01-01T13:28:50Z",
+  "run_id": "run-20270101-191549-gh133",
+  "generated_at": "2027-01-01T19:16:11Z",
   "signed_off_by": {
     "id": "vp_analytics",
     "name": "Elena Rostova",
@@ -19,29 +19,29 @@
   "qa_status": "PASS",
   "day_recap": {
     "date": "2027-01-01",
-    "record": "0-0",
-    "wins": 0,
+    "record": "1-0",
+    "wins": 1,
     "losses": 0,
     "pushes": 0,
-    "pending_locked": 46,
-    "win_rate_pct": null,
-    "flat_roi_pct": null,
-    "quarter_kelly_roi_pct": null,
+    "pending_locked": 45,
+    "win_rate_pct": 100.0,
+    "flat_roi_pct": 90.91,
+    "quarter_kelly_roi_pct": 90.91,
     "avg_clv_pct": null,
     "factor_attribution": {
       "h2h": {
         "label": "Market Odds & Consensus",
-        "wins": 0,
+        "wins": 1,
         "losses": 0,
-        "games": 0,
-        "accuracy_pct": 0.0
+        "games": 1,
+        "accuracy_pct": 100.0
       },
       "ros": {
         "label": "Form, Rest & Injuries",
-        "wins": 0,
+        "wins": 1,
         "losses": 0,
-        "games": 0,
-        "accuracy_pct": 0.0
+        "games": 1,
+        "accuracy_pct": 100.0
       },
       "gem": {
         "label": "Pattern Signals (Alt Lab)",
@@ -53,7 +53,7 @@
     },
     "pillar_consensus": {
       "all_three_agree": {
-        "wins": 0,
+        "wins": 1,
         "losses": 0
       },
       "split_pillars": {
@@ -66,7 +66,29 @@
       "saved_losses": 0,
       "missed_upsets": 0
     },
-    "games_and_fights": []
+    "games_and_fights": [
+      {
+        "event_id": "401922067",
+        "league": "NCAAW",
+        "matchup": "Michigan Wolverines @ Purdue Boilermakers",
+        "picked_team_name": "Michigan Wolverines",
+        "confidence_pct": 60,
+        "confidence_tier": "MODERATE",
+        "clv_pct": null,
+        "result": "WIN",
+        "final_score": "81 - 53",
+        "determining_factors": [
+          "Market Odds",
+          "Form & Rest"
+        ],
+        "boxscore_drivers": [
+          "Michigan won Assists (21 vs 14)",
+          "Michigan won Defensive Rebounds (28 vs 20)",
+          "Michigan won Free Throw % (67 vs 50)"
+        ],
+        "outcome_note": "Thesis validated: Michigan Wolverines won (81 - 53). Decisive boxscore swings: Michigan won Assists (21 vs 14); Michigan won Defensive Rebounds (28 vs 20); Michigan won Free Throw % (67 vs 50)."
+      }
+    ]
   },
   "apex_cohort": {
     "games": 90,
@@ -215,7 +237,7 @@
     {
       "league": "NCAAW",
       "weight_mode": "core_2pillar",
-      "sample_games": 1303,
+      "sample_games": 1304,
       "holdout_games": 457,
       "current_weights": {
         "gem": 0,
@@ -227,19 +249,19 @@
         "h2h": 72,
         "ros": 28
       },
-      "baseline_brier": 0.19494,
-      "candidate_brier": 0.19411,
+      "baseline_brier": 0.19475,
+      "candidate_brier": 0.19392,
       "brier_improvement": 0.00083,
       "roi_lift_pct": 0.0,
       "win_rate_lift_pct": 0.0,
       "tier_monotonic": false,
       "factor_postmortem": {
-        "decided": 1302,
-        "wins": 959,
+        "decided": 1303,
+        "wins": 960,
         "losses": 343,
-        "win_rate_pct": 73.66,
+        "win_rate_pct": 73.68,
         "monthly_target_pct": 95.0,
-        "gap_to_target_pct": 21.34,
+        "gap_to_target_pct": 21.32,
         "elite_win_rate_pct": 98.02,
         "market_right_on_wins_pct": 96.6,
         "form_right_on_wins_pct": 89.4,
@@ -249,7 +271,7 @@
         "form_called_winner_on_losses_pct": 12.2,
         "dominant_loss_driver": "Market Odds"
       },
-      "target_95_gap_pct": 21.34,
+      "target_95_gap_pct": 21.32,
       "triggered_proposal": false,
       "status": "HOLDING_CURRENT",
       "note": "Current 62/38 held (Core 2-Pillar); closest 72/28 yielded holdout Brier +0.0008 & ROI +0.00%."
@@ -433,7 +455,7 @@
     {
       "league": "NCAAW",
       "weight_mode": "alt_signals_3pillar",
-      "sample_games": 1303,
+      "sample_games": 1304,
       "holdout_games": 457,
       "current_weights": {
         "gem": 4,
@@ -445,19 +467,19 @@
         "h2h": 66,
         "ros": 32
       },
-      "baseline_brier": 0.1961,
-      "candidate_brier": 0.19514,
+      "baseline_brier": 0.19591,
+      "candidate_brier": 0.19495,
       "brier_improvement": 0.00096,
       "roi_lift_pct": 0.41,
       "win_rate_lift_pct": 0.22,
       "tier_monotonic": true,
       "factor_postmortem": {
-        "decided": 1302,
-        "wins": 959,
+        "decided": 1303,
+        "wins": 960,
         "losses": 343,
-        "win_rate_pct": 73.66,
+        "win_rate_pct": 73.68,
         "monthly_target_pct": 95.0,
-        "gap_to_target_pct": 21.34,
+        "gap_to_target_pct": 21.32,
         "elite_win_rate_pct": 98.02,
         "market_right_on_wins_pct": 96.6,
         "form_right_on_wins_pct": 89.4,
@@ -467,7 +489,7 @@
         "form_called_winner_on_losses_pct": 12.2,
         "dominant_loss_driver": "Market Odds"
       },
-      "target_95_gap_pct": 21.34,
+      "target_95_gap_pct": 21.32,
       "triggered_proposal": false,
       "status": "HOLDING_CURRENT",
       "note": "Current 4/62/34 held (Alt-Signals 3-Pillar); closest 2/66/32 yielded holdout Brier +0.0010 & ROI +0.41%."
@@ -772,7 +794,7 @@
       "owner_agent": "Elena Rostova (VP ANALYTICS)",
       "owner": "Elena Rostova (VP ANALYTICS)",
       "league": "GLOBAL",
-      "title": "Live Priced Coverage & CLV Telemetry (229/3312 Priced)",
+      "title": "Live Priced Coverage & CLV Telemetry (229/3313 Priced)",
       "detail": "Avg CLV +0.88% · Core 2-Pillar & Alt-Signals 3-Pillar engines verified in 1-to-1 JS/Python parity on 2027-01-01."
     }
   ],
@@ -790,16 +812,16 @@
       "name": "Marcus Vance",
       "badge": "CHIEF OF STAFF",
       "status": "PASS",
-      "summary": "Orchestrated DAG run run-20270101-132815-gh132 across all 12 council roles.",
-      "work_done": "Executed deterministic 12-agent pipeline run `run-20270101-132815-gh132`, validated typed handoffs, and synced durable council state."
+      "summary": "Orchestrated DAG run run-20270101-191549-gh133 across all 12 council roles.",
+      "work_done": "Executed deterministic 12-agent pipeline run `run-20270101-191549-gh133`, validated typed handoffs, and synced durable council state."
     },
     {
       "id": "vp_analytics",
       "name": "Elena Rostova",
       "badge": "VP ANALYTICS",
       "status": "PASS",
-      "summary": "Published v2.4.0 daily brief (0-0 today) & 2 CEO Gate item(s).",
-      "work_done": "Signed off on 2027-01-01 daily brief (0-0), finalized yesterday's archive, and synced CEO Gate."
+      "summary": "Published v2.4.0 daily brief (1-0 today) & 2 CEO Gate item(s).",
+      "work_done": "Signed off on 2027-01-01 daily brief (1-0), finalized yesterday's archive, and synced CEO Gate."
     },
     {
       "id": "data_supervisor",
@@ -814,7 +836,7 @@
       "name": "Dr. Priya Nair",
       "badge": "LEAD QUANT",
       "status": "PASS",
-      "summary": "Live pre-game archive: 2384-928-25 (71.98% win rate, Brier 0.1984, Flat ROI +35.55%, 1/4 Kelly ROI +22.75%, Avg CLV +0.88%).",
+      "summary": "Live pre-game archive: 2385-928-25 (71.99% win rate, Brier 0.1984, Flat ROI +35.57%, 1/4 Kelly ROI +22.75%, Avg CLV +0.88%).",
       "work_done": "Recomputed 60-day Brier/ROI/CLV% and ran dual-mode (Core 2-Pillar & Alt 3-Pillar) walk-forward checks across 10 league(s)."
     },
     {
@@ -870,18 +892,18 @@
       "name": "Sam Reyes",
       "badge": "DATA WORKER",
       "status": "PASS",
-      "summary": "Locked 0 today / 295 tomorrow; graded 30.",
-      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 295 tomorrow; graded 30."
+      "summary": "Locked 0 today / 0 tomorrow; graded 1.",
+      "work_done": "Ingested ESPN scoreboards, L5 form & injuries (including PFL, 3-way soccer draws & non-D1 priors): locked 0 today and 0 tomorrow; graded 1."
     }
   ],
   "live_60d": {
-    "sample_size": 3312,
-    "record": "2384-928-25",
-    "win_rate_pct": 71.98,
+    "sample_size": 3313,
+    "record": "2385-928-25",
+    "win_rate_pct": 71.99,
     "brier_score": 0.1984,
     "avg_clv_pct": 0.88,
-    "flat_roi_pct": 35.55,
-    "flat_profit_units": 1177.45,
+    "flat_roi_pct": 35.57,
+    "flat_profit_units": 1178.36,
     "quarter_kelly_roi_pct": 22.75,
     "quarter_kelly_profit_units": 18.2
   },
@@ -1006,7 +1028,7 @@
   },
   "pending_ceo_approvals": 2,
   "highlights": [
-    "Live pre-game archive: 2384-928-25 (71.98% win rate, Brier 0.1984, Flat ROI +35.55%, 1/4 Kelly ROI +22.75%, Avg CLV +0.88%).",
+    "Live pre-game archive: 2385-928-25 (71.99% win rate, Brier 0.1984, Flat ROI +35.57%, 1/4 Kelly ROI +22.75%, Avg CLV +0.88%).",
     "500+ Game Historical Backtest (Core 2-Pillar): 554 matches tested (393-161-6, 70.94% win rate, Brier 0.1944, Flat ROI +35.43%, 1/4 Kelly ROI +59.15%) at 0 Odds API credits.",
     "Apex 80%+ Conviction Cohort (Backtest): 12-0 (100.0% win rate, +90.91% ROI).",
     "Large-scale walk-forward audit scanned 10 league(s) across Core 2-Pillar & Alt-Signals 3-Pillar (min 60 games / +0.0030 Brier); current weights held strong."
@@ -1024,14 +1046,14 @@
       "name": "Marcus Vance",
       "badge": "CHIEF OF STAFF",
       "status": "PASS",
-      "summary": "Orchestrated DAG run run-20270101-132815-gh132 across all 12 council roles."
+      "summary": "Orchestrated DAG run run-20270101-191549-gh133 across all 12 council roles."
     },
     {
       "id": "vp_analytics",
       "name": "Elena Rostova",
       "badge": "VP ANALYTICS",
       "status": "PASS",
-      "summary": "Published v2.4.0 daily brief (0-0 today) & 2 CEO Gate item(s)."
+      "summary": "Published v2.4.0 daily brief (1-0 today) & 2 CEO Gate item(s)."
     },
     {
       "id": "data_supervisor",
@@ -1045,7 +1067,7 @@
       "name": "Dr. Priya Nair",
       "badge": "LEAD QUANT",
       "status": "PASS",
-      "summary": "Live pre-game archive: 2384-928-25 (71.98% win rate, Brier 0.1984, Flat ROI +35.55%, 1/4 Kelly ROI +22.75%, Avg CLV +0.88%)."
+      "summary": "Live pre-game archive: 2385-928-25 (71.99% win rate, Brier 0.1984, Flat ROI +35.57%, 1/4 Kelly ROI +22.75%, Avg CLV +0.88%)."
     },
     {
       "id": "staff_engineer",
@@ -1094,11 +1116,478 @@
       "name": "Sam Reyes",
       "badge": "DATA WORKER",
       "status": "PASS",
-      "summary": "Locked 0 today / 295 tomorrow; graded 30."
+      "summary": "Locked 0 today / 0 tomorrow; graded 1."
     }
   ],
-  "graded_today": [],
+  "graded_today": [
+    {
+      "event_id": "401922067",
+      "league": "NCAAW",
+      "date": "2027-01-01",
+      "tipoff_utc": "2027-01-01T17:00Z",
+      "venue": "Mackey Arena",
+      "matchup": "Michigan Wolverines @ Purdue Boilermakers",
+      "away_team": {
+        "id": "130",
+        "name": "Michigan Wolverines",
+        "short": "Michigan",
+        "abbr": "MICH",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/130.png",
+        "record": "13-0",
+        "home_away_split": "Away 3-0"
+      },
+      "home_team": {
+        "id": "2509",
+        "name": "Purdue Boilermakers",
+        "short": "Purdue",
+        "abbr": "PUR",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2509.png",
+        "record": "9-5",
+        "home_away_split": "Home 8-2"
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 81,
+        "home": 53,
+        "display": "81 - 53",
+        "winner_side": "away",
+        "winner_name": "Michigan Wolverines"
+      },
+      "verdict_header": {
+        "picked_side": "away",
+        "picked_team_name": "Michigan Wolverines",
+        "opponent_team_name": "Purdue Boilermakers",
+        "confidence_pct": 60,
+        "confidence_tier": "MODERATE",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.3",
+        "model_mode": "core_2pillar",
+        "weights_at_pick": {
+          "gem": 0.0,
+          "h2h": 62.0,
+          "ros": 38.0
+        },
+        "locked_at": "2026-12-31T12:55:35Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Market Odds (62%)",
+            "Form & Rest (38%)"
+          ],
+          "away_label": "Michigan",
+          "home_label": "Purdue",
+          "away_weighted": [
+            38.36,
+            30.4
+          ],
+          "home_weighted": [
+            23.64,
+            24.89
+          ],
+          "away_normalized": [
+            61.9,
+            80.0
+          ],
+          "home_normalized": [
+            38.1,
+            65.5
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Michigan Wolverines",
+          "model_confidence_pct": 60,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "off",
+        "h2h": "away",
+        "ros": "away"
+      },
+      "context_flags": {
+        "away_record": "13-0",
+        "home_record": "9-5",
+        "away_split": "Away 3-0",
+        "home_split": "Home 8-2",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "53",
+            "home": "40"
+          },
+          {
+            "label": "Three Point %",
+            "away": "23",
+            "home": "21"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "67",
+            "home": "50"
+          },
+          {
+            "label": "Rebounds",
+            "away": "37",
+            "home": "28"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "9",
+            "home": "8"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "28",
+            "home": "20"
+          },
+          {
+            "label": "Assists",
+            "away": "21",
+            "home": "14"
+          },
+          {
+            "label": "Turnovers",
+            "away": "19",
+            "home": "23"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "2",
+            "home": "1"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "19",
+            "home": "23"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Te'Yala Delfosse",
+              "position": "G",
+              "category": "Points",
+              "line": "26"
+            },
+            {
+              "name": "Olivia Olson",
+              "position": "G",
+              "category": "Assists",
+              "line": "6"
+            },
+            {
+              "name": "Kendall Dudley",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "9"
+            }
+          ],
+          "home": [
+            {
+              "name": "Taylor Henderson",
+              "position": "G",
+              "category": "Points",
+              "line": "15"
+            },
+            {
+              "name": "Averi Aaron",
+              "position": "F",
+              "category": "Assists",
+              "line": "5"
+            }
+          ]
+        },
+        "notes": ""
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Michigan Wolverines over Purdue Boilermakers at 60% confidence (MODERATE tier); backed by Market Odds (62% wt), Form, Rest & Injuries (38% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: Michigan Wolverines won (81 - 53). Decisive boxscore swings: Michigan won Assists (21 vs 14); Michigan won Defensive Rebounds (28 vs 20); Michigan won Free Throw % (67 vs 50).",
+        "decisive_boxscore_drivers": [
+          "Michigan won Assists (21 vs 14)",
+          "Michigan won Defensive Rebounds (28 vs 20)",
+          "Michigan won Free Throw % (67 vs 50)"
+        ],
+        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
+      },
+      "verified_sources": [
+        {
+          "label": "Gamecast",
+          "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401922067"
+        },
+        {
+          "label": "Boxscore",
+          "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401922067"
+        }
+      ]
+    }
+  ],
   "recent_graded": [
+    {
+      "event_id": "401922067",
+      "league": "NCAAW",
+      "date": "2027-01-01",
+      "tipoff_utc": "2027-01-01T17:00Z",
+      "venue": "Mackey Arena",
+      "matchup": "Michigan Wolverines @ Purdue Boilermakers",
+      "away_team": {
+        "id": "130",
+        "name": "Michigan Wolverines",
+        "short": "Michigan",
+        "abbr": "MICH",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/130.png",
+        "record": "13-0",
+        "home_away_split": "Away 3-0"
+      },
+      "home_team": {
+        "id": "2509",
+        "name": "Purdue Boilermakers",
+        "short": "Purdue",
+        "abbr": "PUR",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2509.png",
+        "record": "9-5",
+        "home_away_split": "Home 8-2"
+      },
+      "status": "GRADED",
+      "result": "WIN",
+      "final_score": {
+        "away": 81,
+        "home": 53,
+        "display": "81 - 53",
+        "winner_side": "away",
+        "winner_name": "Michigan Wolverines"
+      },
+      "verdict_header": {
+        "picked_side": "away",
+        "picked_team_name": "Michigan Wolverines",
+        "opponent_team_name": "Purdue Boilermakers",
+        "confidence_pct": 60,
+        "confidence_tier": "MODERATE",
+        "fair_pick_prob_pct": null,
+        "closing_fair_pick_pct": null,
+        "clv_pct": null,
+        "edge_pct": null,
+        "ev_pct": 0.0,
+        "picked_ml": null,
+        "picked_ml_display": "N/A",
+        "closing_ml": null,
+        "closing_ml_display": "N/A",
+        "spread": "PK",
+        "over_under": null,
+        "quarter_kelly_units": 0.0,
+        "is_underdog_pick": false,
+        "dog_gate_triggered": false,
+        "engine_version": "aligniq-v2.3",
+        "model_mode": "core_2pillar",
+        "weights_at_pick": {
+          "gem": 0.0,
+          "h2h": 62.0,
+          "ros": 38.0
+        },
+        "locked_at": "2026-12-31T12:55:35Z"
+      },
+      "charts": {
+        "pillar_attribution": {
+          "labels": [
+            "Market Odds (62%)",
+            "Form & Rest (38%)"
+          ],
+          "away_label": "Michigan",
+          "home_label": "Purdue",
+          "away_weighted": [
+            38.36,
+            30.4
+          ],
+          "home_weighted": [
+            23.64,
+            24.89
+          ],
+          "away_normalized": [
+            61.9,
+            80.0
+          ],
+          "home_normalized": [
+            38.1,
+            65.5
+          ]
+        },
+        "probability_comparison": {
+          "picked_team": "Michigan Wolverines",
+          "model_confidence_pct": 60,
+          "no_vig_market_pct": null,
+          "closing_market_pct": null,
+          "book_implied_pct": null,
+          "edge_pct": null,
+          "ev_pct": 0.0,
+          "clv_pct": null
+        }
+      },
+      "pillar_leans": {
+        "gem": "off",
+        "h2h": "away",
+        "ros": "away"
+      },
+      "context_flags": {
+        "away_record": "13-0",
+        "home_record": "9-5",
+        "away_split": "Away 3-0",
+        "home_split": "Home 8-2",
+        "away_b2b": false,
+        "home_b2b": false,
+        "away_l5_pct": null,
+        "home_l5_pct": null,
+        "away_injury_out": 0,
+        "home_injury_out": 0,
+        "odds_source": "Form-Derived Baseline",
+        "vig_pct": 0.0
+      },
+      "boxscore": {
+        "available": true,
+        "team_stats": [
+          {
+            "label": "Field Goal %",
+            "away": "53",
+            "home": "40"
+          },
+          {
+            "label": "Three Point %",
+            "away": "23",
+            "home": "21"
+          },
+          {
+            "label": "Free Throw %",
+            "away": "67",
+            "home": "50"
+          },
+          {
+            "label": "Rebounds",
+            "away": "37",
+            "home": "28"
+          },
+          {
+            "label": "Offensive Rebounds",
+            "away": "9",
+            "home": "8"
+          },
+          {
+            "label": "Defensive Rebounds",
+            "away": "28",
+            "home": "20"
+          },
+          {
+            "label": "Assists",
+            "away": "21",
+            "home": "14"
+          },
+          {
+            "label": "Turnovers",
+            "away": "19",
+            "home": "23"
+          },
+          {
+            "label": "Team Turnovers",
+            "away": "2",
+            "home": "1"
+          },
+          {
+            "label": "Total Turnovers",
+            "away": "19",
+            "home": "23"
+          }
+        ],
+        "top_performers": {
+          "away": [
+            {
+              "name": "Te'Yala Delfosse",
+              "position": "G",
+              "category": "Points",
+              "line": "26"
+            },
+            {
+              "name": "Olivia Olson",
+              "position": "G",
+              "category": "Assists",
+              "line": "6"
+            },
+            {
+              "name": "Kendall Dudley",
+              "position": "G",
+              "category": "Rebounds",
+              "line": "9"
+            }
+          ],
+          "home": [
+            {
+              "name": "Taylor Henderson",
+              "position": "G",
+              "category": "Points",
+              "line": "15"
+            },
+            {
+              "name": "Averi Aaron",
+              "position": "F",
+              "category": "Assists",
+              "line": "5"
+            }
+          ]
+        },
+        "notes": ""
+      },
+      "executive_critique": {
+        "pregame_thesis": "Pre-game model projected Michigan Wolverines over Purdue Boilermakers at 60% confidence (MODERATE tier); backed by Market Odds (62% wt), Form, Rest & Injuries (38% wt).",
+        "market_context": "Standard pre-game market baseline.",
+        "gate_note": "Market favorite aligned across weighted pillars.",
+        "outcome_analysis": "Thesis validated: Michigan Wolverines won (81 - 53). Decisive boxscore swings: Michigan won Assists (21 vs 14); Michigan won Defensive Rebounds (28 vs 20); Michigan won Free Throw % (67 vs 50).",
+        "decisive_boxscore_drivers": [
+          "Michigan won Assists (21 vs 14)",
+          "Michigan won Defensive Rebounds (28 vs 20)",
+          "Michigan won Free Throw % (67 vs 50)"
+        ],
+        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
+      },
+      "verified_sources": [
+        {
+          "label": "Gamecast",
+          "url": "https://www.espn.com/womens-college-basketball/game/_/gameId/401922067"
+        },
+        {
+          "label": "Boxscore",
+          "url": "https://www.espn.com/womens-college-basketball/boxscore/_/gameId/401922067"
+        }
+      ]
+    },
     {
       "event_id": "401910234",
       "league": "NBA",
@@ -3154,232 +3643,6 @@
         {
           "label": "Boxscore",
           "url": "https://www.espn.com/nfl/boxscore/_/gameId/401873156"
-        }
-      ]
-    },
-    {
-      "event_id": "401910232",
-      "league": "NBA",
-      "date": "2026-12-31",
-      "tipoff_utc": "2027-01-01T01:00Z",
-      "venue": "Smoothie King Center",
-      "matchup": "Los Angeles Lakers @ New Orleans Pelicans",
-      "away_team": {
-        "id": "13",
-        "name": "Los Angeles Lakers",
-        "short": "Lakers",
-        "abbr": "LAL",
-        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/lal.png",
-        "record": "25-8",
-        "home_away_split": "Away 13-3"
-      },
-      "home_team": {
-        "id": "3",
-        "name": "New Orleans Pelicans",
-        "short": "Pelicans",
-        "abbr": "NO",
-        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/no.png",
-        "record": "8-26",
-        "home_away_split": "Home 4-15"
-      },
-      "status": "GRADED",
-      "result": "WIN",
-      "final_score": {
-        "away": 116,
-        "home": 111,
-        "display": "116 - 111",
-        "winner_side": "away",
-        "winner_name": "Los Angeles Lakers"
-      },
-      "verdict_header": {
-        "picked_side": "away",
-        "picked_team_name": "Los Angeles Lakers",
-        "opponent_team_name": "New Orleans Pelicans",
-        "confidence_pct": 69,
-        "confidence_tier": "MODERATE",
-        "fair_pick_prob_pct": null,
-        "closing_fair_pick_pct": null,
-        "clv_pct": null,
-        "edge_pct": null,
-        "ev_pct": 0.0,
-        "picked_ml": null,
-        "picked_ml_display": "N/A",
-        "closing_ml": null,
-        "closing_ml_display": "N/A",
-        "spread": "PK",
-        "over_under": null,
-        "quarter_kelly_units": 0.0,
-        "is_underdog_pick": false,
-        "dog_gate_triggered": false,
-        "engine_version": "aligniq-v2.3",
-        "model_mode": "core_2pillar",
-        "weights_at_pick": {
-          "gem": 0.0,
-          "h2h": 62.0,
-          "ros": 38.0
-        },
-        "locked_at": "2026-12-30T12:38:43Z"
-      },
-      "charts": {
-        "pillar_attribution": {
-          "labels": [
-            "Market Odds (62%)",
-            "Form & Rest (38%)"
-          ],
-          "away_label": "Lakers",
-          "home_label": "Pelicans",
-          "away_weighted": [
-            42.84,
-            25.5
-          ],
-          "home_weighted": [
-            19.16,
-            12.01
-          ],
-          "away_normalized": [
-            69.1,
-            67.1
-          ],
-          "home_normalized": [
-            30.9,
-            31.6
-          ]
-        },
-        "probability_comparison": {
-          "picked_team": "Los Angeles Lakers",
-          "model_confidence_pct": 69,
-          "no_vig_market_pct": null,
-          "closing_market_pct": null,
-          "book_implied_pct": null,
-          "edge_pct": null,
-          "ev_pct": 0.0,
-          "clv_pct": null
-        }
-      },
-      "pillar_leans": {
-        "gem": "off",
-        "h2h": "away",
-        "ros": "away"
-      },
-      "context_flags": {
-        "away_record": "25-8",
-        "home_record": "8-26",
-        "away_split": "Away 13-3",
-        "home_split": "Home 4-15",
-        "away_b2b": false,
-        "home_b2b": true,
-        "away_l5_pct": null,
-        "home_l5_pct": null,
-        "away_injury_out": 0,
-        "home_injury_out": 0,
-        "odds_source": "Form-Derived Baseline",
-        "vig_pct": 0.0
-      },
-      "boxscore": {
-        "available": true,
-        "team_stats": [
-          {
-            "label": "Field Goal %",
-            "away": "48",
-            "home": "48"
-          },
-          {
-            "label": "Three Point %",
-            "away": "33",
-            "home": "20"
-          },
-          {
-            "label": "Free Throw %",
-            "away": "79",
-            "home": "79"
-          },
-          {
-            "label": "Rebounds",
-            "away": "35",
-            "home": "44"
-          },
-          {
-            "label": "Offensive Rebounds",
-            "away": "10",
-            "home": "15"
-          },
-          {
-            "label": "Defensive Rebounds",
-            "away": "25",
-            "home": "29"
-          },
-          {
-            "label": "Assists",
-            "away": "26",
-            "home": "17"
-          },
-          {
-            "label": "Turnovers",
-            "away": "16",
-            "home": "15"
-          },
-          {
-            "label": "Team Turnovers",
-            "away": "2",
-            "home": "2"
-          },
-          {
-            "label": "Total Turnovers",
-            "away": "18",
-            "home": "17"
-          }
-        ],
-        "top_performers": {
-          "away": [
-            {
-              "name": "Luka Doncic",
-              "position": "G",
-              "category": "Points",
-              "line": "36"
-            }
-          ],
-          "home": [
-            {
-              "name": "Jeremiah Fears",
-              "position": "G",
-              "category": "Points",
-              "line": "27"
-            },
-            {
-              "name": "Bryce McGowens",
-              "position": "G",
-              "category": "Assists",
-              "line": "5"
-            },
-            {
-              "name": "Derik Queen",
-              "position": "C",
-              "category": "Rebounds",
-              "line": "10"
-            }
-          ]
-        },
-        "notes": "Luka Doncic has 36 points and 11 assists as the Lakers hold off the Pelicans, 116-111"
-      },
-      "executive_critique": {
-        "pregame_thesis": "Pre-game model projected Los Angeles Lakers over New Orleans Pelicans at 69% confidence (MODERATE tier); backed by Market Odds (62% wt), Form, Rest & Injuries (38% wt).",
-        "market_context": "New Orleans Pelicans on a back-to-back.",
-        "gate_note": "Market favorite aligned across weighted pillars.",
-        "outcome_analysis": "Thesis validated: Los Angeles Lakers won (116 - 111). Decisive boxscore swings: Lakers won Three Point % (33 vs 20); Lakers won Assists (26 vs 17).",
-        "decisive_boxscore_drivers": [
-          "Lakers won Three Point % (33 vs 20)",
-          "Lakers won Assists (26 vs 17)"
-        ],
-        "quant_calibration_impact": "Unanimous pillar alignment converted cleanly; reinforces current league weight balance."
-      },
-      "verified_sources": [
-        {
-          "label": "Gamecast",
-          "url": "https://www.espn.com/nba/game/_/gameId/401910232"
-        },
-        {
-          "label": "Boxscore",
-          "url": "https://www.espn.com/nba/boxscore/_/gameId/401910232"
         }
       ]
     }
